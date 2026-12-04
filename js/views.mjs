@@ -1,5 +1,6 @@
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-ranking-links-and-rules';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
@@ -244,6 +245,7 @@ export function characterDetail(character) {
 
 export function build(build, settings, embedded = false) {
   if (!build) return errorPage('This character build is unavailable.');
+  const leaderboard = characterBuildScoreLink(build.name);
   return `${embedded ? '' : `<h1 class="${build.savedName ? 'saved-title' : 'sr-only'}">${escapeText(build.savedName ?? build.name)}</h1>`}
     ${build.savedName ? `<p class="saved-build-caption">Saved ${date(build.savedAt)} · ${build.public ? 'Public' : 'Private'}</p>` : ''}
     ${!embedded ? `<div class="build-section-heading"><h2>${build.savedName ? 'Saved Builds' : 'Character Builds'}</h2>
@@ -259,7 +261,7 @@ export function build(build, settings, embedded = false) {
       <button id="display-card" class="button build-action-icon" type="button" aria-haspopup="dialog" aria-label="Edit" title="Edit">${icon('pencil')}<span class="build-action-label">Edit</span></button>
       <button id="export-card" class="button primary build-action-icon" type="button" aria-label="Download" title="Download">${icon('download')}<span class="build-action-label">Download</span></button>
       ${!build.savedName || build.public ? `<button id="share-build" class="button build-action-icon" type="button" aria-label="Share" title="Share">${icon('share')}<span class="build-action-label">Share</span></button>` : ''}
-      ${leaderboardsEnabled ? `<a class="button build-action-icon" href="${url('leaderboards', build.characterId)}" aria-label="Leaderboard" title="Leaderboard">${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>` : ''}
+      ${leaderboard ? `<a class="button build-action-icon" href="${escapeText(leaderboard)}" aria-label="${escapeText(build.name)} Leaderboard" title="Leaderboard">${icon('ranking')}<span class="build-action-label">Leaderboard</span></a>` : ''}
       <span id="saved-build-actions" class="actions"></span>
       <span id="build-status" role="status"></span>
     </div>

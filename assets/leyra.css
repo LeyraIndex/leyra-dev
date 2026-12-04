@@ -1209,3 +1209,9 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-stat-focus-row strong { color: var(--muted); font-weight: 650; }
 .ranking-stat-focus-row ul { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; padding: 0; margin: 0; }
 .ranking-stat-focus-row li { padding: .13rem .43rem; color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: 6px; }
+
+.ranking-scoring-explainer { font-size: .79rem; }
+.ranking-scoring-explainer > summary { cursor: pointer; color: var(--accent); width: fit-content; padding: .18rem 0; }
+.ranking-scoring-explainer[open] { max-width: 46rem; }
+.ranking-scoring-explainer p { margin: .35rem 0; line-height: 1.45; }
+.ranking-scoring-profile { margin-top: .5rem; }

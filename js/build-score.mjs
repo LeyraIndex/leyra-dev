@@ -28,6 +28,10 @@ const previews = [
   ['Venti','Venti','Anemo','ATK · CRIT Rate · CRIT DMG'],
 ];
 export const isBuildScoreCharacter = name => previews.some(([character]) => character === name);
+export function characterBuildScoreLink(name) {
+  const title = name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
+  return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
+}
 // Render only public server-ranked rows.
 function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -141,21 +145,31 @@ function scoringFocus(rows, selected) {
     const stats = Object.entries(row.statWeights ?? {})
       .filter(([, weight]) => Number.isFinite(Number(weight)) && Number(weight) > 0)
       .sort(([statA, weightA], [statB, weightB]) => Number(weightB) - Number(weightA) || statA.localeCompare(statB, 'en'))
-      .map(([stat]) => Object.hasOwn(names, stat) ? names[stat] : stat);
+      .map(([stat, weight]) => [Object.hasOwn(names, stat) ? names[stat] : stat, Number(weight)]);
     if (!stats.length) continue;
     const label = String(row.buildRole ?? '').trim();
-    const key = [...stats].sort().join(' · ');
-    if (!sets.has(key)) sets.set(key, { stats, label });
+    const mode = String(row.teamType ?? '').trim();
+    const main = [20, 40].includes(Number(row.mainstatMaxPoints)) ? Number(row.mainstatMaxPoints) : selected === 'Kaedehara Kazuha' ? 40 : 20;
+    const key = JSON.stringify([label, mode, main, stats]);
+    if (!sets.has(key)) sets.set(key, { stats, label, mode, main });
   }
   const exact = sets.size > 0;
   if (!exact) {
     const focus = previews.find(([name]) => name === selected)?.[3];
     if (!focus) return '';
-    sets.set(focus, { stats: focus.split(' · '), label: '' });
+    sets.set(focus, { stats: focus.split(' · ').map(stat => [stat, null]), label: '', mode: '', main: selected === 'Kaedehara Kazuha' ? 40 : 20 });
   }
   return `<div class="ranking-stat-focus" aria-label="Scoring focus">${[...sets.values()].map(({ stats, label }) =>
-    `<div class="ranking-stat-focus-row"><strong>${escapeHtml(sets.size > 1 && label ? label : exact ? 'Scored substats' : 'Stat focus')}</strong><ul>${stats.map(stat => `<li>${escapeHtml(stat)}</li>`).join('')}</ul></div>`
-  ).join('')}</div>`;
+    `<div class="ranking-stat-focus-row"><strong>${escapeHtml(sets.size > 1 && label ? label : exact ? 'Scored substats' : 'Stat focus')}</strong><ul>${stats.map(([stat]) => `<li>${escapeHtml(stat)}</li>`).join('')}</ul></div>`
+  ).join('')}
+  <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
+    <p>Only artifact stats count. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
+    ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">
+      ${label ? `<p><strong>${escapeHtml(label)}</strong>${mode ? ` · ${escapeHtml(mode)}` : ''}</p>` : ''}
+      <p><strong>${100-main} / 100</strong> points from weighted substat rolls. <strong>${main} / 100</strong> from suitable main stats on the Sands, Goblet, and Circlet.</p>
+      ${exact ? `<p><strong>Substat weights:</strong> ${stats.map(([stat, weight]) => `${escapeHtml(stat)} ×${formatPoints(weight)}`).join(' · ')}. Zero-weight stats do not count.</p>` : ''}
+    </div>`).join('')}
+  </details></div>`;
 }
 
 export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0) {
