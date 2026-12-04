@@ -1,8 +1,8 @@
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ayaka-freeze';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-ayaka-freeze';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ayaka-crit';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-ayaka-crit';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -20,13 +20,13 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-ayaka-freeze';
+import * as views from './views.mjs?v=20261204.leyra-dev-ayaka-crit';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-ayaka-freeze';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-ayaka-crit';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 

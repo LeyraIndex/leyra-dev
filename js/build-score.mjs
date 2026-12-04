@@ -46,7 +46,7 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
-  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate has a lower weight, not a hard cap. No set effects or team bonuses are included in RV.',
+  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight, with no hard cap. No set effects or team bonuses are included in RV.',
   Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.',
   [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Electro DMG Bonus and ER do not score.',
   [nahidaOff]: 'EM is preferred on Sands, Goblet, and Circlet. Dendro DMG Bonus Goblets and CRIT Circlets are close alternatives.',
