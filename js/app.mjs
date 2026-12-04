@@ -3,7 +3,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
-import { personalCard } from './personal-card.mjs?v=20261204.desktop-card-bonus-icons2';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
@@ -13,12 +13,12 @@ import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
 import { downloadCard } from './card.mjs?v=20261204.build-card-set-cv-live1';
-import { connectSavedActions, connectSelector, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.uid-banner-actions1';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.desktop-card-bonus-icons2';
+import * as views from './views.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
@@ -41,6 +41,7 @@ let renderedHash;
 let renderedUser;
 let disconnectTooltips;
 let disconnectRefresh;
+let disconnectPortraitConstellations;
 let disconnectAchievements;
 let disconnectHomepage;
 let disconnectFavorites;
@@ -114,6 +115,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   disconnectAchievements = undefined;
   disconnectRefresh?.();
   disconnectRefresh = undefined;
+  disconnectPortraitConstellations?.();
+  disconnectPortraitConstellations = undefined;
   disconnectTooltips?.();
   disconnectTooltips = undefined;
   activeHash = currentRoute();
@@ -470,6 +473,7 @@ function connectProfile(player, isCurrent, initialTab) {
     const toggle = content.querySelector('[data-current-builds]');
     const status = panel.querySelector('#profile-characters-status');
     connectSelector(selector);
+    disconnectPortraitConstellations = connectPortraitConstellations(selector, id => loadBuild(id, player.id), isCurrent);
     let selection = 0;
     let activeId;
     let activeVariant;
@@ -701,7 +705,8 @@ function connectBuild(build, isCurrent, embedded = false) {
   if (!build.playerId) return;
   const selector = content.querySelector('#build-characters');
   if (selector) connectSelector(selector);
-  if (!embedded && !build.savedName) {
+  if (!embedded && !build.savedName && selector) {
+    disconnectPortraitConstellations = connectPortraitConstellations(selector, id => loadBuild(id, build.playerId), isCurrent);
     let characters = [build];
     const renderCharacters = () => paintCharacters(selector, characters, build);
     currentFilter(content.querySelector('[data-current-builds]'), renderCharacters);

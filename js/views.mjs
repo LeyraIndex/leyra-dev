@@ -1,4 +1,4 @@
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.desktop-card-bonus-icons2';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { leaderboardsEnabled } from './features.mjs';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';

@@ -73,9 +73,12 @@ export function characterSelector(builds, selected) {
   return [...builds].sort((a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en')).map(build => {
     const saved = build.id?.startsWith('s-');
     const label = build.savedName ?? build.name;
+    const c = Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
+    const description = c ? label + ' · ' + c : label;
     return `<a class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
-      title="${cardText(label)}" aria-label="${cardText(label)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
-      ${asset(build.portrait ?? build.artwork, 'selector-image')}<span>${cardText(label)}</span>
+      data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}"
+      title="${cardText(description)}" aria-label="${cardText(description)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
+      <span class="portrait-frame">${asset(build.portrait ?? build.artwork, 'selector-image')}<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span></span><span>${cardText(label)}</span>
       ${saved ? `<small>${cardText(dateOnly(build.savedAt))}${build.public ? '' : ' · Private'}</small>` : `
       `}</a>`;
   }).join('');

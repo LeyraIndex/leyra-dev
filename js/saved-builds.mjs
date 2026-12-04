@@ -1,5 +1,5 @@
 import { icon } from './icons.mjs?v=20261204.uid-banner-actions1';
-import { characterSelector, cardText } from './personal-card.mjs?v=20261202.329';
+import { characterSelector, cardText } from './personal-card.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { isGameAsset } from './game.mjs';
 
 const preferenceKey = 'leyra.current-builds';
@@ -60,6 +60,60 @@ export function connectSelector(nav) {
     nav.scrollLeft += distance;
     if (previous !== nav.scrollLeft) event.preventDefault();
   }, { passive: false });
+}
+
+export function connectPortraitConstellations(nav, fetchBuild, active) {
+  // Profile summaries from older versions do not include constellations.
+  // Read only portraits that come into view and reuse the showcase's build cache.
+  const queue = new Set(), reads = new Map();
+  let stopped = false, running = 0;
+  const valid = () => !stopped && active() && nav.isConnected;
+  function paint(link, level) {
+    if (!valid() || !nav.contains(link) || !Number.isInteger(level) || level < 0 || level > 6) return;
+    const badge = link.querySelector('.portrait-constellation');
+    if (!badge?.hidden) return;
+    badge.textContent = 'C' + level;
+    badge.hidden = false;
+    const text = link.dataset.portraitLabel + ' · C' + level;
+    link.title = text;
+    link.setAttribute('aria-label', text);
+  }
+  function drain() {
+    while (running < 2 && queue.size && valid()) {
+      const link = queue.values().next().value;
+      queue.delete(link);
+      if (!nav.contains(link)) continue;
+      const id = link.dataset.portraitBuild;
+      if (!id) continue;
+      let read = reads.get(id);
+      if (!read) {
+        running++;
+        read = Promise.resolve().then(() => valid() ? fetchBuild(id) : null)
+          .then(build => build?.constellations ?? null).catch(() => null);
+        reads.set(id, read);
+        void read.finally(() => { running--; drain(); });
+      }
+      void read.then(level => paint(link, level));
+    }
+  }
+  const visible = new IntersectionObserver(entries => {
+    for (const { target, isIntersecting } of entries) if (isIntersecting) {
+      visible.unobserve(target);
+      queue.add(target);
+    }
+    drain();
+  }, { rootMargin: '120px 0px' });
+  function observe() {
+    visible.disconnect();
+    queue.clear();
+    for (const link of nav.querySelectorAll('a[data-portrait-build]')) {
+      if (link.querySelector('.portrait-constellation')?.hidden) visible.observe(link);
+    }
+  }
+  const changes = new MutationObserver(observe);
+  changes.observe(nav, { childList: true });
+  observe();
+  return () => { stopped = true; queue.clear(); visible.disconnect(); changes.disconnect(); };
 }
 
 export function currentFilter(toggle, render) {
