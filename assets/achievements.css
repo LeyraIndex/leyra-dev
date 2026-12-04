@@ -232,3 +232,24 @@ label.achievement-stage { cursor: pointer; }
   .achievement-grid .achievement-category .achievement-title strong { font-size: .89rem; }
   .achievement-grid .achievement-category > p { font-size: .75rem; }
 }
+
+.achievement-guest-mark {
+  display: grid; place-items: center;
+  width: 40px; min-height: 44px; padding: 0;
+  background: transparent; border: 0; border-radius: .4rem; cursor: pointer;
+}
+.achievement-guest-mark .achievement-check { width: 18px; height: 18px; }
+.achievement-guest-mark:is(:hover, :focus-visible) .achievement-check { border-color: var(--accent); }
+#achievement-guest-dialog {
+  box-sizing: border-box;
+  width: min(440px, calc(100% - 24px)); max-width: none;
+  border: 1px solid var(--line); border-radius: .85rem;
+  padding: 1rem; background: var(--surface); color: var(--text);
+}
+#achievement-guest-dialog::backdrop { background: #08060cb0; backdrop-filter: blur(4px); }
+#achievement-guest-dialog h2 { margin: 0; font-size: 1.15rem; }
+#achievement-guest-dialog p { margin: .55rem 0 .85rem; color: var(--muted); }
+@media (max-width: 600px) {
+  .achievement-guest-stage { grid-template-columns: auto minmax(0, 1fr); }
+  .achievement-guest-stage .achievement-guest-mark { grid-row: span 2; }
+}

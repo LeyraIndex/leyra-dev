@@ -31,7 +31,7 @@ import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatab
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 
-import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
+import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-achievements-guest';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261203.tier-tab-polish1';
 
