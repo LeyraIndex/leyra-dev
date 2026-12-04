@@ -190,10 +190,6 @@ export const rankingSetRules = {
         "Aubade of Morningstar and Moon"
       ],
       [
-        15041,
-        "Night of the Sky's Unveiling"
-      ],
-      [
         15025,
         "Deepwood Memories"
       ]
@@ -677,5 +673,18 @@ export const rankingSetRules = {
       ]
     ],
     "two": []
+  },
+  "Columbina DPS": {
+    "four": [
+      [
+        15041,
+        "Night of the Sky's Unveiling"
+      ]
+    ],
+    "two": [
+      "HP%",
+      "Elemental Mastery",
+      "Energy Recharge"
+    ]
   }
 };

@@ -1,6 +1,6 @@
-import { rankingSetRules } from './ranking-set-rules.mjs?v=20261204.leyra-dev-role-set-rv';
+import { rankingSetRules } from './ranking-set-rules.mjs?v=20261204.leyra-dev-columbina-modes';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-four-artifact-rankings';
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-columbina-modes';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
@@ -45,6 +45,7 @@ const wrioMelt = 'Wriothesley Reverse Melt';
 const yaeStellar = 'Yae Miko Stellar-Conduct';
 const nahidaOff = 'Nahida Off-field';
 const characterModes = {
+  Columbina: [['Columbina','Sub-DPS / Support'],['Columbina DPS','DPS']],
   Venti: [['Venti','Hexerei DPS'],[ventiSupport,'Support']],
   Wriothesley: [['Wriothesley','Stellar-Conduct'],[wrioMelt,'Reverse Melt']],
   'Yae Miko': [['Yae Miko','Aggravate'],[yaeStellar,'Stellar-Conduct']],
@@ -63,7 +64,8 @@ const mainStatNotes = {
   [ventiSupport]: 'Venti Support requires at least four equipped pieces of Viridescent Venerer. The set requirement determines eligibility.',
   Arlecchino: 'This is one shared ranking, regardless of equipped weapon. EM counts for Vaporize. A Pyro Goblet is preferred; an ATK% Goblet gets partial credit.',
   Durin: 'This ranking evaluates Durin as White Support. ATK% and Energy Recharge count; EM does not.',
-  Columbina: 'CRIT Circlets are preferred. HP% Circlets remain an alternative.',
+  Columbina: 'The default off-field mode values Energy Recharge more strongly. A qualifying 4-piece support set places the build here; mixed builds can qualify for both modes.',
+  'Columbina DPS': 'This mode evaluates on-field Lunar damage. Four pieces of Night of the Sky’s Unveiling place the build here; mixed builds can qualify for both modes.',
   Mualani: 'This Vaporize ranking prioritizes offensive rolls. Energy Recharge does not score.',
   'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
   Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
