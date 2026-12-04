@@ -1,7 +1,9 @@
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
-import { bannerOrder, banners, bannerSummary, loadWishes, maxWishFileBytes, mergeWishFile,
-  parseWishFile, saveWishes } from './wish-data.mjs';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs';
+import { loadWishes, saveWishes } from './wish-storage.mjs';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs';
+import { wishItems } from './wish-items.mjs';
 
 const pageSize = 25;
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
@@ -13,7 +15,7 @@ export function showWishCounter(root, active) {
       <div><h1>Wish Counter</h1><p>Track Genshin wish history in this browser.</p></div>
       <div class="wish-actions">
         <button class="button" type="button" data-export-wishes disabled>Export JSON</button>
-        <button class="button primary" type="button" data-import-wishes>Import JSON</button>
+        <button class="button primary" type="button" data-import-wishes disabled>Import JSON</button>
         <input type="file" accept=".json,application/json" hidden data-wish-file>
       </div>
     </header>
@@ -24,14 +26,17 @@ export function showWishCounter(root, active) {
   const dialog = root.querySelector('.wish-dialog');
   const status = root.querySelector('[data-wish-status]');
   const fileInput = root.querySelector('[data-wish-file]');
+  const importButton = root.querySelector('[data-import-wishes]');
   const exportButton = root.querySelector('[data-export-wishes]');
   let saved;
   let selected, banner = '301', page = 0;
   let importRequest = 0;
 
-  function refreshStorage() {
+  async function refreshStorage() {
     try {
-      saved = loadWishes();
+      const snapshot = await loadWishes();
+      if (!active()) return false;
+      saved = snapshot;
       selected = saved.document.accounts.some(account => account.uid === selected) ?
         selected : saved.document.accounts[0]?.uid;
       return true;
@@ -56,7 +61,7 @@ export function showWishCounter(root, active) {
       <div class="wish-banners" role="group" aria-label="Banner types"></div>
       <section class="panel wish-history" data-wish-history></section>` :
       `<section class="panel wish-empty"><h2>Import your wish history</h2>
-      <p>Choose a Leyra Wish Counter backup or a UIGF v4 Genshin JSON file. You can review each account before saving.</p></section>`;
+      <p>Choose a Leyra backup, a Paimon.moe Settings JSON export, or a UIGF v4 Genshin JSON file. You can review each account before saving.</p></section>`;
     if (!accounts.length) return;
     renderBanner(focus);
   }
@@ -112,10 +117,45 @@ export function showWishCounter(root, active) {
     }
   });
 
-  function previewImport(incoming) {
+  function confirmPaimonUids(accounts) {
+    dialog.innerHTML = `<form>
+      <h2 id="wish-import-title">Assign Paimon.moe accounts</h2>
+      <p>These wishes stay in this browser. Check the UID for each account before continuing.</p>
+      <ul class="wish-preview-accounts">${accounts.map((account, index) => `<li><strong>${e(account.label)}</strong>
+        <p>${account.pulls.length.toLocaleString('en-GB')} wishes</p>
+        ${account.uid ? `<p>UID ${account.uid} (from the export)</p>` :
+          `<label class="game-filter" for="wish-paimon-uid-${index}">Genshin UID</label>
+           <input id="wish-paimon-uid-${index}" name="uid-${index}" type="text" inputmode="numeric"
+            pattern="[1-9][0-9]{8,9}" maxlength="10" required autocomplete="off">`}</li>`).join('')}</ul>
+      <p role="status" data-preview-status></p>
+      <div class="wish-actions">
+        <button class="button" type="button" data-cancel>Cancel</button>
+        <button class="button primary" type="submit">Review import</button>
+      </div>
+    </form>`;
+    const form = dialog.querySelector('form');
+    form.querySelector('[data-cancel]').onclick = () => dialog.close();
+    dialog.oncancel = null;
+    form.onsubmit = event => {
+      event.preventDefault();
+      try {
+        const input = new FormData(form);
+        const incoming = assignPaimonUids(accounts, accounts.map((_, index) =>
+          String(input.get('uid-' + index) ?? '').trim()));
+        previewImport(incoming, true);
+      } catch (error) {
+        form.querySelector('[data-preview-status]').textContent = error.message;
+      }
+    };
+    dialog.showModal();
+  }
+
+  function previewImport(incoming, paimon = false) {
     const { preview } = mergeWishFile(saved.document, incoming);
+    const needsTargetConfirmation = Boolean(selected && preview.some(row => row.uid !== selected));
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
+      ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map((row, i) => {
         const account = incoming.accounts[i];
         const available = bannerOrder.filter(key => account.pulls.some(wish => wish.banner === key));
@@ -126,6 +166,8 @@ export function showWishCounter(root, active) {
             ${available.map(key => `<label class="wish-coverage"><input type="checkbox" name="complete" value="${row.uid}:${key}"> ${banners[key]}</label>`).join('')}
           </details>` : ''}</li>`;
       }).join('')}</ul>
+      ${needsTargetConfirmation ? `<label class="wish-coverage"><input type="checkbox" name="confirm-targets" required>
+        I checked the listed destination UIDs. My currently displayed UID is ${selected}.</label>` : ''}
       <p role="status" data-preview-status></p>
       <div class="wish-actions">
         <button class="button" type="button" data-cancel autofocus>Cancel</button>
@@ -158,31 +200,36 @@ export function showWishCounter(root, active) {
         apply.disabled = cancel.disabled = false;
       }
     };
-    dialog.showModal();
+    if (!dialog.open) dialog.showModal();
+    else cancel.focus();
   }
 
-  root.querySelector('[data-import-wishes]').onclick = () => fileInput.click();
+  importButton.onclick = () => fileInput.click();
   fileInput.onchange = async () => {
     const [file] = fileInput.files;
     fileInput.value = '';
     if (!file) return;
     const request = ++importRequest;
     try {
-      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON file up to 8 MiB.');
-      const incoming = parseWishFile(JSON.parse((await file.text()).replace(/^\uFEFF/, '')));
+      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON file up to 40 MiB.');
+      const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      const paimon = readPaimonExport(raw, wishItems);
+      const incoming = paimon ? null : parseWishFile(raw);
       if (!active() || request !== importRequest) return;
-      if (!incoming.accounts.some(account => account.pulls.length)) throw new Error('This file contains no Genshin wishes.');
-      if (!refreshStorage()) return;
+      if (!paimon && !incoming.accounts.some(account => account.pulls.length)) throw new Error('This file contains no Genshin wishes.');
+      if (!await refreshStorage() || request !== importRequest) return;
       status.textContent = '';
       render();
-      previewImport(incoming);
+      if (paimon?.some(account => !account.uid)) confirmPaimonUids(paimon);
+      else if (paimon) previewImport(assignPaimonUids(paimon, []), true);
+      else previewImport(incoming);
     } catch (error) {
       if (active() && request === importRequest) status.textContent = error instanceof SyntaxError ?
         'This file does not contain valid JSON.' : error.message;
     }
   };
-  exportButton.onclick = () => {
-    if (!refreshStorage()) return;
+  exportButton.onclick = async () => {
+    if (!await refreshStorage()) return;
     render();
     const snapshot = mergeWishFile({ accounts: [] }, saved.document).document;
     const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type: 'application/json' }));
@@ -193,5 +240,9 @@ export function showWishCounter(root, active) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  if (refreshStorage()) render();
+  void refreshStorage().then(ready => {
+    if (!ready) return;
+    importButton.disabled = false;
+    render();
+  });
 }

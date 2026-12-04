@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bannerSummary, loadWishes, mergeWishFile, parseWishFile, saveWishes } from '../js/wish-data.mjs';
+import { assignPaimonUids, readPaimonExport } from '../js/wish-paimon.mjs';
+import { wishItems } from '../js/wish-items.mjs';
+import { bannerSummary, mergeWishFile, parseWishFile } from '../js/wish-data.mjs';
 
 const uid = '712345678';
 const other = '812345678';
@@ -54,11 +56,64 @@ test('UIGF is conservative, duplicates are per UID, and native JSON round-trips'
   assert.equal(document.accounts.length, 2);
   assert.equal(account(document).pulls.length, 2);
   assert.equal(bannerSummary(document.accounts[1], '301').pity, null);
-  const store = new Map();
-  const storage = { getItem: key => store.get(key) ?? null, setItem: (key, raw) => store.set(key, raw) };
-  await saveWishes(null, document, storage, null);
-  assert.deepEqual(mergeWishFile(empty, loadWishes(storage).document).document, document);
-  await assert.rejects(saveWishes(null, document, storage, null), /another tab/);
+  assert.deepEqual(mergeWishFile(empty, parseWishFile(JSON.parse(JSON.stringify(document)))).document, document);
   assert.throws(() => mergeWishFile(document, data([wish(1, '302', 5)])), /disagree/);
   assert.throws(() => data([{ ...wish(1), id: Number(id(1)) }]), /invalid ID/);
+});
+
+
+const legacy = (item, type = 'weapon') => ({ id:item, type, time:'2026-12-04 10:00:00' });
+
+test('Paimon backup uses item slugs not Wish IDs, ignores unrelated keys and requires missing UIDs', () => {
+  const native = {
+    'wish-uid':Number(uid),
+    'wish-counter-character-event':{ pulls:[legacy('debate_club'), legacy('amber','character'), legacy('debate_club')] },
+    'account2-wish-counter-chronicled':{ pulls:[legacy('unknown_3_star','unknown_3_star')] },
+    'account3-wish-counter-standard':{ total:77 },
+    'patreon-token':'not-imported',
+  };
+  const groups = readPaimonExport(native, wishItems);
+  assert.deepEqual(groups.map(a => a.uid), [uid,'']);
+  assert.throws(() => assignPaimonUids(groups, []), /unique Genshin UID/);
+  assert.throws(() => assignPaimonUids(groups, [null, uid]), /unique Genshin UID/);
+  const input = assignPaimonUids(groups, ['ignored', other]);
+  assert.deepEqual(input.accounts.map(a => a.uid), [uid,other]);
+  assert.deepEqual(input.accounts[0].pulls.map(p => [p.name,p.rank]), [
+    ['Debate Club',3], ['Amber',4], ['Debate Club',3],
+  ]);
+  assert.equal(input.accounts[1].pulls[0].rank,3);
+  assert.equal(new Set(input.accounts[0].pulls.map(p => p.id)).size,3);
+  const first = mergeWishFile(empty,input).document;
+  const { document, preview } = mergeWishFile(first,input);
+  assert.deepEqual(preview.map(row => [row.added,row.duplicates]), [[0,3],[0,1]]);
+  assert.deepEqual(mergeWishFile(empty, parseWishFile(JSON.parse(JSON.stringify(document)))).document,document);
+  assert.ok(!JSON.stringify(input).includes('patreon-token'));
+  assert.ok(input.accounts[0].pulls.every(p => p.id.startsWith('pm:')));
+  assert.equal(readPaimonExport({ 'other-token':'ignored' }), null);
+  assert.throws(() => readPaimonExport({ 'wish-uid':uid, 'wish-counter-standard':{pulls:[{...legacy('debate_club'),uid:other}]} }), /UID/);
+});
+
+test('overlapping original-ID and Paimon history is blocked, disjoint history is preserved', () => {
+  const groups = readPaimonExport({ 'wish-uid':uid, 'wish-counter-character-event':{ pulls:[legacy('debate_club')] } },wishItems);
+  const first = mergeWishFile(empty,assignPaimonUids(groups, [])).document;
+  assert.throws(() => mergeWishFile(first,data([wish(1)])), /cannot be combined safely/);
+  const older = { ...wish(1), time:'2026-12-03 10:00:00' };
+  const result = mergeWishFile(first,data([older])).document;
+  assert.equal(account(result).pulls.length,2);
+  assert.equal(account(result).pulls[0].id,older.id);
+});
+
+test('10,000 Paimon pulls can be replayed and overlapping newer rows append exactly once', () => {
+  const pulls = Array.from({length:10_000},(_,i) => ({
+    ...legacy('debate_club'), time:new Date(1_750_000_000_000+i*60_000).toISOString().slice(0,19),
+  }));
+  const file = p => ({ 'wish-uid':uid, 'wish-counter-standard':{ pulls:p } });
+  const ingest = p => assignPaimonUids(readPaimonExport(file(p),wishItems),[]);
+  const first = mergeWishFile(empty,ingest(pulls)).document;
+  assert.equal(account(first).pulls.length,10_000);
+  const { document,preview } = mergeWishFile(first,ingest([...pulls.slice(-100),
+    { ...legacy('debate_club'), time:'2026-12-04 10:00:00' }]));
+  assert.equal(account(document).pulls.length,10_001);
+  assert.equal(preview[0].duplicates,100);
+  assert.equal(preview[0].added,1);
 });

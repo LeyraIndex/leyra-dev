@@ -1,0 +1,17 @@
+{
+  "wish-uid": "712345678",
+  "wish-counter-character-event": {
+    "total": 3,
+    "pulls": [
+      {"type":"weapon","code":"301","id":"debate_club","time":"2026-12-03 15:26:34","pity":0},
+      {"type":"character","code":"301","id":"amber","time":"2026-12-03 15:26:34","pity":0},
+      {"type":"weapon","code":"301","id":"debate_club","time":"2026-12-03 15:26:34","pity":0}
+    ]
+  },
+  "account2-wish-counter-chronicled": {
+    "total": 1,
+    "pulls": [
+      {"type":"weapon","code":"500","id":"wolfs_gravestone","time":"2026-12-04 10:00:00","pity":1}
+    ]
+  }
+}
