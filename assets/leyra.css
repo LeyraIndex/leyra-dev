@@ -314,7 +314,7 @@ dialog p { margin-block: 10px; }
   position: relative; display: inline-flex; overflow: visible;
 }
 .portrait-constellation {
-  position: absolute; inset: auto auto .2rem 50%; translate: -50% 0; z-index: 1;
+  position: absolute; inset: auto auto calc(.2rem - 4px) 50%; translate: -50% 0; z-index: 1;
   background: #100e16eb; color: var(--text); border: 1px solid #aa91cc66;
   font-size: .64rem; font-weight: 750; line-height: 1.15;
   padding: 2px 4px; border-radius: 4px; font-variant-numeric: tabular-nums;
