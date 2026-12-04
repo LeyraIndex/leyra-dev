@@ -310,7 +310,7 @@
 
 /* Tools directory; planner content keeps its existing layout. */
 .tools-home-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .9rem;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem;
   max-width: 72rem;
 }
 a.tools-home-card {
@@ -328,3 +328,5 @@ a.tools-home-card:focus-visible { outline: 2px solid var(--accent); outline-offs
 .tools-home-card h2 { margin: 0 0 .25rem; font-size: clamp(1.05rem, 2vw, 1.3rem); }
 .tools-home-card p { margin: 0; color: var(--muted); font-size: .86rem; }
 .tools-home-card-end { color: var(--accent); }
+
+@media (max-width: 620px) { .tools-home-grid { grid-template-columns: minmax(0, 1fr); } }

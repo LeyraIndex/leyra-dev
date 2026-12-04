@@ -15,16 +15,22 @@ const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
 const routeKey = value => cleanRoute(value)
   .replace(/^showcase(?=\/|\?|$)/, 'players')
+  .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
+  .replace(/^progress\/achievements(?=\/|\?|$)/, 'achievements')
+  .replace(/^progress(?=\/|\?|$)/, 'tools')
   .replace(/^tools\/material-planner(?=\?|$)/, 'tools/calculator')
+  .replace(/^tools\/wish-counter(?=\?|$)/, 'tools/wish')
   .replace(/^collection(?=\?|$)/, 'my-collection')
   .replace(/^database\/(characters|weapons|artifacts|achievements)(?=\/|\?|$)/, '$1');
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
   if (/^players(?:\?|$)/.test(part) || uidProfileRoute(part))
     return part.replace(/^players(?=\/|\?|$)/, 'showcase');
-  if (/^(characters|weapons|artifacts|achievements)(?=\/|\?|$)/.test(part))
+  if (/^(characters|weapons|artifacts)(?=\/|\?|$)/.test(part))
     return 'database/' + part;
-  return part.replace(/^my-collection(?=\?|$)/, 'collection');
+  if (/^achievements(?=\/|\?|$)/.test(part)) return 'progress/' + part;
+  return part.replace(/^my-collection(?=\?|$)/, 'progress/collection')
+    .replace(/^tools(?=\/|\?|$)/, 'progress');
 };
 const pathPart = url => {
   const root = siteRoot(url);

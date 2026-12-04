@@ -4,7 +4,7 @@ import { weapons, testLoadouts } from './team-test-loadouts.mjs?v=20261203.signa
 import { characters } from './tier-data.mjs?v=20261203.roster1';
 import { gameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261203.336';
-import { routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
+import { routeHref } from './routes.mjs?v=20261204.progress-routes';
 
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const members = new Map(characters.map(({name,asset,element}) => [name,{asset,element}]));

@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261204.progress-routes';
 import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 
 const icons = { home:'star',players:'nav-portrait','build-score':'trophy',characters:'builds','tier-list':'nav-tiers',achievements:'nav-medal','my-collection':'bookmark',changelog:'clock',about:'globe' };

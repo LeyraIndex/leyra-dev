@@ -1,6 +1,6 @@
-import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261204.upgrade-calculator';
+import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261204.progress-routes';
 import { api } from './api.mjs?v=20261204.leyra-dev-discord1';
-import { connectAccountMenu } from './account-menu.mjs?v=20261204.guest-settings';
+import { connectAccountMenu } from './account-menu.mjs?v=20261204.progress-routes';
 import { icon } from './icons.mjs';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 

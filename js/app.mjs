@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.progress-routes';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.guest-settings';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.progress-routes';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -17,23 +17,23 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.upgrade-calculator';
-import { guestSettingsPage, settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.guest-settings';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.progress-routes';
+import { guestSettingsPage, settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.progress-routes';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.guest-settings';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.progress-routes';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.upgrade-calculator';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.progress-routes';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
 
-import { showAchievements } from './achievements.mjs?v=20261204.upgrade-calculator';
+import { showAchievements } from './achievements.mjs?v=20261204.progress-routes';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.upgrade-calculator';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.progress-routes';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -199,7 +199,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
-  let backTo = gamePage || section === 'achievements' ? '#database' : '#home';
+  let backTo = gamePage ? '#database' : ['achievements','my-collection'].includes(section) ? '#tools' : '#home';
   if (section === 'build-score') {
     backTo = isRankingOriginProfile(activeHistory?.leyraRankingOrigin) ? activeHistory.leyraRankingOrigin :
       params.get('character') ? '#build-score' : '#home';
@@ -209,7 +209,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     backTo = `#${section}`;
   }
   const isCurrent = () => version === routeVersion;
-  const navPage = gamePage || page === 'achievements' ? 'database' : page;
+  const navPage = gamePage ? 'database' : ['my-collection','achievements'].includes(page) ? 'tools' : page;
   for (const link of nav.querySelectorAll('a')) {
     if (linkRoute(link) === `#${navPage}`) link.setAttribute('aria-current', page === navPage ? 'page' : 'location');
     else link.removeAttribute('aria-current');
@@ -268,9 +268,17 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
-          <h1>Progress</h1><p>Plan character upgrades, track your wishes, and check off achievements.</p>
+          <h1>Progress</h1><p>Manage your collection, plan upgrades, and track your wishes and achievements.</p>
         </header>
         <div class="tools-home-grid">
+          <a class="panel tools-home-card" href="#my-collection">
+            <span class="tools-home-card-icon">${icon('bookmark', 28)}</span>
+            <div class="tools-home-card-copy">
+              <h2>My Collection</h2>
+              <p>Keep track of your characters and weapons.</p>
+            </div>
+            <span class="tools-home-card-end" aria-hidden="true">→</span>
+          </a>
           <a class="panel tools-home-card" href="#tools/calculator">
             <span class="tools-home-card-icon">${icon('nav-book', 28)}</span>
             <div class="tools-home-card-copy">
