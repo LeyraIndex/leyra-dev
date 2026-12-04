@@ -1146,3 +1146,59 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 @media (min-width: 1000px) {
   .character-leaderboard-picker .character-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+/* Character leaderboards: same desktop width as the tier list, compact on touch screens. */
+.ranking-desktop-picker { display: none; }
+.ranking-player-name, .ranking-weapon-name { min-width: 0; overflow-wrap: anywhere; }
+.build-ranking-results .ranking-table .ranking-rv-cell .ranking-score { font-weight: 780; }
+.build-ranking-results .ranking-table .ranking-cv-cell .ranking-score { font-size: .79rem; }
+.build-ranking-results .ranking-table .ranking-loadout { min-width: 0; max-width: 100%; }
+@media (min-width: 891px) {
+  #content.shell[data-page="build-score"] { width: min(1800px, calc(100% - 40px)); }
+}
+@media (min-width: 891px) and (max-width: 1050px) {
+  #content.shell[data-page="build-score"] { width: calc(100% - 28px); }
+  .character-rankings-selected .build-ranking-results .ranking-table { min-width: 0; }
+}
+@media (min-width: 1051px) {
+  .build-ranking-layout.character-rankings-selected {
+    grid-template-columns: minmax(232px, 280px) minmax(0, 1fr);
+    gap: clamp(12px, 1.5vw, 22px);
+    align-items: start;
+  }
+  .ranking-desktop-picker { display: flex; flex-direction: column; min-width: 0; position: sticky; top: calc(var(--site-header-height, 64px) + 10px); max-height: calc(100dvh - var(--site-header-height, 64px) - 24px); overflow: hidden; }
+  .ranking-desktop-picker .character-filter-controls { padding: 14px 14px 0; }
+  .ranking-desktop-picker .picker-scroll { padding: 10px 12px 14px; }
+  .ranking-desktop-picker .picker-elements { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+  .ranking-desktop-picker .picker-element { padding: 5px 2px; font-size: .63rem; }
+  .ranking-desktop-picker .character-filter-grid { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .ranking-desktop-picker .character-filter-grid .build-ranking-filter { min-height: 46px; }
+  .ranking-desktop-picker .character-filter-grid .build-ranking-filter img { width: 32px; height: 32px; flex-basis: 32px; }
+  .character-rankings-selected .character-filter-trigger,
+  .character-rankings-selected .character-filter-reset { display: none; }
+  .character-rankings-selected .build-ranking-results .ranking-table { min-width: 0; }
+}
+@media (max-width: 890px) {
+  .character-rankings-selected .build-ranking-results .ranking-table { min-width: 0; width: 100%; }
+  .character-rankings-selected .ranking-table :is(.ranking-col-weapon, .ranking-col-cons, .ranking-col-artifact, .ranking-col-cv, .ranking-weapon-cell, .ranking-constellation-cell, .ranking-artifact-cell, .ranking-cv-cell) { display: none; }
+  .character-rankings-selected .ranking-table .ranking-col-rank { width: 48px; }
+  .character-rankings-selected .ranking-table .ranking-col-player { width: auto; }
+  .character-rankings-selected .ranking-table .ranking-col-rv { width: 80px; }
+  .character-rankings-selected .build-ranking-results .ranking-table :is(th,td) { padding: 6px 4px; }
+  .character-rankings-selected .build-ranking-results .ranking-table .ranking-rank-cell { padding-inline: 0; }
+  .character-rankings-selected .build-ranking-results .ranking-open-build { min-width: 44px; min-height: 44px; white-space: nowrap; }
+  .character-rankings-selected .build-ranking-results .ranking-table .identity { gap: 7px; }
+  .character-rankings-selected .build-ranking-results .ranking-table .identity .avatar { width: 32px; height: 32px; flex: 0 0 32px; }
+  .character-rankings-selected .build-ranking-results .ranking-table .ranking-rv-cell .ranking-score { width: auto; min-width: 0; }
+  .character-rankings-selected .ranking-rv-cell .ranking-metric-trigger { min-height: 44px; max-width: 100%; }
+}
+@media (max-width: 360px) {
+  .character-rankings-selected .ranking-pagination .ranking-page-action span { display: none; }
+}
+
+/* Give the search icon an explicit size so it never squeezes the input. */
+.character-filter-dialog .character-filter-search svg { width: 18px; height: 18px; }
+
+@media (min-width: 891px) and (max-width: 1280px) {
+  .character-rankings-selected .build-ranking-results .ranking-table .ranking-score-cell .ranking-score { width: auto; min-width: 52px; }
+}
