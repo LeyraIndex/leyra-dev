@@ -110,3 +110,37 @@
 @media (max-width: 890px) { .character-rankings-selected .ranking-filter-actions { align-items: stretch; } }
 
 @media (max-width: 360px) { .ranking-compact-stats .ranking-stat-button { min-width: 33px; } }
+
+/* Mobile toolbar: navigation first, then the stat strip and a compact scoring control. */
+@media (max-width: 890px) {
+  .character-rankings-selected .ranking-filter-actions { margin-top: .5rem; }
+  .character-rankings-selected .ranking-stat-focus {
+    position: relative; grid-template-columns: minmax(0,1fr) auto; align-items: start; gap: .32rem;
+  }
+  .character-rankings-selected .ranking-stat-focus > .ranking-recommended { width: 100%; }
+  .character-rankings-selected .ranking-stat-focus > .ranking-notes { width: auto; margin: 0; }
+  .character-rankings-selected .ranking-notes > summary {
+    box-sizing: border-box; min-width: 36px; min-height: 36px; justify-content: center; padding: .3rem;
+  }
+  .character-rankings-selected .ranking-notes > summary > span:nth-child(2) {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .character-rankings-selected .ranking-notes-chevron { display: none; }
+  .character-rankings-selected .ranking-notes[open] { grid-column: 1 / -1; max-width: none; }
+  .character-rankings-selected .ranking-notes[open] > summary { position: absolute; right: 0; top: 0; }
+  .character-rankings-selected .ranking-stat-focus:has(> .ranking-notes[open]) {
+    grid-template-columns: minmax(0,1fr) 36px;
+  }
+  .character-rankings-selected .ranking-notes-body { margin-top: .2rem; }
+}
+@media (max-width: 360px) {
+  .character-rankings-selected .ranking-compact-stats .ranking-stat-button { min-width: 29px; padding-inline: .12rem; }
+  .character-rankings-selected .ranking-compact-stats .ranking-stat-button img { width: 17px; height: 17px; }
+}
+
+@media (max-width: 390px) { .character-rankings-selected .ranking-compact-stats .ranking-stat-button { min-width: 34px; } }
+@media (max-width: 360px) {
+  .character-rankings-selected .ranking-compact-stats ul { gap: .16rem; }
+  .character-rankings-selected .ranking-compact-stats .ranking-stat-button { min-width: 27px; }
+}
