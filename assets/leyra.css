@@ -1178,9 +1178,22 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       gap: .24cqw;
     }
     #content .personal-card .card-substats > div {
-      justify-content: flex-end;
-      gap: .4em;
+      display: grid;
+      grid-template-columns: 1.22em 5.2ch;
+      justify-content: end;
+      align-items: center;
+      column-gap: calc(.4em + 10px);
+      font-size: clamp(11px, 1.34cqw, 18px);
     }
+    #content .personal-card .card-substats :is(dt, dd) {
+      font-size: inherit;
+      line-height: 1.25;
+    }
+    #content .personal-card .card-substats dt > svg {
+      width: 1.22em;
+      height: 1.22em;
+    }
+    #content .personal-card .card-substats dd { text-align: end; }
     #content .personal-card .card-artifact-cv {
       position: absolute;
       inset: 2px 2px auto auto;
