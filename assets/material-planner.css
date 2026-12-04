@@ -187,3 +187,60 @@
 .planner-link-note-icon svg { width: 18px; height: 18px; }
 .planner-link-note strong { font-size: .86rem; color: #f0e2ff; }
 .planner-link-note p { color: var(--muted); line-height: 1.35; font-size: .8rem; margin: .15rem 0 0; }
+
+/* Results read as one worksheet: a budget column and a material inventory. */
+.planner-result-heading {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  column-gap: .75rem; row-gap: .45rem; padding-bottom: .85rem;
+  border-bottom: 1px solid #ae98e12c;
+}
+.planner-range-chip {
+  display: inline-flex; align-items: center; gap: .45rem; margin: 0;
+  border: 1px solid #c09bf04a; border-radius: 999px; padding: .25rem .7rem;
+  background: #b393ec19; color: #e5cffb; font-size: .79rem; font-weight: 650;
+  white-space: nowrap; font-variant-numeric: tabular-nums;
+}
+.planner-range-chip[hidden] { display: none; }
+.planner-result-empty { padding-block: .7rem .25rem; }
+.planner-material-groups { display: grid; gap: .8rem; margin: .9rem 0 .85rem; }
+.planner-budget, .planner-ascension { min-width: 0; }
+.planner-material-groups h3 {
+  margin: 0 0 .55rem; color: #d8c5ed; font-size: .84rem; letter-spacing: 0;
+}
+.planner-material-groups .planner-materials { margin: 0; }
+.planner-budget .planner-materials--priority { grid-template-columns: repeat(2, minmax(0,1fr)); gap: .5rem; }
+.planner-budget .planner-materials--priority li { min-height: 72px; border-color: #ad8ee84a; }
+.planner-budget .planner-materials--priority li:only-child { grid-column: 1/-1; }
+.planner-budget .planner-materials--priority li[data-material-kind="mora"] {
+  border-color: #dbb9774a; background: linear-gradient(135deg,#d9ac5328,#c9a87a0c);
+}
+.planner-budget .planner-materials--priority strong { font-variant-numeric: tabular-nums; }
+.planner-ascension .planner-materials li {
+  position: relative; display: grid; grid-template-columns: minmax(0,1fr);
+  align-content: space-between; gap: .4rem; min-height: 104px; padding: .55rem .65rem;
+}
+.planner-ascension .planner-art { width: 52px; height: 45px; }
+.planner-ascension .planner-materials strong {
+  position: absolute; top: .55rem; right: .6rem; padding: .08rem .4rem;
+  border-radius: .35rem; background: #171123c7; color: #f0e2ff;
+  font-size: .91rem; line-height: 1.4;
+}
+.planner-ascension .planner-materials small { font-size: .76rem; margin: 0; line-height: 1.25; }
+@media (min-width: 891px) {
+  .planner-material-groups:not(.planner-material-groups--single) {
+    grid-template-columns: minmax(190px, 1fr) minmax(0, 3.8fr); gap: 1.05rem;
+  }
+  .planner-material-groups:not(.planner-material-groups--single) .planner-budget {
+    padding-right: 1.05rem; border-right: 1px solid #ae98e12c;
+  }
+  .planner-material-groups:not(.planner-material-groups--single) .planner-materials--priority {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .planner-ascension .planner-materials { grid-template-columns: repeat(auto-fill,minmax(134px,1fr)); }
+}
+@media (max-width: 480px) {
+  .planner-material-groups { margin-top: .75rem; }
+  .planner-budget .planner-materials--priority li { min-height: 62px; padding: .42rem; }
+  .planner-ascension .planner-materials li { min-height: 91px; }
+  .planner-ascension .planner-materials small { font-size: .74rem; }
+}

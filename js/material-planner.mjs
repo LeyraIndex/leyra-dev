@@ -63,8 +63,11 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
         <p role="status" data-storage-status></p>
       </form>
       <section class="panel planner-result" aria-label="Materials needed">
-        <h2>Materials needed</h2>
-        <div data-plan-results><p class="planner-empty">Choose a character to see what you need.</p></div>
+        <div class="planner-result-heading">
+          <h2>Materials needed</h2>
+          <p class="planner-range-chip" data-planner-range hidden></p>
+        </div>
+        <div data-plan-results><p class="planner-empty planner-result-empty">Choose a character to see what you need.</p></div>
       </section>
       <dialog id="planner-picker" class="planner-picker" aria-labelledby="planner-picker-heading">
         <div class="planner-picker-head">
@@ -89,6 +92,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   const pickerGrid = picker.querySelector('[data-character-grid]');
   const pickerEmpty = picker.querySelector('[data-picker-empty]');
   const results = root.querySelector('[data-plan-results]');
+  const range = root.querySelector('[data-planner-range]');
   const catalogueStatus = root.querySelector('[data-catalogue-status]');
   const storageStatus = root.querySelector('[data-storage-status]');
   const suggestion = root.querySelector('[data-suggestion]');
@@ -227,8 +231,9 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
 
   function requirements() {
     const plan = state.plans.get(state.selected);
+    range.hidden = true;
     if (!plan) {
-      results.innerHTML = '<p class="planner-empty">Choose a character to see what you need.</p>';
+      results.innerHTML = '<p class="planner-empty planner-result-empty">Choose a character to see what you need.</p>';
       return;
     }
     const result = calculatePlan(plan, characters.get(state.selected), catalogue?.exp);
@@ -236,6 +241,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
       results.innerHTML = `<p role="status">${e(result.error)}</p>`;
       return;
     }
+    range.innerHTML = `<span>Lv. ${plan.from}</span><span aria-hidden="true">→</span><span class="planner-sr">to</span><span>${plan.to}</span>`;
+    range.hidden = false;
     const books = planXpBooks(result.steps);
     const purple = xpBooks[0];
     const estimatedBooks = estimateHerosWit(result.exp);
@@ -249,7 +256,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
       ]),
     ];
     const [bookRow, moraRow, ...materialRows] = rows;
-    const card = ([key, name, required, partial]) => `<li>
+    const card = ([key, name, required, partial]) => `<li data-material-kind="${key === 'mora' ? 'mora' : key.startsWith('book-') ? 'exp' : 'ascension'}">
       ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
       <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
     </li>`;
@@ -257,11 +264,15 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     const stepsOpen = results.querySelector('.planner-steps')?.open ?? false;
     results.innerHTML = `${result.missingCosts || result.exp === null ?
       '<p class="planner-unknown" role="status">Some catalogue data is missing. Unknown totals or known minimums (≥) are shown below.</p>' : ''}
-      <p class="planner-range">Level ${plan.from} <span aria-hidden="true">→</span><span class="planner-sr">to</span> ${plan.to}</p>
-      <div class="planner-material-groups">
-        <h3>XP &amp; Mora</h3>
-        <ul class="planner-materials planner-materials--priority">${[bookRow, moraRow].filter(row => row[2] !== 0 || row === moraRow).map(card).join('')}</ul>
-        ${materialRows.length ? `<h3>Ascension materials</h3><ul class="planner-materials">${materialRows.map(card).join('')}</ul>` : ''}
+      <div class="planner-material-groups ${materialRows.length ? '' : 'planner-material-groups--single'}">
+        <section class="planner-budget" aria-labelledby="planner-budget-title">
+          <h3 id="planner-budget-title">XP &amp; Mora</h3>
+          <ul class="planner-materials planner-materials--priority">${[bookRow, moraRow].filter(row => row[2] !== 0 || row === moraRow).map(card).join('')}</ul>
+        </section>
+        ${materialRows.length ? `<section class="planner-ascension" aria-labelledby="planner-ascension-title">
+          <h3 id="planner-ascension-title">Ascension materials</h3>
+          <ul class="planner-materials">${materialRows.map(card).join('')}</ul>
+        </section>` : ''}
       </div>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
       <p class="planner-note">Enter how many purple books and materials you own. Book and Mora totals use the rounded purple-book estimate.</p>
