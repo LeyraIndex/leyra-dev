@@ -2,6 +2,7 @@ import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
 const previews = [
+  ['Zibai','Zibai','Geo','CRIT Rate · CRIT DMG · DEF · EM · ER'],
   ['Columbina','Columbina','Hydro','HP · CRIT Rate · CRIT DMG · EM · ER'],
   ['Arlecchino','Arlecchino','Pyro','ATK · CRIT Rate · CRIT DMG · EM'],
   ['Kaedehara Kazuha','Kazuha','Anemo','EM · ER'],
