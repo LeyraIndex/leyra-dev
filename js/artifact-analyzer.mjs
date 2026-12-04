@@ -1,7 +1,9 @@
+import { rvDisplayMax, rvDisplayPoints } from './rv-display.mjs?v=20261204.leyra-dev-rv110';
 import { escapeText as e } from './views.mjs?v=20261202.277';
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits:2 });
 const points = value => number.format(value);
+const displayPoints = value => points(rvDisplayPoints(value));
 
 function improvement(slots, role, isKazuha) {
   const target = slots.reduce((best, slot) => {
@@ -23,12 +25,12 @@ export function artifactAnalysisMarkup(analysis) {
   if (!Number.isFinite(analysis?.score) || !Array.isArray(analysis.slots)) return '<p>RV analysis is unavailable for this build.</p>';
   const hint = improvement(analysis.slots, analysis.role, analysis.mainstatMaxPoints === 40);
   return `<header class="artifact-analysis-heading"><div><strong>${e(analysis.role)}</strong><small>${e(analysis.teamType)}</small></div>
-    <div><strong>${points(analysis.score)} / 100 RV</strong><small>${analysis.substatMaxPoints} substat points · ${analysis.mainstatMaxPoints} main-stat points</small></div></header>
+    <div><strong>${displayPoints(analysis.score)} / ${rvDisplayMax} RV</strong><small>${displayPoints(analysis.substatMaxPoints)} substat points · ${displayPoints(analysis.mainstatMaxPoints)} main-stat points</small></div></header>
     ${hint ? `<p class="artifact-analysis-hint"><strong>Best improvement</strong> ${e(hint)}</p>` : ''}
     <div class="artifact-analysis-grid">${analysis.slots.map(slot => `<article>
-      <h3>${e(slot.slot)} <small>${points(slot.mainPoints+slot.subPoints)} RV</small></h3>
-      ${slot.equipped ? `<dl><div><dt>${e(slot.mainStat || 'Main stat unavailable')}</dt><dd>${points(slot.mainPoints)} pts</dd></div>
-        ${slot.substats.map(stat=>`<div><dt>${e(stat.name)} ${e(stat.value)}</dt><dd title="${points(stat.weight*100)}% weight">${points(stat.points)} pts</dd></div>`).join('')}</dl>`
+      <h3>${e(slot.slot)} <small>${displayPoints(slot.mainPoints+slot.subPoints)} RV</small></h3>
+      ${slot.equipped ? `<dl><div><dt>${e(slot.mainStat || 'Main stat unavailable')}</dt><dd>${displayPoints(slot.mainPoints)} pts</dd></div>
+        ${slot.substats.map(stat=>`<div><dt>${e(stat.name)} ${e(stat.value)}</dt><dd title="${points(stat.weight*100)}% weight">${displayPoints(stat.points)} pts</dd></div>`).join('')}</dl>`
         : '<p>No artifact equipped.</p>'}
     </article>`).join('')}</div>`;
 }
