@@ -341,12 +341,13 @@
     /* Keep attribution in the character area without bringing back a footer row. */
     :is(#content, #leyra-export-frame) .personal-card {
       grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
-      grid-template-rows: minmax(calc(39cqw - 14px), auto) auto;
+      --card-top-cut: clamp(5px, calc(1.6cqw - 12px), 12px);
+      grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut)), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
       --card-loadout-nudge: 4px;
       top: var(--card-loadout-nudge);
-      padding-block-start: max(8px, calc(1.6cqw - 9px));
+      padding-block-start: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
