@@ -105,13 +105,20 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         <button type="button" data-filter="missing" aria-pressed="false">Missing</button>
       </div>
     </div>
+    <div class="collection-character-facets" data-character-facets>
     <div class="collection-element-filters team-element-switch" role="group" aria-label="Filter by element">
       <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
       ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
         data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
-        <img src="${gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
+        <img src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
         <span aria-hidden="true">${element.slice(0,2)}</span>
       </button>`).join('')}
+    </div>
+    <div class="collection-rarity-filters" role="group" aria-label="Filter by rarity">
+      <button type="button" class="team-element-option" data-collection-rarity="" aria-pressed="true" aria-label="All rarities">All</button>
+      <button type="button" class="team-element-option collection-rarity-5" data-collection-rarity="5" aria-pressed="false" aria-label="5 stars">5★</button>
+      <button type="button" class="team-element-option collection-rarity-4" data-collection-rarity="4" aria-pressed="false" aria-label="4 stars">4★</button>
+    </div>
     </div>
     <div id="collection-advanced-filters" class="collection-advanced-filters panel" hidden>
       <div class="collection-filter-fields" data-filter-fields></div>
@@ -140,6 +147,17 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   const filters = { characters: 'all', weapons: 'all' };
   const advanced = { characters: {}, weapons: {} };
   const selectedElements = new Set();
+  let selectedRarity = '';
+  const characterFacets = get('[data-character-facets]');
+  const rarityFilters = get('.collection-rarity-filters');
+  rarityFilters.addEventListener('click', event => {
+    const button = event.target.closest('[data-collection-rarity]');
+    if (!button || section !== 'characters') return;
+    const value = button.dataset.collectionRarity;
+    selectedRarity = selectedRarity === value ? '' : value;
+    if (event.detail && document.activeElement === button) button.blur();
+    render();
+  });
   let linkedTraveler = [];
   const elementFilters = get('.collection-element-filters');
   elementFilters.addEventListener('error', event => {
@@ -162,7 +180,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     filterToggle.setAttribute('aria-expanded', String(open));
   }
   function paintFilterFields() {
-    const keys = ['weapon', 'rarity'];
+    const keys = section === 'characters' ? ['weapon'] : ['weapon', 'rarity'];
     filterFields.innerHTML = keys.map(key => {
       const label = filterLabels[key];
       const values = key === 'rarity' && section === 'characters' ? ['5', '4'] : filterOptions[key];
@@ -355,7 +373,10 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     const search = get('[data-search]').value.trim().toLowerCase();
     const filter = filters[section];
     grid.dataset.collectionSection = section;
-    elementFilters.hidden = section !== 'characters';
+    characterFacets.hidden = section !== 'characters';
+    for (const button of rarityFilters.querySelectorAll('[data-collection-rarity]')) {
+      button.setAttribute('aria-pressed',String(button.dataset.collectionRarity === selectedRarity));
+    }
     for (const button of elementFilters.querySelectorAll('[data-collection-element]')) {
       const element = button.dataset.collectionElement;
       button.setAttribute('aria-pressed',String(element ? selectedElements.has(element) : !selectedElements.size));
@@ -380,6 +401,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
           (section === 'characters' && item.id === travelerId && travelerSearch.includes(search))) ||
           (filter === 'owned' && !isOwned) || (filter === 'missing' && isOwned) ||
           (section === 'characters' && selectedElements.size && item.id !== travelerId && !selectedElements.has(item.element)) ||
+          (section === 'characters' && selectedRarity && !matchesFilters(item, { rarity:selectedRarity })) ||
           !matchesFilters(item, advanced[section])) continue;
       const row = data.collection.characters[item.id];
       const image = gameAsset(item.icon);
@@ -393,7 +415,8 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         const progressionText = [shown.level == null ? '' : 'Lv. ' + shown.level,
           shown.constellation == null ? '' : 'C' + shown.constellation].filter(Boolean).join(' · ');
         const detailTag = editing || isOwned ? 'button' : 'div';
-        rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}">
+        const rarity = [item.rarity, ...(item.rarities ?? [])].map(String).find(value => value === '5' || value === '4') ?? '';
+        rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}" data-character-rarity="${rarity}">
           <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e(item.name) + '"' : ''} class="collection-card-detail">
             <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}</span>
             <strong>${e(item.name)}</strong>
