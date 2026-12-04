@@ -328,6 +328,9 @@ function connectRankingStatTips(root) {
       const left = Math.max(0, Math.min(right, bounds.left - group.left + (bounds.width - tip.offsetWidth) / 2));
       tip.style.left = left + 'px';
     };
+    if (row.classList.contains('ranking-compact-stats')) {
+      row.querySelector('ul').addEventListener('scroll', () => { pinned = null; show(null); }, { passive: true });
+    }
     for (const button of row.querySelectorAll('[data-ranking-stat]')) {
       button.addEventListener('pointerenter', event => { if (!pinned && event.pointerType === 'mouse') show(button); });
       button.addEventListener('pointerleave', event => { if (!pinned && event.pointerType === 'mouse' && active === button) show(null); });

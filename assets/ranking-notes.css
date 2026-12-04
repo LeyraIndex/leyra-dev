@@ -177,3 +177,17 @@
     outline: 2px solid var(--accent); outline-offset: -2px;
   }
 }
+
+/* Swipe the compact icon list without clipping the tooltip, which is its sibling. */
+@media (max-width: 890px) {
+  .ranking-compact-stats ul {
+    flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .ranking-compact-stats ul::-webkit-scrollbar { display: none; }
+  .ranking-compact-stats li { flex: 0 0 auto; }
+  .ranking-compact-stats button:focus-visible { outline-offset: -2px; }
+}
+.character-rankings-selected .ranking-stat-focus .ranking-set-requirement img {
+  width: 26px; height: 26px; display: block; object-fit: contain;
+}
