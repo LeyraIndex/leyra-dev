@@ -246,11 +246,9 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     const books = planXpBooks(result.steps);
     const purple = xpBooks[0];
     const estimatedBooks = estimateHerosWit(result.exp);
-    const estimateOverflow = estimatedBooks === null ? 0 : estimatedBooks * purple.xp - result.exp;
-    const mora = result.mora === null ? null : result.mora + estimateOverflow / 5;
     const rows = [
       ['book-' + purple.id, purple.name, estimatedBooks, false],
-      ['mora', 'Mora (estimate)', mora, result.missingCosts],
+      ['mora', 'Mora', result.mora, result.missingCosts],
       ...[...result.materials].map(([id, value]) => [
         'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
       ]),
@@ -275,7 +273,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
         </section>` : ''}
       </div>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
-      <p class="planner-note">Enter how many purple books and materials you own. Book and Mora totals use the rounded purple-book estimate.</p>
+      <p class="planner-note">Enter how many purple books and materials you own. The book count rounds up; Mora uses exact XP and ascension costs.</p>
       <ul class="planner-stock">
         ${rows.map(([key, name, required, partial]) => `<li data-stock-row>
           <strong>${e(name)}</strong>
@@ -288,7 +286,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
       </ul>
       </details>
       <details class="planner-details planner-steps" ${stepsOpen ? 'open' : ''}><summary>Level and ascension steps</summary>
-        <p class="planner-note">${e(amount(result.exp))} total character EXP. The main estimate rounds up to Hero’s Wit (20,000 XP per book). Using only purple books at each ascension cap may take a few more.</p>
+        <p class="planner-note">${e(amount(result.exp))} total character EXP. The main estimate rounds up to Hero’s Wit (20,000 XP per book). Using only purple books at each ascension cap may take a few more. Excess XP from books is not included in the Mora total.</p>
         ${books && estimatedBooks > 0 ? `<p><strong>Lower-waste mix:</strong> ${bookTags(books)}</p>` : ''}
         ${result.steps.length ? `<ol>${result.steps.map(step => step.type === 'level'
           ? `<li>Level ${step.from} → ${step.to} · ${e(amount(step.exp))} EXP${stepBooks(step)}</li>`
