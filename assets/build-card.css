@@ -350,6 +350,7 @@
       padding-block-start: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
+    :is(#content, #leyra-export-frame) .personal-card .card-weapon { position: relative; top: 12px; }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon > div { flex: 1 1 auto; min-width: 0; }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon strong {
       font-size: min(2cqw, 29px);
