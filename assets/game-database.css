@@ -207,7 +207,7 @@
 /* Database directory only; the searchable catalogues retain their layouts. */
 #content[data-page="database"] { width: min(1440px, calc(100% - 32px)); }
 .database-home-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
   gap: .9rem; max-width: 64rem;
 }
 a.database-home-card {

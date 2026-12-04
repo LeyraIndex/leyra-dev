@@ -13,7 +13,7 @@ import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } 
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261204.progress-icon';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
@@ -326,7 +326,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         ['characters', 'Characters', 'nav-portrait', 'Browse characters, elements, talents, and ascension materials.'],
         ['weapons', 'Weapons', 'sword', 'Find weapons by type and rarity, and see their stats and passives.'],
         ['artifacts', 'Artifacts', 'builds', 'Browse artifact sets and check their set bonuses.'],
-        ['achievements', 'Achievements', 'nav-medal', 'Find achievements and keep track of your progress.'],
       ].map(([key, title, glyph, summary]) => `<a class="panel database-home-card" href="#${key}">
         <span class="database-home-icon">${icon(glyph, 26)}</span>
         <div><h2>${title}</h2><p>${summary}</p></div>
@@ -1141,7 +1140,7 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', database:'nav-book', tools:'ranking', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
+const headerIcons = { home:'star', database:'nav-book', tools:'nav-progress', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
 for (const link of nav.querySelectorAll(':scope > a')) {
   const glyph = headerIcons[linkRoute(link).slice(1)];
   if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));

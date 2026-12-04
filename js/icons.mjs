@@ -1,4 +1,5 @@
 const paths = {
+  'nav-progress': '<circle cx="12" cy="12" r="9" stroke-opacity=".28"/><path d="M12 3a9 9 0 1 1-9 9m5 0 2.7 2.7L16 9.5"/>',
   'nav-medal': '<path d="m8 3 2 7m4 0 2-7H8m-1 0H4l4 8m8 0 4-8h-3"/><circle cx="12" cy="15.5" r="5.5"/><path d="m10 15.5 1.4 1.4 2.7-2.8"/>',
   'nav-portrait': '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/>',
   'nav-tiers': '<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/>',
