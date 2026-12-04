@@ -210,6 +210,3 @@
 .collection-traveler-portrait .collection-traveler-half { position: absolute; inset: 0; }
 .collection-traveler-half--0 { clip-path: inset(0 50% 0 0); }
 .collection-traveler-half--1 { clip-path: inset(0 0 0 50%); }
-.collection-traveler-portrait::after {
-  content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: #e7d4ff70;
-}
