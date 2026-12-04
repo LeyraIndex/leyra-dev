@@ -471,7 +471,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary {
       display: grid;
       grid-template-columns: minmax(0, 1fr) max-content;
-      align-items: center;
+      align-items: start;
       gap: .75cqw;
       padding-top: .6cqw;
       border-top: 1px solid #ffffff37;
