@@ -1125,8 +1125,17 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 
 /* Let the wide UID Build Card use a little more of the existing panel. */
 @media (min-width: 891px) {
-  #content :is(#profile-build-content, .skeleton-uid-page) #build-card-view > .build-card-frame {
+  #content :is(#profile-build-content, .skeleton-uid-page) #build-card-view:not([data-desktop-card-scale]) > .build-card-frame {
     width: calc(100% + 16px);
     margin-inline: -8px;
   }
+}
+
+/* On a desktop, scale the whole card instead of switching to the touch layout when zoomed. */
+#content #build-card-view[data-desktop-card-scale] > .build-card-frame {
+  width: var(--desktop-card-width);
+  max-width: none;
+  margin-inline: var(--desktop-card-margin, 0px);
+  container-name: leyra-wide-card;
+  zoom: var(--desktop-card-scale);
 }

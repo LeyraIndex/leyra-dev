@@ -34,7 +34,10 @@ import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261203.tier-tab-polish1';
 
+import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
+
 const content = document.querySelector('#content');
+connectDesktopCardScale(content);
 connectWeaponTitleFit(content);
 content.addEventListener('dragstart', event => {
   if (event.target instanceof Element && event.target.closest('.character-selector .portrait-choice, .build-card-frame img')) event.preventDefault();
