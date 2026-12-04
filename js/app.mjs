@@ -2,7 +2,7 @@ import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute,
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-responsive';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-scored-stats';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
