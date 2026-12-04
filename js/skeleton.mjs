@@ -49,6 +49,29 @@ export function pageSkeletonKind(section, detail, gamePage) {
   }
 }
 
+export function buildCardSkeleton() {
+  return `<div class="build-card-frame skeleton-build-frame" aria-hidden="true"><div class="personal-card skeleton-personal-card">
+    <div class="card-character skeleton-card-character">${block('card-art')}<div class="skeleton-copy">${block('title')}${block('short')}</div></div>
+    <div class="card-loadout skeleton-card-loadout"><div class="skeleton-card-weapon">${block('portrait')}<div class="skeleton-copy">${block()}${block('short')}</div></div>
+      <div class="skeleton-card-stats">${repeat(8, () => `<div>${block('dot')}${block()}${block('short')}</div>`)}</div></div>
+    <div class="card-equipment skeleton-card-equipment">${repeat(5, () => `<div class="skeleton-card-piece">${block('portrait')}<div class="skeleton-copy">${block()}${block('short')}${block('short')}</div></div>`)}</div>
+  </div></div>`;
+}
+
+function uidProfileSkeleton() {
+  return shell('skeleton-uid-page', `<div class="uid-profile-toolbar skeleton-uid-toolbar">${block('back')}${block('updated')}</div>
+    <section class="panel details">
+      <div class="uid-banner has-namecard skeleton-player">
+        <div class="skeleton-uid-actions">${block('dot')}${block('dot')}</div>
+        <div class="uid-profile-header"><div class="uid-profile-identity">${block('profile-avatar')}<div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div></div>
+        <div class="uid-profile-stats">${repeat(4, () => `<div><div class="skeleton-copy">${block('short')}${block()}</div></div>`)}</div>
+      </div>
+      <div class="build-section-heading skeleton-uid-build-heading">${block('line')}${block('short')}</div>
+      <div class="profile-character-strip skeleton-uid-strip">${repeat(7, () => `<span class="skeleton-uid-choice">${block('portrait')}${block('short')}</span>`)}</div>
+      ${buildCardSkeleton()}
+    </section>`);
+}
+
 export function pageSkeleton(kind) {
   const back = block('back');
   switch (kind) {
@@ -84,9 +107,7 @@ export function pageSkeleton(kind) {
     case 'game-detail':
       return shell('', `${back}<div class="game-detail"><section class="game-banner">${block('art')}<div class="skeleton-copy">${lines()}${block()}${block('short')}</div></section></div>`);
     case 'player':
-      return shell('', `${back}<section class="panel details"><div class="uid-banner has-namecard skeleton-player">
-        <div class="uid-profile-header"><div class="uid-profile-identity">${block('profile-avatar')}<div class="skeleton-copy">${block('title')}${block('short')}</div></div></div>
-        <div class="uid-profile-stats">${repeat(4, () => `<div class="skeleton-copy">${block('short')}${block()}</div>`)}</div></div></section>`);
+      return uidProfileSkeleton();
     case 'public-profile':
       return shell('', `${back}<div class="user-cover"><div class="user-cover-content">${block('profile-avatar')}<div class="user-identity skeleton-copy">${block('title')}${block('short')}</div></div></div>`);
     default:
