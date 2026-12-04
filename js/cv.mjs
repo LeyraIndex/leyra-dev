@@ -22,7 +22,7 @@ export function artifactCV(artifact) {
 export function artifactRating(cv, mainStat, slot) {
   if (cv == null) return '—';
   const critCirclet = slot === 'Circlet' && /^CRIT\s+(?:Rate|DMG|Damage)\s+\d+(?:\.\d+)?\s*%$/i.test(String(mainStat ?? '').trim());
-  const [godlike, elite, excellent, good, average] = critCirclet ? [39, 32, 28, 22, 13] : [48, 40, 35, 28, 18];
+  const [godlike, elite, excellent, good, average] = critCirclet ? [38, 31, 27, 21, 12] : [48, 40, 35, 28, 18];
   return cv >= godlike ? 'Godlike' : cv >= elite ? 'Elite' : cv >= excellent ? 'Excellent' : cv >= good ? 'Good' : cv >= average ? 'Average' : 'Poor';
 }
 export function buildCV(build) {

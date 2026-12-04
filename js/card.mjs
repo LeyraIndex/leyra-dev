@@ -1,5 +1,5 @@
 import { isGameAsset } from './game.mjs';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-circlet-scale3';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-circlet-scale4';
 
 const width = 1200;
 
