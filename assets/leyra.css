@@ -1139,3 +1139,10 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   container-name: leyra-wide-card;
   zoom: var(--desktop-card-scale);
 }
+
+/* Leaderboard landing: show character choices before loading any ranking. */
+.character-leaderboard-picker { overflow: hidden; }
+.character-leaderboard-picker .picker-scroll { overflow: visible; }
+@media (min-width: 1000px) {
+  .character-leaderboard-picker .character-filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

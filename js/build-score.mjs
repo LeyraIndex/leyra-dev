@@ -126,27 +126,27 @@ function rankingPager(url, total, offset) {
 }
 
 export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0) {
-  const url = (name, start = 0) => '#build-score?' + new URLSearchParams({character:name,offset:String(start)}).toString();
-  return `<div class="page-heading"><h1>Build Score Leaderboards</h1><p>Live rankings use character-specific build scoring. Open a score for its breakdown.</p></div>
+  const url = (name, start = 0) => name ? '#build-score?' + new URLSearchParams({character:name,offset:String(start)}).toString() : '#build-score';
+  const picker = selected ? 'dialog' : 'section';
+  return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare builds for the same character using role-specific Roll Value scores.</p></div>
   <div class="build-ranking-layout">
-  <dialog class="character-filter-dialog" id="character-filter-dialog" aria-labelledby="character-filter-title">
-    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><span class="picker-title-icon">${icon('users')}</span><div><h2 id="character-filter-title">Select character</h2><p>Explore character leaderboards.</p></div></div><form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form></div>
+  <${picker} class="character-filter-dialog${selected ? '' : ' panel character-leaderboard-picker'}" id="character-filter-dialog" aria-labelledby="character-filter-title">
+    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><span class="picker-title-icon">${icon('users')}</span><div><h2 id="character-filter-title">Select character</h2><p>Explore character leaderboards.</p></div></div>${selected ? '<form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>' : ''}</div>
     <label class="character-filter-search">${icon('search')}<input type="search" placeholder="Search characters…" aria-label="Search characters" autocomplete="off"></label>
     <div class="picker-elements" role="group" aria-label="Filter by element">${pickerElementButtons()}</div>
-    <a class="build-ranking-filter picker-global" href="${url('')}" aria-label="All characters" ${!selected?'aria-current="true"':''}><span class="build-ranking-filter-icon">${icon('globe')}</span><span class="build-ranking-name">Global rankings<small>View all characters together</small></span><span class="picker-global-arrow" aria-hidden="true">→</span></a>
     <div class="picker-list-heading"><span>Characters</span><span class="picker-count" role="status">${previews.length} characters</span></div></div>
     <div class="picker-scroll"><nav class="build-ranking-filters character-filter-grid" aria-label="Leaderboard categories">
   ${[...previews].sort((a,b)=>a[0].localeCompare(b[0],'en')).map(([name,asset,element,stats])=>`<div class="build-ranking-filter-group" data-character-option="${escapeHtml(name.toLowerCase())}" data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}" title="${name}" ${selected===name?'aria-current="true"':''}><img src="${escapeHtml(rows.find(row=>row.characterName===name && isGameAsset(row.characterArtwork))?.characterArtwork ?? gameAsset('UI_AvatarIcon_'+(name==='Skirk'?'SkirkNew_Circle':asset)) ?? '')}" alt="" width="44" height="44" loading="lazy" data-fallback referrerpolicy="no-referrer"><span class="build-ranking-name">${name}<small class="ranking-element-label">${element}</small></span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
   </nav>
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
-  </dialog>
-  <section class="panel details build-ranking-results"><div class="ranking-toolbar"><div><h2>${escapeHtml(selected || "Global")} rankings</h2><p>${escapeHtml(total)} builds ranked by role-specific RV Score (0–100). Click a row to view its build.</p></div><div class="ranking-filter-actions">${selected ? `<a class="button character-filter-reset" href="${url('')}" title="Reset character filter" aria-label="Reset character filter"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.7 6.4M3 4v7h7"/></svg><span>Reset filter</span></a>` : ''}<button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="2" fill="var(--raised)"/><circle cx="15" cy="12" r="2" fill="var(--raised)"/></svg><span>${escapeHtml(selected || "All characters")}</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value"><col class="ranking-col-value"></colgroup><thead><tr><th>Rank</th><th>Player</th><th>Character</th><th class="ranking-constellation-cell" title="Constellation">Cons.</th><th class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th class="ranking-score-cell" title="Normalized Roll Value score out of 100">RV Score</th><th class="ranking-score-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows) || '<tr><td colspan="7">No ranked builds yet.</td></tr>'}</tbody></table></div>${rankingPager(start => url(selected, start), total, offset)}</section></div>`;
+  </${picker}>
+  ${selected ? `<section class="panel details build-ranking-results"><div class="ranking-toolbar"><div><h2>${escapeHtml(selected)} rankings</h2><p>${escapeHtml(total)} builds ranked by role-specific RV Score (0–100). Click a row to view its build.</p></div><div class="ranking-filter-actions"><a class="button character-filter-reset" href="${url('')}">Browse characters</a><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/><circle cx="8" cy="7" r="2" fill="var(--raised)"/><circle cx="15" cy="12" r="2" fill="var(--raised)"/></svg><span>Change character</span><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value"><col class="ranking-col-value"></colgroup><thead><tr><th>Rank</th><th>Player</th><th>Character</th><th class="ranking-constellation-cell" title="Constellation">Cons.</th><th class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th class="ranking-score-cell" title="Normalized Roll Value score out of 100">RV Score</th><th class="ranking-score-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows) || '<tr><td colspan="7">No ranked builds yet.</td></tr>'}</tbody></table></div>${rankingPager(start => url(selected, start), total, offset)}</section>` : ''}</div>`;
 }
 
 export function connectCharacterFilter(root) {
   const dialog = root.querySelector('#character-filter-dialog');
   const trigger = root.querySelector('.character-filter-trigger');
-  if (!dialog || !trigger) return;
+  if (!dialog) return;
   const search = dialog.querySelector('input[type="search"]');
   const options = [...dialog.querySelectorAll('[data-character-option]')];
   const empty = dialog.querySelector('.character-filter-empty');
@@ -166,7 +166,7 @@ export function connectCharacterFilter(root) {
     scroller.scrollTop = 0;
   };
   const reset = () => { search.value = ''; selectedElement = ''; filter(); };
-  trigger.addEventListener('click', () => {
+  trigger?.addEventListener('click', () => {
     reset();
     dialog.showModal();
     search.focus({preventScroll:true});
@@ -177,6 +177,7 @@ export function connectCharacterFilter(root) {
   });
   dialog.querySelector('[data-picker-reset]').addEventListener('click', () => { reset(); search.focus(); });
   search.addEventListener('input', filter);
+  if (!trigger) return; // The landing picker stays inline and needs no dialog behavior.
   dialog.addEventListener('close', () => { if (trigger.isConnected) trigger.focus({preventScroll:true}); });
   dialog.addEventListener('click', event => {
     if (event.target.closest('a.build-ranking-filter')) dialog.close();

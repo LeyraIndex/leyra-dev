@@ -2,7 +2,7 @@ import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute,
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-character-leaderboards';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -244,12 +244,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
       const selected = isBuildScoreCharacter(requested) ? requested : '';
       const offset = Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
-      const ranking = await api('build-score', { id: selected, offset });
+      const ranking = selected ? await api('build-score', { id: selected, offset }) : null;
       if (!isCurrent()) return;
-      content.innerHTML = buildScorePage(ranking.rows, selected, ranking.total, offset);
+      content.innerHTML = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset) : buildScorePage();
       connectCharacterFilter(content);
-      connectRankingCards(isCurrent);
-      disconnectTooltips = connectRankingDetails(content);
+      if (ranking) {
+        connectRankingCards(isCurrent);
+        disconnectTooltips = connectRankingDetails(content);
+      }
     } else if (section === 'leaderboards' && !leaderboardsEnabled) {
       content.innerHTML = views.errorPage('Leaderboards are temporarily unavailable.');
     } else if (section === 'builds' || section === 'saved') {
