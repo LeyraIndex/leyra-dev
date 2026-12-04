@@ -166,14 +166,16 @@
   .planner-portrait-trigger .planner-portrait { width: 56px; height: 56px; }
 }
 
-.planner-choice { grid-template-columns: auto minmax(0, 1fr) auto; }
+.planner-character-name-row { display: flex; align-items: center; gap: .15rem; min-width: 0; }
+.planner-character-name-row .planner-character-name { min-width: 0; }
 .planner-star {
-  display: grid; place-items: center; padding: 0; width: 42px; height: 42px;
-  border: 1px solid #ab92df55; border-radius: .65rem; background: #211b30;
-  color: #dec8f7; font-size: 1.25rem; line-height: 1; cursor: pointer;
+  display: grid; place-items: center; padding: 0; flex: 0 0 40px; width: 40px; height: 36px;
+  margin-block: -6px; border: 0; border-radius: .45rem; background: transparent;
+  color: #dec8f7; font-size: 1.15rem; line-height: 1; cursor: pointer;
 }
 .planner-star[hidden] { display: none; }
-.planner-star[aria-pressed="true"], .planner-star:hover { color: #ffdb86; border-color: #f3c87488; }
+.planner-star[aria-pressed="true"], .planner-star:hover { color: #ffdb86; }
+@media (pointer: coarse) { .planner-star { flex-basis: 44px; width: 44px; height: 44px; margin-block: -10px; } }
 .planner-link-note {
   display: flex; align-items: center; gap: .7rem; margin-top: .2rem; padding: .65rem .75rem;
   border-radius: .7rem; border: 1px solid #b498f243; background: linear-gradient(135deg,#a77bed25,#9a75cf0a);

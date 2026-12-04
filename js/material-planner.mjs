@@ -32,12 +32,14 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
           </button>
           <div class="planner-character-summary">
             <span class="planner-character-caption">Character</span>
-            <strong class="planner-character-name" data-current-character>Choose a character</strong>
+            <div class="planner-character-name-row">
+              <strong class="planner-character-name" data-current-character>Choose a character</strong>
+            <button type="button" class="planner-star" data-planner-favorite aria-label="Favorite character" aria-pressed="false" disabled hidden>☆</button>
+            </div>
             <p class="planner-character-hint">Select the portrait to switch.</p>
             <p data-catalogue-status role="status">Loading character data…</p>
             <p data-favorite-status role="status" hidden></p>
           </div>
-          <button type="button" class="planner-star" data-planner-favorite aria-label="Favorite character" aria-pressed="false" disabled hidden>☆</button>
         </div>
         <div class="planner-progression">
           <div>
