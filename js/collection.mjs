@@ -371,6 +371,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       [section === 'characters' ? travelerIdentity(item.id) : item.id, index]));
     const rows = [];
     for (const item of [...items.values()].sort((a,b) =>
+      Number(a.id === travelerId) - Number(b.id === travelerId) ||
       (releaseOrder.get(a.id) ?? Infinity) - (releaseOrder.get(b.id) ?? Infinity) || a.name.localeCompare(b.name, 'en'))) {
       const observations = builds.get(item.id) ?? [];
       const weaponCopies = copies.get(item.id) ?? [];

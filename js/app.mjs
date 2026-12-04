@@ -263,7 +263,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.traveler-ranking-and-collection');
+      const { showCollection } = await import('./collection.mjs?v=20261204.collection-traveler-last');
       if (!isCurrent()) return;
       await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
         loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});
