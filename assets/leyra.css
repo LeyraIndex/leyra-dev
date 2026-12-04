@@ -1106,3 +1106,13 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .png-preview-dialog .png-preview-action > svg { width: 17px; height: 17px; flex: 0 0 17px; }
 .png-preview-dialog .png-preview-main { grid-column: 1 / -1; min-height: 46px; }
 .png-preview-dialog .dialog-close .button { width: 44px; min-height: 44px; padding: 0; }
+
+/* Desktop UID identity: keep the profile details readable in the wider banner. */
+@media (min-width: 891px) {
+  #content .uid-banner .uid-profile-identity { gap: 18px; }
+  #content .uid-banner .uid-profile-identity :is(.avatar, .skeleton-profile-avatar) { width: 112px; height: 112px; }
+  #content .uid-banner .uid-profile-identity h1 { font-size: clamp(30px, 3.2vw, 42px); }
+  #content .uid-banner .uid-profile-identity p:not(.uid-profile-signature) { font-size: 18px; font-weight: 550; }
+  #content .skeleton-player .uid-profile-identity .skeleton-title { height: 2rem; }
+  #content .skeleton-player .uid-profile-identity .skeleton-short { height: .95rem; }
+}
