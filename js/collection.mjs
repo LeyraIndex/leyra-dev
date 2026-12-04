@@ -1,0 +1,600 @@
+import { gameAsset } from './game.mjs';
+import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.leyra-dev-my-collection';
+import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
+  previewCollection, saveBrowserCollection, validateCollection } from './collection-data.mjs';
+
+function groupBy(values, key) {
+  const groups = new Map();
+  for (const value of values) {
+    const id = key(value);
+    if (!groups.has(id)) groups.set(id, []);
+    groups.get(id).push(value);
+  }
+  return groups;
+}
+
+const talentLabels = { normal: 'Normal attack', skill: 'Elemental skill', burst: 'Elemental burst' };
+const number = (label, name, value, max, min = 1) =>
+  `<label class="game-filter"><span>${label}</span><input name="${name}" type="number" min="${min}" max="${max}" step="1" value="${value ?? ''}" placeholder="Unknown"></label>`;
+const select = (label, name, value, min, max, prefix) =>
+  `<label class="game-filter"><span>${label}</span><select name="${name}" aria-label="${label}"><option value="">Unknown</option>${
+    Array.from({ length: max - min + 1 }, (_, index) => {
+      const option = min + index;
+      return `<option value="${option}"${option === value ? ' selected' : ''}>${prefix}${option}</option>`;
+    }).join('')
+  }</select></label>`;
+const filterOptions = {
+  element: ['Pyro', 'Hydro', 'Dendro', 'Electro', 'Anemo', 'Cryo', 'Geo'],
+  weapon: ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'],
+  rarity: ['5', '4', '3', '2', '1'],
+};
+const filterLabels = { element: 'Element', weapon: 'Weapon type', rarity: 'Rarity' };
+const activeFilters = filters => Object.entries(filters).filter(([, value]) => value !== '');
+function matchesFilters(item, filters) {
+  return activeFilters(filters).every(([key, value]) => key === 'rarity'
+    ? [item.rarity, ...(item.rarities ?? [])].some(rarity => String(rarity) === value)
+    : String(item[key] ?? '') === value);
+}
+const show = (value, prefix = '') => value == null ? 'Unknown' : prefix + value;
+const progression = row => [
+  `Level ${show(row.level)}`,
+  ...('owned' in row || 'constellation' in row ? [show(row.constellation, 'C')] : []),
+  ...('weaponId' in row || 'refinement' in row ? [show(row.refinement, 'R')] : []),
+].join(' · ');
+const editDescription = row => {
+  if (!row) return 'No entry';
+  const base = progression(row);
+  return 'owned' in row ? `${row.owned ? 'Owned' : 'Not owned'} · ${base} · ${Object.entries(talentLabels)
+    .map(([key, label]) => `${label} ${show(row.talents?.[key])}`).join(' · ')}` : base;
+};
+
+function buildMarkup(build) {
+  const values = pairs => `<dl class="collection-stats">${pairs.map(([label, value]) =>
+    `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
+  const weapon = build.weapon;
+  return `<details class="collection-build"><summary>Enka equipped build · ${e(new Date(build.observedAt).toLocaleString())}</summary>
+    <p>${e(progression(build))}${build.constellation === undefined ? ' · Constellation unknown' : ''}</p>
+    ${build.talents ? values(Object.entries(build.talents).map(([key, value]) => [talentLabels[key], value])) : ''}
+    ${weapon ? `<p><strong>Equipped weapon</strong> · ${e(weapon.name)} · ${e(progression({ ...weapon, weaponId: weapon.itemId }))}</p>` : ''}
+    ${build.stats ? `<h4>Character stats</h4>${values(Object.entries(build.stats))}` : ''}
+    ${build.artifacts ? `<h4>Equipped artifacts</h4><ul>${Object.entries(build.artifacts).map(([slot, artifact]) =>
+      `<li><strong>${e(slot)}</strong> · ${e(artifact.name)}${artifact.level == null ? '' : ` +${artifact.level}`}
+       ${artifact.rarity ? ` · ${artifact.rarity}★` : ''}${artifact.mainStat ? `<div>${e(artifact.mainStat)}</div>` : ''}${artifact.substats?.length ? values(artifact.substats) : ''}</li>`).join('')}</ul>` : ''}
+    </details>`;
+}
+
+export async function showCollection(root, { user, currentUser, api, active, readLinkedAccounts }) {
+  root.innerHTML = `<section class="collection-toolbar" aria-label="Collection controls">
+    <div class="collection-heading">
+      <div><h1>My Collection</h1><p class="collection-location">${user ? 'Private collection' : 'Preview · Saved in this browser'}</p></div>
+      <div class="collection-heading-actions">
+      <button type="button" class="collection-edit-toggle" data-edit-mode aria-pressed="false" disabled>Edit</button>
+      <details class="collection-options">
+        <summary class="collection-options-toggle" aria-label="Collection options">···</summary>
+        <div class="panel collection-options-panel">
+          <button type="button" data-import disabled>Import JSON</button>
+          <button type="button" data-export disabled>Export JSON</button>
+          <button type="button" data-browser hidden>Review browser collection</button>
+        </div>
+      </details>
+      </div>
+      <input type="file" accept=".json,application/json" data-file hidden>
+    </div>
+    <div class="collection-nav">
+      <div class="collection-tabs" aria-label="Collection sections">
+        <button type="button" data-section="characters" aria-pressed="true">Characters</button>
+        <button type="button" data-section="weapons" aria-pressed="false">Weapons</button>
+      </div>
+      <p class="collection-count" data-count aria-live="polite"></p>
+    </div>
+    <div class="collection-controls">
+      <div class="collection-search-tools">
+        <input type="search" class="collection-search" data-search aria-label="Search collection" placeholder="Search characters…">
+        <button type="button" class="collection-filter-toggle" data-filter-toggle aria-expanded="false" aria-controls="collection-advanced-filters">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z" stroke-linejoin="round"/></svg> Filter<span data-filter-count></span>
+        </button>
+      </div>
+      <div class="collection-filters" aria-label="Filter by ownership">
+        <button type="button" data-filter="all" aria-pressed="true">All</button>
+        <button type="button" data-filter="owned" aria-pressed="false">Owned</button>
+        <button type="button" data-filter="missing" aria-pressed="false">Missing</button>
+      </div>
+    </div>
+    <div id="collection-advanced-filters" class="collection-advanced-filters panel" hidden>
+      <div class="collection-filter-fields" data-filter-fields></div>
+      <button class="collection-filter-reset" type="button" data-filter-reset>Reset filters</button>
+    </div>
+    <section class="collection-sync" aria-label="Enka showcase sync">
+      ${user ? '<p>Enka syncs characters shown in your public in-game showcase, not your full roster.</p>' : '<p>Browser preview. Account and Enka sync are off on this test site.</p>'}
+      ${user ? '<div class="collection-sync-actions"><select aria-label="Genshin account for this collection" data-sync-account hidden></select><button class="collection-filter-toggle" type="button" data-sync hidden disabled>Refresh from Enka</button><a href="/settings/linked" data-link-uid hidden>Manage linked UIDs</a></div>' : ''}
+      <p class="collection-feedback" role="status" data-sync-status></p>
+    </section>
+    <p class="collection-feedback" role="status" data-status>Loading collection…</p>
+  </section>
+  <p class="collection-feedback" role="status" data-catalogue-status></p>
+    <div class="collection-grid"></div>
+    <dialog class="collection-dialog" aria-labelledby="collection-dialog-title"></dialog>`;
+  const page = root.querySelector('.collection-toolbar');
+  const get = selector => root.querySelector(selector);
+  const dialog = get('dialog.collection-dialog');
+  const grid = get('.collection-grid');
+  const status = get('[data-status]');
+  const catalogueStatus = get('[data-catalogue-status]');
+  const isCurrent = () => active() && currentUser() === user && page.isConnected;
+  const load = () => user ? api('collection', { operation: 'read', owner: user, profile: selectedProfile }) : browserCollection();
+  const catalogues = {};
+  let section = 'characters';
+  const filters = { characters: 'all', weapons: 'all' };
+  const advanced = { characters: {}, weapons: {} };
+  const filterToggle = get('[data-filter-toggle]');
+  const filterPanel = get('#collection-advanced-filters');
+  const filterFields = get('[data-filter-fields]');
+  function setFilterPanel(open) {
+    filterPanel.hidden = !open;
+    filterToggle.setAttribute('aria-expanded', String(open));
+  }
+  function paintFilterFields() {
+    const keys = section === 'characters' ? ['element', 'weapon', 'rarity'] : ['weapon', 'rarity'];
+    filterFields.innerHTML = keys.map(key => {
+      const label = filterLabels[key];
+      const values = key === 'rarity' && section === 'characters' ? ['5', '4'] : filterOptions[key];
+      return `<label class="game-filter"><span>${label}</span><select data-dimension="${key}" aria-label="${label}">
+        <option value="">All</option>${values.map(value =>
+          `<option value="${value}"${advanced[section][key] === value ? ' selected' : ''}>${value}${key === 'rarity' ? '★' : ''}</option>`
+        ).join('')}</select></label>`;
+    }).join('');
+  }
+  function updateFilterCount() {
+    const count = activeFilters(advanced[section]).length;
+    get('[data-filter-count]').textContent = count ? String(count) : '';
+    get('[data-filter-reset]').disabled = !count;
+  }
+  paintFilterFields();
+  updateFilterCount();
+  filterToggle.addEventListener('click', () => setFilterPanel(filterPanel.hidden));
+  page.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !filterPanel.hidden && filterPanel.contains(document.activeElement)) {
+      setFilterPanel(false);
+      filterToggle.focus();
+    }
+  });
+  filterFields.addEventListener('change', event => {
+    const field = event.target.closest('select[data-dimension]');
+    if (!field) return;
+    advanced[section][field.dataset.dimension] = field.value;
+    updateFilterCount();
+    render();
+  });
+  get('[data-filter-reset]').addEventListener('click', () => {
+    advanced[section] = {};
+    paintFilterFields();
+    updateFilterCount();
+    render();
+    filterFields.querySelector('select')?.focus();
+  });
+  let data;
+  let saving = false;
+  let editing = false;
+  let syncing = false;
+  let linkedAccounts = [];
+  let selectedProfile = '';
+  let scopeVersion = 0;
+  let importVersion;
+  const editToggle = get('[data-edit-mode]');
+  const syncButton = get('[data-sync]');
+  const syncSelect = get('[data-sync-account]');
+  const syncStatus = get('[data-sync-status]');
+  editToggle.addEventListener('click', () => {
+    if (!data || saving || !isCurrent()) return;
+    editing = !editing;
+    editToggle.textContent = editing ? 'Done' : 'Edit';
+    editToggle.setAttribute('aria-pressed', String(editing));
+    render();
+  });
+  function updateActions() {
+    const ready = Boolean(data);
+    const busy = saving || syncing;
+    const entry = linkedAccounts.find(account => account.id === selectedProfile);
+    editToggle.disabled = !ready || busy;
+    for (const selector of ['[data-import]','[data-export]','[data-browser]']) get(selector).disabled = !ready || busy;
+    if (syncSelect) {
+      syncSelect.disabled = busy || !linkedAccounts.length;
+      syncButton.hidden = !entry?.published || Boolean(entry?.banned || entry?.removed);
+      syncButton.disabled = !ready || busy || syncButton.hidden;
+    }
+  }
+  async function loadScope(profile) {
+    selectedProfile = profile;
+    const version = ++scopeVersion;
+    data = undefined;
+    editing = false;
+    editToggle.textContent = 'Edit';
+    editToggle.setAttribute('aria-pressed', 'false');
+    if (dialog.open) dialog.close();
+    get('.collection-options').open = false;
+    get('[data-browser]').hidden = true;
+    grid.replaceChildren();
+    get('[data-count]').textContent = '';
+    syncStatus.textContent = '';
+    status.textContent = 'Loading collection…';
+    updateActions();
+    const activeRead = () => isCurrent() && version === scopeVersion;
+    try {
+      const result = await load();
+      if (!activeRead()) return;
+      if (user && result.profile !== profile) throw new Error('The collection did not match the selected UID.');
+      data = result;
+      status.textContent = '';
+      if (user) {
+        try {
+          get('[data-browser]').hidden = !hasCollectionEntries(browserCollection().collection);
+        } catch { /* Account storage is independent of browser storage. */ }
+      }
+      render();
+    } catch (error) {
+      if (activeRead()) status.textContent = error.message;
+    } finally {
+      if (activeRead()) updateActions();
+    }
+  }
+  async function loadSyncAccounts() {
+    try {
+      const result = await readLinkedAccounts?.();
+      if (!isCurrent()) return;
+      linkedAccounts = (result?.owned ?? []).filter(entry => /^p-[0-9a-f]{32}$/.test(entry.id));
+      linkedAccounts.sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
+      get('[data-link-uid]').hidden = linkedAccounts.length > 0;
+      if (!linkedAccounts.length) {
+        status.textContent = 'Link and verify a Genshin UID to start a private collection.';
+        return;
+      }
+      syncSelect.hidden = false;
+      syncSelect.innerHTML = linkedAccounts.map((entry, i) => {
+        const name = entry.name || ('Genshin account ' + (i + 1));
+        const ending = String(entry.uid ?? entry.uidLastFour ?? entry.lastFour ?? '').match(/\d{4}$/)?.[0];
+        return `<option value="${e(entry.id)}">${e(name)}${ending ? ' · ••••' + ending : ''}${entry.primary ? ' · Primary' : ''}</option>`;
+      }).join('');
+      await loadScope(syncSelect.value);
+    } catch (error) {
+      if (isCurrent()) status.textContent = error.message;
+    }
+  }
+  syncSelect?.addEventListener('change', () => {
+    if (!isCurrent() || saving || syncing || !linkedAccounts.some(entry => entry.id === syncSelect.value)) return;
+    void loadScope(syncSelect.value);
+  });
+  syncButton?.addEventListener('click', async () => {
+    const entry = linkedAccounts.find(account => account.id === selectedProfile);
+    if (!entry || !data || !isCurrent() || syncing || saving) return;
+    syncing = true;
+    updateActions();
+    syncButton.setAttribute('aria-busy', 'true');
+    syncStatus.textContent = 'Refreshing showcase…';
+    try {
+      const result = await api('refresh', { id: entry.id });
+      if (!isCurrent()) return;
+      if (result.collectionSync !== 'updated') {
+        syncStatus.textContent = 'The showcase refreshed, but My Collection did not sync.';
+        return;
+      }
+      const latest = await load();
+      if (!isCurrent()) return;
+      if (user && latest.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
+      data = latest;
+      render();
+      syncStatus.textContent = 'Showcase synced.';
+    } catch (error) {
+      if (isCurrent()) syncStatus.textContent = error.message;
+    } finally {
+      syncing = false;
+      if (isCurrent()) {
+        updateActions();
+        syncButton.removeAttribute('aria-busy');
+      }
+    }
+  });
+
+  function owned(item, copies, builds) {
+    return section === 'characters' ? data.collection.characters[item.id]?.owned ?? Boolean(builds.length) :
+      Boolean(copies.length || builds.length);
+  }
+
+  function index() {
+    const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
+    const builds = groupBy(data.showcase.filter(build => section === 'characters' || build.weapon?.itemId),
+      build => section === 'characters' ? build.characterId : String(build.weapon.itemId));
+    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters) : [...copies.keys()];
+    const items = new Map([...new Set([...fallbackIds, ...builds.keys()])].map(id => {
+      const entry = builds.get(id)?.[0];
+      return [id, { id, name: (section === 'characters' ? entry?.name : entry?.weapon?.name) ?? id }];
+    }));
+    for (const item of catalogues[section] ?? []) items.set(item.id, item);
+    return { items, copies, builds };
+  }
+
+  function render() {
+    if (!isCurrent() || !data) return;
+    const { items, builds, copies } = index();
+    const search = get('[data-search]').value.trim().toLowerCase();
+    const filter = filters[section];
+    grid.dataset.collectionSection = section;
+    root.querySelectorAll('[data-filter]').forEach(button =>
+      button.setAttribute('aria-pressed', button.dataset.filter === filter));
+    const catalogue = catalogues[section];
+    get('[data-count]').textContent = catalogue
+      ? `${catalogue.filter(item => owned(item, copies.get(item.id) ?? [], builds.get(item.id) ?? [])).length} / ${catalogue.length} owned`
+      : '';
+    const rows = [];
+    for (const item of [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+      const observations = builds.get(item.id) ?? [];
+      const weaponCopies = copies.get(item.id) ?? [];
+      const isOwned = owned(item, weaponCopies, observations);
+      if (!(item.name.toLowerCase().includes(search) || item.id.includes(search)) ||
+          (filter === 'owned' && !isOwned) || (filter === 'missing' && isOwned) || !matchesFilters(item, advanced[section])) continue;
+      const row = data.collection.characters[item.id];
+      const image = gameAsset(item.icon);
+      if (section === 'characters') {
+        const observed = observations[0];
+        const shown = { ...observed, ...row };
+        const progressionText = [shown.level == null ? '' : 'Lv. ' + shown.level,
+          shown.constellation == null ? '' : 'C' + shown.constellation].filter(Boolean).join(' · ');
+        const detailTag = editing || isOwned ? 'button' : 'div';
+        rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}">
+          <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e(item.name) + '"' : ''} class="collection-card-detail">
+            <span class="collection-portrait" aria-hidden="true">${image ? `<img src="${image}" alt="" loading="lazy" width="128" height="128">` : ''}</span>
+            <strong>${e(item.name)}</strong>
+            <span class="collection-progression">${e(progressionText)}</span>
+          </${detailTag}>
+          ${editing ? `<label class="collection-check"><input type="checkbox" data-check="${e(item.id)}" aria-label="Own ${e(item.name)}"${isOwned ? ' checked' : ''}></label>` : ''}
+        </article>`);
+        continue;
+      }
+      rows.push(`<article class="panel collection-card">
+        <div class="collection-item">
+          ${image ? `<img src="${image}" alt="" loading="lazy" width="48" height="48">` : ''}
+          <div><h2>${e(item.name)}</h2><p>${weaponCopies.length} manual ${weaponCopies.length === 1 ? 'copy' : 'copies'}</p></div>
+        </div>
+        ${weaponCopies.map(([id, copy], i) => editing ? `<button type="button" class="button collection-copy"
+            data-edit="${e(item.id)}" data-copy="${id}">Copy ${i + 1} · ${e(progression(copy))}</button>` :
+            `<p>Copy ${i + 1} · ${e(progression(copy))}</p>`).join('')}
+            ${editing ? `<button type="button" class="button" data-edit="${e(item.id)}" aria-label="Add ${e(item.name)} copy">Add copy</button>` : ''}
+            ${observations.length ? `<p>Enka equipped on ${e([...new Set(observations.map(build => build.name ?? build.characterId))].join(', '))}</p>` : ''}
+            ${observations.map(build => `<p>${e(build.name ?? build.characterId)} · ${e(progression({ ...build.weapon, weaponId: item.id }))} ·
+              ${e(new Date(build.observedAt).toLocaleDateString())}</p>`).join('')}
+      </article>`);
+    }
+    grid.innerHTML = rows.join('') || '<p>No matching entries.</p>';
+  }
+
+  async function loadCatalogue(category) {
+    if (catalogues[category]) {
+      catalogueStatus.textContent = '';
+      return;
+    }
+    catalogueStatus.textContent = 'Loading game catalogue…';
+    try {
+      catalogues[category] = (await publishedCatalogue(category)).map(item => ({
+        ...item, id: (category === 'characters' ? 'c-' : '') + item.id,
+      }));
+      if (isCurrent() && category === section) catalogueStatus.textContent = '';
+    } catch (error) {
+      if (isCurrent() && category === section) catalogueStatus.textContent = error.message;
+    }
+    if (isCurrent() && category === section) render();
+  }
+
+  function open(markup) {
+    if (!isCurrent()) return;
+    dialog.innerHTML = markup;
+    if (!dialog.open) dialog.showModal();
+    else dialog.querySelector('button').focus();
+  }
+
+  function preview(changes, title, note = '') {
+    open(`<form data-preview>
+      <h2 id="collection-dialog-title">${e(title)}</h2>
+      ${note ? `<p>${e(note)}</p>` : ''}
+      ${changes.length ? `<p>Choose the changes to apply. Confirm the values shown below.</p>
+        <ul class="collection-preview">${changes.map(({ section: category, id, before, after }, index) => {
+          const ref = category === 'characters' ? id : (after ?? before).weaponId;
+          const name = catalogues[category]?.find(item => item.id === ref)?.name ?? ref;
+          return `<li><label><input type="checkbox" name="change" value="${index}" checked>
+            <span><strong>${e(name)}</strong> · ${e(id)}
+            <small>Current: ${e(editDescription(before))}</small>
+            <small>Proposed: ${e(editDescription(after))}</small></span></label></li>`;
+        }).join('')}</ul>` : '<p>No changes to apply.</p>'}
+      <p role="status" data-dialog-status></p>
+      <div class="collection-actions">
+        ${changes.length ? '<button class="button primary" type="submit">Apply selected changes</button>' : ''}
+        <button class="button" type="button" data-cancel>Close</button>
+      </div>
+    </form>`);
+    dialog.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const selected = new FormData(event.currentTarget).getAll('change').map(index => changes[Number(index)]);
+      if (selected.length) void save(selected);
+    });
+  }
+
+  async function save(changes, anchor) {
+    if (!data || !isCurrent() || saving || syncing) return;
+    saving = true;
+    updateActions();
+    const feedback = dialog.open ? dialog.querySelector('[data-dialog-status]') ?? status : status;
+    const controls = [...(anchor ? grid.querySelectorAll('[data-check]') : dialog.querySelectorAll('button,input,select'))];
+    const enabled = controls.filter(control => !control.disabled);
+    enabled.forEach(control => { control.disabled = true; });
+    feedback.textContent = 'Saving…';
+    try {
+      const collection = applyCollectionChanges(data.collection, changes);
+      const result = user ? await api('collection', { operation: 'save', owner: user,
+        profile: selectedProfile, revision: data.revision, collection }) : await saveBrowserCollection(data.revision, collection);
+      if (!isCurrent()) return;
+      if (user && result.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
+      data = result;
+      if (dialog.open) dialog.close();
+      status.textContent = 'Collection saved.';
+      render();
+      if (anchor) focusCheck(anchor);
+    } catch (error) {
+      if (!isCurrent()) return;
+      if (anchor) { render(); focusCheck(anchor); }
+      if (error instanceof CollectionConflict || error.code === 'collection_conflict') {
+        try {
+          const latest = await load();
+          if (!isCurrent()) return;
+          if (user && latest.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
+          data = latest;
+          render();
+          const review = changes.map(change => ({ ...change, before: data.collection[change.section][change.id] }))
+            .filter(change => change.before !== undefined || change.after !== undefined);
+          preview(review, 'Review concurrent changes', 'Another save changed your collection. Compare the latest values with your pending edits.');
+        } catch (loadError) {
+          feedback.textContent = loadError.message;
+        }
+      } else {
+        feedback.textContent = error.message;
+      }
+    } finally {
+      saving = false;
+      enabled.forEach(control => { control.disabled = false; });
+      if (isCurrent()) updateActions();
+    }
+  }
+
+  function editor(id, copy) {
+    const category = section;
+    const item = index().items.get(id);
+    const isCharacter = category === 'characters';
+    const key = isCharacter ? id : copy ?? crypto.randomUUID();
+    const row = data.collection[category][key];
+    const observations = isCharacter ? data.showcase.filter(build => build.characterId === id) : [];
+    const ownedByDefault = row?.owned ?? Boolean(observations.length);
+    if (!editing) {
+      if (!isCharacter || !ownedByDefault) return;
+      const snapshot = observations[0];
+      const summary = { ...snapshot, ...row, owned: true, talents: { ...snapshot?.talents, ...row?.talents } };
+      open(`<h2 id="collection-dialog-title">${e(item.name)}</h2>
+        <p>${e(editDescription(summary))}</p>
+        ${observations.map(buildMarkup).join('')}
+        <button type="button" class="button" data-cancel>Close</button>`);
+      return;
+    }
+    open(`<form>
+      <h2 id="collection-dialog-title">${e(item.name)}${!isCharacter ? ' · Weapon copy' : ''}</h2>
+      <div class="collection-edit-fields">
+        ${isCharacter ? `<label class="collection-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}> Owned</label>` : ''}
+        ${number('Level', 'level', row?.level, 100)}
+        ${isCharacter ? select('Constellation', 'constellation', row?.constellation, 0, 6, 'C') :
+          select('Refinement', 'refinement', row?.refinement, 1, 5, 'R')}
+        ${isCharacter ? Object.entries(talentLabels).map(([field, label]) => number(label, field, row?.talents?.[field], 20)).join('') : ''}
+      </div>
+      ${observations.map(buildMarkup).join('')}
+      <p role="status" data-dialog-status></p>
+      <div class="collection-actions">
+        <button type="submit" class="button primary">Save</button>
+        ${copy ? '<button type="button" class="button" data-remove>Remove copy</button>' : ''}
+        <button type="button" class="button" data-cancel>Cancel</button>
+      </div>
+    </form>`);
+    dialog.querySelector('[data-remove]')?.addEventListener('click', () =>
+      preview([{ section: category, id: key, before: row }], 'Remove weapon copy'));
+    dialog.querySelector('form').addEventListener('submit', event => {
+      event.preventDefault();
+      const values = new FormData(event.currentTarget);
+      const numbers = fields => Object.fromEntries(fields.flatMap(field =>
+        values.get(field) === '' ? [] : [[field, Number(values.get(field))]]));
+      const after = isCharacter ? { owned: values.has('owned'), ...numbers(['level', 'constellation']),
+        talents: numbers(Object.keys(talentLabels)) } : { weaponId: id, ...numbers(['level', 'refinement']) };
+      void save([{ section: category, id: key, before: row, after }]);
+    });
+  }
+
+  dialog.addEventListener('click', event => {
+    if (event.target.closest('[data-cancel]')) dialog.close();
+  });
+  dialog.addEventListener('cancel', event => { if (saving) event.preventDefault(); });
+  grid.addEventListener('click', event => {
+    const button = event.target.closest('[data-edit]');
+    if (button && isCurrent()) editor(button.dataset.edit, button.dataset.copy);
+  });
+  get('[data-search]').addEventListener('input', render);
+  function focusCheck(id) {
+    const next = [...grid.querySelectorAll('[data-check]')].find(input => input.dataset.check === id);
+    (next ?? get('[data-filter="' + filters[section] + '"]'))?.focus({ preventScroll: true });
+  }
+  grid.addEventListener('change', event => {
+    const check = event.target.closest('[data-check]');
+    if (!check || !data || !editing || !isCurrent()) return;
+    if (saving || syncing) { check.checked = !check.checked; return; }
+    const id = check.dataset.check;
+    const before = data.collection.characters[id];
+    void save([{ section: 'characters', id, before, after: { ...before, owned: check.checked } }], id);
+  });
+  root.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+    filters[section] = button.dataset.filter;
+    render();
+  }));
+  root.querySelectorAll('[data-section]').forEach(button => button.addEventListener('click', () => {
+    section = button.dataset.section;
+    paintFilterFields();
+    updateFilterCount();
+    get('[data-search]').placeholder = section === 'characters' ? 'Search characters…' : 'Search weapons…';
+    root.querySelectorAll('[data-section]').forEach(tab => tab.setAttribute('aria-pressed', tab === button));
+    render();
+    void loadCatalogue(section);
+  }));
+  function reviewImport(incoming, title) {
+    const changes = previewCollection(data.collection, incoming);
+    status.textContent = '';
+    preview(changes, title, 'Review manual entries before applying them to this collection.');
+  }
+  const options = get('.collection-options');
+  options.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && options.open) {
+      options.open = false;
+      options.querySelector('summary').focus();
+    }
+  });
+  get('[data-export]').addEventListener('click', () => {
+    options.open = false;
+    const blob = new Blob([JSON.stringify(data.collection)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'leyra-collection-v1.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  get('[data-import]').addEventListener('click', () => {
+    if (!data) return;
+    importVersion = scopeVersion;
+    options.open = false;
+    get('[data-file]').click();
+  });
+  get('[data-file]').addEventListener('change', async event => {
+    const file = event.target.files[0];
+    event.target.value = '';
+    const version = importVersion;
+    if (!file || version !== scopeVersion) return;
+    try {
+      if (file.size > maxCollectionBytes) throw new Error('Choose a file up to 400 KB.');
+      const text = await file.text();
+      if (isCurrent() && version === scopeVersion) reviewImport(validateCollection(JSON.parse(text)), 'Review JSON import');
+    } catch (error) {
+      if (isCurrent() && version === scopeVersion) status.textContent = error instanceof SyntaxError ? 'The file contains invalid JSON.' : error.message;
+    }
+  });
+  get('[data-browser]').addEventListener('click', () => {
+    options.open = false;
+    try {
+      reviewImport(browserCollection().collection, 'Review browser collection');
+    } catch (error) { status.textContent = error.message; }
+  });
+
+  void loadCatalogue(section);
+  updateActions();
+  if (user) await loadSyncAccounts();
+  else await loadScope('');
+}

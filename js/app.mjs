@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-preview-picker';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-my-collection';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -20,7 +20,7 @@ import { connectSavedActions, connectSelector, connectPortraitConstellations, re
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-nav-medal';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-my-collection';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -45,7 +45,7 @@ content.addEventListener('dragstart', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about'];
+const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -189,7 +189,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const gamePage = Object.hasOwn(gameCategories, page);
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['build-score','tier-list','achievements'].includes(section) ? section : '');
+    (gamePage || ['build-score','tier-list','achievements','my-collection'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
   let backTo = '#home';
   if (section === 'build-score') {
@@ -258,6 +258,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
       if(rawId)backTo='#achievements';
+    } else if (section === 'my-collection') {
+      const { showCollection } = await import('./collection.mjs?v=20261204.leyra-dev-my-collection');
+      if (!isCurrent()) return;
+      await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent});
     } else if (section === 'announcements') {
       const offset = Math.min(10000, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20));
       const data = await api('announcements', rawId ? { id:rawId } : { offset });
@@ -1032,7 +1036,7 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers' };
+const headerIcons = { home:'star', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
 for (const link of nav.querySelectorAll(':scope > a')) {
   const glyph = headerIcons[linkRoute(link).slice(1)];
   if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));

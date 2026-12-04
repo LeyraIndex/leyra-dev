@@ -4,7 +4,7 @@ const sections = new Set([
   'home', 'players', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
   'users', 'myprofile', 'profileedit', 'settings', 'announcements', 'changelog',
-  'admin', 'support',
+  'admin', 'support', 'my-collection',
 ]);
 
 const pagesRoot = '/leyra-dev';
