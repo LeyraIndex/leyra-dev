@@ -78,6 +78,14 @@ export async function connectAccount(mobile) {
   accountSettings = {
     currentUser: () => user?.id,
     identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at, headerName: user.user_metadata?.leyra_show_header_name !== false } : null,
+    leaderboardSyncEnabled: new URL(redirectTo).origin !== 'https://leyraindex.github.io',
+    async fetchLeaderboardFavorites(owner) {
+      if (!user || owner !== user.id) throw new Error('Sign in again to sync favorites.');
+      const { data, error } = await auth.getUser();
+      if (error || data?.user?.id !== owner || user?.id !== owner) throw new Error('Could not load account favorites.');
+      return Object.fromEntries(Object.entries(data.user.user_metadata ?? {}).filter(([key, value]) =>
+        key.startsWith('leyra_board_') && value === true));
+    },
     setHeaderName(name, owner) {
       if (!user || owner !== user.id) return;
       headerProfile = { owner, name };

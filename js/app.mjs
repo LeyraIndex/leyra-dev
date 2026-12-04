@@ -1,14 +1,15 @@
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-leaderboard-favorites';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-skirk-portrait';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-favorites';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-discord1';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-leaderboard-favorites';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -20,7 +21,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-skirk-portrait';
+import * as views from './views.mjs?v=20261204.leyra-dev-leaderboard-favorites';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
@@ -54,6 +55,7 @@ let disconnectPortraitConstellations;
 let disconnectAchievements;
 let disconnectHomepage;
 let disconnectFavorites;
+let disconnectLeaderboardFavorites;
 let disconnectBannerActions;
 let openRefreshFor;
 const cardSettings = { showName: true, showUid: true };
@@ -145,6 +147,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   disconnectHomepage?.();
   disconnectHomepage = undefined;
   disconnectFavorites?.();
+  disconnectLeaderboardFavorites?.();
+  disconnectLeaderboardFavorites = undefined;
   disconnectFavorites = undefined;
   disconnectBannerActions?.();
   disconnectBannerActions = undefined;
@@ -248,6 +252,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (!isCurrent()) return;
       content.innerHTML = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset) : buildScorePage();
       connectCharacterFilter(content);
+      disconnectLeaderboardFavorites = connectLeaderboardFavorites(content, () => accountSettings, selected);
+      void authReady.then(() => {
+        if (!isCurrent()) return;
+        // Public rankings do not wait for Discord session restoration.
+        content.dispatchEvent(new Event('leyra:leaderboard-session-ready'));
+      });
       if (ranking) {
         connectRankingCards(isCurrent);
         disconnectTooltips = connectRankingDetails(content);
