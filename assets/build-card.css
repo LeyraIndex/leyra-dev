@@ -347,15 +347,17 @@
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
       --card-loadout-nudge: 4px;
       --card-loadout-inset: 8px;
+      --card-weapon-drop: 12px;
       --card-loadout-top-space: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
       top: var(--card-loadout-nudge);
       padding-block-start: var(--card-loadout-top-space);
       padding-inline-start: var(--card-loadout-inset);
+      padding-inline-end: calc(var(--card-loadout-top-space) + var(--card-loadout-nudge) + var(--card-weapon-drop));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
     :is(#content, #leyra-export-frame) .personal-card .card-weapon {
       position: relative;
-      top: 12px;
+      top: var(--card-weapon-drop);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon > div { flex: 1 1 auto; min-width: 0; }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon strong {
