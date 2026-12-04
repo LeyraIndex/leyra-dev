@@ -634,7 +634,8 @@
       line-height: 1.15;
       font-size: clamp(9px, 1.05cqw, 15px);
       z-index: 1;
-      background: #10101b;
+      background: transparent;
+      text-shadow: 0 1px 3px #090912d9;
       margin: 0;
       padding: .16em .5em;
     }
