@@ -42,9 +42,7 @@
 .achievement-category:has(a:hover) { background: var(--raised); }
 .achievement-category .achievement-menu { z-index: 1; }
 .achievement-title img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
-@media (min-width: 891px) {
-  .achievement-grid .achievement-category .achievement-title img { width: 40px; height: 40px; }
-}
+
 .achievement-menu { position: relative; }
 .achievement-menu summary { list-style: none; display: grid; place-items: center; cursor: pointer; width: 44px; height: 44px; color: var(--accent); font-size: 1.3rem; }
 .achievement-menu summary::-webkit-details-marker { display:none; }
@@ -172,4 +170,65 @@ label.achievement-stage { cursor: pointer; }
 .achievement-almost-count { white-space: nowrap; color: var(--accent); font-size: .82rem; }
 @media (max-width: 650px) {
   .achievement-almost-done ul { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Catalogue emblems: large icon, centered title and progress below. */
+#content[data-page="achievements"] {
+  --achievement-emblem-size: clamp(72px, 8vw, 112px);
+  --achievement-tile-height: 224px;
+}
+#content[data-page="achievements"] .skeleton-tile-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+}
+.achievement-grid .achievement-category,
+#content[data-page="achievements"] .skeleton-tile-grid .skeleton-preview {
+  min-height: var(--achievement-tile-height, 224px);
+  padding: clamp(.65rem, 1.15vw, 1.1rem);
+}
+.achievement-grid .achievement-category {
+  display: flex; flex-direction: column; gap: .3rem;
+  text-align: center;
+}
+.achievement-grid .achievement-category:has(.achievement-menu[open]) { z-index: 2; }
+.achievement-grid .achievement-category .achievement-title {
+  display: block; margin-block-end: .3rem;
+}
+.achievement-grid .achievement-category .achievement-title a {
+  display: flex; flex-direction: column; justify-content: flex-start;
+  align-items: center; gap: .46rem; min-width: 0;
+  color: var(--text); text-decoration: none;
+}
+.achievement-grid .achievement-category .achievement-title strong {
+  max-width: 100%; font-size: 1.03rem; line-height: 1.24; text-wrap: balance;
+}
+.achievement-grid .achievement-category .achievement-title img,
+#content[data-page="achievements"] .skeleton-tile-grid .skeleton-portrait {
+  width: var(--achievement-emblem-size, 112px);
+  height: var(--achievement-emblem-size, 112px);
+}
+.achievement-grid .achievement-category .achievement-menu {
+  position: absolute; inset: .15rem .15rem auto auto;
+}
+.achievement-grid .achievement-category > p {
+  margin: 0; color: var(--muted); font-size: .83rem; line-height: 1.3;
+}
+.achievement-grid .achievement-category > p:first-of-type { margin-block-start: auto; }
+.achievement-grid .achievement-category .achievement-progress {
+  width: min(100%, 160px); margin: .05rem auto;
+}
+.achievement-grid .achievement-category[data-complete=true] .achievement-title a { color: var(--achievement-accent); }
+#content[data-page="achievements"] .skeleton-tile-grid .skeleton-preview {
+  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
+}
+@media (max-width: 600px) {
+  #content[data-page="achievements"] { --achievement-emblem-size: clamp(58px, 17vw, 80px); --achievement-tile-height: 160px; }
+  .achievement-grid,
+  #content[data-page="achievements"] .skeleton-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .achievement-grid .achievement-category:has(.achievement-menu) { padding-block-start: 1.45rem; }
+  .achievement-grid .achievement-category .achievement-menu-items { max-width: min(190px, 60vw); }
+  .achievement-grid .achievement-category:nth-child(odd) .achievement-menu-items {
+    inset-inline-end: auto; inset-inline-start: -64px;
+  }
+  .achievement-grid .achievement-category .achievement-title strong { font-size: .89rem; }
+  .achievement-grid .achievement-category > p { font-size: .75rem; }
 }
