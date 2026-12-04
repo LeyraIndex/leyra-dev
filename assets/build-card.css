@@ -423,7 +423,7 @@
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand {
       top: max(5px, calc(1.2cqw - 8px));
-      left: calc(1.55cqw + 3px);
+      inset-inline-start: var(--artifact-edge);
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand > img {
       filter: drop-shadow(0 1px 3px #09091295);
@@ -481,7 +481,7 @@
       inset: auto;
       order: -1;
       align-self: flex-start;
-      margin-inline-start: calc(1.8cqw - 5px);
+      margin-inline-start: var(--artifact-edge);
       margin-block-end: 5px;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-constellations .card-skill {
