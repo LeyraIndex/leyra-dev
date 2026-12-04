@@ -46,7 +46,7 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
-  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight, with no hard cap. No set effects or team bonuses are included in RV. Score details separately show effective CRIT Rate with +15 percentage points from assumed Cryo Resonance, without Blizzard Strayer.',
+  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight until the CRIT Rate cap. Ayaka’s Freeze RV uses 5% base CRIT Rate and 15 percentage points from assumed Cryo Resonance to check that cap. Only up to 80% CRIT Rate from artifacts can count. Weapon CRIT Rate and Blizzard Strayer are excluded.',
   Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.',
   [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Electro DMG Bonus and ER do not score.',
   [nahidaOff]: 'EM is preferred on Sands, Goblet, and Circlet. Dendro DMG Bonus Goblets and CRIT Circlets are close alternatives.',
@@ -197,7 +197,7 @@ function scoringFocus(rows, selected) {
     `<div class="ranking-stat-focus-row"><strong>${escapeHtml(sets.size > 1 && label ? label : exact ? 'Scored substats' : 'Stat focus')}</strong><ul>${stats.map(([stat]) => `<li>${escapeHtml(stat)}</li>`).join('')}</ul></div>`
   ).join('')}
   <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
-    <p>Only artifact stats count. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
+    <p>Equipped weapons, constellations, character level, talents, and set effects do not affect RV. Points come from artifact stats.</p>
     <p>RV is displayed on a 0–${rvDisplayMax} scale. The underlying score, ranking order, and quality tiers are unchanged.</p>
     ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
     ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">

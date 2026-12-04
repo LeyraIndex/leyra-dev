@@ -26,6 +26,7 @@ export function artifactAnalysisMarkup(analysis) {
   const hint = improvement(analysis.slots, analysis.role, analysis.mainstatMaxPoints === 40);
   return `<header class="artifact-analysis-heading"><div><strong>${e(analysis.role)}</strong><small>${e(analysis.teamType)}</small></div>
     <div><strong>${points(rvDisplayScore(analysis.score))} / ${rvDisplayMax} RV</strong><small>${displayPoints(analysis.substatMaxPoints)} substat points · ${displayPoints(analysis.mainstatMaxPoints)} main-stat points</small></div></header>
+    ${analysis.role === 'On-field DPS' && analysis.teamType === 'Freeze' ? '<p>For Ayaka Freeze, artifact CRIT Rate above 80% does not contribute to RV (5% base + 15 percentage points from Cryo Resonance). Weapon and set bonuses are excluded.</p>' : ''}
     ${hint ? `<p class="artifact-analysis-hint"><strong>Best improvement</strong> ${e(hint)}</p>` : ''}
     <div class="artifact-analysis-grid">${analysis.slots.map(slot => `<article>
       <h3>${e(slot.slot)} <small>${displayPoints(slot.mainPoints+slot.subPoints)} RV</small></h3>
