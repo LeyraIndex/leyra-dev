@@ -607,7 +607,7 @@
       min-width: 0;
       position: relative;
       z-index: 1;
-      row-gap: calc(.24cqw + 5px);
+      row-gap: calc(.24cqw + 7px);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-substats > div {
       display: grid;
