@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-mobile-ranking-art';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-showcase-path';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-leaderboard-favorites';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-clean-urls';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -17,23 +17,23 @@ import { icon } from './icons.mjs?v=20261202.290';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-clean-urls';
 import * as views from './views.mjs?v=20261204.leyra-dev-showcase-path';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-wide-database';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 
-import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-primogem-align';
+import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-clean-urls';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261203.tier-tab-polish1';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.leyra-dev-clean-urls';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 

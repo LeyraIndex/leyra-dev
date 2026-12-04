@@ -7,56 +7,61 @@ const sections = new Set([
   'admin', 'support',
 ]);
 
-export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app');
-const pathMode = () => usesPathRoutes(location.hostname);
 const pagesRoot = '/leyra-dev';
 const pagesHost = url => url.hostname === 'leyraindex.github.io';
-const pagesUid = url => pagesHost(url) && url.pathname.startsWith(pagesRoot + '/') ?
-  uidProfileRoute(url.pathname.slice(pagesRoot.length + 1).replace(/\/$/, '')) : '';
+export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || hostname === 'leyraindex.github.io';
+const pathMode = () => usesPathRoutes(location.hostname);
+const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
 const routeKey = value => cleanRoute(value).replace(/^showcase(?=\/|\?|$)/, 'players');
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
+const publicRoute = part => /^players(?:\?|$)/.test(part) || uidProfileRoute(part) ?
+  part.replace(/^players(?=\/|\?|$)/, 'showcase') : part;
+const pathPart = url => {
+  const root = siteRoot(url);
+  if (root && url.pathname !== root && !url.pathname.startsWith(root + '/')) return '';
+  return url.pathname.slice(root.length).replace(/^\/+|\/+$/g, '');
+};
 export const isReturnRoute = value => typeof value === 'string' && value.startsWith('#') && knownRoute(value)
   && !/[#\\\u0000-\u0020]/.test(value.slice(1));
 
 export function routeHref(route, clean = pathMode()) {
   const part = routeKey(route);
-  const uid = uidProfileRoute(part);
-  if (uid && (clean || pagesHost(location))) {
-    return (clean ? '' : pagesRoot) + '/' + part.replace(/^players\//, 'showcase/');
-  }
-  if (!clean && pagesUid(location)) return pagesRoot + '/' + (part ? '#' + part : '');
-  if (!part || part === 'home') return clean ? '/' : part ? '#home' : location.pathname + location.search;
-  return clean && knownRoute(part) ? '/' + part : '#' + part;
+  if (!part || part === 'home') return clean ? siteRoot(location) + '/' : part ? '#home' : location.pathname + location.search;
+  return clean && knownRoute(part) ? siteRoot(location) + '/' + publicRoute(part) : '#' + part;
 }
 
 export function currentRoute(url = location, clean = pathMode()) {
   if (knownRoute(url.hash)) return '#' + routeKey(url.hash);
-  if (!clean) { const uid = pagesUid(url); return uid ? '#players/' + uid + url.search : ''; }
-  const path = url.pathname.replace(/^\/+|\/+$/g, '');
-  return path && path !== 'index.html' ? '#' + routeKey(path) + url.search : '';
+  if (!clean) return '';
+  const part = pathPart(url);
+  return knownRoute(part) ? '#' + routeKey(part) + url.search : '';
 }
 
 export function linkRoute(link) {
   const href = link.getAttribute('href') ?? '';
-  if (href.startsWith('#')) return knownRoute(href) ? href : '';
-  if (!href.startsWith('/') || href.startsWith('//')) return '';
+  if (href.startsWith('#')) return knownRoute(href) ? '#' + routeKey(href) : '';
+  if (!pathMode() || !href.startsWith('/') || href.startsWith('//')) return '';
   const url = new URL(href, location.origin);
-  if (!pathMode()) return pagesUid(url) ? currentRoute(url, false) : '';
-  return url.pathname === '/' ? '#home' : knownRoute(url.pathname) ? currentRoute(url, true) : '';
+  const root = siteRoot(url);
+  if (url.pathname === root || url.pathname === root + '/') return '#home';
+  return knownRoute(pathPart(url)) ? currentRoute(url, true) : '';
 }
 
 export function normalizeLegacyRoute() {
-  if (!knownRoute(location.hash)) return;
-  const clean = pathMode();
-  const legacy = location.hash;
-  if (!clean && !(pagesHost(location) && uidProfileRoute(legacy))) return;
-  const url = new URL(routeHref(legacy, clean), location.origin);
-  // Keep unrelated query parameters (for example tracking links) without overwriting explicit route filters.
+  if (!pathMode()) return;
+  const legacy = knownRoute(location.hash);
+  if (location.hash && !legacy) return; // Normal anchors and OAuth fragments are not page routes.
+  const path = pathPart(location);
+  const key = routeKey(path);
+  const route = legacy ? currentRoute() : key !== publicRoute(key) && path !== publicRoute(key) ? currentRoute() : '';
+  if (!route) return;
+  const url = new URL(routeHref(route), location.origin);
+  // Preserve the host query unless the legacy route already supplies the same filter.
   for (const [key, value] of new URLSearchParams(location.search)) {
     if (!url.searchParams.has(key)) url.searchParams.append(key, value);
   }
-  history.replaceState(history.state, '', url);
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
 }
 
 let beforeNavigate = () => true;
@@ -65,7 +70,7 @@ const notify = () => window.dispatchEvent(new Event('leyra:routechange'));
 export function navigate(route, { replace = false } = {}) {
   const href = routeHref(route);
   const target = new URL(href, location.origin);
-  if (!pathMode() && !pagesUid(location) && !pagesUid(target)) {
+  if (!pathMode()) {
     if (replace) location.replace(href);
     else location.hash = href;
     return;
@@ -83,13 +88,13 @@ export function connectRoutes({ canNavigate }) {
   };
   window.addEventListener('hashchange', nativeChange);
   const clean = pathMode();
-  if (!clean && !pagesHost(location)) return;
+  if (!clean) return;
   window.addEventListener('popstate', nativeChange);
-  if (clean || pagesHost(location)) {
+  {
     const links = 'a[href^="#"]';
     const updateLink = link => {
       const route = linkRoute(link);
-      if (route && (clean || uidProfileRoute(route))) link.setAttribute('href', routeHref(route));
+      if (route) link.setAttribute('href', routeHref(route));
     };
     function updateLinks(node) {
       if (node.nodeType !== 1) return;
@@ -112,7 +117,7 @@ export function connectRoutes({ canNavigate }) {
     const link = event.target.closest?.('a[href]');
     if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
     const route = linkRoute(link);
-    if (!route || (!clean && !pagesUid(location) && !uidProfileRoute(route))) return;
+    if (!route) return;
     event.preventDefault();
     navigate(route);
   });

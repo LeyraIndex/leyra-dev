@@ -1,4 +1,4 @@
-import { routeHref } from './routes.mjs?v=20261203.paths1';
+import { routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { bannerImageUrl } from './banner-image.mjs';
 import { escapeText } from './views.mjs?v=20261202.209';
 import { maskedUid } from './data.mjs?v=20261202.209';

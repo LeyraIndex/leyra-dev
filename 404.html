@@ -2,8 +2,12 @@
 <html lang="en"><meta charset="utf-8"><meta name="referrer" content="same-origin"><meta name="robots" content="noindex">
 <title>Leyra – Page not found</title>
 <script>
-  const match = location.pathname.match(/^\/leyra-dev\/(?:players|showcase)\/([1-9]\d{8,9})\/?$/);
-  if (match) location.replace('/leyra-dev/' + location.search + '#players/' + match[1]);
+  const root = '/leyra-dev/';
+  const path = location.pathname.startsWith(root) ? location.pathname.slice(root.length).replace(/\/+$/, '') : '';
+  const pages = new Set(["home","players","characters","weapons","artifacts","achievements","build-score","tier-list","leaderboards","about","builds","saved","users","myprofile","profileedit","settings","announcements","changelog","admin","support","showcase"]);
+  if (pages.has(path.split('/')[0])) {
+    location.replace(root + location.search + '#' + path);
+  }
 </script>
 <p>This page is not available. <a href="/leyra-dev/">Return to Leyra</a>.</p>
 </html>

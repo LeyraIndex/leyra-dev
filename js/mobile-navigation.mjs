@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, navigate } from './routes.mjs?v=20261203.paths1';
+import { currentRoute, linkRoute, navigate } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { icon } from './icons.mjs?v=20261202.290';
 
 const icons = { home:'star',players:'users',characters:'builds','tier-list':'ranking',achievements:'trophy',changelog:'clock',about:'globe' };

@@ -1,4 +1,4 @@
-import { navigate } from './routes.mjs?v=20261203.paths1';
+import { navigate } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { icon } from './icons.mjs?v=20261201.2';
 
 function renderAvatar(target, avatar) {

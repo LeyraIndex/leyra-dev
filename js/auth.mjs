@@ -1,6 +1,6 @@
-import { currentRoute, isReturnRoute } from './routes.mjs?v=20261203.paths1';
+import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { api } from './api.mjs?v=20261204.leyra-dev-discord1';
-import { connectAccountMenu } from './account-menu.mjs?v=20261203.account-menu-fix1';
+import { connectAccountMenu } from './account-menu.mjs?v=20261204.leyra-dev-clean-urls';
 import { icon } from './icons.mjs';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 
@@ -30,6 +30,7 @@ function takeCallback() {
   if (error && fragment.has('error')) url.hash = '';
   url.hash = returnRoute() || url.hash;
   history.replaceState(history.state, '', url);
+  normalizeLegacyRoute();
   return { code, error };
 }
 
