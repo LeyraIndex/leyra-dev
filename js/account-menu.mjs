@@ -1,4 +1,4 @@
-import { navigate } from './routes.mjs?v=20261204.database-home';
+import { navigate } from './routes.mjs?v=20261204.upgrade-calculator';
 import { icon } from './icons.mjs?v=20261201.2';
 
 function renderAvatar(target, avatar) {

@@ -27,7 +27,7 @@ function plannerArt(key, name) {
 }
 
 export async function showMaterialPlanner(root, active, loadShowcase = async () => null) {
-  root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Material Planner</h1><p>Pick a character and see exactly what to farm.</p></header>
+  root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Upgrade Calculator</h1><p>Pick a character and see exactly what to farm.</p></header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
         <div class="planner-choice">

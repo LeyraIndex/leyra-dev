@@ -3,7 +3,7 @@ import { escapeText as e } from './views.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
 import { accountSkeleton, achievementSkeleton } from './skeleton.mjs?v=20261203.skeleton1';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
-import { routeHref } from './routes.mjs?v=20261204.database-home';
+import { routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
 
 // Full-size in-game emblems for catalogue entries that shipped with mini-icons.
 const fullSizeAchievementIcons = new Set(["UI_AchievementIcon_A001_Part4","UI_AchievementIcon_A001_Part6","UI_AchievementIcon_A001_Part7","UI_AchievementIcon_A016_Part3","UI_AchievementIcon_A019_Part2","UI_AchievementIcon_A024","UI_AchievementIcon_B005","UI_AchievementIcon_B006_Part2","UI_AchievementIcon_B007","UI_AchievementIcon_B007_Part3","UI_AchievementIcon_D001_Part6","UI_AchievementIcon_E001","UI_AchievementIcon_O001"]);

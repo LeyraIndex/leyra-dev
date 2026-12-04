@@ -15,6 +15,7 @@ const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
 const routeKey = value => cleanRoute(value)
   .replace(/^showcase(?=\/|\?|$)/, 'players')
+  .replace(/^tools\/material-planner(?=\?|$)/, 'tools/calculator')
   .replace(/^collection(?=\?|$)/, 'my-collection')
   .replace(/^database\/(characters|weapons|artifacts|achievements)(?=\/|\?|$)/, '$1');
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
@@ -62,7 +63,7 @@ export function normalizeLegacyRoute() {
   if (location.hash && !legacy) return; // Normal anchors and OAuth fragments are not page routes.
   const path = pathPart(location);
   const key = routeKey(path);
-  const route = legacy ? currentRoute() : key !== publicRoute(key) && path !== publicRoute(key) ? currentRoute() : '';
+  const route = legacy || (knownRoute(path) && path !== publicRoute(key)) ? currentRoute() : '';
   if (!route) return;
   const url = new URL(routeHref(route), location.origin);
   // Preserve the host query unless the legacy route already supplies the same filter.

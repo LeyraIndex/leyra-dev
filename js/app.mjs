@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.database-home';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.database-home';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.upgrade-calculator';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -17,23 +17,23 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.database-home';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.database-home';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.upgrade-calculator';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.upgrade-calculator';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.database-home';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.upgrade-calculator';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.database-home';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.upgrade-calculator';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
 
-import { showAchievements } from './achievements.mjs?v=20261204.database-home';
+import { showAchievements } from './achievements.mjs?v=20261204.upgrade-calculator';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.database-home';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.upgrade-calculator';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -257,9 +257,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      if (rawId === 'material-planner' && !extra) {
+      if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
         if (isCurrent()) await showMaterialPlanner(content, isCurrent,
           reader => readLinkedPreview(reader, isCurrent));
       } else if (!rawId) {
@@ -267,10 +267,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           <h1>Tools</h1><p>Plan your next character upgrades.</p>
         </header>
         <div class="tools-home-grid">
-          <a class="panel tools-home-card" href="#tools/material-planner">
+          <a class="panel tools-home-card" href="#tools/calculator">
             <span class="tools-home-card-icon">${icon('nav-book', 28)}</span>
             <div class="tools-home-card-copy">
-              <h2>Material Planner</h2>
+              <h2>Upgrade Calculator</h2>
               <p>Find the XP books, Mora, and materials you need for levels, ascensions, and talents.</p>
             </div>
             <span class="tools-home-card-end" aria-hidden="true">→</span>
@@ -1117,7 +1117,7 @@ window.addEventListener('leyra:ownership', () => {
   if (owner && owner === headerOwner && content.querySelector('.uid-link-dialog[open]')) return;
   if (owner && owner!==headerOwner) void userRequest('me').catch(()=>{});
   headerOwner=owner;
-  if (!currentRoute() || currentRoute() === '#home' || /^#(?:tools(?:\/material-planner)?|my-collection)(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
+  if (!currentRoute() || currentRoute() === '#home' || /^#(?:tools(?:\/calculator)?|my-collection)(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
     setDirty(false);
     queueMicrotask(() => void route());
   }
