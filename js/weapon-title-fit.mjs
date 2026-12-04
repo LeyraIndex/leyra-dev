@@ -8,7 +8,7 @@ export function fitWeaponTitles(root) {
     const base = Number.parseFloat(style.fontSize);
     if (!Number.isFinite(base)) continue;
     // Keep a readable floor for unusually long names or very narrow cards.
-    const min = Math.min(18, base);
+    const min = Math.min(title.clientWidth < 260 ? 15 : 18, base);
     let next = base;
     for (let pass = 0; pass < 3 && title.scrollWidth > title.clientWidth && next > min; pass++) {
       next = Math.max(min, Math.floor(next * (title.clientWidth - 1) / title.scrollWidth * 10) / 10);

@@ -348,6 +348,7 @@
       --card-loadout-nudge: 4px;
       top: var(--card-loadout-nudge);
       padding-block-start: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
+      padding-inline-start: 10px;
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
     :is(#content, #leyra-export-frame) .personal-card .card-weapon { position: relative; top: 12px; }
