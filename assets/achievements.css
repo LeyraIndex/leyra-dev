@@ -42,6 +42,9 @@
 .achievement-category:has(a:hover) { background: var(--raised); }
 .achievement-category .achievement-menu { z-index: 1; }
 .achievement-title img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+@media (min-width: 891px) {
+  .achievement-grid .achievement-category .achievement-title img { width: 40px; height: 40px; }
+}
 .achievement-menu { position: relative; }
 .achievement-menu summary { list-style: none; display: grid; place-items: center; cursor: pointer; width: 44px; height: 44px; color: var(--accent); font-size: 1.3rem; }
 .achievement-menu summary::-webkit-details-marker { display:none; }
