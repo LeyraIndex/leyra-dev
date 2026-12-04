@@ -18,7 +18,7 @@ export async function publishedCatalogue(category) {
     if (!release) throw new Error('Game catalogue unavailable.');
     const rows=[];
     for (let offset=0;offset<=10000;offset+=24) {
-      const page=await request({category,revision:release,sort:'name',offset});
+      const page=await request({category,revision:release,sort:'release',offset});
       if(!Array.isArray(page.rows)) throw new Error('Game catalogue unavailable.');
       rows.push(...page.rows);
       if(!page.hasMore) return rows;

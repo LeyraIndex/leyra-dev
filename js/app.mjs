@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-ranking-release';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.material-planner1';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-ranking-release';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.traveler-ranking-and-collection';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -250,17 +250,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
       const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
-      if (isCurrent()) await showMaterialPlanner(content, isCurrent, async (readShowcase) => {
-        await authReady;
-        const owner = accountSettings?.currentUser();
-        const active = () => isCurrent() && accountSettings?.currentUser() === owner;
-        if (!owner || !active()) return null;
-        const token = await accessToken();
-        if (!active() || !token) return null;
-        // A versioned read-only client uses an explicit token so the shared API session stays intact.
-        const { api: readApi } = await import('./api.mjs?v=20261204.planner-linked-read');
-        return readShowcase((action, options) => readApi(action, options, token), active);
-      });
+      if (isCurrent()) await showMaterialPlanner(content, isCurrent,
+        reader => readLinkedPreview(reader, isCurrent));
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
@@ -272,9 +263,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.planner-merged-traveler');
+      const { showCollection } = await import('./collection.mjs?v=20261204.traveler-ranking-and-collection');
       if (!isCurrent()) return;
-      await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent});
+      await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
+        loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});
     } else if (section === 'announcements') {
       const offset = Math.min(10000, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20));
       const data = await api('announcements', rawId ? { id:rawId } : { offset });
@@ -505,6 +497,17 @@ function connectImport(form, isCurrent, message = form.querySelector('[role="sta
   });
 }
 
+async function readLinkedPreview(reader, isCurrent) {
+  await authReady;
+  const owner = accountSettings?.currentUser();
+  const active = () => isCurrent() && accountSettings?.currentUser() === owner;
+  if (!owner || !active()) return null;
+  const token = await accessToken();
+  if (!active() || !token) return null;
+  // Explicit authentication keeps this read-only preview client independent.
+  const { api: readApi } = await import('./api.mjs?v=20261204.planner-linked-read');
+  return reader((action, options) => readApi(action, options, token), active);
+}
 let initializingProfile;
 async function userRequest(operation, options = {}) {
   const owner = accountSettings.currentUser();
@@ -1100,7 +1103,7 @@ window.addEventListener('leyra:ownership', () => {
   if (owner && owner === headerOwner && content.querySelector('.uid-link-dialog[open]')) return;
   if (owner && owner!==headerOwner) void userRequest('me').catch(()=>{});
   headerOwner=owner;
-  if (!currentRoute() || currentRoute() === '#home' || /^#tools(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
+  if (!currentRoute() || currentRoute() === '#home' || /^#(?:tools|my-collection)(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
     setDirty(false);
     queueMicrotask(() => void route());
   }

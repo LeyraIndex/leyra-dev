@@ -210,3 +210,19 @@
 .collection-traveler-portrait .collection-traveler-half { position: absolute; inset: 0; }
 .collection-traveler-half--0 { clip-path: inset(0 50% 0 0); }
 .collection-traveler-half--1 { clip-path: inset(0 0 0 50%); }
+
+.collection-element-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
+.collection-element-filters[hidden] { display: none; }
+.collection-element-filters .team-element-option { display: inline-grid; place-items: center; min-width: 39px; min-height: 39px; padding: .3rem; }
+.collection-element-filters .team-element-option[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,var(--surface)); }
+.collection-element-button img { display: block; width: 23px; height: 23px; object-fit: contain; }
+.collection-element-button:has(img) span { display: none; }
+
+@media (min-width: 891px) {
+  .collection-grid[data-collection-section="characters"] {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.6rem), 1fr));
+    gap: 1.05rem .85rem;
+  }
+  .collection-portrait { aspect-ratio: 1.04; }
+  .collection-card-detail strong { font-size: .9rem; }
+}

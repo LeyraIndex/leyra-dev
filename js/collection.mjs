@@ -1,7 +1,8 @@
-import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerOwned, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
+import { readCollectionTraveler } from './collection-traveler-showcase.mjs?v=20261204.traveler-ranking-and-collection';
+import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.leyra-dev-my-collection';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.traveler-ranking-and-collection';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, saveBrowserCollection, validateCollection } from './collection-data.mjs';
 
@@ -30,7 +31,8 @@ const filterOptions = {
   weapon: ['Sword', 'Claymore', 'Polearm', 'Bow', 'Catalyst'],
   rarity: ['5', '4', '3', '2', '1'],
 };
-const filterLabels = { element: 'Element', weapon: 'Weapon type', rarity: 'Rarity' };
+const elementIcons = { Pyro:'Fire',Hydro:'Water',Dendro:'Grass',Electro:'Electric',Anemo:'Wind',Cryo:'Ice',Geo:'Rock' };
+const filterLabels = { weapon: 'Weapon type', rarity: 'Rarity' };
 const activeFilters = filters => Object.entries(filters).filter(([, value]) => value !== '');
 function matchesFilters(item, filters) {
   return activeFilters(filters).every(([key, value]) => key === 'rarity'
@@ -55,7 +57,7 @@ function buildMarkup(build) {
   const values = pairs => `<dl class="collection-stats">${pairs.map(([label, value]) =>
     `<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
   const weapon = build.weapon;
-  return `<details class="collection-build"><summary>Enka equipped build · ${e(new Date(build.observedAt).toLocaleString())}</summary>
+  return `<details class="collection-build"><summary>Enka equipped build · ${e(Number.isFinite(Date.parse(build.observedAt)) ? new Date(build.observedAt).toLocaleString() : 'Current showcase')}</summary>
     <p>${e(progression(build))}${build.constellation === undefined ? ' · Constellation unknown' : ''}</p>
     ${build.talents ? values(Object.entries(build.talents).map(([key, value]) => [talentLabels[key], value])) : ''}
     ${weapon ? `<p><strong>Equipped weapon</strong> · ${e(weapon.name)} · ${e(progression({ ...weapon, weaponId: weapon.itemId }))}</p>` : ''}
@@ -66,7 +68,7 @@ function buildMarkup(build) {
     </details>`;
 }
 
-export async function showCollection(root, { user, currentUser, api, active, readLinkedAccounts }) {
+export async function showCollection(root, { user, currentUser, api, active, readLinkedAccounts, loadTraveler }) {
   root.innerHTML = `<section class="collection-toolbar" aria-label="Collection controls">
     <div class="collection-heading">
       <div><h1>My Collection</h1><p class="collection-location">${user ? 'Private collection' : 'Preview · Saved in this browser'}</p></div>
@@ -103,12 +105,20 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         <button type="button" data-filter="missing" aria-pressed="false">Missing</button>
       </div>
     </div>
+    <div class="collection-element-filters team-element-switch" role="group" aria-label="Filter by element">
+      <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
+      ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
+        data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
+        <img src="${gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
+        <span aria-hidden="true">${element.slice(0,2)}</span>
+      </button>`).join('')}
+    </div>
     <div id="collection-advanced-filters" class="collection-advanced-filters panel" hidden>
       <div class="collection-filter-fields" data-filter-fields></div>
       <button class="collection-filter-reset" type="button" data-filter-reset>Reset filters</button>
     </div>
     <section class="collection-sync" aria-label="Enka showcase sync">
-      ${user ? '<p>Enka syncs characters shown in your public in-game showcase, not your full roster.</p>' : '<p>Browser preview. Account and Enka sync are off on this test site.</p>'}
+      ${user ? '<p>Enka syncs characters shown in your public in-game showcase, not your full roster.</p>' : '<p>Saved in this browser. Traveler can read the latest build from your linked public Showcase.</p>'}
       ${user ? '<div class="collection-sync-actions"><select aria-label="Genshin account for this collection" data-sync-account hidden></select><button class="collection-filter-toggle" type="button" data-sync hidden disabled>Refresh from Enka</button><a href="/settings/linked" data-link-uid hidden>Manage linked UIDs</a></div>' : ''}
       <p class="collection-feedback" role="status" data-sync-status></p>
     </section>
@@ -129,6 +139,21 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   let section = 'characters';
   const filters = { characters: 'all', weapons: 'all' };
   const advanced = { characters: {}, weapons: {} };
+  const selectedElements = new Set();
+  let linkedTraveler = [];
+  const elementFilters = get('.collection-element-filters');
+  elementFilters.addEventListener('error', event => {
+    if (event.target instanceof HTMLImageElement) event.target.remove();
+  }, true);
+  elementFilters.addEventListener('click', event => {
+    const button = event.target.closest('[data-collection-element]');
+    if (!button || section !== 'characters') return;
+    const value = button.dataset.collectionElement;
+    if (!value) selectedElements.clear();
+    else if (!selectedElements.delete(value)) selectedElements.add(value);
+    if (event.detail && document.activeElement === button) button.blur();
+    render();
+  });
   const filterToggle = get('[data-filter-toggle]');
   const filterPanel = get('#collection-advanced-filters');
   const filterFields = get('[data-filter-fields]');
@@ -137,7 +162,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     filterToggle.setAttribute('aria-expanded', String(open));
   }
   function paintFilterFields() {
-    const keys = section === 'characters' ? ['element', 'weapon', 'rarity'] : ['weapon', 'rarity'];
+    const keys = ['weapon', 'rarity'];
     filterFields.innerHTML = keys.map(key => {
       const label = filterLabels[key];
       const values = key === 'rarity' && section === 'characters' ? ['5', '4'] : filterOptions[key];
@@ -298,14 +323,15 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   });
 
   function owned(item, copies, builds) {
-    if (section === 'characters' && item.id === travelerId) return travelerOwned(data.collection.characters, builds);
+    if (section === 'characters' && item.id === travelerId) return true;
     return section === 'characters' ? data.collection.characters[item.id]?.owned ?? Boolean(builds.length) :
       Boolean(copies.length || builds.length);
   }
 
   function index() {
     const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
-    const builds = groupBy(data.showcase.filter(build => section === 'characters' || build.weapon?.itemId),
+    const observations = [...data.showcase, ...(section === 'characters' ? linkedTraveler : [])];
+    const builds = groupBy(observations.filter(build => section === 'characters' || build.weapon?.itemId),
       build => section === 'characters' ? travelerIdentity(build.characterId) : String(build.weapon.itemId));
     const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).map(travelerIdentity) : [...copies.keys()];
     const items = new Map([...new Set([...fallbackIds, ...builds.keys()])].map(id => {
@@ -317,7 +343,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         items.set(travelerId, { id:travelerId, name:'Traveler', rarity:5, weapon:'Sword' });
       } else items.set(item.id, item);
     }
-    if (section === 'characters' && items.has(travelerId)) {
+    if (section === 'characters') {
       items.set(travelerId, { id:travelerId, name:'Traveler', rarity:5, weapon:'Sword' });
     }
     return { items, copies, builds };
@@ -329,6 +355,11 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     const search = get('[data-search]').value.trim().toLowerCase();
     const filter = filters[section];
     grid.dataset.collectionSection = section;
+    elementFilters.hidden = section !== 'characters';
+    for (const button of elementFilters.querySelectorAll('[data-collection-element]')) {
+      const element = button.dataset.collectionElement;
+      button.setAttribute('aria-pressed',String(element ? selectedElements.has(element) : !selectedElements.size));
+    }
     root.querySelectorAll('[data-filter]').forEach(button =>
       button.setAttribute('aria-pressed', button.dataset.filter === filter));
     const catalogue = catalogues[section];
@@ -336,14 +367,19 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     get('[data-count]').textContent = catalogueIds
       ? `${catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])).length} / ${catalogueIds.length} owned`
       : '';
+    const releaseOrder = new Map((catalogue ?? []).map((item, index) =>
+      [section === 'characters' ? travelerIdentity(item.id) : item.id, index]));
     const rows = [];
-    for (const item of [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
+    for (const item of [...items.values()].sort((a,b) =>
+      (releaseOrder.get(a.id) ?? Infinity) - (releaseOrder.get(b.id) ?? Infinity) || a.name.localeCompare(b.name, 'en'))) {
       const observations = builds.get(item.id) ?? [];
       const weaponCopies = copies.get(item.id) ?? [];
       const isOwned = owned(item, weaponCopies, observations);
       if (!(item.name.toLowerCase().includes(search) || item.id.includes(search) ||
           (section === 'characters' && item.id === travelerId && travelerSearch.includes(search))) ||
-          (filter === 'owned' && !isOwned) || (filter === 'missing' && isOwned) || !matchesFilters(item, advanced[section])) continue;
+          (filter === 'owned' && !isOwned) || (filter === 'missing' && isOwned) ||
+          (section === 'characters' && selectedElements.size && item.id !== travelerId && !selectedElements.has(item.element)) ||
+          !matchesFilters(item, advanced[section])) continue;
       const row = data.collection.characters[item.id];
       const image = gameAsset(item.icon);
       if (section === 'characters') {
@@ -362,7 +398,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
             <strong>${e(item.name)}</strong>
             <span class="collection-progression">${e(progressionText)}</span>
           </${detailTag}>
-          ${editing ? `<label class="collection-check"><input type="checkbox" data-check="${e(item.id)}" aria-label="Own ${e(item.name)}"${isOwned ? ' checked' : ''}></label>` : ''}
+          ${editing && !isTraveler ? `<label class="collection-check"><input type="checkbox" data-check="${e(item.id)}" aria-label="Own ${e(item.name)}"${isOwned ? ' checked' : ''}></label>` : ''}
         </article>`);
         continue;
       }
@@ -490,9 +526,10 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     const item = index().items.get(id);
     const isCharacter = category === 'characters';
     const isTraveler = isCharacter && id === travelerId;
-    const allObserved = isCharacter ? data.showcase.filter(build =>
+    const allObserved = isCharacter ? [...data.showcase, ...(isTraveler ? linkedTraveler : [])].filter(build =>
       isTraveler ? travelerBase(build.characterId) : build.characterId === id) : [];
-    const element = isTraveler ? travelerChoice ?? advanced.characters.element ?? '' : '';
+    const element = isTraveler ? travelerChoice ?? (selectedElements.size === 1 ? [...selectedElements][0] :
+      allObserved[0]?.element ?? '') : '';
     const observations = isTraveler && element ? allObserved.filter(build =>
       travelerElement(build.characterId) === element || build.element === element) : allObserved;
     const candidates = isTraveler && element ? travelerBases.map(base => travelerForm(base, element)).filter(Boolean) : [];
@@ -500,8 +537,10 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       candidates.find(candidate => data.collection.characters[candidate]) ?? candidates[0] ?? travelerId :
       isCharacter ? id : copy ?? crypto.randomUUID();
     const row = data.collection[category][key];
-    const level = isTraveler ? travelerCollectionLevel(data.collection.characters) ?? observations[0]?.level : row?.level;
-    const ownedByDefault = isTraveler ? travelerOwned(data.collection.characters, allObserved) : row?.owned ?? Boolean(observations.length);
+    const observed = observations[0];
+    const displayed = isTraveler ? { ...observed, ...row, talents:{ ...observed?.talents, ...row?.talents } } : row;
+    const level = isTraveler ? travelerCollectionLevel(data.collection.characters) ?? allObserved[0]?.level : row?.level;
+    const ownedByDefault = isTraveler || (row?.owned ?? Boolean(observations.length));
     const elementChoice = isTraveler ? `<label class="game-filter"><span>Traveler element</span>
       <select aria-label="Traveler element" data-collection-traveler-element>
         <option value="">General</option>${travelerElements.map(([name]) =>
@@ -530,11 +569,11 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       <h2 id="collection-dialog-title">${e(item.name)}${!isCharacter ? ' · Weapon copy' : ''}</h2>
       <div class="collection-edit-fields">
         ${elementChoice}
-        ${isCharacter ? `<label class="collection-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}> Owned</label>` : ''}
+        ${isCharacter && !isTraveler ? `<label class="collection-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}> Owned</label>` : ''}
         ${number('Level', 'level', level, 100)}
-        ${isCharacter ? (!isTraveler || element ? select('Constellation', 'constellation', row?.constellation, 0, 6, 'C') : '') :
+        ${isCharacter ? (!isTraveler || element ? select('Constellation', 'constellation', displayed?.constellation, 0, 6, 'C') : '') :
           select('Refinement', 'refinement', row?.refinement, 1, 5, 'R')}
-        ${isCharacter && (!isTraveler || element) ? Object.entries(talentLabels).map(([field, label]) => number(label, field, row?.talents?.[field], 20)).join('') : ''}
+        ${isCharacter && (!isTraveler || element) ? Object.entries(talentLabels).map(([field, label]) => number(label, field, displayed?.talents?.[field], 20)).join('') : ''}
       </div>
       ${observations.map(buildMarkup).join('')}
       <p role="status" data-dialog-status></p>
@@ -556,7 +595,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       const numbers = fields => Object.fromEntries(fields.flatMap(field =>
         values.get(field) == null || values.get(field) === '' ? [] : [[field, Number(values.get(field))]]));
       if (isTraveler) {
-        const ownedValue = values.has('owned');
+        const ownedValue = true;
         const changes = travelerOwnershipChanges(ownedValue);
         const shared = changes.find(change => change.id === travelerId);
         delete shared.after.level;
@@ -593,12 +632,11 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   }
   grid.addEventListener('change', event => {
     const check = event.target.closest('[data-check]');
-    if (!check || !data || !editing || !isCurrent()) return;
+    if (!check || check.dataset.check === travelerId || !data || !editing || !isCurrent()) return;
     if (saving || syncing) { check.checked = !check.checked; return; }
     const id = check.dataset.check;
     const before = data.collection.characters[id];
-    const changes = id === travelerId ? travelerOwnershipChanges(check.checked) :
-      [{ section:'characters', id, before, after:{ ...before, owned:check.checked } }];
+    const changes = [{ section:'characters', id, before, after:{ ...before, owned:check.checked } }];
     void save(changes, id);
   });
   root.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
@@ -665,5 +703,12 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   void loadCatalogue(section);
   updateActions();
   if (user) await loadSyncAccounts();
-  else await loadScope('');
+  else {
+    await loadScope('');
+    if (loadTraveler) void loadTraveler(readCollectionTraveler).then(rows => {
+      if (!isCurrent() || !rows?.length) return;
+      linkedTraveler = rows;
+      render();
+    }).catch(() => {});
+  }
 }
