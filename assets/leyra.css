@@ -1215,3 +1215,8 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 .ranking-scoring-explainer[open] { max-width: 46rem; }
 .ranking-scoring-explainer p { margin: .35rem 0; line-height: 1.45; }
 .ranking-scoring-profile { margin-top: .5rem; }
+
+/* Venti has independent DPS and support leaderboards. */
+.ranking-mode-tabs { display: flex; flex-wrap: wrap; gap: .35rem; margin: .45rem 0 .55rem; }
+.ranking-mode-tabs .button { min-height: 36px; padding: .3rem .6rem; font-size: .79rem; text-decoration: none; }
+.ranking-mode-tabs .button[aria-current="page"] { color: var(--accent); background: var(--raised); border-color: var(--accent); }
