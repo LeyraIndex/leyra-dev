@@ -352,3 +352,17 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 @media (max-width: 600px) {
   [data-leaderboard-picker] .ranking-split-portrait { width: 60px; height: 60px; }
 }
+
+/* Overlap the two halves briefly so the center does not show a hard seam. */
+@supports ((mask-image: linear-gradient(#000, transparent)) or (-webkit-mask-image: linear-gradient(#000, transparent))) {
+  .ranking-traveler-half--left {
+    clip-path: none;
+    -webkit-mask-image: linear-gradient(to right, #000 51%, transparent 55%);
+    mask-image: linear-gradient(to right, #000 51%, transparent 55%);
+  }
+  .ranking-traveler-half--right {
+    clip-path: none;
+    -webkit-mask-image: linear-gradient(to right, transparent 45%, #000 51%);
+    mask-image: linear-gradient(to right, transparent 45%, #000 51%);
+  }
+}
