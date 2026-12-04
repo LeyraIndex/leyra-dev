@@ -59,7 +59,7 @@ export function buildCardSkeleton() {
 }
 
 export function profileBuildSkeleton() {
-  return `<div class="build-switcher" aria-hidden="true"></div>${buildCardSkeleton()}`;
+  return `<div class="build-switcher" aria-hidden="true"></div><div id="build-card-view" aria-hidden="true">${buildCardSkeleton()}</div>`;
 }
 
 function uidProfileSkeleton() {
@@ -72,7 +72,7 @@ function uidProfileSkeleton() {
       </div>
       <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2><span class="current-builds-toggle skeleton-uid-label">&nbsp;</span></div>
       <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector">${repeat(7, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</nav></div>
-      <p></p>${profileBuildSkeleton()}
+      
     </section>`);
 }
 
