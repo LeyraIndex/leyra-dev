@@ -107,9 +107,6 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-home .home-hero .skeleton-line { width: min(90%, 30rem); }
 
 /* UID profiles keep the same shell and build geometry while loading. */
-@media (min-width: 891px) {
-  #content.shell:has(> .skeleton-uid-page) { width: min(1360px, calc(100% - 64px)); }
-}
 .skeleton-uid-toolbar .skeleton-back { margin: 0; }
 .skeleton-uid-toolbar .skeleton-updated { width: min(8rem, 28vw); height: .75rem; }
 .skeleton-uid-actions { position: absolute; inset: .85rem .85rem auto auto; display: flex; gap: .45rem; }

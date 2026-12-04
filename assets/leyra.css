@@ -1048,11 +1048,16 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .card-actions .build-action-label { display: none; }
 }
 
-/* Widen the desktop UID profile and its Build Card together. */
-@media (min-width: 891px) {
-  #content.shell:has(> [data-profile-toolbar]) {
-    width: min(1360px, calc(100% - 64px));
-  }
+/* Keep the namecard at its original width inside the wider shared shell. */
+#content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard {
+  width: min(1322px, calc(100% - 24px));
+  margin-inline: auto;
+}
+@media (max-width: 1050px) {
+  #content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard { width: calc(100% - 36px); }
+}
+@media (max-width: 760px) {
+  #content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard { width: calc(100% - 8px); }
 }
 
 /* Mobile PNG preview keeps the rendered image available to the system context menu. */
