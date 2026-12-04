@@ -48,7 +48,7 @@ export function personalCardData(build, settings = {}) {
 
 function asset(source, className) {
   return isGameAsset(source)
-    ? `<img class="${className}" data-fallback src="${cardText(source)}" alt="" referrerpolicy="no-referrer">`
+    ? `<img draggable="false" class="${className}" data-fallback src="${cardText(source)}" alt="" referrerpolicy="no-referrer">`
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 
@@ -75,7 +75,7 @@ export function characterSelector(builds, selected) {
     const label = build.savedName ?? build.name;
     const c = Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
     const description = c ? label + ' · ' + c : label;
-    return `<a class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
+    return `<a draggable="false" class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
       data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}"
       title="${cardText(description)}" aria-label="${cardText(description)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
       <span class="portrait-frame">${asset(build.portrait ?? build.artwork, 'selector-image')}<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span></span><span>${cardText(label)}</span>
@@ -100,7 +100,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character">
-      ${art.length ? `<img class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
+      ${art.length ? `<img draggable="false" class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
         src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
       
       <div class="card-character-info">
@@ -141,6 +141,6 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           ${!showCv || cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
-    <span class="card-footer-brand"><img src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyraindex.github.io'}</span></footer>
+    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyraindex.github.io'}</span></footer>
   </article></div>${data.incomplete && build.playerId && !build.savedName ? `<p class="card-refresh-note">This snapshot is missing artifact values. <a href="#players/${encodeURIComponent(build.playerId)}">Refresh the player profile</a> to retrieve the latest showcase.</p>` : ''}`;
 }

@@ -324,3 +324,244 @@
 .card-total-cv-value[data-total-cv-rating="gold"] { --total-cv-color: #d6ad61; }
 .card-total-cv-value[data-total-cv-rating="purple"] { --total-cv-color: #bd98f1; }
 .card-total-cv-value[data-total-cv-rating="blue"] { --total-cv-color: #77b9ed; }
+
+/* One wide-card layout for the desktop page and the fixed-width PNG export. */
+@media (min-width: 891px) {
+  #content .build-card-frame { container-name: leyra-wide-card; }
+}
+#leyra-export-frame {
+  container-name: leyra-wide-card;
+  font: 16px/1.5 "Inter", "Segoe UI", system-ui, sans-serif;
+}
+#leyra-export-frame *, #leyra-export-frame *::before, #leyra-export-frame *::after { box-sizing: border-box; }
+#leyra-export-frame :is(h1, h2, h3, h4, p, dl, dd) { margin: 0; }
+#leyra-export-frame svg { flex-shrink: 0; vertical-align: middle; }
+#leyra-export-frame [hidden] { display: none !important; }
+@container leyra-wide-card (min-width: 821px) {
+    /* Keep attribution in the character area without bringing back a footer row. */
+    :is(#content, #leyra-export-frame) .personal-card {
+      grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
+      grid-template-rows: minmax(39cqw, auto) auto;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats > div { border-bottom-color: transparent; }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-sets {
+      gap: .3em;
+      padding-top: .5em;
+      font-size: 1.55cqw;
+      line-height: 1.25;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-sets li {
+      min-width: 0;
+      align-items: center;
+      gap: .45em;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-sets li > :is(img, svg) {
+      display: block;
+      width: 1.42em;
+      height: 1.42em;
+      flex: 0 0 1.42em;
+      object-fit: contain;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-sets li:has(> .card-set-icon) > svg { display: none; }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats dt {
+      display: flex;
+      align-items: center;
+      gap: .45em;
+      line-height: 1.2;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats dt > svg {
+      display: block;
+      flex: 0 0 1.23em;
+      margin: 0;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats dt > .card-extra-stat-icon {
+      translate: 0 .12em;
+    }
+    :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand {
+      top: max(5px, calc(1.2cqw - 5px));
+      left: calc(1.55cqw + 3px);
+    }
+    :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand > img {
+      filter: drop-shadow(0 1px 3px #09091295);
+    }
+    :is(#content, #leyra-export-frame) .personal-card > .personal-card-foot {
+      position: absolute;
+      grid-area: 1 / 1 / 2 / 2;
+      inset: auto auto calc(1.35cqw - 10px) 21.5cqw;
+      z-index: 4;
+      max-width: min(28cqw, calc(100% - 23cqw));
+      padding: 0;
+      text-shadow: 0 1px 5px #090912, 0 1px 2px #090912;
+    }
+    :is(#content, #leyra-export-frame) .personal-card > .personal-card-foot > span:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: .45em;
+      min-width: 0;
+      white-space: nowrap;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-owner-uid {
+      flex: none;
+      order: -2;
+      color: var(--ink);
+      font-size: 1.18em;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-owner-divider { order: -1; }
+    :is(#content, #leyra-export-frame) .personal-card .card-owner-name { font-size: 1.18em; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+    :is(#content, #leyra-export-frame) .personal-card > .personal-card-foot > span:nth-child(2) { display: none; }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info { bottom: calc(2.2cqw - 30px); translate: 0 -5px; }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info::before {
+      bottom: 4px;
+      height: calc(100% - 8px);
+    }
+    /* Keep the constellation column five pixels above the name block. */
+    :is(#content, #leyra-export-frame) .personal-card .card-character:has(.card-constellations) {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-character:has(.card-constellations) .card-character-info {
+      position: relative;
+      inset: auto;
+      margin: 0 5.5cqw calc(2.2cqw - 30px) 1cqw;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-constellations {
+      position: relative;
+      inset: auto;
+      order: -1;
+      align-self: flex-start;
+      margin-inline-start: calc(1.8cqw - 5px);
+      margin-block-end: 8px;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-constellations .card-skill {
+      width: 4.1cqw;
+      height: 4.1cqw;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents {
+      top: auto;
+      bottom: calc(.2cqw + 8px);
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents .card-skill {
+      width: 4.2cqw;
+      height: 4.2cqw;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-constellations .card-skill.card-locked::after {
+      content: "";
+      position: absolute;
+      inset: 50% auto auto 50%;
+      transform: translate(-50%, -50%);
+      width: 48%;
+      height: 48%;
+      border: 1px solid #aa91cc66;
+      border-radius: 50%;
+      background: #1d152be8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23e4d2ff' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3.7' y='7' width='8.6' height='6.6' rx='1.3'/%3E%3Cpath d='M5.5 7V5a2.5 2.5 0 0 1 5 0v2M8 9.7v1.2'/%3E%3C/svg%3E") center / 78% no-repeat;
+      pointer-events: none;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) max-content;
+      align-items: center;
+      gap: .75cqw;
+      padding-top: .6cqw;
+      border-top: 1px solid #ffffff37;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary > :is(.card-sets, .card-unavailable) {
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv {
+      display: block;
+      translate: 0 33px;
+      margin: 0;
+      color: var(--secondary);
+      font-size: 1.18cqw;
+      white-space: nowrap;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv strong {
+      margin-inline-end: .12em;
+      color: var(--total-cv-color, #d3d5df);
+      font-size: 1.7em;
+      font-variant-numeric: tabular-nums;
+    }
+    :is(#content, #leyra-export-frame) .personal-card > .card-equipment-heading,
+    :is(#content, #leyra-export-frame) .personal-card > .card-equipment > .card-equipment-heading { display: none; }
+    :is(#content, #leyra-export-frame) .personal-card > .card-equipment { grid-template-rows: auto; }
+    /* Compact Leyra artifact tiles: artwork and main stat alongside the substats. */
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact { min-height: calc(13.6cqw - 10px); }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact:has(.card-artifact-body) {
+      display: grid;
+      grid-template-columns: minmax(0, 9.1cqw) minmax(0, 1fr);
+      overflow: clip;
+      grid-template-rows: auto minmax(9.1cqw, 1fr);
+      align-items: center;
+      gap: .28cqw .48cqw;
+      padding: .55cqw .65cqw;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-body { display: contents; }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-top { display: none; }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-icon {
+      position: absolute;
+      inset: auto auto calc(-.45cqw - 11px) calc(-1.1cqw - 4px);
+      width: calc(13.2cqw + 5px);
+      height: calc(13.2cqw + 5px);
+      object-position: left bottom;
+      mask-image: linear-gradient(to right, #000 68%, transparent 100%);
+      pointer-events: none;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-main {
+      grid-area: 1 / 1;
+      align-self: center;
+      position: relative;
+      z-index: 1;
+      justify-self: start;
+      gap: .3em;
+      min-height: 0;
+      margin: 0;
+      padding: .22em .36em;
+      border-radius: .4em;
+      font-size: clamp(10px, 1.15cqw, 16px);
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-substats {
+      grid-area: 2 / 2;
+      translate: 5px -4px;
+      margin: 0;
+      margin-inline-end: 8px;
+      min-width: 0;
+      position: relative;
+      z-index: 1;
+      row-gap: calc(.24cqw + 3px);
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-substats > div {
+      display: grid;
+      grid-template-columns: 1.22em calc(5.2ch + 10px);
+      justify-content: end;
+      align-items: center;
+      column-gap: .4em;
+      font-size: clamp(11px, 1.34cqw, 18px);
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-substats :is(dt, dd) {
+      font-size: clamp(13px, 1.6cqw, 22px);
+      line-height: 1.08;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-substats dt > svg {
+      width: 1.22em;
+      height: 1.22em;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-substats dd { text-align: start; }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-cv {
+      position: absolute;
+      inset: 2px 2px auto auto;
+      white-space: nowrap;
+      text-align: right;
+      line-height: 1.15;
+      font-size: clamp(9px, 1.05cqw, 15px);
+      z-index: 1;
+      background: #10101b;
+      margin: 0;
+      padding: .16em .5em;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-artifact-cv-label { display: none; }
+}
