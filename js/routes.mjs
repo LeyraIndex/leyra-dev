@@ -1,5 +1,5 @@
 // Route keys stay hash-shaped for compatibility with existing navigation.
-import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
+import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 const sections = new Set([
   'home', 'players', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
@@ -14,23 +14,27 @@ const pagesHost = url => url.hostname === 'leyraindex.github.io';
 const pagesUid = url => pagesHost(url) && url.pathname.startsWith(pagesRoot + '/') ?
   uidProfileRoute(url.pathname.slice(pagesRoot.length + 1).replace(/\/$/, '')) : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
-const knownRoute = value => sections.has(cleanRoute(value).split(/[/?]/, 1)[0]);
+const routeKey = value => cleanRoute(value).replace(/^showcase(?=\/|\?|$)/, 'players');
+const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 export const isReturnRoute = value => typeof value === 'string' && value.startsWith('#') && knownRoute(value)
   && !/[#\\\u0000-\u0020]/.test(value.slice(1));
 
 export function routeHref(route, clean = pathMode()) {
-  const part = cleanRoute(route);
-  if (!clean && pagesHost(location) && uidProfileRoute(part)) return pagesRoot + '/' + part;
+  const part = routeKey(route);
+  const uid = uidProfileRoute(part);
+  if (uid && (clean || pagesHost(location))) {
+    return (clean ? '' : pagesRoot) + '/' + part.replace(/^players\//, 'showcase/');
+  }
   if (!clean && pagesUid(location)) return pagesRoot + '/' + (part ? '#' + part : '');
   if (!part || part === 'home') return clean ? '/' : part ? '#home' : location.pathname + location.search;
   return clean && knownRoute(part) ? '/' + part : '#' + part;
 }
 
 export function currentRoute(url = location, clean = pathMode()) {
-  if (knownRoute(url.hash)) return url.hash;
+  if (knownRoute(url.hash)) return '#' + routeKey(url.hash);
   if (!clean) { const uid = pagesUid(url); return uid ? '#players/' + uid + url.search : ''; }
   const path = url.pathname.replace(/^\/+|\/+$/g, '');
-  return path && path !== 'index.html' ? '#' + path + url.search : '';
+  return path && path !== 'index.html' ? '#' + routeKey(path) + url.search : '';
 }
 
 export function linkRoute(link) {
@@ -81,11 +85,11 @@ export function connectRoutes({ canNavigate }) {
   const clean = pathMode();
   if (!clean && !pagesHost(location)) return;
   window.addEventListener('popstate', nativeChange);
-  if (clean) {
+  if (clean || pagesHost(location)) {
     const links = 'a[href^="#"]';
     const updateLink = link => {
       const route = linkRoute(link);
-      if (route) link.setAttribute('href', routeHref(route));
+      if (route && (clean || uidProfileRoute(route))) link.setAttribute('href', routeHref(route));
     };
     function updateLinks(node) {
       if (node.nodeType !== 1) return;

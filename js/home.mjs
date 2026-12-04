@@ -10,7 +10,7 @@ const splashInterval = 5000;
 let lastSplash;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
 const discoverCards = [
-  ['builds', 'Open a profile', 'Search by UID or browse public showcases.', '#players', 'Browse players'],
+  ['builds', 'Open a profile', 'Search by UID or browse public showcases.', '#players', 'Browse showcases'],
   ['notes', 'Explore the tier list', 'Find where characters rank in each role.', '#tier-list', 'View tier list'],
   ['users', 'Characters', 'Look up talents, constellations and ascension materials.', '#characters', 'Browse characters'],
   ['sword', 'Weapons', 'Check weapon stats, passives and refinement effects.', '#weapons', 'Browse weapons'],

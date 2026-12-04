@@ -36,7 +36,7 @@ function playerRows(players) {
   if (!players.length) return '';
   return players.map(player => `
     <tr>
-      <td><a class="identity" href="${url('players', player.id)}">${image(player.avatar, 'avatar')}<span class="directory-player-name">${escapeText(player.name)}</span>${verifiedBadge(player.verified)}</a></td>
+      <td><a class="identity" href="${uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id)}">${image(player.avatar, 'avatar')}<span class="directory-player-name">${escapeText(player.name)}</span>${verifiedBadge(player.verified)}</a></td>
       <td class="mono">${publicUid(player.uid)}</td>
       <td>${serverTag(player.region)}</td><td class="directory-wide-column">${escapeText(player.rank)}</td>
       <td class="directory-wide-column">${directoryAchievements(player.achievements)}</td>
@@ -53,7 +53,7 @@ function playerTable(id, players = []) {
 function playerGrid(players) {
   return `<ul class="player-directory-grid" role="list" aria-label="Player directory">
     ${players.map((player, index) => `<li>
-      <a class="player-directory-card" href="${url('players', player.id)}" aria-labelledby="directory-card-identity-${index}">
+      <a class="player-directory-card" href="${uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id)}" aria-labelledby="directory-card-identity-${index}">
         <div class="directory-card-heading">
           ${image(player.avatar, 'avatar')}
           <div class="directory-card-profile">
@@ -78,11 +78,11 @@ export function status(message) {
 }
 
 export function errorPage(message) {
-  return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Find a player or import a showcase</a>`;
+  return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Browse showcases or import by UID</a>`;
 }
 
 export function players() {
-  return `${heading('Players', 'Find a Genshin Impact player by UID or player name.')}
+  return `${heading('Showcases', 'Find a Genshin Impact showcase by UID or player name.')}
     <details class="panel player-favorites" data-player-favorites open hidden>
       <summary><span>Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
       <ul class="player-favorites-list" data-favorites-list role="list"></ul>
