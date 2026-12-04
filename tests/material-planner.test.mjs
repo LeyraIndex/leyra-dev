@@ -63,3 +63,14 @@ test('plans and stock restore independently from My Collection', () => {
   assert.equal(stored.get(browserCollectionKey), rawCollection);
   assert.ok(stored.has(plannerKey));
 });
+
+test('XP book mix rounds per ascension phase, not across caps', async () => {
+  const { planXpBooks } = await import('../js/material-plan.mjs');
+  assert.deepEqual(planXpBooks([
+    { type: 'level', exp: 19950 }, { type: 'ascend' }, { type: 'level', exp: 4950 },
+  ]), { counts: [1, 1, 0], overflow: 100 });
+  assert.deepEqual(planXpBooks([{ type: 'level', exp: 19901 }, { type: 'level', exp: 1 }]),
+    { counts: [1, 0, 1], overflow: 1098 });
+  assert.deepEqual(planXpBooks([]), { counts: [0, 0, 0], overflow: 0 });
+  assert.equal(planXpBooks([{ type: 'level', exp: null }]), null);
+});

@@ -79,3 +79,29 @@ export function persistPlanner(state, storage = localStorage) {
     version: 1, selected: state.selected, plans: [...state.plans], stock: [...state.stock],
   }));
 }
+
+export const xpBooks = Object.freeze([
+  Object.freeze({ id: '104003', name: 'Hero’s Wit', xp: 20000 }),
+  Object.freeze({ id: '104002', name: 'Adventurer’s Experience', xp: 5000 }),
+  Object.freeze({ id: '104001', name: 'Wanderer’s Advice', xp: 1000 }),
+]);
+
+// Experience cannot carry over an ascension cap. Round each leveling step up
+// independently, then use the largest books possible within that rounded total.
+export function planXpBooks(steps) {
+  const totals = [0, 0, 0];
+  let overflow = 0;
+  for (const step of steps) {
+    if (step.type !== 'level') continue;
+    if (!Number.isSafeInteger(step.exp) || step.exp < 0) return null;
+    let left = Math.ceil(step.exp / 1000) * 1000;
+    overflow += left - step.exp;
+    for (const [index, book] of xpBooks.entries()) {
+      const count = Math.floor(left / book.xp);
+      totals[index] += count;
+      left -= count * book.xp;
+    }
+  }
+  return { counts: totals, overflow };
+}
+

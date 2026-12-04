@@ -1,10 +1,10 @@
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
-import { availableStages, calculatePlan, persistPlanner, remaining, restorePlanner } from './material-plan.mjs';
+import { availableStages, calculatePlan, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-xp-books';
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
-const catalogueUrl = new URL('../assets/data/material-planner.json', import.meta.url);
+const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261204.planner-icons', import.meta.url);
 
 const artPath = name => typeof name === 'string' && /^UI_[a-zA-Z0-9_]+$/.test(name) ?
   'https://enka.network/ui/' + name + '.png' : '';
@@ -15,7 +15,7 @@ const imageArt = name => {
 const portraitArt = name => '✦' + imageArt(name);
 function plannerArt(key, name) {
   const [type, fallback, fixed] = key === 'mora' ? ['mora', '◉', 'UI_ItemIcon_202'] :
-    key === 'exp' ? ['exp', '▤', 'UI_ItemIcon_104003'] : ['material', '✦', name];
+    key.startsWith('book-') ? ['exp', '▤', 'UI_ItemIcon_' + key.slice(5)] : ['material', '✦', name];
   return '<span class="planner-art planner-art--' + type + '" aria-hidden="true">' +
     fallback + imageArt(fixed) + '</span>';
 }
@@ -112,6 +112,14 @@ export async function showMaterialPlanner(root, active) {
     field.closest('[data-stage]').hidden = field.disabled;
   }
 
+  function stepBooks(step) {
+    const plan = planXpBooks([step]);
+    if (!plan) return '';
+    const labels = xpBooks.flatMap((book, index) => plan.counts[index] ?
+      [plan.counts[index] + '× ' + e(book.name)] : []);
+    return labels.length ? '<br><small>' + labels.join(' · ') + '</small>' : '';
+  }
+
   function requirements() {
     const plan = state.plans.get(state.selected);
     if (!plan) {
@@ -123,9 +131,14 @@ export async function showMaterialPlanner(root, active) {
       results.innerHTML = `<p role="status">${e(result.error)}</p>`;
       return;
     }
+    const books = planXpBooks(result.steps);
+    const bookRows = xpBooks.map((book, index) => [
+      'book-' + book.id, book.name, books ? books.counts[index] : null, false,
+    ]);
+    const mora = books && result.mora !== null ? result.mora + books.overflow / 5 : result.mora;
     const rows = [
-      ['exp', 'Character EXP', result.exp, false],
-      ['mora', 'Mora', result.mora, result.missingCosts],
+      ...bookRows,
+      ['mora', 'Mora', mora, result.missingCosts],
       ...[...result.materials].map(([id, value]) => [
         'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
       ]),
@@ -136,13 +149,13 @@ export async function showMaterialPlanner(root, active) {
       '<p class="planner-unknown" role="status">Some catalogue data is missing. Unknown totals or known minimums (≥) are shown below.</p>' : ''}
       <p class="planner-range">Level ${plan.from} <span aria-hidden="true">→</span><span class="planner-sr">to</span> ${plan.to}</p>
       <ul class="planner-materials">
-        ${rows.map(([key, name, required, partial]) => `<li>
+        ${rows.filter(row => row[2] !== 0 || !row[0].startsWith('book-')).map(([key, name, required, partial]) => `<li>
           ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
           <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
         </li>`).join('')}
       </ul>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
-      <p class="planner-note">Enter stock in EXP units, Mora or item counts. Leveling Mora excludes EXP item overflow.</p>
+      <p class="planner-note">Enter how many books and materials you own. Missing quantities refer to the book mix shown above.</p>
       <ul class="planner-stock">
         ${rows.map(([key, name, required, partial]) => `<li data-stock-row>
           <strong>${e(name)}</strong>
@@ -155,8 +168,9 @@ export async function showMaterialPlanner(root, active) {
       </ul>
       </details>
       <details class="planner-details planner-steps" ${stepsOpen ? 'open' : ''}><summary>Level and ascension steps</summary>
+        <p class="planner-note">${e(amount(result.exp))} total character EXP. The planner rounds the book mix separately at each ascension cap.</p>
         ${result.steps.length ? `<ol>${result.steps.map(step => step.type === 'level'
-          ? `<li>Level ${step.from} → ${step.to} · ${e(amount(step.exp))} EXP</li>`
+          ? `<li>Level ${step.from} → ${step.to} · ${e(amount(step.exp))} EXP${stepBooks(step)}</li>`
           : `<li>Ascend to stage ${step.stage} at level ${step.level}${step.complete ? '' : ' · Materials unknown'}</li>`).join('')}</ol>`
           : '<p>You have already reached this target.</p>'}
       </details>`;
