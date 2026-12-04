@@ -25,8 +25,8 @@ export function artifactAnalysisMarkup(analysis) {
   if (!Number.isFinite(analysis?.score) || !Array.isArray(analysis.slots)) return '<p>RV analysis is unavailable for this build.</p>';
   const hint = improvement(analysis.slots, analysis.role, analysis.mainstatMaxPoints === 40);
   return `<header class="artifact-analysis-heading"><div><strong>${e(analysis.role)}</strong><small>${e(analysis.teamType)}</small></div>
-    <div><strong>${points(rvDisplayScore(analysis.score))} RV</strong>${analysis.resonanceBonusPoints > 0 ? `<small>Includes +${displayPoints(analysis.resonanceBonusPoints)} RV from Cryo Resonance</small>` : ''}</div></header>
-    ${analysis.role === 'On-field DPS' && analysis.teamType === 'Freeze' ? '<p>For Ayaka Freeze, artifact CRIT Rate above 80% does not contribute to RV (5% base + 15 percentage points from Cryo Resonance). The resonance bonus is separate from the artifacts below. Weapon and set bonuses are excluded.</p>' : ''}
+    <div><strong>${points(rvDisplayScore(analysis.score))} RV</strong>${analysis.resonanceBonusPoints > 0 ? `<small>Includes +${displayPoints(analysis.resonanceBonusPoints)} RV from Cryo Resonance</small>` : ''}${analysis.setBonusPoints > 0 ? `<small>Includes +${points(analysis.setBonusPoints)} RV for active artifact sets</small>` : ''}</div></header>
+    ${analysis.role === 'On-field DPS' && analysis.teamType === 'Freeze' ? '<p>For Ayaka Freeze, artifact CRIT Rate above 80% does not contribute to RV (5% base + 15 percentage points from Cryo Resonance). The resonance bonus is separate from the artifacts below. Weapon bonuses and stats granted by set effects are excluded.</p>' : ''}
     ${hint ? `<p class="artifact-analysis-hint"><strong>Best improvement</strong> ${e(hint)}</p>` : ''}
     <div class="artifact-analysis-grid">${analysis.slots.map(slot => `<article>
       <h3>${e(slot.slot)} <small>${displayPoints(slot.mainPoints+slot.subPoints)} RV</small></h3>

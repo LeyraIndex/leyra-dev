@@ -2,8 +2,8 @@ import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-cap99';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-ranking-20-slots';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-rv-set-bonus';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -27,7 +27,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-cap99';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-ranking-back-skeleton';
 
@@ -277,7 +277,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
       const showPreviewInPicker = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
       const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
-        await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-vodyanitsa-preview') : null;
+        await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-rv-set-bonus') : null;
       const selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
       const offset = demo ? Math.min(40, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20)) :
         Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
