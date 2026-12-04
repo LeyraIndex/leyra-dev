@@ -59,10 +59,6 @@ const filterOptions = {
   rarity: ['5', '4', '3', '2', '1'],
 };
 const elementIcons = { Pyro:'Fire',Hydro:'Water',Dendro:'Grass',Electro:'Electric',Anemo:'Wind',Cryo:'Ice',Geo:'Rock' };
-const weaponIcons = {
-  Sword:'UI_EquipIcon_Sword', Claymore:'UI_EquipIcon_Claymore', Polearm:'UI_EquipIcon_Pole',
-  Bow:'UI_EquipIcon_Bow', Catalyst:'UI_EquipIcon_Catalyst',
-};
 function weaponFilterGroup(key, label, allLabel) {
   return `<div class="collection-weapon-facet collection-weapon-facet--${key}" role="group" aria-label="${label}">
     <button type="button" class="team-element-option" data-weapon-dimension="${key}" data-weapon-value="" aria-label="${allLabel}" aria-pressed="true">All</button>
@@ -70,7 +66,7 @@ function weaponFilterGroup(key, label, allLabel) {
       const isType = key === 'weapon';
       const name = isType ? value : value + ' stars';
       const artwork = isType
-        ? `<img draggable="false" src="${gameAsset(weaponIcons[value])}" alt="" width="24" height="24" data-weapon-fallback="https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value === 'Polearm' ? 'Pole' : value}.png" referrerpolicy="no-referrer"><span aria-hidden="true">${value.slice(0,2)}</span>`
+        ? `<img draggable="false" src="https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value === 'Polearm' ? 'Pole' : value}.png" alt="" width="24" height="24" referrerpolicy="no-referrer"><span aria-hidden="true">${value.slice(0,2)}</span>`
         : value + '★';
       return `<button type="button" class="team-element-option${isType ? '' : ' collection-rarity-' + value}" data-weapon-dimension="${key}" data-weapon-value="${value}" aria-label="${name}" title="${name}" aria-pressed="false">${artwork}</button>`;
     }).join('')}
@@ -270,11 +266,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   weaponFilters.addEventListener('error', event => {
     const image = event.target;
     if (!(image instanceof HTMLImageElement)) return;
-    const fallback = image.dataset.weaponFallback;
-    if (fallback) {
-      delete image.dataset.weaponFallback;
-      image.src = fallback;
-    } else image.remove();
+    image.remove();
   }, true);
   function updateFilterCount() {
     const count = activeFilters(advanced[section]).length;
