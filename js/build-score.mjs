@@ -215,9 +215,19 @@ function scoringFocus(rows, selected) {
     if (!focus) return '';
     sets.set(focus, { stats: focus.split(' · ').map(stat => [stat, null]), label: '', mode: '', main: supportBudget(selected) ? 40 : 20 });
   }
-  return `<div class="ranking-stat-focus" aria-label="Scoring focus">${[...sets.values()].map(({ stats, label }) =>
+  const recommendedMain = profile ? `<div class="ranking-recommended-mains"><h4>Main stats</h4>
+    <div class="ranking-recommended-slots">${['Sands','Goblet','Circlet'].map(slot => {
+      const entries = profile.slots[slot] ?? [];
+      const preferred = entries.filter(([, factor]) => factor === entries[0]?.[1]);
+      return `<div class="ranking-recommended-slot ranking-stat-focus-row" data-ranking-stat-row><strong>${slot}</strong><div class="ranking-stat-group"><ul>${preferred.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`;
+    }).join('')}</div>
+  </div>` : '';
+  return `<div class="ranking-stat-focus" aria-label="Recommended artifact stats"><div class="ranking-recommended"><h3>Recommended artifact stats</h3>
+  ${recommendedMain}
+  ${[...sets.values()].map(({ stats, label }) =>
     `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats that count')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
   ).join('')}
+  </div>
   <details class="ranking-scoring-explainer ranking-notes">
     <summary><span class="ranking-notes-icon" aria-hidden="true">i</span><span>How scoring works</span><svg class="ranking-notes-chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div class="ranking-notes-body">

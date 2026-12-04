@@ -69,3 +69,17 @@
 @media (any-pointer: coarse) {
   .ranking-stat-button { min-width: 44px; min-height: 44px; }
 }
+
+.ranking-recommended {
+  display: grid; gap: .45rem; width: min(100%, 40rem); padding: .6rem .7rem;
+  border: 1px solid var(--line); border-radius: .7rem; background: var(--raised);
+}
+.ranking-recommended h3, .ranking-recommended h4 { margin: 0; color: var(--text); font-size: .88rem; line-height: 1.3; }
+.ranking-recommended h4 { color: var(--muted); font-size: .76rem; margin-bottom: .28rem; }
+.ranking-recommended-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr)); gap: .35rem; }
+.ranking-recommended-slot {
+  align-content: start; align-items: flex-start; flex-direction: column; min-width: 0;
+  padding: .35rem .45rem; border: 1px solid var(--line); border-radius: .48rem;
+}
+.ranking-recommended-slot .ranking-stat-group { flex: 0 1 auto; width: 100%; }
+.ranking-recommended-mains + .ranking-stat-focus-row { border-top: 1px solid var(--line); padding-top: .45rem; }
