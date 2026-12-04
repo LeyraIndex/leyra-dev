@@ -547,6 +547,10 @@
       font-size: 1.12cqw;
       white-space: nowrap;
     }
+    /* Keep a little extra clearance in the fixed-size PNG raster. */
+    #leyra-export-frame .personal-card .card-loadout-cv {
+      top: calc(-1 * var(--card-loadout-nudge) - 6px);
+    }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv strong {
       margin-inline-end: .12em;
       color: var(--total-cv-color, #d3d5df);
