@@ -39,3 +39,11 @@
 .ranking-note-weights { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .35rem 0 0; list-style: none; }
 .ranking-note-weights li { display: inline-flex; flex-wrap: wrap; gap: .15rem .4rem; max-width: 100%; padding: .2rem .4rem; border: 1px solid var(--line); border-radius: .4rem; }
 .ranking-note-weights strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+
+.ranking-notes-mainstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: .45rem; margin-top: .35rem; }
+.ranking-notes-slot { min-width: 0; padding: .45rem .5rem; border: 1px solid var(--line); border-radius: .5rem; }
+.ranking-notes-slot > strong { color: var(--text); font-size: .79rem; }
+.ranking-notes-slot ul { list-style: none; padding: 0; margin: .25rem 0 0; }
+.ranking-notes-slot li { display: flex; justify-content: space-between; gap: .3rem; padding: .18rem 0; color: var(--muted); line-height: 1.25; }
+.ranking-notes-slot li + li { border-top: 1px solid var(--line); }
+.ranking-notes-slot li strong { flex: 0 0 auto; color: var(--accent); font-variant-numeric: tabular-nums; } 

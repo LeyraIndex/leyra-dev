@@ -1,3 +1,4 @@
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-all-ranking-notes';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
@@ -182,8 +183,11 @@ function rankingPager(url, total, offset) {
 
 function scoringFocus(rows, selected) {
   const names = { 'Elemental Mastery': 'EM', 'Energy Recharge': 'ER', HP: 'Flat HP', ATK: 'Flat ATK', DEF: 'Flat DEF' };
+  const profile = Object.hasOwn(rankingProfiles, selected) ? rankingProfiles[selected] : null;
   const sets = new Map();
-  for (const row of rows) {
+  const sources = rows.some(row => row.statWeights && Object.keys(row.statWeights).length)
+    ? rows : profile ? [{ statWeights: profile.weights, buildRole: profile.role, teamType: profile.mode, mainstatMaxPoints: profile.main }] : [];
+  for (const row of sources) {
     const stats = Object.entries(row.statWeights ?? {})
       .filter(([, weight]) => Number.isFinite(Number(weight)) && Number(weight) > 0)
       .sort(([statA, weightA], [statB, weightB]) => Number(weightB) - Number(weightA) || statA.localeCompare(statB, 'en'))
@@ -219,7 +223,9 @@ function scoringFocus(rows, selected) {
           <div><strong>${100-main}%</strong><span>Substats${selected === 'Kamisato Ayaka' ? ' + resonance' : ''}</span></div>
           <div><strong>${main}%</strong><span>Main stats</span></div>
         </div>
-        <p>Main-stat points come from the Sands, Goblet, and Circlet.</p>
+        ${profile ? `<h4>Main stats by slot</h4>
+        <div class="ranking-notes-mainstats">${['Sands','Goblet','Circlet'].map(slot => `<div class="ranking-notes-slot"><strong>${slot}</strong><ul>${(profile.slots[slot] ?? []).map(([stat, factor]) => `<li><span>${escapeHtml(stat)}</span><strong aria-label="${Math.round(factor * 100)} percent of slot points">${Math.round(factor * 100)}%</strong></li>`).join('')}</ul></div>`).join('')}</div>
+        <p>Percentages are the share of that slot’s main-stat points at max level. Unlisted main stats do not count.</p>` : '<p>Main-stat points come from the Sands, Goblet, and Circlet.</p>'}
         ${exact ? `<h4>Substat weights</h4><ul class="ranking-note-weights">${stats.map(([stat, weight]) => `<li><span>${escapeHtml(stat)}</span><strong>×${formatPoints(weight)}</strong></li>`).join('')}</ul><p>Unlisted stats do not count.</p>` : ''}
       </div>`).join('')}
     </div>
