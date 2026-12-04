@@ -1,4 +1,5 @@
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261203.paths1';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-uid-profile-path';
+import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
@@ -18,7 +19,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-profile-server-colors';
+import * as views from './views.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
@@ -255,8 +256,23 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         connectBuild(build, isCurrent);
       }
     } else if (page === 'players' && rawId !== undefined) {
-      const player = id ? await api('profile', { id }) : null;
+      const requestedUid = uidProfileRoute(activeHash);
+      const cachedId = requestedUid && history.state?.leyraProfileUid === requestedUid && isPublicId(history.state?.leyraProfileId) ?
+        history.state.leyraProfileId : '';
+      const resolved = id || cachedId ? await api('profile', { id: id || cachedId }) :
+        requestedUid ? await resolveIndexedUid(api, requestedUid) : null;
       if (!isCurrent()) return;
+      const player = requestedUid && resolved?.uid !== requestedUid ? null : resolved;
+      if (player && uidRegion(player.uid)) {
+        const profileRoute = '#players/' + player.uid + (query ? '?' + query : '');
+        const href = new URL(routeHref(profileRoute), location.href);
+        for (const [key, value] of new URLSearchParams(location.search)) {
+          if (!href.searchParams.has(key)) href.searchParams.append(key, value);
+        }
+        activeHash = currentRoute(href);
+        activeHistory = { ...history.state, leyraRoute: activeHash, leyraProfileUid: player.uid, leyraProfileId: player.id };
+        history.replaceState(activeHistory, '', href);
+      }
       content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended });
       if (player) {
         disconnectFavorites = connectProfileFavorite(content, player);
