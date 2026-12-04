@@ -47,7 +47,6 @@
 .skeleton-player .uid-profile-stats .skeleton-shape { margin-block: .2rem; }
 @media (max-width: 890px) {
   .skeleton-player .skeleton-profile-avatar { width: clamp(50px,15vw,74px); }
-  .skeleton-player .uid-profile-stats > div { min-height: 75px; }
 }
 @media (max-width: 600px) {
   .skeleton-icon { width: 52px; height: 52px; flex-basis: 52px; }
@@ -138,3 +137,15 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
   .skeleton-card-art { min-height: clamp(150px,49cqw,300px); }
   .skeleton-card-piece .skeleton-portrait { width: clamp(2.5rem,11cqw,3.8rem); }
 }
+
+/* Match the profile's stat and endgame rows without changing their real layout. */
+.skeleton-uid-toolbar .skeleton-updated { justify-self: end; align-self: center; }
+.skeleton-player .uid-profile-identity .skeleton-copy { flex: 0 1 min(17rem, 45vw); min-width: 4rem; }
+.skeleton-player .uid-profile-stats .uid-stat-icon.skeleton-shape { width: 1.5rem; height: 26px; margin: 0; }
+.skeleton-player .uid-profile-stats strong.skeleton-uid-label { width: 2rem; }
+.skeleton-player .uid-profile-stats span.skeleton-uid-label { width: min(7rem, 85%); }
+.skeleton-uid-page .endgame-card .endgame-icon.skeleton-shape { width: 28px; height: 28px; }
+.skeleton-uid-page .endgame-card h3 .skeleton-uid-label { width: min(8rem, 65%); }
+.skeleton-uid-page .endgame-card .facts dt { width: min(6rem, 62%); }
+.skeleton-uid-page .endgame-card .facts dd { width: min(2rem, 25%); }
+.skeleton-endgame-medal-row dd { min-height: 24px; }

@@ -1054,3 +1054,10 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
     width: min(1360px, calc(100% - 64px));
   }
 }
+
+/* Mobile PNG preview keeps the rendered image available to the system context menu. */
+.png-preview-dialog { width: min(660px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow: auto; }
+.png-preview-dialog h2 { margin-bottom: .85rem; }
+.png-preview-image { display: block; width: 100%; height: auto; border-radius: 8px; touch-action: auto; -webkit-touch-callout: default; }
+.png-preview-dialog [data-png-actions] { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; }
+.png-preview-dialog [data-png-actions] a { display: inline-flex; align-items: center; min-height: 44px; }

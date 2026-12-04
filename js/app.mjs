@@ -26,7 +26,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.desktop-card-set-badges1';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-skeleton-anchor';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-endgame-skeleton';
 
 import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
 
@@ -705,13 +705,21 @@ function connectBuild(build, isCurrent, embedded = false) {
     disconnectCard = connectRankingDetails(card);
   });
   let exportVersion = 0;
+  let pngDialog;
+  const closePngDialog = () => {
+    pngDialog?.close();
+    pngDialog?.remove();
+    pngDialog = undefined;
+  };
   settings.addEventListener('change', () => {
     exportVersion++;
+    closePngDialog();
     if (status.querySelector('[data-png-actions]')) status.replaceChildren();
   });
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
     const version = ++exportVersion;
+    closePngDialog();
     button.disabled = true;
     status.textContent = 'Preparing high-resolution PNG…';
     try {
@@ -745,18 +753,56 @@ function connectBuild(build, isCurrent, embedded = false) {
               if (error.name !== 'AbortError' && actions.isConnected) hint.textContent = 'Open the image and touch and hold it to save. ';
             });
           });
-          actions.append(share, ' · ');
+          actions.append(share);
         }
-        actions.append(preview, ' · ', download);
+        actions.append(preview, download);
       } else {
         actions.append(download);
       }
       const hint = document.createElement('span');
       hint.textContent = touchDevice && canShareFile ? 'Choose Save Image in the share menu. ' :
         touchDevice ? 'Open the image and touch and hold it to save. ' : 'PNG ready. ';
-      status.replaceChildren(hint, actions);
-      if (!touchDevice) download.click();
+      let dialog;
+      if (touchDevice) {
+        dialog = document.createElement('dialog');
+        dialog.className = 'png-preview-dialog';
+        dialog.setAttribute('aria-labelledby', 'png-preview-title');
+        if (typeof dialog.showModal === 'function') {
+          const image = new Image();
+          image.alt = 'Build Card PNG preview';
+          image.className = 'png-preview-image';
+          image.src = download.href;
+          await image.decode().catch(() => {});
+          if (!isCurrent() || version !== exportVersion) {
+            URL.revokeObjectURL(download.href);
+            if (isCurrent()) status.replaceChildren();
+            return;
+          }
+          dialog.innerHTML = '<form method="dialog" class="dialog-close"><button type="submit" class="button" aria-label="Close PNG preview">×</button></form><h2 id="png-preview-title">Build Card PNG</h2>';
+          const instructions = document.createElement('p');
+          hint.textContent = canShareFile ? 'Touch and hold the image to save it, or use Share PNG.' : 'Touch and hold the image to save it.';
+          instructions.append(hint);
+          dialog.append(image, instructions, actions);
+          dialog.addEventListener('close', () => {
+            if (pngDialog === dialog) pngDialog = undefined;
+            dialog.remove();
+          });
+          pngDialog = dialog;
+          status.parentElement.append(dialog);
+          status.replaceChildren();
+          dialog.showModal();
+        } else {
+          status.replaceChildren(hint, actions);
+        }
+      } else {
+        status.replaceChildren(hint, actions);
+        download.click();
+      }
       setTimeout(() => {
+        if (dialog?.open) {
+          dialog.addEventListener('close', () => URL.revokeObjectURL(download.href), { once: true });
+          return;
+        }
         URL.revokeObjectURL(download.href);
         if (actions.isConnected) status.textContent = 'PNG link expired. Select Download to create it again.';
       }, 120_000);
