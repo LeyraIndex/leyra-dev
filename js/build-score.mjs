@@ -1,10 +1,14 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-rv-tuning';
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-four-artifact-rankings';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
 const previews = [
+  ["Raiden Shogun","Shougun","Electro","CRIT Rate · CRIT DMG · ER · ATK% · Flat ATK"],
+  ["Furina","Furina","Hydro","CRIT Rate · CRIT DMG · HP% · Flat HP · ER"],
+  ["Escoffier","Escoffier","Cryo","CRIT Rate · CRIT DMG · ATK% · Flat ATK · ER"],
+  ["Hu Tao","Hutao","Pyro","CRIT Rate · CRIT DMG · HP% · Flat HP · EM · ATK%"],
   ['Cryo Traveler','PlayerBoy','Cryo','CRIT Rate · CRIT DMG · ATK · EM · ER'],
   ['Cyno','Cyno','Electro','CRIT Rate · CRIT DMG · ATK · EM · ER'],
   ['Neuvillette','Neuvillette','Hydro','HP · CRIT Rate · CRIT DMG · ER'],
@@ -51,6 +55,10 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
+  "Raiden Shogun": "This board evaluates Burst DPS, not Hyperbloom. ER and ATK% Sands both qualify; Electro DMG Bonus is preferred on Goblet.",
+  "Furina": "HP%, CRIT, and ER support Furina’s off-field damage and Burst uptime. HP% and ER Sands are viable; Hydro DMG Bonus is an alternative Goblet.",
+  "Escoffier": "This board is for Freeze off-field damage. ATK%, CRIT and ER count; ATK% is a viable alternative on Goblet or Circlet.",
+  "Hu Tao": "This board evaluates Vaporize Hu Tao. HP% and EM Sands both qualify, with a Pyro DMG Goblet and CRIT Circlet preferred.",
   [ventiSupport]: 'Venti Support requires at least four equipped pieces of Viridescent Venerer. Set effects do not add RV points; the set requirement only determines eligibility.',
   Arlecchino: 'This is one shared ranking, regardless of equipped weapon. EM counts for Vaporize. A Pyro Goblet is preferred; an ATK% Goblet gets partial credit.',
   Durin: 'This ranking evaluates Durin as White Support. ATK% and Energy Recharge count; EM does not.',
