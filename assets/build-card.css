@@ -497,7 +497,12 @@
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment-heading,
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment > .card-equipment-heading { display: none; }
-    :is(#content, #leyra-export-frame) .personal-card > .card-equipment { grid-template-rows: auto; }
+    :is(#content, #leyra-export-frame) .personal-card > .card-equipment {
+      grid-template-rows: auto;
+      /* Raise the equipment without changing the card or its grid height. */
+      position: relative;
+      top: -6px;
+    }
     /* Compact Leyra artifact tiles: artwork and main stat alongside the substats. */
     :is(#content, #leyra-export-frame) .personal-card .card-artifact { min-height: calc(13.6cqw - 10px); }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact:has(.card-artifact-body) {
