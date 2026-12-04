@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-ranking-release';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-my-collection';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.material-planner1';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -20,7 +20,7 @@ import { connectSavedActions, connectSelector, connectPortraitConstellations, re
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-my-collection';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.material-planner1';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -45,7 +45,7 @@ content.addEventListener('dragstart', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection'];
+const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -189,7 +189,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const gamePage = Object.hasOwn(gameCategories, page);
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['build-score','tier-list','achievements','my-collection'].includes(section) ? section : '');
+    (gamePage || ['build-score','tier-list','achievements','my-collection','tools'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
   let backTo = '#home';
   if (section === 'build-score') {
@@ -236,7 +236,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!reuseTierAvailability && !reuseRankingAvailability) {
+    if (section !== 'tools' && !reuseTierAvailability && !reuseRankingAvailability) {
       await authReady;
       const state = await api('availability').catch(() => null);
       if (!isCurrent()) return;
@@ -248,7 +248,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const adminEntry = document.querySelector('#admin-menu-entry');
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
-    if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
+    if (section === 'tools') {
+      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.material-planner1');
+      if (isCurrent()) await showMaterialPlanner(content, isCurrent);
+    } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
     } else if (section === 'admin') {
@@ -1078,7 +1081,7 @@ normalizeLegacyRoute();
 let headerOwner;
 void authReady.then(async () => {
   headerOwner=accountSettings.currentUser();
-  if (!headerOwner) return;
+  if (!headerOwner || currentRoute().split(/[/?]/, 1)[0] === '#tools') return;
   if (currentRoute() && currentRoute() !== '#home') await ownProfile();
   else await userRequest('me');
 }).catch(() => { /* The account pages retry initialization on demand. */ });

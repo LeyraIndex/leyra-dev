@@ -1,0 +1,38 @@
+#content[data-page="tools"] {
+  width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
+}
+.planner-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.55fr);
+  gap: 1rem;
+  align-items: start;
+}
+.planner-inputs, .planner-result { padding: clamp(.85rem, 2vw, 1.4rem); min-width: 0; }
+.planner-inputs > select { width: 100%; }
+.planner-inputs > label { display: block; margin-bottom: .35rem; }
+.planner-progression { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; margin-top: .75rem; }
+.planner-progression fieldset { display: grid; gap: .55rem; min-width: 0; margin: 0; padding: .65rem; border: 1px solid var(--line); border-radius: .55rem; align-content: start; }
+.planner-progression legend { padding-inline: .35rem; font-weight: 650; }
+.planner-progression input, .planner-progression select, .planner-stock input { width: 100%; min-width: 0; }
+.planner-inputs p, .planner-note { color: var(--muted); font-size: .85rem; margin: .55rem 0 0; }
+.planner-inputs p:empty { display: none; }
+.planner-result h2 { margin: 0 0 .45rem; }
+.planner-unknown { color: var(--accent); }
+.planner-stock { list-style: none; padding: 0; margin: .75rem 0; }
+.planner-stock li { display: grid; grid-template-columns: minmax(0, 1.45fr) repeat(3, minmax(0, .8fr)); align-items: center; gap: .6rem; padding: .55rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.planner-stock small { display: block; color: var(--muted); font-size: .72rem; }
+.planner-stock input { padding-inline: .4rem; }
+.planner-steps summary { cursor: pointer; color: var(--accent); }
+.planner-steps ol { padding-inline-start: 1.25rem; }
+@media (max-width: 1050px) {
+  #content[data-page="tools"] { width: calc(100% - 28px); }
+}
+@media (max-width: 740px) {
+  .planner-layout { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .planner-stock li { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem .55rem; }
+  .planner-stock li > strong { grid-column: 1 / -1; }
+}
+@media (min-width: 891px) and (max-width: 1190px) {
+  .site-header #discord-account .account-name { display: none; }
+  .site-header #discord-account { width: 36px; padding: 0; }
+}
