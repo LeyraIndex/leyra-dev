@@ -23,12 +23,34 @@ export function connectAccountMenu({ signOut, mobile }) {
   const toggle = nav.querySelector('#account-toggle');
   const menu = nav.querySelector('#account-menu');
   const logout = menu.querySelector('#account-sign-out');
+  const guestToggle = document.querySelector('#desktop-guest-menu');
+  const desktopLinks = menu.querySelector('.desktop-menu-links');
+  const desktopSignIn = menu.querySelector('#desktop-sign-in');
+  const guestActions = menu.querySelector('.desktop-guest-actions');
+  const userActions = menu.querySelector('.signed-in-actions');
+  const identityLabel = menu.querySelector('.account-identity');
+  if (desktopSignIn) {
+    const syncLogin = () => { desktopSignIn.disabled = login.disabled; };
+    desktopSignIn.querySelector('[data-desktop-discord]').innerHTML = icon('discord', 18);
+    new MutationObserver(syncLogin).observe(login, {attributes:true,attributeFilter:['disabled']});
+    syncLogin();
+    desktopSignIn.addEventListener('click', () => {
+      if (user || login.disabled) return;
+      setOpen(false, true);
+      login.click();
+    });
+  }
   let user;
 
   function setOpen(open, restoreFocus = false) {
+    if (open && desktopLinks && !mobile.isMobile()) {
+      const links = [...document.querySelectorAll('#navigation > a')].map(link => link.cloneNode(true));
+      desktopLinks.replaceChildren(...links);
+    }
     menu.hidden = !open;
-    toggle.setAttribute('aria-expanded', String(open));
-    if (restoreFocus && user) toggle.focus();
+    toggle.setAttribute('aria-expanded', String(open && Boolean(user)));
+    guestToggle?.setAttribute('aria-expanded', String(open && !user));
+    if (restoreFocus) (user ? toggle : guestToggle)?.focus();
   }
 
   toggle.addEventListener('click', () => {
@@ -36,6 +58,11 @@ export function connectAccountMenu({ signOut, mobile }) {
     if (mobile.isMobile()) mobile.openAccount(menu,toggle);
     else setOpen(menu.hidden);
   });
+  guestToggle?.addEventListener('click', () => {
+    if (!user && !mobile.isMobile()) setOpen(menu.hidden);
+  });
+  const desktopViewport = matchMedia('(min-width: 891px)');
+  desktopViewport.addEventListener('change', () => setOpen(false));
   document.addEventListener('click', event => {
     if (!mobile.hasAccount() && !nav.contains(event.target)) setOpen(false);
   });
@@ -73,6 +100,10 @@ export function connectAccountMenu({ signOut, mobile }) {
     controls.hidden = !user;
     login.hidden = Boolean(user);
     if (guestSettings) guestSettings.hidden = Boolean(user);
+    if (guestToggle) guestToggle.hidden = Boolean(user);
+    if (guestActions) guestActions.hidden = Boolean(user);
+    if (userActions) userActions.hidden = !user;
+    if (identityLabel) identityLabel.hidden = !user;
     if (accountChanged) {
       if (mobile.hasAccount()) mobile.dismiss();
       setOpen(false);
