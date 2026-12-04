@@ -18,8 +18,13 @@ export function artifactCV(artifact) {
   }
   return Math.round(cv * 10) / 10;
 }
-export function artifactRating(cv) {
-  return cv == null ? '—' : cv >= 50 ? 'Godlike' : cv >= 40 ? 'Elite' : cv >= 35 ? 'Excellent' : cv >= 28 ? 'Good' : cv >= 18 ? 'Average' : 'Poor';
+// Crit main stats exclude one crit substat, reducing the 5-star ceiling by one roll.
+// Keep the raw CV intact; these thresholds affect the individual artifact's rating only.
+export function artifactRating(cv, mainStat) {
+  if (cv == null) return '—';
+  const critMain = /^CRIT\s+(?:Rate|DMG|Damage)\s+\d+(?:\.\d+)?\s*%$/i.test(String(mainStat ?? '').trim());
+  const [godlike, elite, excellent, good, average] = critMain ? [43, 34, 30, 24, 15] : [50, 40, 35, 28, 18];
+  return cv >= godlike ? 'Godlike' : cv >= elite ? 'Elite' : cv >= excellent ? 'Excellent' : cv >= good ? 'Good' : cv >= average ? 'Average' : 'Poor';
 }
 export function buildCV(build) {
   const values = slots.map(slot => artifactCV(build?.artifacts?.[slot]));
