@@ -1,5 +1,5 @@
 import { icon } from './icons.mjs?v=20261204.uid-banner-actions1';
-import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261204.leyra-dev-short-set-labels';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { isGameAsset } from './game.mjs';
 
 const preferenceKey = 'leyra.current-builds';

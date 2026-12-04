@@ -52,6 +52,23 @@ function asset(source, className) {
     : `<span class="${className} image-placeholder">${icon('star')}</span>`;
 }
 
+// Limit the character summary only; artifact stats and imported data stay intact.
+export function visibleCharacterStats(stats, element) {
+  const ownElement = String(element ?? '').trim().toLowerCase();
+  const elementBonus = /^(anemo|geo|electro|dendro|hydro|pyro|cryo)\s+(?:dmg|damage)\s+bonus$/i;
+  const genericBonus = /^(?:all\s+)?elemental\s+(?:dmg|damage)\s+bonus$/i;
+  let shown = false;
+  return (stats ?? []).filter(([label, value]) => {
+    const name = String(label).trim();
+    if (/^healing bonus$/i.test(name) && /^0(?:\.0+)?%?$/.test(String(value))) return false;
+    const match = name.match(elementBonus);
+    if (!match) return !genericBonus.test(name);
+    if (shown || match[1].toLowerCase() !== ownElement) return false;
+    shown = true;
+    return true;
+  });
+}
+
 function statList(entries, className, iconsOnly = false) {
   return `<dl class="${className}">${entries.map(([label, value]) => `<div><dt${iconsOnly ? ' title="'+cardText(label)+'"' : ''}>${statGlyph(label)}${iconsOnly ? '<span class="card-stat-label">'+cardText(label)+'</span>' : cardText(label)}</dt><dd>${cardText(displayStat(value))}</dd></div>`).join('')}</dl>`;
 }
@@ -99,6 +116,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const displayName = data.displayName && data.displayName !== '—' ? data.displayName : null;
   const displayUid = data.displayUid && data.displayUid !== '—' ? data.displayUid : null;
   const weapon = data.weapon;
+  const stats = visibleCharacterStats(data.stats, build.element);
   const showCv = settings?.showCv !== false;
   const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
@@ -124,7 +142,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       ${weapon ? `<div class="card-weapon"${hover('weapons',weapon.itemId,{level:weapon.level,refinement:weapon.refinement,promote:weapon.promote},weapon.name+' details')}>${asset(weapon.icon, 'card-weapon-icon')}<div><strong>${cardText(weapon.name)}</strong>
         <p>${[weapon.level != null ? `Lv. ${cardText(weapon.level)}` : null, weapon.refinement != null ? `R${cardText(weapon.refinement)}` : null].filter(Boolean).join(' · ')}</p></div></div>`
         : '<p class="card-unavailable">Weapon unavailable</p>'}
-      ${data.stats?.length ? statList(data.stats.filter(([label, value]) => label !== 'Healing Bonus' || !/^0(?:\.0+)?%?$/.test(String(value))), data.stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
+      ${stats.length ? statList(stats, stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
       <div class="card-loadout-summary">
         ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(String(name).replace(/^([24])-piece\s*·\s*/i, '$1× '))}</li>`).join('')}</ul>`
           : '<p class="card-unavailable">No set bonuses reported</p>'}

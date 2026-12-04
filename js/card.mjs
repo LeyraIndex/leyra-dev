@@ -1,6 +1,6 @@
 import { isGameAsset } from './game.mjs';
 import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-short-set-labels';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 
 const width = 1216;
 
