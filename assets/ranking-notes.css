@@ -203,7 +203,6 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 /* Desktop character header. */
 @media (min-width: 891px) {
   .character-rankings-selected .ranking-character-header {
-    --ranking-glow: var(--accent);
     --ranking-art-width: clamp(225px, 46%, 640px);
     position: relative; isolation: isolate;
     align-items: flex-start; min-height: 300px;
@@ -219,7 +218,7 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 
 
 
-  .ranking-character-header[data-element]:not([data-element=""])::after {
+  .build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header::after {
     content: ""; pointer-events: none;
     position: absolute; z-index: -2;
     inset-block-start: 0; inset-inline-end: 0;
@@ -257,13 +256,13 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   }
 }
 
-.ranking-character-header[data-element="Pyro"] { --ranking-glow: #e58f7e; --ranking-aura-angle: 142deg; }
-.ranking-character-header[data-element="Hydro"] { --ranking-glow: #71b6ec; --ranking-aura-angle: 167deg; }
-.ranking-character-header[data-element="Dendro"] { --ranking-glow: #9aca78; --ranking-aura-angle: 38deg; }
-.ranking-character-header[data-element="Electro"] { --ranking-glow: #bf9cf3; --ranking-aura-angle: 122deg; }
-.ranking-character-header[data-element="Anemo"] { --ranking-glow: #85d5bb; --ranking-aura-angle: 158deg; }
-.ranking-character-header[data-element="Cryo"] { --ranking-glow: #9fdce9; --ranking-aura-angle: 52deg; }
-.ranking-character-header[data-element="Geo"] { --ranking-glow: #dbb575; --ranking-aura-angle: 48deg; }
+.build-ranking-results[data-element="Pyro"] { --ranking-glow: #e58f7e; --ranking-aura-angle: 142deg; }
+.build-ranking-results[data-element="Hydro"] { --ranking-glow: #71b6ec; --ranking-aura-angle: 167deg; }
+.build-ranking-results[data-element="Dendro"] { --ranking-glow: #9aca78; --ranking-aura-angle: 38deg; }
+.build-ranking-results[data-element="Electro"] { --ranking-glow: #bf9cf3; --ranking-aura-angle: 122deg; }
+.build-ranking-results[data-element="Anemo"] { --ranking-glow: #85d5bb; --ranking-aura-angle: 158deg; }
+.build-ranking-results[data-element="Cryo"] { --ranking-glow: #9fdce9; --ranking-aura-angle: 52deg; }
+.build-ranking-results[data-element="Geo"] { --ranking-glow: #dbb575; --ranking-aura-angle: 48deg; }
 
 /* Keep the mobile artwork behind the title block, above the stat strip. */
 @media (max-width: 890px) {
@@ -295,4 +294,12 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
     text-shadow: 0 1px 3px var(--surface), 0 0 10px var(--surface), 0 0 15px var(--surface);
   }
   .ranking-character-meta :is(.ranking-mode-tabs, .ranking-filter-actions) { align-self: flex-start; }
+}
+
+/* Carry the element color through the entire results panel, including all table rows. */
+.character-rankings-selected .build-ranking-results[data-element]:not([data-element=""]) {
+  border-color: color-mix(in srgb, var(--ranking-glow, var(--accent)) 25%, var(--line));
+  background:
+    radial-gradient(ellipse at 86% 9%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 29%, transparent), transparent 70%),
+    linear-gradient(145deg, color-mix(in srgb, var(--ranking-glow, var(--accent)) 13%, var(--surface)), var(--surface) 44%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 18%, var(--surface)));
 }
