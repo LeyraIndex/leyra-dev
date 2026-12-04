@@ -96,6 +96,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const displayName = data.displayName && data.displayName !== '—' ? data.displayName : null;
   const displayUid = data.displayUid && data.displayUid !== '—' ? data.displayUid : null;
   const weapon = data.weapon;
+  const showCv = settings?.showCv !== false;
   const artifactCvLabel = `<strong>${data.total?.toFixed(1) ?? '—'}</strong> Artifact CV`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character">
@@ -124,12 +125,12 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       <div class="card-loadout-summary">
         ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(name)}</li>`).join('')}</ul>`
           : '<p class="card-unavailable">No set bonuses reported</p>'}
-        <p class="card-loadout-cv"><strong>${data.total?.toFixed(1) ?? '—'}</strong> CV</p>
+        ${showCv ? `<p class="card-loadout-cv"><strong>${data.total?.toFixed(1) ?? '—'}</strong> CV</p>` : ''}
       </div>
     </div>
     <div class="card-equipment" aria-label="Artifacts">
-      <div class="card-equipment-heading"><span>${artifactCvLabel}</span></div>
-      ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,cv,rating})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
+      <div class="card-equipment-heading">${showCv ? `<span>${artifactCvLabel}</span>` : ''}</div>
+      ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,...(showCv ? {cv,rating} : {})})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
         `${asset(artifact.icon, 'card-artifact-icon')}
         <div class="card-artifact-body">
           <div class="card-artifact-top"><strong title="${cardText(artifact.name)}">${cardText(artifact.name)}</strong>
@@ -137,7 +138,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           <div class="card-artifact-main">${mainStatLine(artifact.mainStat)}
             ${artifact.level != null ? `<span class="card-artifact-meta" title="Artifact level">+${cardText(artifact.level)}</span>` : ''}</div>
           ${artifact.substats?.length ? statList(artifact.substats, 'card-substats', true) : ''}
-          ${cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
+          ${!showCv || cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
     <span class="card-footer-brand"><img src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyraindex.github.io'}</span></footer>

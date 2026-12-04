@@ -1,5 +1,5 @@
 import { isGameAsset } from './game.mjs';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-cv-palette1';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-local-build-edit1';
 
 const width = 1200;
 

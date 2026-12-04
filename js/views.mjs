@@ -1,4 +1,4 @@
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-cv-palette1';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-local-build-edit1';
 import { leaderboardsEnabled } from './features.mjs';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';
@@ -272,8 +272,9 @@ export function build(build, settings, embedded = false) {
       <div class="account-form">
         <label class="account-checkbox"><input type="checkbox" name="showName"${settings?.showName !== false ? ' checked' : ''}>Show player name</label>
         <label class="account-checkbox"><input type="checkbox" name="showUid"${settings?.showUid !== false ? ' checked' : ''}>Show UID</label>
+        <label class="account-checkbox"><input type="checkbox" name="showCv"${settings?.showCv !== false ? ' checked' : ''}>Show CV ranking</label>
       </div>
-      <p>These settings apply to the Build Card and PNG downloads.</p>
+      <p>Changes apply to this Build Card and its PNG downloads on this browser only. They don’t affect public rankings.</p>
     </dialog>`;
 }
 

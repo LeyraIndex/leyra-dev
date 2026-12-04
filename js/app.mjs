@@ -3,7 +3,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-cv-palette1';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-local-build-edit1';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
@@ -12,13 +12,13 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-cv-palette1';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-local-build-edit1';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-portrait-constellations1';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-cv-palette1';
+import * as views from './views.mjs?v=20261204.leyra-dev-local-build-edit1';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
@@ -55,6 +55,34 @@ try {
 function saveCardSettings(settings) {
   Object.assign(cardSettings, settings);
   try { localStorage.setItem('leyra.card-settings', JSON.stringify(cardSettings)); } catch {}
+}
+
+// Per-build edits stay in this browser; global card settings provide defaults.
+const buildCardOverrides = new Map();
+const buildCardStorageKey = id => 'leyra.build-card-edit:' + id;
+const editableBuildCardFields = ['showName', 'showUid', 'showCv'];
+function settingsForBuild(build) {
+  const id = build?.id;
+  if (!id) return { ...cardSettings, showCv: true };
+  if (!buildCardOverrides.has(id)) {
+    const overrides = {};
+    try {
+      const saved = JSON.parse(localStorage.getItem(buildCardStorageKey(id)));
+      for (const key of editableBuildCardFields) {
+        if (typeof saved?.[key] === 'boolean') overrides[key] = saved[key];
+      }
+    } catch { /* Local preferences are optional. */ }
+    buildCardOverrides.set(id, overrides);
+  }
+  return { ...cardSettings, showCv: true, ...buildCardOverrides.get(id) };
+}
+function saveBuildCardEdit(build, field, value) {
+  if (!build?.id || !editableBuildCardFields.includes(field) || typeof value !== 'boolean') return false;
+  settingsForBuild(build);
+  const overrides = buildCardOverrides.get(build.id);
+  overrides[field] = value;
+  try { localStorage.setItem(buildCardStorageKey(build.id), JSON.stringify(overrides)); } catch {}
+  return true;
 }
 
 setApiSessionProvider(accessToken);
@@ -218,7 +246,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'builds' || section === 'saved') {
       const build = id ? await (section === 'saved' ? savedRequest('get', { id }) : loadBuild(id)) : null;
       if (!isCurrent()) return;
-      content.innerHTML = views.build(build, cardSettings);
+      content.innerHTML = views.build(build, settingsForBuild(build));
       if (build) {
         if (isPublicId(build.playerId)) backTo = `#players/${encodeURIComponent(build.playerId)}`;
         connectBuild(build, isCurrent);
@@ -450,7 +478,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
     content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
     connectUserShare(content, profile.username);
     connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
-      (build,titleId) => personalCard(build, { ...cardSettings, showUid:false }, false, titleId), isCurrent);
+      (build,titleId) => personalCard(build, { ...settingsForBuild(build), showUid:false }, false, titleId), isCurrent);
     if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
     if (availability.role && profile.public && !profile.isOwner && enabled('reports')) connectReport(content,profile,api);
   }
@@ -484,7 +512,7 @@ function connectProfile(player, isCurrent, initialTab) {
       const promise = loadBuild(id, player.id).then(async build => {
         if (!build) return build;
         const template = document.createElement('template');
-        template.innerHTML = personalCard(build, cardSettings);
+        template.innerHTML = personalCard(build, settingsForBuild(build));
         await Promise.race([
           Promise.all([...template.content.querySelectorAll('img')].map(img => {
             const preload = new Image();
@@ -518,7 +546,7 @@ function connectProfile(player, isCurrent, initialTab) {
           else link.removeAttribute('aria-current');
         }
         revealMobileSelection(selector,true);
-        target.innerHTML = views.build(build, cardSettings, true);
+        target.innerHTML = views.build(build, settingsForBuild(build), true);
         if (build) connectBuild(build, current, true);
         void savedList.then(({builds}) => {
           if (!current()) return;
@@ -643,7 +671,7 @@ function connectRankingCards(isCurrent) {
       const build = await loadBuild(id);
       if (ticket!==request || !dialog.open || !isCurrent()) return;
       if (!build) throw new Error('Build unavailable.');
-      body.innerHTML = personalCard(build,cardSettings,true);
+      body.innerHTML = personalCard(build,settingsForBuild(build),true);
       void linkBuildDatabase(null,build,body);
       disconnectCardDetails = connectRankingDetails(dialog);
     } catch (error) {
@@ -667,10 +695,9 @@ function connectBuild(build, isCurrent, embedded = false) {
   const status = content.querySelector('#build-status');
   content.querySelector('#display-card').addEventListener('click', () => settings.showModal());
   settings.addEventListener('change', event => {
-    if (!Object.hasOwn(cardSettings, event.target.name)) return;
-    saveCardSettings({ [event.target.name]: event.target.checked });
+    if (!saveBuildCardEdit(build, event.target.name, event.target.checked)) return;
     disconnectCard?.();
-    card.innerHTML = personalCard(build, cardSettings,true);
+    card.innerHTML = personalCard(build, settingsForBuild(build),true);
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
@@ -679,7 +706,7 @@ function connectBuild(build, isCurrent, embedded = false) {
     button.disabled = true;
     status.textContent = 'Preparing high-resolution PNG…';
     try {
-      const download = await downloadCard(build, { ...cardSettings });
+      const download = await downloadCard(build, settingsForBuild(build));
       if (isCurrent()) {
         status.replaceChildren('PNG ready. ', download);
         download.click();
