@@ -154,7 +154,8 @@ export function pageSkeleton(kind) {
 }
 
 /* Mirror the selected leaderboard shell without pulling in artwork or fake scores. */
-export function buildScoreSkeleton(selected) {
+export function buildScoreSkeleton(selected, markup) {
+  if (markup) return rankingLayoutSkeleton(markup);
   const back = '<div class="ranking-skeleton-back skeleton-shape" aria-hidden="true"></div>';
   if (!selected) return back + pageSkeleton('ranking');
   const picker = `<aside class="panel ranking-desktop-picker ranking-skeleton-picker" aria-hidden="true">${block('short')}${block('filter')}<div>${repeat(8, () => block('filter'))}</div>${repeat(10, () => block('line'))}</aside>`;
@@ -162,5 +163,26 @@ export function buildScoreSkeleton(selected) {
   const columns = ['rank','player','weapon','constellation','artifact','rv','cv'];
   const sample = value => columns.map(c => `<${value} class="ranking-${c}-cell ${c === 'rv' ? 'ranking-score-cell ranking-rv-cell' : c === 'cv' ? 'ranking-score-cell ranking-cv-cell' : ''}">${block(c === 'player' ? 'short' : 'line')}</${value}>`).join('');
   return back + `<div class="page-heading ranking-skeleton-heading" aria-hidden="true"><h1><span class="skeleton-shape">Character Leaderboards</span></h1><p><span class="skeleton-shape">Compare builds for the same character using role-specific Roll Value scores.</span></p></div>
-    <div class="build-ranking-layout character-rankings-selected" aria-hidden="true">${picker}<section class="panel details build-ranking-results">${header}<div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr>${sample('th')}</tr></thead><tbody>${repeat(6, () => '<tr>'+sample('td')+'</tr>')}</tbody></table></div></section></div>`;
+    <div class="build-ranking-layout character-rankings-selected" aria-hidden="true">${picker}<section class="panel details build-ranking-results">${header}<div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr>${sample('th')}</tr></thead><tbody>${repeat(20, () => '<tr>'+sample('td')+'</tr>')}</tbody></table></div></section></div>`;
+}
+
+/* Reuse the real heading, picker, breakpoints and table shell, without loading assets. */
+function rankingLayoutSkeleton(markup) {
+  const template = document.createElement('template');
+  template.innerHTML = markup;
+  const fragment = template.content;
+  fragment.querySelector('dialog.character-filter-dialog')?.remove();
+  const body = fragment.querySelector('.ranking-table tbody');
+  if (body) body.innerHTML = repeat(20, i => `<tr class="ranking-build-row ranking-loading-row"><td class="ranking-rank-cell"><button class="ranking-open-build" type="button">${i + 1}</button></td><td class="ranking-player-cell"><span class="identity"><span class="avatar skeleton-shape"></span><span class="ranking-player-name skeleton-shape" style="width:${50 + (i * 13) % 46}px"></span></span></td><td class="ranking-weapon-cell"><span class="ranking-loadout"><span class="ranking-loading-gear skeleton-shape"></span><span class="ranking-loading-word skeleton-shape"></span></span></td><td class="ranking-constellation-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-artifact-cell"><span class="ranking-loading-gear skeleton-shape"></span></td><td class="ranking-score-cell ranking-rv-cell"><span class="ranking-loading-number skeleton-shape"></span></td><td class="ranking-score-cell ranking-cv-cell"><span class="ranking-loading-number skeleton-shape"></span></td></tr>`);
+  for (const node of fragment.querySelectorAll('[src],[srcset],[href],[id],[aria-controls],[aria-labelledby],[data-fallback]')) {
+    for (const attr of ['src','srcset','href','id','aria-controls','aria-labelledby','data-fallback']) node.removeAttribute(attr);
+  }
+  fragment.querySelector('.ranking-character-header')?.style.removeProperty('--ranking-artwork');
+  const back = '<a class="back ranking-loading-back" aria-hidden="true" inert><span>←</span> Back</a>';
+  for (const node of fragment.children) {
+    node.classList.add('ranking-loading-layout');
+    node.setAttribute('inert', '');
+    node.setAttribute('aria-hidden', 'true');
+  }
+  return back + template.innerHTML;
 }

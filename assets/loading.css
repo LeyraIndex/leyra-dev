@@ -183,3 +183,25 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 @media (prefers-reduced-motion: no-preference) {
   .build-ranking-results.ranking-swap-in { animation: ranking-result-swap 120ms ease-out; }
 }
+
+.ranking-loading-layout, .ranking-loading-back { pointer-events:none; }
+.ranking-loading-layout, .ranking-loading-layout *, .ranking-loading-back { color: transparent !important; text-shadow: none !important; }
+.ranking-loading-layout :is(.ranking-character-header, .ranking-character-meta, .ranking-character-header > :first-child)::before,
+.ranking-loading-layout .ranking-character-header::after { visibility: hidden; }
+.ranking-loading-layout img { visibility: hidden; }
+.ranking-loading-layout :is(h1,h2,.ranking-table th), .ranking-loading-layout.page-heading p { color: var(--muted) !important; }
+.ranking-loading-layout :is(.picker-portrait,.ranking-stat-button,.ranking-notes-trigger) { background: var(--raised); }
+.ranking-loading-layout .ranking-loading-row .skeleton-shape { display: inline-block; vertical-align: middle; }
+.ranking-loading-layout .ranking-loading-row .ranking-player-name { height: 12px; }
+.ranking-loading-layout .ranking-loading-gear { width: 25px; height: 25px; border-radius: 6px; }
+.ranking-loading-layout .ranking-loading-word { width: 3rem; height: 10px; }
+.ranking-loading-layout .ranking-loading-number { width: 26px; height: 12px; }
+.ranking-loading-row .ranking-open-build { position:relative; }
+.ranking-loading-row .ranking-open-build::after {
+  content:""; position:absolute; inset:50% auto auto 50%; width:14px; height:12px;
+  transform:translate(-50%,-50%); border-radius:4px; background:var(--line);
+}
+
+.ranking-loading-layout .skeleton-shape { animation:none; }
+
+.ranking-loading-row .ranking-player-cell > .identity { display:flex; }
