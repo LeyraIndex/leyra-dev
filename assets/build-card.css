@@ -342,6 +342,9 @@
     :is(#content, #leyra-export-frame) .personal-card {
       grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
       --card-top-cut: clamp(5px, calc(1.6cqw - 12px), 12px);
+      --artifact-lift: 6px;
+      --artifact-bottom-padding: max(0px, calc(.5cqw - var(--artifact-lift)));
+      --artifact-edge: calc(var(--artifact-lift) + var(--artifact-bottom-padding));
       grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut)), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
@@ -452,7 +455,12 @@
     :is(#content, #leyra-export-frame) .personal-card .card-owner-divider { order: -1; }
     :is(#content, #leyra-export-frame) .personal-card .card-owner-name { font-size: 1.18em; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
     :is(#content, #leyra-export-frame) .personal-card > .personal-card-foot > span:nth-child(2) { display: none; }
-    :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info { bottom: calc(2.2cqw - 30px); translate: 0 -5px; }
+    :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info {
+      bottom: calc(2.2cqw - 30px);
+      inset-inline-start: var(--artifact-edge);
+      padding-inline-start: 0;
+      translate: 0 -5px;
+    }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info::before {
       bottom: 4px;
       height: calc(100% - 8px);
@@ -466,7 +474,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-character:has(.card-constellations) .card-character-info {
       position: relative;
       inset: auto;
-      margin: 0 5.5cqw calc(2.2cqw - 30px) 1cqw;
+      margin: 0 5.5cqw calc(2.2cqw - 30px) var(--artifact-edge);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-constellations {
       position: relative;
@@ -545,9 +553,6 @@
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment > .card-equipment-heading { display: none; }
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment {
       grid-template-rows: auto;
-      --artifact-lift: 6px;
-      --artifact-bottom-padding: max(0px, calc(.5cqw - var(--artifact-lift)));
-      --artifact-edge: calc(var(--artifact-lift) + var(--artifact-bottom-padding));
       padding-block-end: var(--artifact-bottom-padding);
       padding-inline: var(--artifact-edge);
       /* Redistribute the removed side padding across the four column gaps. */
