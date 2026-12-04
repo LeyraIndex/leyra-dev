@@ -185,3 +185,21 @@
   .game-character-extra > .game-reset { flex: 0 0 auto; }
   .game-character-extra > .game-reset { white-space: nowrap; }
 }
+
+/* Match Characters: search above a single aligned filter row on roomy desktops. */
+@media (min-width: 1200px) {
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filters {
+    grid-template-columns: max-content minmax(0,1fr);
+    column-gap: .85rem;
+    align-items: end;
+  }
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-primary { display: contents; }
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-primary > .game-toolbar-search {
+    grid-row: 1; grid-column: 1 / -1; max-width: none;
+  }
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-primary > .game-chip-group { grid-row: 2; grid-column: 1; }
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-secondary {
+    grid-row: 2; grid-column: 2; flex-wrap: nowrap; gap: .55rem;
+  }
+  #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-secondary > .game-reset { flex: 0 0 auto; white-space: nowrap; }
+}
