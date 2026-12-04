@@ -1,4 +1,4 @@
-import { rvDisplayMax, rvDisplayPoints } from './rv-display.mjs?v=20261204.leyra-dev-rv110';
+import { rvDisplayMax, rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv99';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
@@ -92,7 +92,7 @@ function localDetail(category,content,attributes,label) {
 function scoreLabel(row) {
   const relevant=row.statWeights ? Object.entries(row.statWeights).map(([stat,weight])=>`${stat} ${Math.round(weight*100)}%`).join(' · ') : previews.find(([name])=>name===row.characterName)?.[3]??'';
   const flat='';
-  return localDetail('rv',qualityLabel(row.score,row.scoreVersion===3?scoreBands:row.scoreVersion===2?previousScoreBands:legacyScoreBands,scoreTiers,'rv',row.scoreVersion===3&&row.scoreModel!=='kazuha-support'?rvDisplayPoints(row.score):row.score),'data-build-role="'+escapeHtml(row.buildRole??'')+'" data-team-type="'+escapeHtml(row.teamType??'')+'" data-substat-points="'+escapeHtml(row.substatPoints??'')+'" data-mainstat-points="'+escapeHtml(row.mainstatPoints??'')+'" data-substat-max-points="'+escapeHtml(row.substatMaxPoints??'')+'" data-mainstat-max-points="'+escapeHtml(row.mainstatMaxPoints??'')+'" data-em-points="'+escapeHtml(row.emPoints??'')+'" data-er-points="'+escapeHtml(row.erPoints??'')+'" data-score-model="'+escapeHtml(row.scoreModel??'')+'" data-em="'+escapeHtml(row.em??'')+'" data-er="'+escapeHtml(row.er??'')+'" data-score-version="'+escapeHtml(row.scoreVersion??'')+'" data-value="'+escapeHtml(row.score)+'" data-substat-rv="'+escapeHtml(row.substatRv??'')+'" data-mainstat-rv="'+escapeHtml(row.mainstatRv??'')+'" data-relevant="'+escapeHtml(relevant)+'" data-weight-note="'+escapeHtml(flat)+'"','Roll Value details');
+  return localDetail('rv',qualityLabel(row.score,row.scoreVersion===3?scoreBands:row.scoreVersion===2?previousScoreBands:legacyScoreBands,scoreTiers,'rv',row.scoreVersion===3&&row.scoreModel!=='kazuha-support'?rvDisplayScore(row.score):row.score),'data-build-role="'+escapeHtml(row.buildRole??'')+'" data-team-type="'+escapeHtml(row.teamType??'')+'" data-substat-points="'+escapeHtml(row.substatPoints??'')+'" data-mainstat-points="'+escapeHtml(row.mainstatPoints??'')+'" data-substat-max-points="'+escapeHtml(row.substatMaxPoints??'')+'" data-mainstat-max-points="'+escapeHtml(row.mainstatMaxPoints??'')+'" data-em-points="'+escapeHtml(row.emPoints??'')+'" data-er-points="'+escapeHtml(row.erPoints??'')+'" data-score-model="'+escapeHtml(row.scoreModel??'')+'" data-em="'+escapeHtml(row.em??'')+'" data-er="'+escapeHtml(row.er??'')+'" data-score-version="'+escapeHtml(row.scoreVersion??'')+'" data-value="'+escapeHtml(row.score)+'" data-substat-rv="'+escapeHtml(row.substatRv??'')+'" data-mainstat-rv="'+escapeHtml(row.mainstatRv??'')+'" data-relevant="'+escapeHtml(relevant)+'" data-weight-note="'+escapeHtml(flat)+'"','Roll Value details');
 }
 function critLabel(row) {
   return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
@@ -188,11 +188,11 @@ function scoringFocus(rows, selected) {
   ).join('')}
   <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
     <p>Only artifact stats count. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
-    <p>Points are displayed on a 0–${rvDisplayMax} scale. Build order and rating thresholds are unchanged.</p>
+    <p>The displayed total is capped at ${rvDisplayMax}. The breakdown shows points before the cap, and rankings use the original uncapped score.</p>
     ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
     ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">
       ${label ? `<p><strong>${escapeHtml(label)}</strong>${mode ? ` · ${escapeHtml(mode)}` : ''}</p>` : ''}
-      <p><strong>${formatPoints(rvDisplayPoints(100-main))} / ${rvDisplayMax}</strong> points from weighted substat rolls. <strong>${formatPoints(rvDisplayPoints(main))} / ${rvDisplayMax}</strong> from suitable main stats on the Sands, Goblet, and Circlet.</p>
+      <p><strong>${formatPoints(rvDisplayPoints(100-main))}</strong> points from weighted substat rolls. <strong>${formatPoints(rvDisplayPoints(main))}</strong> from suitable main stats on the Sands, Goblet, and Circlet.</p>
       ${exact ? `<p><strong>Substat weights:</strong> ${stats.map(([stat, weight]) => `${escapeHtml(stat)} ×${formatPoints(weight)}`).join(' · ')}. Zero-weight stats do not count.</p>` : ''}
     </div>`).join('')}
   </details></div>`;
