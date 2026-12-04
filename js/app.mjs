@@ -31,7 +31,7 @@ import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatab
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-ranking-back-skeleton';
 
-import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-guest-achievements';
+import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-achievements-first-check';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.leyra-dev-clean-urls';
 

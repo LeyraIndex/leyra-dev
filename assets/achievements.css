@@ -266,3 +266,13 @@ label.achievement-stage { cursor: pointer; }
 /* Browser progress notice for the tracker, not a blocking sign-in gate. */
 .achievement-storage-note:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .65rem; margin-block-end:.55rem; color:var(--muted); font-size:.83rem; }
 .achievement-storage-note .button { padding-inline:.65rem; font-size:inherit; }
+
+/* Keep the day-to-day status control outside the optional filter drawer. */
+.achievement-category-layout .achievement-filters { grid-template-columns: minmax(0,1fr) repeat(3,auto); }
+.achievement-filters .achievement-status-filter { width: auto; min-width: 0; font-size: .88rem; }
+@media (max-width: 650px) {
+  .achievement-filters,
+  .achievement-category-layout .achievement-filters { grid-template-columns: minmax(0,1fr) repeat(2,auto); }
+  .achievement-filters > input { grid-column: 1 / -1; }
+  .achievement-filters .achievement-status-filter { width: 100%; }
+}

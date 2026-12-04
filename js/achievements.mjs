@@ -22,7 +22,7 @@ const bar = (stats,label) => {
 const transferIcon = direction => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction === 'import' ? 'M12 15V3m-4 4 4-4 4 4' : 'M12 3v12m-4-4 4 4 4-4'}M4 16v4h16v-4"/></svg>`;
 const action = (name,label) => `<button type="button" class="button" data-ach-action="${name}">${label}</button>`;
 const options = rows => rows.map(([value,label])=>`<option value="${e(value)}">${e(label)}</option>`).join('');
-const statusOptions = [['all','All'],['completed','Completed'],['incomplete','Incomplete']];
+const statusOptions = [['all','All achievements'],['completed','Completed'],['incomplete','Incomplete']];
 const categoryOptions = [['all','All Categories'],['progress','In Progress'],['completed','Completed'],['new','Not Started']];
 const sorts = [['default','Default'],['high','Highest Progress'],['low','Lowest Progress'],['newest','Newest'],['oldest','Oldest'],['name','Name A–Z']];
 
@@ -83,11 +83,9 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   }
   const openIncomplete = Boolean(group && initialCompletion === 'incomplete');
   const filterFields = group
-    ? `<label>Status <select name="completion">${options(statusOptions)}</select></label>
-      <label>Version <select name="version"><option value="">All versions</option>${options([...new Set(rows.map(item=>item.version).filter(Boolean))].sort((a,b)=>versionCompare(b,a)).map(v=>[v,v]))}</select></label>
+    ? `<label>Version <select name="version"><option value="">All versions</option>${options([...new Set(rows.map(item=>item.version).filter(Boolean))].sort((a,b)=>versionCompare(b,a)).map(v=>[v,v]))}</select></label>
       ${rows.some(item=>item.hidden)?'<label class="achievement-inline"><input type="checkbox" name="hidden"> Hidden only</label>':''}`
-    : `<label>Category status <select name="categoryStatus">${options(categoryOptions)}</select></label>
-      <label>Sort by <select name="sort">${options(sorts)}</select></label>`;
+    : `<label>Sort by <select name="sort">${options(sorts)}</select></label>`;
   const categoryNavigation=group?`<aside class="panel achievement-category-sidebar">
     <details ${matchMedia('(min-width: 860px)').matches?'open':''}>
       <summary>Categories</summary>
@@ -119,9 +117,11 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     ${!group?`<section class="panel achievement-almost-done" aria-labelledby="achievement-almost-heading" hidden><h2 id="achievement-almost-heading">Almost done</h2><ul data-almost-list role="list"></ul></section>`:''}
     <div class="achievement-filters">
       <input name="query" type="search" aria-label="Search ${group?'achievements':'categories'}" placeholder="Search ${group?'achievements':'categories'}…">
-      <button type="button" class="button achievement-options" aria-controls="achievement-filter-fields" aria-expanded="${openIncomplete}">Filters</button>
+      ${group?`<select class="achievement-status-filter" name="completion" aria-label="Achievement status">${options(statusOptions)}</select>`:
+        `<select class="achievement-status-filter" name="categoryStatus" aria-label="Category status">${options(categoryOptions)}</select>`}
+      <button type="button" class="button achievement-options" aria-controls="achievement-filter-fields" aria-expanded="false">Filters</button>
       ${group?`<button type="button" class="button achievement-options" aria-controls="achievement-bulk" aria-expanded="false" hidden>Actions</button>`:''}
-      <div id="achievement-filter-fields" class="achievement-filter-fields"${openIncomplete?'':' hidden'}>${filterFields}</div>
+      <div id="achievement-filter-fields" class="achievement-filter-fields" hidden>${filterFields}</div>
       ${group?'<div class="actions" id="achievement-bulk" hidden></div>':''}
     </div>
     <div id="achievement-notice" role="status"></div>
@@ -131,7 +131,12 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       <h2 id="achievement-confirm-title">Confirm changes</h2><p data-confirm-text></p>
       <label data-import-choice hidden>Import source <select></select></label>
       <form method="dialog" class="actions"><button class="button" value="cancel">Cancel</button><button class="button primary" value="apply">Apply</button></form>
-    </dialog>`;
+    </dialog>
+    ${!userId?`<dialog id="achievement-guest-dialog" aria-labelledby="achievement-guest-title" aria-describedby="achievement-guest-copy">
+      <h2 id="achievement-guest-title">Saved in this browser</h2>
+      <p id="achievement-guest-copy">You can keep checking off achievements without signing in. Clearing this site’s browser data removes your progress. ${preview?'Account sync is available on the main site.':'Sign in and link a Genshin UID to sync across devices.'}</p>
+      <form method="dialog" class="actions"><button type="submit" class="button primary" autofocus>Got it</button></form>
+    </dialog>`:''}`;
   const pick=main.querySelector('#achievement-account'), results=main.querySelector('#achievement-results');
   const notice=main.querySelector('#achievement-notice'), header=main.querySelector('#achievement-summary');
   const bulk=main.querySelector('#achievement-bulk'), filters=main.querySelector('.achievement-filters');
@@ -140,6 +145,16 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const confirm=main.querySelector('#achievement-confirm'), importChoice=confirm?.querySelector('[data-import-choice]');
   const file=main.querySelector('#achievement-import');
   const toast=main.querySelector('.achievement-save-toast');
+  const guestDialog=main.querySelector('#achievement-guest-dialog');
+  const guestNoticeKey='leyra-achievement-guest-notice-v1';
+  let guestNoticeShown=false;
+  function showGuestNoticeOnce(){
+    if(!guestDialog?.isConnected||guestDialog.open||guestNoticeShown)return;
+    try{if(localStorage.getItem(guestNoticeKey)==='1')return;}catch{}
+    guestDialog.showModal();
+    guestNoticeShown=true;
+    try{localStorage.setItem(guestNoticeKey,'1');}catch{}
+  }
   let toastTimer;
   function hideSaveToast() {
     clearTimeout(toastTimer);
@@ -384,6 +399,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     generation++;
     hideSaveToast();
     const prior=completed;
+    let savedFirstGuestCheck=false;
     completed=new Set(prior);
     for(const id of change.add)completed.add(id);
     for(const id of change.remove)completed.delete(id);
@@ -396,6 +412,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       const count=change.add.length+change.remove.length;
       const label=count===1 ? (change.add.length ? 'Achievement completed' : 'Marked incomplete') : `${count} achievements updated`;
       message(label + (change.profile===localProfile?'. Saved in this browser.':'.'),Boolean(undo));
+      savedFirstGuestCheck=!userId&&change.profile===localProfile&&change.add.some(id=>!prior.has(id)&&completed.has(id));
       showSaveToast(label);
     }catch(error){
       if(!active())return;
@@ -409,7 +426,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       message(`Progress could not be saved. ${error.message}`);
       showSaveToast('Could not save progress',true);
     }finally{
-      if(active()){setBusy(false);paint(focus);}
+      if(active()){setBusy(false);paint(focus);if(savedFirstGuestCheck)showGuestNoticeOnce();}
     }
   }
   function changes(items,checked){
@@ -505,7 +522,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     const menu=event.target.closest('.achievement-menu[open]');
     if(menu){menu.open=false;menu.querySelector('summary').focus();}
   });
-  const refresh=()=>{if(active()&&loaded&&!busy&&!confirm.open)void load(true);};
+  const refresh=()=>{if(active()&&loaded&&!busy&&!confirm.open&&!guestDialog?.open)void load(true);};
   const onStorage=event=>{
     if(event.key===storageKey&&activeProfile()===localProfile)refresh();
     else if(event.key===guestKey&&active())paintStorageNote();
