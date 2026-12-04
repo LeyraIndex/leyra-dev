@@ -1,0 +1,119 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { assignPaimonUids, readPaimonExport } from '../js/wish-paimon.mjs';
+import { wishItems } from '../js/wish-items.mjs';
+import { bannerSummary, mergeWishFile, parseWishFile } from '../js/wish-data.mjs';
+
+const uid = '712345678';
+const other = '812345678';
+const id = n => String(1700000000000000000n + BigInt(n));
+const wish = (n, banner = '301', rank = 3) => ({
+  id: id(n), banner, rank, time: '2026-12-04 10:00:00', name: rank === 5 ? 'Amber' : 'Debate Club',
+});
+const empty = { accounts: [] };
+const data = (pulls, account = uid) => parseWishFile({
+  format: 'leyra.wishes', version: 1, accounts: [{ uid: account, pulls }],
+});
+const confirm = (...keys) => new Set(keys.map(key => uid + ':' + key));
+const account = document => document.accounts[0];
+
+test('merges overlap by full-precision ID and preserves older wishes', () => {
+  const first = mergeWishFile(empty, data([wish(1), wish(2, '301', 5), wish(3)])).document;
+  const { document, preview } = mergeWishFile(first, data([wish(3), wish(4), wish(4)]));
+  assert.deepEqual(account(document).pulls.map(row => row.id), [1, 2, 3, 4].map(id));
+  assert.deepEqual(preview, [{ uid, added: 1, duplicates: 2, previous: 3, total: 4 }]);
+});
+
+test('confirmed overlapping ranges can establish pity but disjoint or contradicted ranges cannot', () => {
+  const start = mergeWishFile(empty, data([wish(2, '301', 5), wish(4)]), confirm('301')).document;
+  assert.equal(bannerSummary(account(start), '301').pity, 1);
+  const disjoint = mergeWishFile(start, data([wish(5), wish(6)]), confirm('301')).document;
+  assert.equal(bannerSummary(account(disjoint), '301').pity, null);
+  const overlap = mergeWishFile(start, data([wish(4), wish(5), wish(6)]), confirm('301')).document;
+  assert.equal(bannerSummary(account(overlap), '301').pity, 3);
+  assert.equal(bannerSummary(account(mergeWishFile(overlap, data([wish(3)])).document), '301').pity, null);
+  assert.equal(bannerSummary(account(mergeWishFile(overlap, data([wish(7)])).document), '301').pity, null);
+  assert.equal(bannerSummary(account(mergeWishFile(empty, data([wish(2, '301', 5), wish(4)])).document), '301').pity, null);
+  const unknownRarity = mergeWishFile(empty, data([wish(2, '301', 5), wish(4, '301', null)]), confirm('301')).document;
+  assert.equal(bannerSummary(account(unknownRarity), '301').pity, null);
+});
+
+test('Character Event and Event-2 share pity, the four other pools are independent', () => {
+  const input = data([wish(1, '301', 5), wish(2, '302', 5), wish(3, '200', 5), wish(4, '500', 5), wish(5, '100', 5),
+    wish(6, '400'), wish(7, '301', 4), wish(8, '302')]);
+  const result = account(mergeWishFile(empty, input, confirm('301', '302', '200', '500', '100')).document);
+  assert.equal(bannerSummary(result, '301').pity, 2);
+  assert.equal(bannerSummary(result, '302').pity, 1);
+  for (const key of ['200', '500', '100']) assert.equal(bannerSummary(result, key).pity, 0);
+});
+
+test('UIGF is conservative, duplicates are per UID, and native JSON round-trips', async () => {
+  const uigf = { info: { version: 'v4.2' }, hk4e: [{ uid: other, list: [
+    { id: id(1), gacha_type: '301', item_id: '10000021', rank_type: '5', time: '2026-12-04 10:00:00' },
+  ] }] };
+  const first = mergeWishFile(empty, data([wish(1, '301', 5), wish(2)]), confirm('301')).document;
+  const { document } = mergeWishFile(first, parseWishFile(uigf));
+  assert.equal(document.accounts.length, 2);
+  assert.equal(account(document).pulls.length, 2);
+  assert.equal(bannerSummary(document.accounts[1], '301').pity, null);
+  assert.deepEqual(mergeWishFile(empty, parseWishFile(JSON.parse(JSON.stringify(document)))).document, document);
+  assert.throws(() => mergeWishFile(document, data([wish(1, '302', 5)])), /disagree/);
+  assert.throws(() => data([{ ...wish(1), id: Number(id(1)) }]), /invalid ID/);
+});
+
+
+const legacy = (item, type = 'weapon') => ({ id:item, type, time:'2026-12-04 10:00:00' });
+
+test('Paimon backup uses item slugs not Wish IDs, ignores unrelated keys and requires missing UIDs', () => {
+  const native = {
+    'wish-uid':Number(uid),
+    'wish-counter-character-event':{ pulls:[legacy('debate_club'), legacy('amber','character'), legacy('debate_club')] },
+    'account2-wish-counter-chronicled':{ pulls:[legacy('unknown_3_star','unknown_3_star')] },
+    'account3-wish-counter-standard':{ total:77 },
+    'patreon-token':'not-imported',
+  };
+  const groups = readPaimonExport(native, wishItems);
+  assert.deepEqual(groups.map(a => a.uid), [uid,'']);
+  assert.throws(() => assignPaimonUids(groups, []), /unique Genshin UID/);
+  assert.throws(() => assignPaimonUids(groups, [null, uid]), /unique Genshin UID/);
+  const input = assignPaimonUids(groups, ['ignored', other]);
+  assert.deepEqual(input.accounts.map(a => a.uid), [uid,other]);
+  assert.deepEqual(input.accounts[0].pulls.map(p => [p.name,p.rank]), [
+    ['Debate Club',3], ['Amber',4], ['Debate Club',3],
+  ]);
+  assert.equal(input.accounts[1].pulls[0].rank,3);
+  assert.equal(new Set(input.accounts[0].pulls.map(p => p.id)).size,3);
+  const first = mergeWishFile(empty,input).document;
+  const { document, preview } = mergeWishFile(first,input);
+  assert.deepEqual(preview.map(row => [row.added,row.duplicates]), [[0,3],[0,1]]);
+  assert.deepEqual(mergeWishFile(empty, parseWishFile(JSON.parse(JSON.stringify(document)))).document,document);
+  assert.ok(!JSON.stringify(input).includes('patreon-token'));
+  assert.ok(input.accounts[0].pulls.every(p => p.id.startsWith('pm:')));
+  assert.equal(readPaimonExport({ 'other-token':'ignored' }), null);
+  assert.throws(() => readPaimonExport({ 'wish-uid':uid, 'wish-counter-standard':{pulls:[{...legacy('debate_club'),uid:other}]} }), /UID/);
+});
+
+test('overlapping original-ID and Paimon history is blocked, disjoint history is preserved', () => {
+  const groups = readPaimonExport({ 'wish-uid':uid, 'wish-counter-character-event':{ pulls:[legacy('debate_club')] } },wishItems);
+  const first = mergeWishFile(empty,assignPaimonUids(groups, [])).document;
+  assert.throws(() => mergeWishFile(first,data([wish(1)])), /cannot be combined safely/);
+  const older = { ...wish(1), time:'2026-12-03 10:00:00' };
+  const result = mergeWishFile(first,data([older])).document;
+  assert.equal(account(result).pulls.length,2);
+  assert.equal(account(result).pulls[0].id,older.id);
+});
+
+test('10,000 Paimon pulls can be replayed and overlapping newer rows append exactly once', () => {
+  const pulls = Array.from({length:10_000},(_,i) => ({
+    ...legacy('debate_club'), time:new Date(1_750_000_000_000+i*60_000).toISOString().slice(0,19),
+  }));
+  const file = p => ({ 'wish-uid':uid, 'wish-counter-standard':{ pulls:p } });
+  const ingest = p => assignPaimonUids(readPaimonExport(file(p),wishItems),[]);
+  const first = mergeWishFile(empty,ingest(pulls)).document;
+  assert.equal(account(first).pulls.length,10_000);
+  const { document,preview } = mergeWishFile(first,ingest([...pulls.slice(-100),
+    { ...legacy('debate_club'), time:'2026-12-04 10:00:00' }]));
+  assert.equal(account(document).pulls.length,10_001);
+  assert.equal(preview[0].duplicates,100);
+  assert.equal(preview[0].added,1);
+});

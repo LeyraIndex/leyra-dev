@@ -262,9 +262,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
         if (isCurrent()) await showMaterialPlanner(content, isCurrent,
           reader => readLinkedPreview(reader, isCurrent));
+      } else if (['wish','wish-counter'].includes(rawId) && !extra) {
+        backTo = '#tools';
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261204.leyra-wish-preview');
+        if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
-          <h1>Tools</h1><p>Plan your next character upgrades.</p>
+          <h1>Tools</h1><p>Plan character upgrades and track your wishes.</p>
         </header>
         <div class="tools-home-grid">
           <a class="panel tools-home-card" href="#tools/calculator">
@@ -272,6 +276,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
             <div class="tools-home-card-copy">
               <h2>Upgrade Calculator</h2>
               <p>Find the XP books, Mora, and materials you need for levels, ascensions, and talents.</p>
+            </div>
+            <span class="tools-home-card-end" aria-hidden="true">→</span>
+          </a>
+          <a class="panel tools-home-card" href="#tools/wish">
+            <span class="tools-home-card-icon">${icon('spark', 28)}</span>
+            <div class="tools-home-card-copy">
+              <h2>Wish Counter</h2>
+              <p>Import your history, check pity, and back up your pulls locally.</p>
             </div>
             <span class="tools-home-card-end" aria-hidden="true">→</span>
           </a>
