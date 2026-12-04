@@ -2,6 +2,7 @@ const selector = '.card-weapon strong';
 
 export function fitWeaponTitles(root) {
   for (const title of root.querySelectorAll(selector)) {
+    title.removeAttribute('data-weapon-title-wrap');
     title.style.removeProperty('font-size');
     const style = getComputedStyle(title);
     if (style.whiteSpace !== 'nowrap' || title.clientWidth === 0 || title.scrollWidth <= title.clientWidth) continue;
@@ -14,6 +15,7 @@ export function fitWeaponTitles(root) {
       next = Math.max(min, Math.floor(next * (title.clientWidth - 1) / title.scrollWidth * 10) / 10);
       title.style.fontSize = next + 'px';
     }
+    if (title.scrollWidth > title.clientWidth) title.setAttribute('data-weapon-title-wrap', '');
   }
 }
 
