@@ -1,5 +1,5 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261204.leyra-dev-circlet-cv1';
+import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261204.leyra-dev-cv48';
 import { publicUid } from './data.mjs?v=20261202.209';
 import { gameAsset, isGameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261201.9';
