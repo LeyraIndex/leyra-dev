@@ -100,7 +100,7 @@ function fieldsFor(category){
  if(category==='characters')order.unshift(['element','Element']);
  if(category==='weapons')order.push(['attack','Highest base ATK']);
  order.unshift(['release','Newest'],['release_old','Oldest']);
- return `<div class="game-filter-primary">${main}${search}</div>
+ return `<div class="game-filter-primary${category==='characters'?' game-character-search-first':''}">${category==='characters'?search+main:main+search}</div>
    <div class="game-filter-secondary">${additional}${extra}${field('sort','Sort by',order)}
    <button class="button game-reset" type="reset">Reset filters</button></div>`;
 }

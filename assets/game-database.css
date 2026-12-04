@@ -132,3 +132,9 @@
   .game-filter-secondary .game-facet-rarity .game-chip-row { max-width:19rem; }
   .game-filter-secondary .game-filter { flex:1 1 min(100%,8rem); max-width:none; }
 }
+
+/* Characters follows the Leaderboard order: search, then elemental controls. */
+.game-filter-primary.game-character-search-first {
+  display:grid; grid-template-columns:minmax(0,1fr);
+}
+.game-filters .game-character-search-first .game-toolbar-search { max-width:none; }
