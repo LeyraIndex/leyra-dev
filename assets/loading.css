@@ -118,6 +118,8 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-uid-build-heading .current-builds-toggle { width: min(9rem, 35%); }
 .skeleton-uid-strip .skeleton-uid-label { width: 68%; }
 .skeleton-build-frame { pointer-events: none; }
+/* Keep the constellation layout hook and reserved space without painting skill placeholders. */
+.skeleton-build-frame :is(.card-constellations, .card-talents) { visibility: hidden; }
 .skeleton-build-frame .skeleton-personal-card { --card-base: #211b2e; --card-shade: #292137; --card-accent: #988bb2; }
 .skeleton-personal-card .skeleton-card-art { position: absolute; inset: .7rem; width: auto; height: auto; opacity: .35; }
 #content .skeleton-personal-card .card-character .card-character-info::before { content: none; }
