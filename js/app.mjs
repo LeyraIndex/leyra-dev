@@ -26,7 +26,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-ranking-portrait';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-artifact-database-info';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 
@@ -305,7 +305,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       disconnectFavorites = connectPlayerFavorites(content);
       connectPlayers(isCurrent);
     } else if (Object.hasOwn(gameCategories,page)) {
-      if (rawId === undefined) gameDirectory(content, page, params, isCurrent);
+      if (rawId === undefined) disconnectTooltips = gameDirectory(content, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) await gameDetail(content,page,rawId,isCurrent);
       else content.innerHTML = views.errorPage('This game database item is unavailable.');
     } else if (page === 'leaderboards') {
