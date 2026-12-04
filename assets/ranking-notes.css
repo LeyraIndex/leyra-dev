@@ -296,9 +296,9 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   .ranking-character-meta :is(.ranking-mode-tabs, .ranking-filter-actions) { align-self: flex-start; }
 }
 
-/* Carry the element color through the entire results panel, including all table rows. */
-.character-rankings-selected .build-ranking-results[data-element]:not([data-element=""]) {
-  border-color: color-mix(in srgb, var(--ranking-glow, var(--accent)) 25%, var(--line));
+/* Keep the element color in the full header and leave the table surface neutral. */
+.character-rankings-selected .build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header {
+  border-radius: .75rem;
   background:
     radial-gradient(ellipse at 86% 9%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 29%, transparent), transparent 70%),
     linear-gradient(145deg, color-mix(in srgb, var(--ranking-glow, var(--accent)) 13%, var(--surface)), var(--surface) 44%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 18%, var(--surface)));
