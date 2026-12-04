@@ -257,9 +257,20 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
-      if (isCurrent()) await showMaterialPlanner(content, isCurrent,
-        reader => readLinkedPreview(reader, isCurrent));
+      const wishes = rawId === 'wish-counter';
+      if (wishes) {
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261204.wishes1');
+        if (isCurrent()) showWishCounter(content, isCurrent);
+        backTo = '#tools';
+      } else {
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
+        if (isCurrent()) await showMaterialPlanner(content, isCurrent,
+          reader => readLinkedPreview(reader, isCurrent));
+      }
+      if (isCurrent()) content.insertAdjacentHTML('afterbegin', `<nav class="tools-navigation" aria-label="Tools">
+        <a href="#tools"${wishes ? '' : ' aria-current="page"'}>Material Planner</a>
+        <a href="#tools/wish-counter"${wishes ? ' aria-current="page"' : ''}>Wish Counter</a>
+      </nav>`);
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
