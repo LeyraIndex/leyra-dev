@@ -351,6 +351,8 @@
       --card-stat-row-size: 2.55cqw;
       min-block-size: calc(8 * var(--card-stat-row-size));
       align-content: start;
+      position: relative;
+      top: 5px;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats > div {
       min-block-size: var(--card-stat-row-size);
@@ -445,11 +447,11 @@
       order: -1;
       align-self: flex-start;
       margin-inline-start: calc(1.8cqw - 5px);
-      margin-block-end: 8px;
+      margin-block-end: 5px;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-constellations .card-skill {
-      width: 4.1cqw;
-      height: 4.1cqw;
+      width: 3.8cqw;
+      height: 3.8cqw;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-talents {
       top: auto;
