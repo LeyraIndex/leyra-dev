@@ -297,10 +297,11 @@ function scoringFocus(rows, selected, demoProfile) {
   </dialog></div>`;
 }
 
-export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0, preview) {
-  const url = (name, start = 0) => name ? '#build-score?' + new URLSearchParams({character:name,...(preview?.name === name ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
+export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0, preview, includePreview = false) {
+  const isPreviewName = name => (includePreview || preview) && name === 'Vodyanitsa';
+  const url = (name, start = 0) => name ? '#build-score?' + new URLSearchParams({character:name,...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
   const selectedCharacter = rankingCharacter(selected);
-  const pickerOptions = preview ? [...previews, [preview.name,preview.asset,preview.element]] : previews;
+  const pickerOptions = includePreview || preview ? [...previews, ['Vodyanitsa','Vodyanitsa','Hydro']] : previews;
   const [, selectedAsset, selectedElement] = pickerOptions.find(([name]) => name === selectedCharacter) ?? [];
   const selectedSplash = selectedAsset && gameAsset('UI_Gacha_AvatarImg_' + selectedAsset);
   const characterPortrait = (name, asset) => {
@@ -322,7 +323,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
     <div class="picker-elements" role="group" aria-label="Filter by element">${pickerElementButtons()}</div>
     <div class="picker-list-heading"><span>Available rankings</span><span class="picker-count" role="status">${pickerOptions.length} characters</span></div></div>
     <div class="picker-scroll"><div data-leaderboard-favorites hidden></div><nav class="build-ranking-filters character-filter-grid" aria-label="Leaderboard categories">
-  ${[...pickerOptions].sort((a,b)=>a[0].localeCompare(b[0],'en')).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-board-option="${escapeHtml(name)}" data-character-option="${escapeHtml(name.toLowerCase())}" data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}" title="${name}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait"><img src="${escapeHtml(characterPortrait(name, asset) ?? '')}" alt="" width="44" height="44" loading="lazy" data-fallback referrerpolicy="no-referrer"></span><span class="build-ranking-name">${escapeHtml(name)}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
+  ${[...pickerOptions].sort((a,b)=>a[0].localeCompare(b[0],'en')).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-board-option="${escapeHtml(name)}" data-character-option="${escapeHtml(name.toLowerCase())}" data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}${isPreviewName(name) ? ' (Preview)' : ''}" title="${name}${isPreviewName(name) ? ' (Preview)' : ''}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait"><img src="${escapeHtml(characterPortrait(name, asset) ?? '')}" alt="" width="44" height="44" loading="lazy" data-fallback referrerpolicy="no-referrer"></span><span class="build-ranking-name">${escapeHtml(name)}${isPreviewName(name) ? ' <small class="picker-preview-tag" aria-hidden="true">Preview</small>' : ''}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
   </nav>
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
   </${picker}>`;

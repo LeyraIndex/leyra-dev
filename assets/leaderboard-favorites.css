@@ -12,3 +12,5 @@
 [data-leaderboard-favorites] h3{margin:0 0 8px;color:var(--text);font-size:.87rem}
 .leaderboard-favorite-status:not(.has-message){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .leaderboard-favorite-status.has-message{display:block;color:#ffb5a7;font-size:.8rem;margin:4px 8px}
+
+.picker-preview-tag{display:inline-block;margin-inline-start:.18rem;padding:.06rem .26rem;border:1px solid var(--line);border-radius:.32rem;color:var(--muted);font-size:.64rem;line-height:1.15;vertical-align:baseline;white-space:nowrap;}

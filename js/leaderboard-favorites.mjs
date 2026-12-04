@@ -1,4 +1,4 @@
-import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-rv-cap99';
+import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-preview-picker';
 
 const key = 'leyra-board-favorites-v1';
 const boardKey = id => 'leyra_board_' + id.toLowerCase().replace(/[^a-z0-9]+/g, '_');

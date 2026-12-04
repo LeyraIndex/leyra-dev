@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-rv-cap99';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-cap99';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-rv-cap99';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-preview-picker';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -21,7 +21,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-clean-urls';
-import * as views from './views.mjs?v=20261204.leyra-dev-rv-cap99';
+import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
@@ -253,8 +253,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'build-score') {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
       // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
-      const demo = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/') &&
-        params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
+      const showPreviewInPicker = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
+      const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
         await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-vodyanitsa-preview') : null;
       const selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
       const offset = demo ? Math.min(40, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20)) :
@@ -262,7 +262,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const ranking = demo ? { rows: demo.vodyanitsaRows.slice(offset, offset + 20), total: demo.vodyanitsaRows.length } :
         selected ? await api('build-score', { id: selected, offset }) : null;
       if (!isCurrent()) return;
-      const markup = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset, demo?.demoVodyanitsa) : buildScorePage();
+      const markup = buildScorePage(ranking?.rows ?? [], selected, ranking?.total ?? 0, offset, demo?.demoVodyanitsa, showPreviewInPicker);
       keptRankingShell = switchRanking && replaceRankingResults(content, markup);
       if (!keptRankingShell) content.innerHTML = markup;
       connectCharacterFilter(content);
