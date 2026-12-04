@@ -1,6 +1,6 @@
-import { rankingSetRules } from './ranking-set-rules.mjs?v=20261204.leyra-dev-columbina-modes';
+import { rankingSetRules } from './ranking-set-rules.mjs?v=20261204.leyra-dev-cryo-traveler-modes';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-columbina-modes';
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-cryo-traveler-modes';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
@@ -45,6 +45,7 @@ const wrioMelt = 'Wriothesley Reverse Melt';
 const yaeStellar = 'Yae Miko Stellar-Conduct';
 const nahidaOff = 'Nahida Off-field';
 const characterModes = {
+  'Cryo Traveler': [['Cryo Traveler','DPS'],['Cryo Traveler Support','Support']],
   Columbina: [['Columbina','Sub-DPS / Support'],['Columbina DPS','DPS']],
   Venti: [['Venti','Hexerei DPS'],[ventiSupport,'Support']],
   Wriothesley: [['Wriothesley','Stellar-Conduct'],[wrioMelt,'Reverse Melt']],
@@ -68,6 +69,7 @@ const mainStatNotes = {
   'Columbina DPS': 'This mode evaluates on-field Lunar damage. Four pieces of Night of the Sky’s Unveiling place the build here; mixed builds can qualify for both modes.',
   Mualani: 'This Vaporize ranking prioritizes offensive rolls. Energy Recharge does not score.',
   'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
+  'Cryo Traveler Support': 'This off-field mode prioritizes Burst uptime. The 4-piece support sets belong here; suitable mixed sets can qualify for both modes.',
   Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
   Neuvillette: 'Charged Attack DPS favors HP% Sands, Hydro DMG Bonus Goblet, and CRIT Circlet. HP% Goblet and Circlet are close alternatives. ATK does not score.',
   'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight until the CRIT Rate cap. Ayaka’s Freeze RV uses 5% base CRIT Rate and 15 percentage points from assumed Cryo Resonance to check that cap. Only up to 80% CRIT Rate from artifacts can count. A separate Cryo Resonance bonus adds RV. Weapon CRIT Rate and Blizzard Strayer are excluded.',
@@ -327,7 +329,7 @@ function rankingScoredSets(rule, enabled, preview) {
 }
 export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0, preview, includePreview = false, setScoringEnabled = false) {
   const isPreviewName = name => (includePreview || preview) && name === 'Vodyanitsa';
-  const url = (name, start = 0) => name ? '#build-score?' + new URLSearchParams({character:name,...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
+  const url = (name, start = 0, explicitMode = false) => name ? '#build-score?' + new URLSearchParams({character:name,...(explicitMode && name === 'Cryo Traveler' ? {mode:'dps'} : {}),...(isPreviewName(name) ? {demo:'vodyanitsa'} : {}),offset:String(start)}).toString() : '#build-score';
   const selectedCharacter = rankingCharacter(selected);
   const pickerOptions = includePreview || preview ? [...previews, ['Vodyanitsa','Vodyanitsa','Hydro']] : previews;
   const [, selectedAsset, selectedElement] = pickerOptions.find(([name]) => name === selectedCharacter) ?? [];
@@ -341,7 +343,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   const selectedPortrait = characterPortrait(selectedCharacter, selectedAsset);
   const modes = Object.hasOwn(characterModes, selectedCharacter) ? characterModes[selectedCharacter] : null;
   const modeTabs = modes ? `<nav class="ranking-mode-tabs" aria-label="${escapeHtml(selectedCharacter)} leaderboard mode">
-    ${modes.map(([id,label]) => `<a class="button" href="${url(id)}" ${selected === id ? 'aria-current="page"' : ''}>${escapeHtml(label)}</a>`).join('')}
+    ${modes.map(([id,label]) => `<a class="button" href="${url(id, 0, true)}" ${selected === id ? 'aria-current="page"' : ''}>${escapeHtml(label)}</a>`).join('')}
   </nav>` : '';
   const renderPicker = picker => {
     const pickerId = picker === 'dialog' ? 'character-filter-dialog' : 'character-filter-' + picker;
@@ -359,7 +361,7 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   return `<div class="page-heading"><h1>Character Leaderboards</h1><p>Compare builds for the same character using role-specific Roll Value scores.</p>${preview ? '<p class="eyebrow"><strong>Preview only · 50 fictional players</strong> · Not a real leaderboard</p>' : ''}</div>
   <div class="build-ranking-layout${selected ? ' character-rankings-selected' : ''}">
   ${selected ? renderPicker('aside') + renderPicker('dialog') : renderPicker('section')}
-  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${selectedPortrait ? `<img class="ranking-switch-portrait" src="${escapeHtml(selectedPortrait)}" alt="" width="22" height="22" data-fallback referrerpolicy="no-referrer">` : ''}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(rows, selected, preview?.profile, setScoringEnabled || Boolean(preview), preview?.setRules ?? (Object.hasOwn(rankingSetRules, selected) ? rankingSetRules[selected] : null), preview)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Roll Value score">RV Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start), total, offset)}</section>` : ''}</div>`;
+  ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)}</h2>${preview ? '' : `<span data-board-like-slot="${escapeHtml(selected)}"></span>`}</div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${selectedPortrait ? `<img class="ranking-switch-portrait" src="${escapeHtml(selectedPortrait)}" alt="" width="22" height="22" data-fallback referrerpolicy="no-referrer">` : ''}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(rows, selected, preview?.profile, setScoringEnabled || Boolean(preview), preview?.setRules ?? (Object.hasOwn(rankingSetRules, selected) ? rankingSetRules[selected] : null), preview)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Roll Value score">RV Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows)}${rankingEmptySlots(rows.length, offset)}</tbody></table></div>${rankingPager(start => url(selected, start, true), total, offset)}</section>` : ''}</div>`;
 }
 
 const connectedCharacterPickers = new WeakSet();

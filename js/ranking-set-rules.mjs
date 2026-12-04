@@ -99,10 +99,6 @@ export const rankingSetRules = {
       [
         15046,
         "Disenchantment in Deep Shadow"
-      ],
-      [
-        15048,
-        "Heart of the Furnace"
       ]
     ],
     "two": [
@@ -683,6 +679,23 @@ export const rankingSetRules = {
     ],
     "two": [
       "HP%",
+      "Elemental Mastery",
+      "Energy Recharge"
+    ]
+  },
+  "Cryo Traveler Support": {
+    "four": [
+      [
+        15048,
+        "Heart of the Furnace"
+      ],
+      [
+        15017,
+        "Tenacity of the Millelith"
+      ]
+    ],
+    "two": [
+      "ATK%",
       "Elemental Mastery",
       "Energy Recharge"
     ]

@@ -1,8 +1,8 @@
-import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-preview-picker';
+import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-cryo-traveler-modes';
 
 const key = 'leyra-board-favorites-v1';
 const boardKey = id => 'leyra_board_' + id.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-const target = id => '#build-score?character=' + encodeURIComponent(id);
+const target = id => '#build-score?character=' + encodeURIComponent(id) + (id === 'Cryo Traveler' ? '&mode=dps' : '');
 const valid = id => Object.hasOwn(boards, id);
 const memory = new Map();
 const queues = new Map();
