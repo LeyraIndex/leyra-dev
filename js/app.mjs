@@ -12,7 +12,7 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-portrait-badge-off';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-ios-png-photos';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-portrait-badge-off';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
@@ -704,22 +704,64 @@ function connectBuild(build, isCurrent, embedded = false) {
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
+  let exportVersion = 0;
+  settings.addEventListener('change', () => {
+    exportVersion++;
+    if (status.querySelector('[data-png-actions]')) status.replaceChildren();
+  });
   content.querySelector('#export-card').addEventListener('click', async event => {
     const button = event.currentTarget;
+    const version = ++exportVersion;
     button.disabled = true;
     status.textContent = 'Preparing high-resolution PNG…';
     try {
-      const download = await downloadCard(build, settingsForBuild(build), card);
-      if (isCurrent()) {
-        status.replaceChildren('PNG ready. ', download);
-        download.click();
+      const { download, file } = await downloadCard(build, settingsForBuild(build), card);
+      if (!isCurrent() || version !== exportVersion) {
+        URL.revokeObjectURL(download.href);
+        if (isCurrent() && status.textContent === 'Preparing high-resolution PNG…') status.replaceChildren();
+        return;
       }
+      const touchDevice = matchMedia('(pointer: coarse)').matches || /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      const shareData = { files: [file] };
+      const canShareFile = typeof navigator.share === 'function' && typeof navigator.canShare === 'function' &&
+        navigator.canShare(shareData);
+      const actions = document.createElement('span');
+      actions.dataset.pngActions = '';
+      if (touchDevice) {
+        const preview = document.createElement('a');
+        preview.href = download.href;
+        preview.target = '_blank';
+        preview.rel = 'noopener';
+        preview.textContent = 'Open image';
+        if (canShareFile) {
+          const share = document.createElement('button');
+          share.type = 'button';
+          share.className = 'button';
+          share.textContent = 'Share PNG';
+          share.addEventListener('click', () => {
+            // Call directly from the click so iOS still has user activation.
+            navigator.share(shareData).catch(error => {
+              if (error.name !== 'AbortError' && actions.isConnected) hint.textContent = 'Open the image and touch and hold it to save. ';
+            });
+          });
+          actions.append(share, ' · ');
+        }
+        actions.append(preview, ' · ', download);
+      } else {
+        actions.append(download);
+      }
+      const hint = document.createElement('span');
+      hint.textContent = touchDevice && canShareFile ? 'Choose Save Image in the share menu. ' :
+        touchDevice ? 'Open the image and touch and hold it to save. ' : 'PNG ready. ';
+      status.replaceChildren(hint, actions);
+      if (!touchDevice) download.click();
       setTimeout(() => {
         URL.revokeObjectURL(download.href);
-        download.remove();
+        if (actions.isConnected) status.textContent = 'PNG link expired. Select Download to create it again.';
       }, 120_000);
     } catch {
-      if (isCurrent()) status.textContent = 'PNG export is unavailable in this browser.';
+      if (isCurrent() && version === exportVersion) status.textContent = 'PNG export is unavailable in this browser.';
     } finally {
       button.disabled = false;
     }

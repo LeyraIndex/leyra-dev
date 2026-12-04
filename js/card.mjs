@@ -13,13 +13,70 @@ const dataUrl = blob => new Promise((resolve, reject) => {
   reader.readAsDataURL(blob);
 });
 
+
+// Resolve the fixed export layout before SVG/WebKit or the canvas fallback paints it.
+function fixedExportCss(css) {
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(css);
+    const scope = '#leyra-export-frame';
+    const splitSelectors = selector => {
+      const parts = [];
+      let start = 0, depth = 0, quote = '';
+      for (let i = 0; i < selector.length; i++) {
+        const c = selector[i];
+        if (c === '\\') { i++; continue; }
+        if (quote) { if (c === quote) quote = ''; continue; }
+        if (c === '"' || c === "'") { quote = c; continue; }
+        if (c === '(' || c === '[') depth++;
+        if (c === ')' || c === ']') depth--;
+        if (c === ',' && depth === 0) { parts.push(selector.slice(start, i).trim()); start = i + 1; }
+      }
+      parts.push(selector.slice(start).trim());
+      return parts;
+    };
+    const convert = value => value.replace(/(-?(?:\d*\.\d+|\d+))cqw\b/g, (_, n) => Number(n) * width / 100 + 'px');
+    function emit(rules) {
+      return Array.from(rules, rule => {
+        if (rule.selectorText) {
+          const selectors = splitSelectors(rule.selectorText.replace(/:is\(#content,\s*#leyra-export-frame\)/g, scope))
+            .map(selector => selector.startsWith(scope) ? selector : selector === '.build-card-frame' ? scope : scope + ' ' + selector);
+          return selectors.join(', ') + '{' + convert(rule.style.cssText) + '}';
+        }
+        if (/^@(container|media)\b/.test(rule.cssText)) {
+          const condition = rule.cssText.slice(0, rule.cssText.indexOf('{'));
+          const threshold = condition.match(/\((min|max)-width:\s*(\d+)px\)/);
+          if (!threshold) throw new Error('Unrecognized export condition');
+          const [, bound, pixels] = threshold;
+          return (bound === 'min' ? width >= Number(pixels) : width <= Number(pixels)) ? emit(rule.cssRules) : '';
+        }
+        throw new Error('Unrecognized export stylesheet rule');
+      }).join('\n');
+    }
+    const result = emit(sheet.cssRules);
+    return result.includes('#leyra-export-frame .personal-card .card-character .card-talents') ? result : css;
+  } catch { return css; }
+}
+
+async function inlineLogo(response) {
+  const logoImage = new Image();
+  logoImage.src = await dataUrl(await response.blob());
+  await logoImage.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  context.drawImage(logoImage, 0, 0, 128, 128);
+  return canvas.toDataURL('image/png');
+}
+
 async function inlineImage(image) {
   if (image.classList.contains('card-footer-brand')) return;
   if (image.getAttribute('src') === 'assets/leyra.svg') {
     try {
       const response = await fetch(logo, { signal: AbortSignal.timeout(3000) });
       if (!response.ok || !/^image\/svg\+xml\b/i.test(response.headers.get('content-type') ?? '')) throw new Error('Logo unavailable');
-      image.src = await dataUrl(await response.blob());
+      image.src = await inlineLogo(response);
     } catch { image.remove(); } // The Leyra wordmark remains if the icon is unavailable.
     return;
   }
@@ -27,7 +84,7 @@ async function inlineImage(image) {
   for (const source of sources.filter(isGameAsset)) {
     try {
       const response = await fetch(source, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
-      if (!response.ok || !/^image\/(?:png|jpeg)\b/i.test(response.headers.get('content-type') ?? '')) continue;
+      if (!response.ok || !/^image\/(?:png|jpeg|webp)\b/i.test(response.headers.get('content-type') ?? '')) continue;
       image.src = await dataUrl(await response.blob());
       if (source !== sources[0]) image.classList.add('card-portrait-fallback');
       return;
@@ -41,6 +98,53 @@ async function inlineImage(image) {
     const placeholder = document.createElement('span');
     placeholder.className = `${image.className} image-placeholder`;
     image.replaceWith(placeholder);
+  }
+}
+
+// Prefer solid paints and real PNG badges; some mobile canvas renderers
+// treat inset shadows as a fill and skip CSS background images on pseudo-elements.
+function styleExportIcons(frame) {
+  const logo = frame.querySelector('.card-footer-brand > img');
+  if (logo) Object.assign(logo.style, { width: '1.45em', height: '1.45em', flexShrink: '0' });
+  const accent = frame.querySelector('.personal-card').style.getPropertyValue('--card-accent').trim() || '#c6a9ff';
+  let lockUrl;
+  for (const skill of frame.querySelectorAll('.card-constellations .card-skill, .card-talents .card-skill')) {
+    const locked = skill.classList.contains('card-locked');
+    const talent = skill.closest('.card-talents');
+    Object.assign(skill.style, {
+      background: locked ? '#10121b' : talent ? '#151624' : '#202b40',
+      border: locked ? '1px solid #50535e' : (talent ? '1px solid ' : '2px solid ') + accent,
+      boxShadow: 'none'
+    });
+    if (!locked) continue;
+    if (lockUrl === undefined) {
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 96;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.fillStyle = '#21182e';
+        ctx.strokeStyle = '#aa91cc';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(48, 48, 44, 0, 2 * Math.PI); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = '#e4d2ff';
+        ctx.lineWidth = 6;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath(); ctx.moveTo(36, 47); ctx.lineTo(36, 37); ctx.arc(48, 37, 12, Math.PI, 0);
+        ctx.lineTo(60, 47); ctx.stroke();
+        ctx.strokeRect(29, 47, 38, 29);
+        ctx.beginPath(); ctx.moveTo(48, 59); ctx.lineTo(48, 66); ctx.stroke();
+        lockUrl = canvas.toDataURL('image/png');
+      } else lockUrl = null;
+    }
+    if (!lockUrl) continue;
+    const mark = document.createElement('img');
+    mark.className = 'export-lock-badge';
+    mark.alt = '';
+    mark.src = lockUrl;
+    Object.assign(mark.style, { position:'absolute', top:'26%', left:'26%', width:'48%', height:'48%', filter:'none', opacity:'1', zIndex:'1' });
+    skill.classList.add('export-has-lock');
+    skill.append(mark);
   }
 }
 
@@ -60,16 +164,17 @@ export async function downloadCard(build, settings, liveCard) {
     return response.text();
   });
   const style = document.createElement('style');
-  style.textContent = css;
+  style.textContent = fixedExportCss(css) + '\n#leyra-export-frame .card-constellations .card-skill.export-has-lock::after { display: none; }';
   frame.prepend(style);
   frame.style.width = `${width}px`;
   await Promise.all([...frame.querySelectorAll('img')].map(inlineImage));
-  await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
+  styleExportIcons(frame);
 
   frame.style.position = 'absolute';
   frame.style.left = '100vw';
   document.body.append(frame);
   try {
+    await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
     const height = Math.ceil(frame.getBoundingClientRect().height);
     let png;
     try {
@@ -88,8 +193,9 @@ export async function downloadCard(build, settings, liveCard) {
     const download = document.createElement('a');
     download.href = URL.createObjectURL(png);
     download.download = filename;
-    download.textContent = 'Save PNG';
-    return download;
+    download.textContent = 'Download PNG';
+    const file = new File([png], filename, { type: 'image/png' });
+    return { download, file };
   } finally {
     frame.remove();
   }
