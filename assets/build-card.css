@@ -347,6 +347,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
       --card-loadout-nudge: 4px;
       --card-loadout-inset: 8px;
+      --card-stat-inset: 8px;
       --card-weapon-drop: 12px;
       --card-loadout-top-space: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
       top: var(--card-loadout-nudge);
@@ -374,7 +375,7 @@
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
       --card-stat-row-size: 2.55cqw;
-      padding-inline-start: 8px;
+      padding-inline-start: var(--card-stat-inset);
       min-block-size: calc(8 * var(--card-stat-row-size));
       align-content: start;
       position: relative;
@@ -511,6 +512,9 @@
       padding: 0;
       border: 0;
       min-width: 0;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary > .card-sets {
+      padding-inline-start: var(--card-stat-inset);
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv {
       display: block;
