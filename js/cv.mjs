@@ -41,6 +41,12 @@ export function totalArtifactCV(build) {
   }
   return Math.round(total * 10) / 10;
 }
+// Build Card total includes Crit main stats by design; this is display-only.
+export function totalCVRating(cv) {
+  if (!Number.isFinite(cv)) return 'unrated';
+  return cv >= 250 ? 'ruby' : cv >= 230 ? 'bright-gold' : cv >= 210 ? 'gold' : cv >= 185 ? 'purple' : cv >= 155 ? 'blue' : 'unrated';
+}
+
 export function rankBuilds(builds) {
   const ranked = builds.map(build => ({ build, cv: buildCV(build) }))
     .filter(row => row.cv !== null).sort((a, b) => b.cv - a.cv);

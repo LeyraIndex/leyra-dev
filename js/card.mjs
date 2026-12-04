@@ -1,9 +1,9 @@
 import { isGameAsset } from './game.mjs';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-circlet-cv36';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-total-cv-colors';
 
 const width = 1200;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-cv-palette1', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-total-cv-colors', import.meta.url);
 
 async function inlineImage(image) {
   if (image.classList.contains('card-footer-brand')) return;

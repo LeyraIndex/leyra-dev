@@ -1,5 +1,5 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261204.leyra-dev-circlet-cv36';
+import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
 import { publicUid } from './data.mjs?v=20261202.209';
 import { gameAsset, isGameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261201.9';
@@ -97,7 +97,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
   const displayUid = data.displayUid && data.displayUid !== '—' ? data.displayUid : null;
   const weapon = data.weapon;
   const showCv = settings?.showCv !== false;
-  const artifactCvLabel = `<strong>${data.total?.toFixed(1) ?? '—'}</strong> Artifact CV`;
+  const totalCvValue = `<strong class="card-total-cv-value" data-total-cv-rating="${totalCVRating(data.total)}">${data.total?.toFixed(1) ?? '—'}</strong>`;
   return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
     <div class="card-character">
       ${art.length ? `<img class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
@@ -125,11 +125,11 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
       <div class="card-loadout-summary">
         ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(name)}</li>`).join('')}</ul>`
           : '<p class="card-unavailable">No set bonuses reported</p>'}
-        ${showCv ? `<p class="card-loadout-cv"><strong>${data.total?.toFixed(1) ?? '—'}</strong> CV</p>` : ''}
+        ${showCv ? `<p class="card-loadout-cv">${totalCvValue} CV</p>` : ''}
       </div>
     </div>
     <div class="card-equipment" aria-label="Artifacts">
-      <div class="card-equipment-heading">${showCv ? `<span>${artifactCvLabel}</span>` : ''}</div>
+      <div class="card-equipment-heading">${showCv ? `<span>${totalCvValue} Artifact CV</span>` : ''}</div>
       ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,...(showCv ? {cv,rating} : {})})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
         `${asset(artifact.icon, 'card-artifact-icon')}
         <div class="card-artifact-body">

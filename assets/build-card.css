@@ -75,7 +75,7 @@
 .card-loadout-cv { display: none; }
 .card-equipment { min-width: 0; display: grid; grid-template-rows: auto repeat(5, minmax(0, 1fr)); gap: .34cqw; padding: .9cqw 1cqw 0 .18cqw; }
 .card-equipment-heading { justify-self: end; line-height: 1; font-size: .91em; color: var(--secondary); }
-.card-equipment-heading strong { color: var(--card-accent); font-size: 1.65em; margin-right: .2em; }
+.card-equipment-heading strong { color: var(--total-cv-color, #d3d5df); font-size: 1.65em; margin-right: .2em; }
 .card-artifact { min-width: 0; display: flex; align-items: center; gap: .48cqw; padding: .35cqw .62cqw .35cqw .32cqw; background: #10111d50; border-radius: .55cqw; }
 .card-artifact-icon { flex: 0 0 auto; width: 5.6cqw; height: 5.6cqw; object-fit: contain; }
 .card-artifact-body { flex: 1; min-width: 0; }
@@ -318,3 +318,9 @@
   .personal-card .card-artifact{min-height:19cqw}
   .personal-card .card-artifact-icon{width:7cqw;height:7cqw}
 }
+
+.card-total-cv-value[data-total-cv-rating="ruby"] { --total-cv-color: #ff647e; text-shadow: 0 0 .45em #ff45602e; }
+.card-total-cv-value[data-total-cv-rating="bright-gold"] { --total-cv-color: #ffdb76; text-shadow: 0 0 .4em #ffc34f30; }
+.card-total-cv-value[data-total-cv-rating="gold"] { --total-cv-color: #d6ad61; }
+.card-total-cv-value[data-total-cv-rating="purple"] { --total-cv-color: #bd98f1; }
+.card-total-cv-value[data-total-cv-rating="blue"] { --total-cv-color: #77b9ed; }
