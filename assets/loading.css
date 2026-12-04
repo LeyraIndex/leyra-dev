@@ -119,21 +119,28 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-uid-strip .skeleton-uid-label { width: 68%; }
 .skeleton-build-frame { pointer-events: none; }
 .skeleton-build-frame .skeleton-personal-card { --card-base: #211b2e; --card-shade: #292137; --card-accent: #988bb2; }
-.skeleton-card-character { display: grid; grid-template-rows: minmax(0,1fr) auto; gap: .8rem; padding: clamp(.55rem,1.3cqw,1rem); }
-.skeleton-card-art { min-height: clamp(150px,30cqw,360px); height: 100%; }
-.skeleton-card-character .skeleton-title { width: min(9rem,70%); height: 1.15rem; }
-.skeleton-card-loadout { padding: clamp(.55rem,1.3cqw,1rem); }
-.skeleton-card-weapon { display: flex; align-items: center; gap: .6rem; }
-.skeleton-card-weapon .skeleton-portrait, .skeleton-card-piece .skeleton-portrait { flex: 0 0 auto; }
-.skeleton-card-stats { display: grid; gap: .5rem; padding-top: .5rem; }
-.skeleton-card-stats > div { display: grid; grid-template-columns: .75rem minmax(0,1fr) min(30%, 4rem); align-items: center; gap: .45rem; }
-.skeleton-card-stats .skeleton-short { justify-self: end; width: 100%; }
-.skeleton-card-piece { display: flex; gap: .5rem; align-items: center; min-width: 0; min-height: clamp(96px, 12.8cqw, 160px); padding: .6rem; border-radius: .6rem; background: #171322; }
-.skeleton-card-piece .skeleton-portrait { width: clamp(2rem,4.75cqw,4rem); height: auto; aspect-ratio: 1; }
-@media (max-width: 890px) {
-  .skeleton-card-art { min-height: clamp(150px,49cqw,300px); }
-  .skeleton-card-piece .skeleton-portrait { width: clamp(2.5rem,11cqw,3.8rem); }
-}
+.skeleton-personal-card .skeleton-card-art { position: absolute; inset: .7rem; width: auto; height: auto; opacity: .35; }
+#content .skeleton-personal-card .card-character .card-character-info::before { content: none; }
+.skeleton-personal-card .card-character-info h2 { width: min(7em, 70%); }
+.skeleton-personal-card .card-vitals > span { width: 3em; }
+.skeleton-personal-card .card-weapon strong { width: min(10em, 76%); }
+.skeleton-personal-card .card-weapon p { width: 4em; }
+.skeleton-personal-card .card-stats dt { display: flex; align-items: center; gap: .45em; width: 70%; }
+.skeleton-personal-card .card-stats dt > svg { margin-inline-end: 0; }
+.skeleton-personal-card .card-stats dd { width: min(15%, 4rem); }
+.skeleton-personal-card :is(.skeleton-card-stat-label,.skeleton-card-stat-value) { position: relative; }
+.skeleton-personal-card :is(.skeleton-card-stat-label,.skeleton-card-stat-value)::after { content: ''; position: absolute; inset: 20% 0; border-radius: 6px; background: #2a2335; }
+.skeleton-personal-card .skeleton-card-stat-label { width: min(65%, 10em); }
+.skeleton-personal-card .skeleton-card-stat-value { width: var(--skeleton-value); }
+.skeleton-personal-card .card-substats .skeleton-card-stat-label { display: none; }
+.skeleton-personal-card .card-substats dt > svg { display: block; width: 1.1em; height: 1.1em; }
+.skeleton-personal-card .card-sets li > span { width: min(65%, 12em); }
+.skeleton-personal-card .card-loadout-cv strong, .skeleton-personal-card .card-equipment-heading strong { display: inline-block; width: 4em; }
+.skeleton-personal-card .card-artifact-main > span { width: 4em; }
+.skeleton-personal-card .card-footer-brand,.skeleton-personal-card .personal-card-foot > span { width: 5em; }
+.skeleton-build-actions > .button { width: 5rem; pointer-events: none; }
+.skeleton-build-analysis > .skeleton-shape { width: 8rem; }
+@media (max-width: 700px) { .skeleton-build-actions > .button { width: 2.75rem; } }
 
 /* Match the profile's stat and endgame rows without changing their real layout. */
 .skeleton-uid-toolbar .skeleton-updated { justify-self: end; align-self: center; }
@@ -146,3 +153,9 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-uid-page .endgame-card .facts dt { width: min(6rem, 62%); }
 .skeleton-uid-page .endgame-card .facts dd { width: min(2rem, 25%); }
 .skeleton-endgame-medal-row dd { min-height: 24px; }
+
+/* Fade only the arriving card; keep the previous one visible until the replacement is ready. */
+@media (prefers-reduced-motion: no-preference) {
+  #profile-build-content .build-card-frame.build-card-arrived { animation: build-card-arrive 120ms ease-out both; }
+  @keyframes build-card-arrive { from { opacity: .8; } to { opacity: 1; } }
+}

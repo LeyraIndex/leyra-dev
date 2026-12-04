@@ -28,7 +28,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-short-set-labels';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-endgame-skeleton';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 
 import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
 
@@ -524,6 +524,7 @@ function connectProfile(player, isCurrent, initialTab) {
     connectSelector(selector);
     disconnectPortraitConstellations = connectPortraitConstellations(selector, id => loadBuild(id, player.id), isCurrent);
     let selection = 0;
+    let visibleBuild = 0;
     let activeId;
     let activeVariant;
     let pendingId;
@@ -549,16 +550,28 @@ function connectProfile(player, isCurrent, initialTab) {
     };
     const select = async (id, variant = null) => {
       const key = variant || id;
-      if (key === pendingId || (id === activeId && variant === activeVariant && !pendingId)) return;
+      if (key === pendingId) return;
+      if (id === activeId && variant === activeVariant) {
+        if (pendingId) {
+          selection++;
+          pendingId = undefined;
+          target.removeAttribute('aria-busy');
+        }
+        return;
+      }
       pendingId = key;
       const token = ++selection;
       const current = () => isCurrent() && token === selection;
       target.setAttribute('aria-busy', 'true');
-      if (!activeId) target.innerHTML = profileBuildSkeleton();
+      if (!activeId && !target.querySelector('.skeleton-build-frame')) target.innerHTML = profileBuildSkeleton();
       try {
         const build = await (variant ? savedRequest('get', {id:variant}) : prepare(id));
         if (!current()) return;
         if (!build) throw new Error('Build unavailable.');
+        const html = views.build(build, settingsForBuild(build), true);
+        const replacing = Boolean(activeId);
+        const buildView = ++visibleBuild;
+        const isVisible = () => isCurrent() && buildView === visibleBuild;
         disconnectTooltips?.(); disconnectTooltips = undefined;
         activeId = id;
         activeVariant = variant;
@@ -567,10 +580,11 @@ function connectProfile(player, isCurrent, initialTab) {
           else link.removeAttribute('aria-current');
         }
         revealMobileSelection(selector,true);
-        target.innerHTML = views.build(build, settingsForBuild(build), true);
-        if (build) connectBuild(build, current, true);
+        target.innerHTML = html;
+        if (replacing) target.querySelector('.build-card-frame')?.classList.add('build-card-arrived');
+        connectBuild(build, isVisible, true);
         void savedList.then(({builds}) => {
-          if (!current()) return;
+          if (!isVisible()) return;
           const variants = builds.filter(b => b.characterId && b.characterId === build.characterId);
           if (!variants.length) return;
           const group = target.querySelector('.build-view-switch');
@@ -608,6 +622,7 @@ function connectProfile(player, isCurrent, initialTab) {
       const visible = [...selector.querySelectorAll('a')].map(link => routeKey(linkRoute(link).split('/')[1]));
       if (!visible.length) {
         selection++;
+        visibleBuild++;
         pendingId = activeId = undefined;
         target.removeAttribute('aria-busy');
         target.replaceChildren();
@@ -618,7 +633,7 @@ function connectProfile(player, isCurrent, initialTab) {
         }
         disconnectTooltips?.();
       } else if (!visible.includes(activeId) || (pendingId && !activeVariant && !visible.includes(pendingId))) {
-        pendingId = activeId = undefined;
+        pendingId = undefined;
         void select(visible[0]);
       }
     };

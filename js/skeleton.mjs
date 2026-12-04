@@ -49,17 +49,42 @@ export function pageSkeletonKind(section, detail, gamePage) {
   }
 }
 
+function skeletonStat(value = '100%') {
+  return `<div><dt><svg class="skeleton-shape" aria-hidden="true"></svg><span class="skeleton-card-stat-label">&nbsp;</span></dt><dd class="skeleton-card-stat-value" style="--skeleton-value:${value}">&nbsp;</dd></div>`;
+}
+
 export function buildCardSkeleton() {
-  return `<div class="build-card-frame skeleton-build-frame" aria-hidden="true"><div class="personal-card skeleton-personal-card">
-    <div class="card-character skeleton-card-character">${block('card-art')}<div class="skeleton-copy">${block('title')}${block('short')}</div></div>
-    <div class="card-loadout skeleton-card-loadout"><div class="skeleton-card-weapon">${block('portrait')}<div class="skeleton-copy">${block()}${block('short')}</div></div>
-      <div class="skeleton-card-stats">${repeat(8, () => `<div>${block('dot')}${block()}${block('short')}</div>`)}</div></div>
-    <div class="card-equipment skeleton-card-equipment">${repeat(5, () => `<div class="skeleton-card-piece">${block('portrait')}<div class="skeleton-copy">${block()}${block('short')}${block('short')}</div></div>`)}</div>
-  </div></div>`;
+  const skill = '<span class="card-skill skeleton-shape"></span>';
+  return `<div class="build-card-frame skeleton-build-frame" aria-hidden="true"><article class="personal-card skeleton-personal-card">
+    <div class="card-character">
+      ${block('card-art')}
+      <div class="card-character-info">
+        <p class="card-element">&nbsp;</p><h2 class="skeleton-uid-label">&nbsp;</h2>
+        <div class="card-vitals"><span>&nbsp;</span><span>&nbsp;</span></div>
+      </div>
+      <div class="card-constellations">${skill.repeat(6)}</div>
+      <div class="card-talents">${skill.repeat(3)}</div>
+    </div>
+    <div class="card-loadout">
+      <div class="card-weapon"><span class="card-weapon-icon skeleton-shape"></span><div><strong class="skeleton-uid-label">&nbsp;</strong><p class="skeleton-uid-label">&nbsp;</p></div></div>
+      <dl class="card-stats">${repeat(8, () => skeletonStat('4rem'))}</dl>
+      <div class="card-loadout-summary"><ul class="card-sets"><li><svg class="skeleton-shape"></svg><span class="skeleton-uid-label">&nbsp;</span></li></ul><p class="card-loadout-cv"><strong class="skeleton-uid-label">&nbsp;</strong></p></div>
+    </div>
+    <div class="card-equipment"><div class="card-equipment-heading"><strong class="skeleton-uid-label">&nbsp;</strong></div>
+      ${repeat(5, () => `<section class="card-artifact"><span class="card-artifact-icon skeleton-shape"></span><div class="card-artifact-body">
+        <div class="card-artifact-main"><span class="skeleton-uid-label">&nbsp;</span></div>
+        <dl class="card-substats">${repeat(4, () => skeletonStat('3.2ch'))}</dl>
+        <span class="card-artifact-cv skeleton-uid-label">&nbsp;</span>
+      </div></section>`)}
+    </div>
+    <span class="card-footer-brand skeleton-uid-label">&nbsp;</span><footer class="personal-card-foot"><span class="skeleton-uid-label">&nbsp;</span><span class="skeleton-uid-label">&nbsp;</span></footer>
+  </article></div>`;
 }
 
 export function profileBuildSkeleton() {
-  return `<div class="build-switcher" aria-hidden="true"></div><div id="build-card-view" aria-hidden="true">${buildCardSkeleton()}</div>`;
+  return `<div class="build-switcher" aria-hidden="true"></div><div id="build-card-view" aria-hidden="true">${buildCardSkeleton()}</div>
+    <div class="actions card-actions skeleton-build-actions" aria-hidden="true">${repeat(4, () => '<span class="button build-action-icon skeleton-uid-label">&nbsp;</span>')}</div>
+    <div class="panel details artifact-analysis skeleton-build-analysis" aria-hidden="true"><span class="skeleton-shape"></span></div>`;
 }
 
 function endgameSkeleton() {
