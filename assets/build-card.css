@@ -390,8 +390,8 @@
       translate: 0 .12em;
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand {
-      top: max(5px, calc(1.2cqw - 8px));
-      left: calc(1.55cqw + 3px);
+      grid-area: 1 / 1 / 2 / 2;
+      inset: auto 6.4cqw calc(1.35cqw - 10px) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand > img {
       filter: drop-shadow(0 1px 3px #09091295);
