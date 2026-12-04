@@ -144,3 +144,24 @@
   .character-rankings-selected .ranking-compact-stats ul { gap: .16rem; }
   .character-rankings-selected .ranking-compact-stats .ranking-stat-button { min-width: 27px; }
 }
+
+.ranking-switch-label-short { display: none; }
+@media (max-width: 890px) {
+  .character-rankings-selected .ranking-filter-actions :is(.character-filter-reset,.character-filter-trigger) { white-space: nowrap; }
+  .character-rankings-selected .ranking-filter-actions .character-filter-trigger { gap: .38rem; }
+  .ranking-switch-portrait { display: block; flex: 0 0 22px; width: 22px; height: 22px; object-fit: cover; border-radius: 50%; }
+  .character-rankings-selected .ranking-stat-focus { align-items: center; }
+  .character-rankings-selected .ranking-notes > summary {
+    width: 36px; min-width: 36px; height: 34px; min-height: 34px;
+    background: transparent; border-color: transparent; border-radius: .45rem;
+  }
+  .character-rankings-selected .ranking-notes > summary:is(:hover, :focus-visible),
+  .character-rankings-selected .ranking-notes[open] > summary { background: var(--raised); border-color: var(--line); }
+  .character-rankings-selected .ranking-notes[open] > summary { top: calc(.5rem + 1px); }
+  .character-rankings-selected .ranking-notes-icon { box-sizing: border-box; flex-basis: 19px; width: 19px; height: 19px; font-size: .79rem; }
+}
+@media (max-width: 360px) {
+  .character-rankings-selected .ranking-switch-label { display: none; }
+  .character-rankings-selected .ranking-switch-label-short { display: inline; }
+  .character-rankings-selected .ranking-notes-icon { flex-basis: 17px; width: 17px; height: 17px; font-size: .74rem; }
+}
