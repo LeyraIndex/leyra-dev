@@ -46,7 +46,7 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
-  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight, with no hard cap. No set effects or team bonuses are included in RV.',
+  'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight, with no hard cap. No set effects or team bonuses are included in RV. Score details separately show effective CRIT Rate with +15 percentage points from assumed Cryo Resonance, without Blizzard Strayer.',
   Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.',
   [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Electro DMG Bonus and ER do not score.',
   [nahidaOff]: 'EM is preferred on Sands, Goblet, and Circlet. Dendro DMG Bonus Goblets and CRIT Circlets are close alternatives.',
@@ -91,10 +91,18 @@ function qualityLabel(value,bands,tiers=cvTiers,variant='cv',displayValue=value)
 function localDetail(category,content,attributes,label) {
   return '<button type="button" class="ranking-detail-trigger ranking-metric-trigger" data-ranking-category="'+category+'" '+attributes+' aria-label="'+escapeHtml(label)+'" aria-expanded="false">'+content+'</button>';
 }
+function ayakaFreezeAttributes(row) {
+  if (row.characterName !== 'Kamisato Ayaka' || row.teamType !== 'Freeze') return '';
+  const base = row.stats?.['CRIT Rate'];
+  if (base == null || !/^\d+(?:\.\d+)?%?$/.test(String(base).trim())) return '';
+  const rate = Number(String(base).trim().replace(/%$/, ''));
+  const resonance = 15;
+  return ' data-freeze-base-cr="' + escapeHtml(rate) + '" data-freeze-resonance-cr="' + resonance + '" data-freeze-effective-cr="' + escapeHtml(Math.min(100, rate + resonance)) + '"';
+}
 function scoreLabel(row) {
   const relevant=row.statWeights ? Object.entries(row.statWeights).map(([stat,weight])=>`${stat} ${Math.round(weight*100)}%`).join(' · ') : previews.find(([name])=>name===row.characterName)?.[3]??'';
   const flat='';
-  return localDetail('rv',qualityLabel(row.score,row.scoreVersion===3?scoreBands:row.scoreVersion===2?previousScoreBands:legacyScoreBands,scoreTiers,'rv',row.scoreVersion===3&&row.scoreModel!=='kazuha-support'?rvDisplayScore(row.score):row.score),'data-build-role="'+escapeHtml(row.buildRole??'')+'" data-team-type="'+escapeHtml(row.teamType??'')+'" data-substat-points="'+escapeHtml(row.substatPoints??'')+'" data-mainstat-points="'+escapeHtml(row.mainstatPoints??'')+'" data-substat-max-points="'+escapeHtml(row.substatMaxPoints??'')+'" data-mainstat-max-points="'+escapeHtml(row.mainstatMaxPoints??'')+'" data-em-points="'+escapeHtml(row.emPoints??'')+'" data-er-points="'+escapeHtml(row.erPoints??'')+'" data-score-model="'+escapeHtml(row.scoreModel??'')+'" data-em="'+escapeHtml(row.em??'')+'" data-er="'+escapeHtml(row.er??'')+'" data-score-version="'+escapeHtml(row.scoreVersion??'')+'" data-value="'+escapeHtml(row.score)+'" data-substat-rv="'+escapeHtml(row.substatRv??'')+'" data-mainstat-rv="'+escapeHtml(row.mainstatRv??'')+'" data-relevant="'+escapeHtml(relevant)+'" data-weight-note="'+escapeHtml(flat)+'"','Roll Value details');
+  return localDetail('rv',qualityLabel(row.score,row.scoreVersion===3?scoreBands:row.scoreVersion===2?previousScoreBands:legacyScoreBands,scoreTiers,'rv',row.scoreVersion===3&&row.scoreModel!=='kazuha-support'?rvDisplayScore(row.score):row.score),'data-build-role="'+escapeHtml(row.buildRole??'')+'" data-team-type="'+escapeHtml(row.teamType??'')+'" data-substat-points="'+escapeHtml(row.substatPoints??'')+'" data-mainstat-points="'+escapeHtml(row.mainstatPoints??'')+'" data-substat-max-points="'+escapeHtml(row.substatMaxPoints??'')+'" data-mainstat-max-points="'+escapeHtml(row.mainstatMaxPoints??'')+'" data-em-points="'+escapeHtml(row.emPoints??'')+'" data-er-points="'+escapeHtml(row.erPoints??'')+'" data-score-model="'+escapeHtml(row.scoreModel??'')+'" data-em="'+escapeHtml(row.em??'')+'" data-er="'+escapeHtml(row.er??'')+'" data-score-version="'+escapeHtml(row.scoreVersion??'')+'" data-value="'+escapeHtml(row.score)+'" data-substat-rv="'+escapeHtml(row.substatRv??'')+'" data-mainstat-rv="'+escapeHtml(row.mainstatRv??'')+'" data-relevant="'+escapeHtml(relevant)+'" data-weight-note="'+escapeHtml(flat)+'"'+ayakaFreezeAttributes(row),'Roll Value details');
 }
 function critLabel(row) {
   return localDetail('cv',qualityLabel(row.cv,cvBands),'data-value="'+escapeHtml(row.cv??'')+'" data-crit-rate="'+escapeHtml(row.critRate??'')+'" data-crit-dmg="'+escapeHtml(row.critDmg??'')+'"','Crit Value details');
