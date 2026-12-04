@@ -171,7 +171,7 @@
 .card-artifact-top,.card-artifact-main { padding-left: 5cqw; }
 .card-artifact-main { min-height: 3.8cqw; font-size: 1.18cqw; }
 .card-artifact-main > span:first-child { font-weight: 800; }
-.card-artifact-cv { position: absolute; bottom: .55cqw; left: 50%; transform: translateX(-50%); border: 1px solid currentColor; border-radius: .4cqw; padding: .2cqw .5cqw; font-size: .95cqw; }
+.card-artifact-cv { position: absolute; bottom: .55cqw; left: 50%; transform: translateX(-50%); border: 1px solid transparent; border-radius: .4cqw; padding: .2cqw .5cqw; font-size: .95cqw; }
 .personal-card .card-substats { margin-top: .5cqw; gap: .35cqw; }
 .card-substats :is(dt,dd) { font-size: 1.04cqw; }
 .card-equipment-heading strong { font-size: 1.6cqw; }
@@ -184,7 +184,7 @@
 
 /* V4 final spacing: CV is in normal flow, never over the stats. */
 .card-artifact-body { display:flex; flex-direction:column; gap:.3em; }
-.card-artifact-cv { position:static; transform:none; align-self:center; margin-top:auto; padding:.25em .5em; border:1px solid currentColor; border-radius:.4em; }
+.card-artifact-cv { position:static; transform:none; align-self:center; margin-top:auto; padding:.25em .5em; border:1px solid transparent; border-radius:.4em; }
 .card-artifact-cv[data-rating] { color: var(--artifact-cv-color, #d3d5df); }
 .card-footer-brand { flex-shrink:0; }
 .card-vitals .card-heart,.card-vitals .friendship-max { display:none; }
