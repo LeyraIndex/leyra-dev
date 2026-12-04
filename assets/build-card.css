@@ -424,21 +424,10 @@
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand {
       top: max(0px, calc(1.2cqw - 13px));
       inset-inline-start: var(--artifact-edge);
-      isolation: isolate;
-      text-shadow: 0 1px 2px #090912, 0 1px 7px #090912e0;
-    }
-    :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand::before {
-      content: "";
-      position: absolute;
-      inset: -5px -9px;
-      z-index: -1;
-      border-radius: 10px;
-      background: #090912b8;
-      box-shadow: 0 0 8px 3px #09091270;
-      pointer-events: none;
+      text-shadow: 0 1px 2px #090912f0, 0 1px 7px #090912b0;
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand > img {
-      filter: drop-shadow(0 1px 2px #090912) drop-shadow(0 1px 5px #090912b3);
+      filter: drop-shadow(0 1px 2px #090912e0) drop-shadow(0 1px 4px #09091285);
     }
     :is(#content, #leyra-export-frame) .personal-card > .personal-card-foot {
       position: absolute;
