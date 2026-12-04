@@ -506,7 +506,16 @@
       align-items: start;
       gap: .75cqw;
       padding-top: .6cqw;
-      border-top: 1px solid #ffffff37;
+      position: relative;
+      border-top: 1px solid transparent;
+    }
+    :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary::before {
+      content: "";
+      position: absolute;
+      inset: -1px 0 auto var(--card-stat-inset);
+      height: 1px;
+      background: #ffffff37;
+      pointer-events: none;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-summary > :is(.card-sets, .card-unavailable) {
       padding: 0;
