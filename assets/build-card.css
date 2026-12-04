@@ -341,10 +341,10 @@
     /* Keep attribution in the character area without bringing back a footer row. */
     :is(#content, #leyra-export-frame) .personal-card {
       grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
-      grid-template-rows: minmax(calc(39cqw - 8px), auto) auto;
+      grid-template-rows: minmax(calc(39cqw - 14px), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
-      padding-block-start: max(8px, calc(1.6cqw - 6px));
+      padding-block-start: max(8px, calc(1.6cqw - 9px));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
@@ -502,7 +502,7 @@
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment > .card-equipment-heading { display: none; }
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment {
       grid-template-rows: auto;
-      padding-block-end: max(0px, calc(.5cqw - 4px));
+      padding-block-end: max(0px, calc(.5cqw - 6px));
       /* Raise the equipment without changing the card or its grid height. */
       position: relative;
       top: -6px;
