@@ -1,7 +1,7 @@
 import { currentRoute, linkRoute, navigate } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
-import { icon } from './icons.mjs?v=20261202.290';
+import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-glyphs';
 
-const icons = { home:'star',players:'users',characters:'builds','tier-list':'ranking',achievements:'trophy',changelog:'clock',about:'globe' };
+const icons = { home:'star',players:'nav-portrait','build-score':'trophy',characters:'builds','tier-list':'nav-tiers',achievements:'trophy',changelog:'clock',about:'globe' };
 
 function mobileAccordion(details, index) {
   const section = document.createElement('div');
@@ -9,8 +9,9 @@ function mobileAccordion(details, index) {
   const trigger = document.createElement('button');
   trigger.type = 'button';
   trigger.className = 'mobile-nav-trigger';
-  trigger.innerHTML = icon('builds');
-  trigger.append(...[...details.querySelector('summary').childNodes].filter(node => node.nodeType !== 1 || node.localName !== 'svg'));
+  const summary = details.querySelector('summary');
+  if (!summary.querySelector('svg')) trigger.innerHTML = icon('nav-book', 18);
+  trigger.append(...summary.childNodes);
 
   const panel = document.createElement('div');
   panel.className = 'mobile-nav-panel';
@@ -110,7 +111,7 @@ export function connectMobileNavigation({ nav }) {
     links.className='mobile-page-links';
     links.setAttribute('aria-label','Main navigation');
     function decorate(link, mainEntry = false) {
-      if(mainEntry && !link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',icon(icons[linkRoute(link).slice(1)] ?? 'star'));
+      if(mainEntry && !link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',icon(icons[linkRoute(link).slice(1)] ?? 'star', 18));
       link.addEventListener('click',event=>{
         if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
         event.preventDefault();

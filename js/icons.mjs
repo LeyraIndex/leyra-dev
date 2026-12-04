@@ -1,4 +1,7 @@
 const paths = {
+  'nav-portrait': '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/>',
+  'nav-tiers': '<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/>',
+  'nav-book': '<path d="M12 5.5C9.5 4 6.5 3.8 3 4.8v14c3.5-1 6.5-.8 9 .7 2.5-1.5 5.5-1.7 9-.7v-14c-3.5-1-6.5-.8-9 .7Zm0 0v14M6 8.3c1-.07 2 .02 3 .3m6 0c1-.28 2-.37 3-.3"/>',
   pencil: '<path d="m15 5 4 4M4 20l5-1L20 8a2.1 2.1 0 0 0-3-3L6 16l-2 4z"/>',
   download: '<path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
   share: '<path d="M12 15V3m-4 4 4-4 4 4M6 10H4v10h16V10h-2"/>',
@@ -25,6 +28,6 @@ const paths = {
   discord: '<path fill="currentColor" stroke="none" d="M19.7 5.2a18 18 0 0 0-4.1-1.3l-.5 1a15 15 0 0 0-6.2 0l-.5-1a18 18 0 0 0-4.1 1.3C1.7 9 1 12.7 1.4 16.4a17 17 0 0 0 5 2.5l1.1-1.8-1.6-.8.4-.3a14 14 0 0 0 11.4 0l.4.3-1.6.8 1.1 1.8a17 17 0 0 0 5-2.5c.5-4.2-.8-7.9-2.9-11.2ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/>',
 };
 
-export function icon(name) {
-  return `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
+export function icon(name, size = 20) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name]}</svg>`;
 }
