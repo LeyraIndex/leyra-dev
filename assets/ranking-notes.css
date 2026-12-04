@@ -236,7 +236,11 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 @media (min-width: 1250px) {
   .character-rankings-selected .ranking-character-header { min-height: 340px; }
   .ranking-character-header::before {
-    background-size: auto 118%;
-    background-position: center 45%;
+    width: min(57%, 820px);
+    background-size: auto 140%;
+    background-position: center 39%;
+    mask-image: linear-gradient(to bottom, #000 84%, transparent),
+      linear-gradient(to right, transparent, #000 14%, #000 96%, transparent);
+    mask-composite: intersect;
   }
 }
