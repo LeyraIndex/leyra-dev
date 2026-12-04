@@ -1,3 +1,4 @@
+import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-all-ranking-notes';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { icon } from './icons.mjs?v=20261201.2';
@@ -181,6 +182,15 @@ function rankingPager(url, total, offset) {
   </nav>`;
 }
 
+function substatGlyph(stat) {
+  const full = { EM:'Elemental Mastery', ER:'Energy Recharge', 'Flat ATK':'Flat ATK','Flat DEF':'Flat DEF','Flat HP':'Flat HP' };
+  const title = Object.hasOwn(full, stat) ? full[stat] : stat;
+  const png = genshinStatIcon(title.replace(/^Flat /, ''));
+  const glyph = png ? `<img width="21" height="21" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : `<span aria-hidden="true">${escapeHtml(stat)}</span>`;
+  const qualifier = stat.endsWith('%') ? '%' : stat.startsWith('Flat ') ? '+' : '';
+  return `<li><button type="button" class="ranking-stat-button" aria-label="${escapeHtml(title)}" aria-expanded="false" data-ranking-stat="${escapeHtml(title)}">${glyph}${qualifier ? `<small aria-hidden="true">${qualifier}</small>` : ''}</button></li>`;
+}
+
 function scoringFocus(rows, selected) {
   const names = { 'Elemental Mastery': 'EM', 'Energy Recharge': 'ER', HP: 'Flat HP', ATK: 'Flat ATK', DEF: 'Flat DEF' };
   const profile = Object.hasOwn(rankingProfiles, selected) ? rankingProfiles[selected] : null;
@@ -206,7 +216,7 @@ function scoringFocus(rows, selected) {
     sets.set(focus, { stats: focus.split(' · ').map(stat => [stat, null]), label: '', mode: '', main: supportBudget(selected) ? 40 : 20 });
   }
   return `<div class="ranking-stat-focus" aria-label="Scoring focus">${[...sets.values()].map(({ stats, label }) =>
-    `<div class="ranking-stat-focus-row"><strong>${escapeHtml(sets.size > 1 && label ? label : exact ? 'Scored substats' : 'Stat focus')}</strong><ul>${stats.map(([stat]) => `<li>${escapeHtml(stat)}</li>`).join('')}</ul></div>`
+    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats that count')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
   ).join('')}
   <details class="ranking-scoring-explainer ranking-notes">
     <summary><span class="ranking-notes-icon" aria-hidden="true">i</span><span>How scoring works</span><svg class="ranking-notes-chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
@@ -259,8 +269,37 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
 }
 
 export function connectCharacterFilter(root) {
+  connectRankingStatTips(root);
   for (const picker of root.querySelectorAll('[data-leaderboard-picker]')) {
     connectPicker(picker, picker.matches('dialog') ? root.querySelector('.character-filter-trigger') : null);
+  }
+}
+
+function connectRankingStatTips(root) {
+  for (const row of root.querySelectorAll('[data-ranking-stat-row]')) {
+    const tip = row.querySelector('[data-ranking-stat-tooltip]');
+    let active = null, pinned = null;
+    const show = button => {
+      active?.setAttribute('aria-expanded', 'false');
+      active = button;
+      tip.hidden = !button;
+      if (!button) return;
+      button.setAttribute('aria-expanded', 'true');
+      tip.textContent = button.dataset.rankingStat;
+      const group = tip.parentElement.getBoundingClientRect();
+      const bounds = button.getBoundingClientRect();
+      const right = Math.max(0, Math.min(group.width, document.documentElement.clientWidth - group.left - 8) - tip.offsetWidth);
+      const left = Math.max(0, Math.min(right, bounds.left - group.left + (bounds.width - tip.offsetWidth) / 2));
+      tip.style.left = left + 'px';
+    };
+    for (const button of row.querySelectorAll('[data-ranking-stat]')) {
+      button.addEventListener('pointerenter', event => { if (!pinned && event.pointerType === 'mouse') show(button); });
+      button.addEventListener('pointerleave', event => { if (!pinned && event.pointerType === 'mouse' && active === button) show(null); });
+      button.addEventListener('focus', () => { if (!pinned && button.matches(':focus-visible')) show(button); });
+      button.addEventListener('blur', () => { if (pinned === button) pinned = null; if (active === button) show(null); });
+      button.addEventListener('click', () => { pinned = pinned === button ? null : button; show(pinned); });
+      button.addEventListener('keydown', event => { if (event.key === 'Escape') { pinned = null; show(null); } });
+    }
   }
 }
 

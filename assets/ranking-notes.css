@@ -47,3 +47,25 @@
 .ranking-notes-slot li { display: flex; justify-content: space-between; gap: .3rem; padding: .18rem 0; color: var(--muted); line-height: 1.25; }
 .ranking-notes-slot li + li { border-top: 1px solid var(--line); }
 .ranking-notes-slot li strong { flex: 0 0 auto; color: var(--accent); font-variant-numeric: tabular-nums; } 
+
+.ranking-stat-focus-row { align-items: center; }
+.ranking-stat-group { position: relative; flex: 1 1 9rem; min-width: 0; }
+.ranking-stat-group li { display: flex; padding: 0; border: 0; background: transparent; }
+.ranking-stat-button {
+  position: relative; display: inline-flex; align-items: center; justify-content: center;
+  min-width: 2rem; min-height: 2rem; padding: .2rem .28rem;
+  color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: .45rem;
+  font: inherit; cursor: pointer;
+}
+.ranking-stat-button img { object-fit: contain; }
+.ranking-stat-button small { font-size: .65rem; line-height: 1; align-self: end; color: var(--muted); }
+.ranking-stat-button:is(:focus-visible,[aria-expanded="true"]) { border-color: var(--accent); }
+.ranking-stat-tooltip[hidden] { display: none; }
+.ranking-stat-tooltip {
+  position: absolute; z-index: 4; bottom: calc(100% + .3rem); max-width: 100%; padding: .32rem .48rem;
+  color: var(--text); background: var(--raised); border: 1px solid var(--line); border-radius: .4rem;
+  box-shadow: 0 .25rem .8rem #0005; overflow-wrap: anywhere; pointer-events: none;
+}
+@media (any-pointer: coarse) {
+  .ranking-stat-button { min-width: 44px; min-height: 44px; }
+}
