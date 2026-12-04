@@ -741,12 +741,16 @@ function connectBuild(build, isCurrent, embedded = false) {
         preview.href = download.href;
         preview.target = '_blank';
         preview.rel = 'noopener';
-        preview.textContent = 'Open image';
+        preview.className = 'button png-preview-action';
+        preview.innerHTML = `${icon('eye')}<span>Open image</span>`;
+        download.className = 'button png-preview-action';
+        download.setAttribute('aria-label', 'Download PNG');
+        download.innerHTML = `${icon('download')}<span>Download</span>`;
         if (canShareFile) {
           const share = document.createElement('button');
           share.type = 'button';
-          share.className = 'button';
-          share.textContent = 'Share PNG';
+          share.className = 'button primary png-preview-action png-preview-main';
+          share.innerHTML = `${icon('share')}<span>Share PNG</span>`;
           share.addEventListener('click', () => {
             // Call directly from the click so iOS still has user activation.
             navigator.share(shareData).catch(error => {
