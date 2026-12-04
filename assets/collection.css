@@ -353,3 +353,19 @@
   background: radial-gradient(ellipse at 50% 20%, #60616b, #35343b 87%);
   box-shadow: inset 0 0 0 1px #bcbec577;
 }
+
+.collection-controls .collection-filter-toggle[hidden], .collection-weapon-filters[hidden] { display: none; }
+.collection-weapon-filters { display: flex; align-items: center; gap: .45rem; min-width: 0; }
+.collection-weapon-filters select {
+  height: var(--collection-control-height); min-height: var(--collection-control-height);
+  min-width: 7.4rem; border: 1px solid var(--line); border-radius: .55rem;
+  padding-inline: .62rem .35rem; background: var(--raised); color: var(--text);
+  font: inherit; font-size: .85rem; cursor: pointer;
+}
+.collection-weapon-filters select:has(option:not([value=""]):checked) {
+  border-color: var(--accent); color: var(--accent);
+}
+.collection-weapon-filters select option { color: var(--text); background: var(--raised); }
+@media (max-width: 520px) {
+  .collection-weapon-filters select { font-size: 16px; }
+}

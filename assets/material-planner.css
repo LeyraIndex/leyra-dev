@@ -307,3 +307,24 @@
     mask-image: linear-gradient(to right, transparent 45%, #000 51%);
   }
 }
+
+/* Tools directory; planner content keeps its existing layout. */
+.tools-home-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .9rem;
+  max-width: 62rem;
+}
+a.tools-home-card {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
+  gap: clamp(.65rem, 3vw, 1.25rem); padding: clamp(.85rem, 2vw, 1.3rem);
+  text-decoration: none; color: var(--text);
+  background-image: radial-gradient(ellipse at top left, rgba(143,115,223,.2), transparent 76%);
+}
+a.tools-home-card:hover { border-color: var(--accent); }
+a.tools-home-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.tools-home-card-icon {
+  display: grid; place-items: center; width: clamp(42px, 7vw, 58px); aspect-ratio: 1;
+  background: color-mix(in srgb, var(--accent) 15%, var(--raised)); border-radius: .75rem; color: var(--accent);
+}
+.tools-home-card h2 { margin: 0 0 .25rem; font-size: clamp(1.05rem, 2vw, 1.3rem); }
+.tools-home-card p { margin: 0; color: var(--muted); font-size: .86rem; }
+.tools-home-card-end { color: var(--accent); }

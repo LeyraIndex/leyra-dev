@@ -257,9 +257,29 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
-      if (isCurrent()) await showMaterialPlanner(content, isCurrent,
-        reader => readLinkedPreview(reader, isCurrent));
+      if (rawId === 'material-planner' && !extra) {
+        backTo = '#tools';
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
+        if (isCurrent()) await showMaterialPlanner(content, isCurrent,
+          reader => readLinkedPreview(reader, isCurrent));
+      } else if (!rawId) {
+        content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
+          <h1>Tools</h1><p>Plan your next character upgrades.</p>
+        </header>
+        <div class="tools-home-grid">
+          <a class="panel tools-home-card" href="#tools/material-planner">
+            <span class="tools-home-card-icon">${icon('nav-book', 28)}</span>
+            <div class="tools-home-card-copy">
+              <h2>Material Planner</h2>
+              <p>Find the XP books, Mora, and materials you need for levels, ascensions, and talents.</p>
+            </div>
+            <span class="tools-home-card-end" aria-hidden="true">→</span>
+          </a>
+        </div>`;
+      } else {
+        backTo = '#tools';
+        content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from the Tools page.</p></div>';
+      }
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
@@ -271,7 +291,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-tiles');
+      const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-filters');
       if (!isCurrent()) return;
       await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
         loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});
@@ -1111,7 +1131,7 @@ window.addEventListener('leyra:ownership', () => {
   if (owner && owner === headerOwner && content.querySelector('.uid-link-dialog[open]')) return;
   if (owner && owner!==headerOwner) void userRequest('me').catch(()=>{});
   headerOwner=owner;
-  if (!currentRoute() || currentRoute() === '#home' || /^#(?:tools|my-collection)(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
+  if (!currentRoute() || currentRoute() === '#home' || /^#(?:tools(?:\/material-planner)?|my-collection)(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
     setDirty(false);
     queueMicrotask(() => void route());
   }
