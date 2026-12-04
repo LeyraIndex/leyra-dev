@@ -212,13 +212,25 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
     background: radial-gradient(ellipse at 82% 45%,
       color-mix(in srgb, var(--ranking-glow) 20%, transparent), transparent 58%);
   }
-  .ranking-character-header[data-element="Pyro"] { --ranking-glow: #e58f7e; }
-  .ranking-character-header[data-element="Hydro"] { --ranking-glow: #71b6ec; }
-  .ranking-character-header[data-element="Dendro"] { --ranking-glow: #9aca78; }
-  .ranking-character-header[data-element="Electro"] { --ranking-glow: #bf9cf3; }
-  .ranking-character-header[data-element="Anemo"] { --ranking-glow: #85d5bb; }
-  .ranking-character-header[data-element="Cryo"] { --ranking-glow: #9fdce9; }
-  .ranking-character-header[data-element="Geo"] { --ranking-glow: #dbb575; }
+  .ranking-character-header[data-element="Pyro"] { --ranking-glow: #e58f7e; --ranking-aura-angle: 142deg; }
+  .ranking-character-header[data-element="Hydro"] { --ranking-glow: #71b6ec; --ranking-aura-angle: 167deg; }
+  .ranking-character-header[data-element="Dendro"] { --ranking-glow: #9aca78; --ranking-aura-angle: 38deg; }
+  .ranking-character-header[data-element="Electro"] { --ranking-glow: #bf9cf3; --ranking-aura-angle: 122deg; }
+  .ranking-character-header[data-element="Anemo"] { --ranking-glow: #85d5bb; --ranking-aura-angle: 158deg; }
+  .ranking-character-header[data-element="Cryo"] { --ranking-glow: #9fdce9; --ranking-aura-angle: 52deg; }
+  .ranking-character-header[data-element="Geo"] { --ranking-glow: #dbb575; --ranking-aura-angle: 48deg; }
+  .ranking-character-header[data-element]:not([data-element=""])::after {
+    content: ""; pointer-events: none;
+    position: absolute; z-index: -2;
+    inset-block-start: 0; inset-inline-end: 0;
+    width: min(57%, 820px); height: min(100%, 360px);
+    background:
+      radial-gradient(ellipse at 63% 46%, transparent 42%, color-mix(in srgb, var(--ranking-glow) 28%, transparent) 42.6%, transparent 43.3%),
+      radial-gradient(ellipse at 63% 46%, transparent 56%, color-mix(in srgb, var(--ranking-glow) 16%, transparent) 56.6%, transparent 57.3%),
+      repeating-linear-gradient(var(--ranking-aura-angle, 145deg), transparent 0 42px, color-mix(in srgb, var(--ranking-glow) 10%, transparent) 42px 43px, transparent 43px 62px),
+      radial-gradient(ellipse at 68% 41%, color-mix(in srgb, var(--ranking-glow) 36%, transparent), transparent 72%);
+    mask-image: radial-gradient(ellipse at 64% 46%, #000 29%, transparent 75%);
+  }
   .ranking-character-header::before {
     content: ""; pointer-events: none;
     position: absolute; z-index: -1;
