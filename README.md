@@ -25,3 +25,11 @@ Run `node scripts/prepare-material-planner.mjs <directory-with-genshin-db-instal
 Planner talent costs use the same pinned Genshin-DB package as the ascension catalogue. Regenerate the separate asset with:
 `node scripts/prepare-planner-talents.mjs <package-directory> assets/data/material-planner.json assets/data/material-planner-talents.json`.
 Generic Traveler entries do not guess an element; select an elemental variant to calculate its talent costs.
+
+## Build Card JSON
+
+Open the options beside **Download** on a Build Card. **Export Build JSON** saves a versioned snapshot of the card’s character, weapon, artefacts and stats. The file excludes player identity, server build IDs and ranks.
+
+**Import Build JSON** opens **Local Builds**, where you can review a file as a Build Card before saving. Local Builds can also be reopened at `#local-builds`. Entries are stored in the browser by a fingerprint of their normalized card data. Importing the same file again opens its existing entry. The local view has no account-save or publishing actions.
+
+Run `node --test tests/build-json.test.mjs` to check round-trip rendering, validation and deduplication.

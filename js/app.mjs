@@ -1,5 +1,6 @@
+import { connectBuildJson, showLocalBuilds } from './local-builds.mjs?v=20261205.build-json1';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.material-planner1';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.build-json1';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -53,7 +54,7 @@ content.addEventListener('contextmenu', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools'];
+const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools', 'local-builds'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -244,7 +245,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (section !== 'tools' && !reuseTierAvailability && !reuseRankingAvailability) {
+    if (!['tools', 'local-builds'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability) {
       await authReady;
       const state = await api('availability').catch(() => null);
       if (!isCurrent()) return;
@@ -256,7 +257,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const adminEntry = document.querySelector('#admin-menu-entry');
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
-    if (section === 'tools') {
+    if (section === 'local-builds') {
+      showLocalBuilds(content, isCurrent);
+    } else if (section === 'tools') {
       const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
       if (isCurrent()) await showMaterialPlanner(content, isCurrent,
         reader => readLinkedPreview(reader, isCurrent));
@@ -836,6 +839,7 @@ function connectBuild(build, isCurrent, embedded = false) {
     void linkBuildDatabase(null,build,card);
     disconnectCard = connectRankingDetails(card);
   });
+  connectBuildJson(content.querySelector('#export-card'), build, status);
   let exportVersion = 0;
   let pngDialog;
   const closePngDialog = () => {
@@ -1102,7 +1106,7 @@ normalizeLegacyRoute();
 let headerOwner;
 void authReady.then(async () => {
   headerOwner=accountSettings.currentUser();
-  if (!headerOwner || currentRoute().split(/[/?]/, 1)[0] === '#tools') return;
+  if (!headerOwner || ['#tools', '#local-builds'].includes(currentRoute().split(/[/?]/, 1)[0])) return;
   if (currentRoute() && currentRoute() !== '#home') await ownProfile();
   else await userRequest('me');
 }).catch(() => { /* The account pages retry initialization on demand. */ });

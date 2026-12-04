@@ -1,0 +1,17 @@
+.build-download-options { position: relative; }
+.build-download-options summary { cursor: pointer; list-style: none; }
+.build-download-options summary::-webkit-details-marker { display: none; }
+.build-download-options > div {
+  position: absolute; z-index: 8; inset-inline-end: 0; top: calc(100% + .35rem);
+  display: grid; gap: .35rem; padding: .45rem; width: max-content;
+  border: 1px solid var(--line); border-radius: .6rem; background: var(--surface);
+}
+.local-build-controls { display: flex; flex-wrap: wrap; gap: .65rem; margin-block: 1rem; }
+.local-build-controls label:not([hidden]) { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+[data-local-picker] select { min-width: 0; }
+.local-build-preview { width: min(76rem, calc(100% - 1rem)); max-height: 92dvh; overflow: auto; }
+.local-build-preview h2 { margin-top: 0; }
+.local-build-preview .actions { margin-top: .75rem; }
+[data-local-status]:empty, [data-import-error]:empty { display: none; }
+.local-build-values { margin-block: .75rem; overflow-wrap: anywhere; }
+.local-build-values summary { cursor: pointer; color: var(--accent); }
