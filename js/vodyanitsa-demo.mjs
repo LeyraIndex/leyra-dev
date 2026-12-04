@@ -7,7 +7,7 @@ const profile = {
   weights: { 'HP%': 1, ER: .85, 'Flat HP': .32, 'CRIT Rate': .2 },
   slots: { Sands: [['HP%', 1], ['ER', .85]], Goblet: [['HP%', 1]], Circlet: [['Healing Bonus', 1], ['HP%', .85]] },
 };
-export const demoVodyanitsa = {name, asset, element, profile};
+export const demoVodyanitsa = {name, asset, element, profile, setRules:{four:[[15017,'Tenacity of the Millelith'],[15022,'Ocean-Hued Clam'],[15033,'Song of Days Past']],two:['HP%','Healing Bonus']}};
 const avatars = ['Vodyanitsa','Furina','Kokomi','Mona','Barbara','Neuvillette','Yelan','Nilou','Ayato','Xingqiu'];
 const first = ['Aster','Cobalt','Eidolon','Glass','Juniper','Lapis','Midnight','Nacre','Pearl','Wisteria'];
 const last = ['Harbor','Highwater','Moon','Reef','Tide'];
@@ -44,7 +44,7 @@ const fixtures = Array.from({length:50},(_,i)=>{
    id,name,pieces:equippedCounts.get(id)>=4?4:2,icon:gameAsset('UI_RelicIcon_'+id+'_4'),
  }));
  const setBonuses=artifactSets.map(s=>s.pieces+'-piece · '+s.name);
- const setBonusPoints=artifactSets.reduce((sum,set)=>sum+set.pieces,0);
+ const setBonusPoints=artifactSets.reduce((sum,set)=>sum+(set.pieces===4&&demoVodyanitsa.setRules.four.some(([id])=>id===set.id)?4:2),0);
  critRate=round(critRate);critDmg=round(critDmg);
  const row={id,playerName,characterName:name,characterId:'c-10000140',characterArtwork:portrait,playerAvatar:gameAsset('UI_AvatarIcon_'+draw(avatars)),weaponId:weapon.id,weaponName:weapon.name,weaponIcon:weapon.icon,weaponLevel:90,weaponRefinement:refinement,constellations,artifactSets,setBonuses,score:round(mainstatPoints+substatPoints,2)+setBonusPoints/1.15,setBonusPoints,scoreVersion:3,buildRole:profile.role,teamType:profile.mode,statWeights:profile.weights,mainstatPoints,substatPoints,mainstatMaxPoints:20,substatMaxPoints:80,critRate,critDmg,cv:round(2*critRate+critDmg)};
  const build={id,name,characterId:'c-10000140',element,portrait,playerName,weaponType:'Catalyst',level:90,constellations,weapon:{itemId:weapon.id,name:weapon.name,icon:weapon.icon,level:90,refinement},
