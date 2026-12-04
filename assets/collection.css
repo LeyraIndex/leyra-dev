@@ -355,17 +355,18 @@
 }
 
 .collection-controls .collection-filter-toggle[hidden], .collection-weapon-filters[hidden] { display: none; }
-.collection-weapon-filters { display: flex; align-items: center; gap: .45rem; min-width: 0; }
-.collection-weapon-filters select {
-  height: var(--collection-control-height); min-height: var(--collection-control-height);
-  min-width: 7.4rem; border: 1px solid var(--line); border-radius: .55rem;
-  padding-inline: .62rem .35rem; background: var(--raised); color: var(--text);
-  font: inherit; font-size: .85rem; cursor: pointer;
+.collection-weapon-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; min-width: 0; }
+.collection-weapon-facet { display: flex; align-items: center; gap: .25rem; }
+.collection-weapon-facet .team-element-option {
+  display: inline-grid; place-items: center; min-width: 39px; min-height: var(--collection-control-height);
+  padding: .3rem; white-space: nowrap;
 }
-.collection-weapon-filters select:has(option:not([value=""]):checked) {
-  border-color: var(--accent); color: var(--accent);
+.collection-weapon-facet--rarity .team-element-option { min-width: 41px; }
+.collection-weapon-facet .team-element-option[aria-pressed="true"] {
+  border-color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,var(--surface));
 }
-.collection-weapon-filters select option { color: var(--text); background: var(--raised); }
-@media (max-width: 520px) {
-  .collection-weapon-filters select { font-size: 16px; }
-}
+.collection-weapon-facet img { display: block; width: 23px; height: 23px; object-fit: contain; }
+.collection-weapon-facet .team-element-option:has(img) span { display: none; }
+.collection-weapon-facet .collection-rarity-3 { color: #a4d5fb; }
+.collection-weapon-facet .collection-rarity-2 { color: #9ce5c5; }
+.collection-weapon-facet .collection-rarity-1 { color: #c9cbd4; }

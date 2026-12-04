@@ -59,7 +59,23 @@ const filterOptions = {
   rarity: ['5', '4', '3', '2', '1'],
 };
 const elementIcons = { Pyro:'Fire',Hydro:'Water',Dendro:'Grass',Electro:'Electric',Anemo:'Wind',Cryo:'Ice',Geo:'Rock' };
-const filterLabels = { weapon: 'Weapon type', rarity: 'Rarity' };
+const weaponIcons = {
+  Sword:'UI_EquipIcon_Sword', Claymore:'UI_EquipIcon_Claymore', Polearm:'UI_EquipIcon_Pole',
+  Bow:'UI_EquipIcon_Bow', Catalyst:'UI_EquipIcon_Catalyst',
+};
+function weaponFilterGroup(key, label, allLabel) {
+  return `<div class="collection-weapon-facet collection-weapon-facet--${key}" role="group" aria-label="${label}">
+    <button type="button" class="team-element-option" data-weapon-dimension="${key}" data-weapon-value="" aria-label="${allLabel}" aria-pressed="true">All</button>
+    ${filterOptions[key].map(value => {
+      const isType = key === 'weapon';
+      const name = isType ? value : value + ' stars';
+      const artwork = isType
+        ? `<img draggable="false" src="${gameAsset(weaponIcons[value])}" alt="" width="24" height="24" data-weapon-fallback="https://gi.yatta.moe/assets/UI/UI_GachaTypeIcon_${value === 'Polearm' ? 'Pole' : value}.png" referrerpolicy="no-referrer"><span aria-hidden="true">${value.slice(0,2)}</span>`
+        : value + '★';
+      return `<button type="button" class="team-element-option${isType ? '' : ' collection-rarity-' + value}" data-weapon-dimension="${key}" data-weapon-value="${value}" aria-label="${name}" title="${name}" aria-pressed="false">${artwork}</button>`;
+    }).join('')}
+  </div>`;
+}
 const activeFilters = filters => Object.entries(filters).filter(([, value]) => value !== '');
 function matchesFilters(item, filters) {
   return activeFilters(filters).every(([key, value]) => key === 'rarity'
@@ -141,7 +157,10 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         <button type="button" class="team-element-option collection-rarity-4" data-collection-rarity="4" aria-pressed="false" aria-label="4 stars">4★</button>
       </div>
       </div>
-      <div class="collection-weapon-filters" role="group" aria-label="Weapon filters" hidden></div>
+      <div class="collection-weapon-filters" role="group" aria-label="Weapon filters" hidden>
+        ${weaponFilterGroup('weapon','Weapon type','All types')}
+        ${weaponFilterGroup('rarity','Weapon rarity','All rarities')}
+      </div>
       <div class="collection-filters" aria-label="Filter by ownership">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
         <button type="button" data-filter="owned" aria-pressed="false">Owned</button>
@@ -216,23 +235,47 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     filterPanel.hidden = !open;
     filterToggle.setAttribute('aria-expanded', String(open));
   }
+  function paintWeaponFilters() {
+    for (const button of weaponFilters.querySelectorAll('[data-weapon-dimension]')) {
+      const { weaponDimension, weaponValue } = button.dataset;
+      button.setAttribute('aria-pressed', String((advanced.weapons[weaponDimension] ?? '') === weaponValue));
+    }
+  }
   function paintFilterFields() {
     const weapons = section === 'weapons';
     characterFacets.hidden = weapons;
     filterToggle.hidden = weapons;
     weaponFilters.hidden = !weapons;
-    if (weapons) { setFilterPanel(false); filterFields.replaceChildren(); }
-    else weaponFilters.replaceChildren();
-    const fields = weapons ? weaponFilters : filterFields;
-    fields.innerHTML = (weapons ? ['weapon', 'rarity'] : ['weapon']).map(key => {
-      const label = filterLabels[key];
-      const options = filterOptions[key].map(value =>
-        `<option value="${value}"${advanced[section][key] === value ? ' selected' : ''}>${value}${key === 'rarity' ? '★' : ''}</option>`
-      ).join('');
-      const control = `<select data-dimension="${key}" aria-label="${label}"><option value="">${weapons ? (key === 'weapon' ? 'All types' : 'All rarities') : 'All'}</option>${options}</select>`;
-      return weapons ? control : `<label class="game-filter"><span>${label}</span>${control}</label>`;
-    }).join('');
+    if (weapons) {
+      setFilterPanel(false);
+      filterFields.replaceChildren();
+      paintWeaponFilters();
+      return;
+    }
+    filterFields.innerHTML = `<label class="game-filter"><span>Weapon type</span>
+      <select data-dimension="weapon" aria-label="Weapon type"><option value="">All</option>
+       ${filterOptions.weapon.map(value => `<option value="${value}"${advanced.characters.weapon === value ? ' selected' : ''}>${value}</option>`).join('')}
+      </select>
+    </label>`;
   }
+  weaponFilters.addEventListener('click', event => {
+    const button = event.target.closest('button[data-weapon-dimension]');
+    if (!button || section !== 'weapons') return;
+    const { weaponDimension, weaponValue } = button.dataset;
+    advanced.weapons[weaponDimension] = advanced.weapons[weaponDimension] === weaponValue ? '' : weaponValue;
+    if (event.detail && document.activeElement === button) button.blur();
+    paintWeaponFilters();
+    render();
+  });
+  weaponFilters.addEventListener('error', event => {
+    const image = event.target;
+    if (!(image instanceof HTMLImageElement)) return;
+    const fallback = image.dataset.weaponFallback;
+    if (fallback) {
+      delete image.dataset.weaponFallback;
+      image.src = fallback;
+    } else image.remove();
+  }, true);
   function updateFilterCount() {
     const count = activeFilters(advanced[section]).length;
     get('[data-filter-count]').textContent = count ? String(count) : '';
@@ -255,7 +298,6 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     render();
   };
   filterFields.addEventListener('change', changeFilter);
-  weaponFilters.addEventListener('change', changeFilter);
   get('[data-filter-reset]').addEventListener('click', () => {
     advanced[section] = {};
     paintFilterFields();
