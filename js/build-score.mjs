@@ -14,7 +14,7 @@ const previews = [
   ['Sandrone','MarionetteNew','Cryo','ATK · CRIT Rate · CRIT DMG · EM'],
   ['Mitya','Mitya','Electro','CRIT Rate · CRIT DMG · EM · ER'],
   ["Vesna","Vesna","Anemo","CRIT Rate · CRIT DMG · ATK · EM · ER"],
-  ["Wriothesley","Wriothesley","Cryo","CRIT Rate · CRIT DMG · ATK · EM · ER"],
+  ["Wriothesley","Wriothesley","Cryo","CRIT Rate · CRIT DMG · ATK · EM"],
   ["Yumemizuki Mizuki","Mizuki","Anemo","CRIT Rate · CRIT DMG · EM · ER"],
   ["Varka","Varka","Anemo","CRIT Rate · CRIT DMG · ATK"],
   ["Klee","Klee","Pyro","CRIT Rate · CRIT DMG · ATK · ER"],
@@ -29,9 +29,11 @@ const previews = [
   ['Venti','Venti','Anemo','ATK · CRIT Rate · CRIT DMG'],
 ];
 const ventiSupport = 'Venti Support';
+const wrioMelt = 'Wriothesley Reverse Melt';
+const isWrioRanking = name => name === 'Wriothesley' || name === wrioMelt;
 const isVentiRanking = name => name === 'Venti' || name === ventiSupport;
 const supportBudget = name => name === 'Kaedehara Kazuha' || name === ventiSupport;
-export const isBuildScoreCharacter = name => name === ventiSupport || previews.some(([character]) => character === name);
+export const isBuildScoreCharacter = name => name === ventiSupport || name === wrioMelt || previews.some(([character]) => character === name);
 export function characterBuildScoreLink(name) {
   const title = name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
   return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
@@ -159,7 +161,7 @@ function scoringFocus(rows, selected) {
   }
   const exact = sets.size > 0;
   if (!exact) {
-    const focus = selected === ventiSupport ? 'EM · ER' : previews.find(([name]) => name === selected)?.[3];
+    const focus = selected === ventiSupport ? 'EM · ER' : selected === wrioMelt ? 'CRIT Rate · CRIT DMG · ATK · EM · ER' : previews.find(([name]) => name === selected)?.[3];
     if (!focus) return '';
     sets.set(focus, { stats: focus.split(' · ').map(stat => [stat, null]), label: '', mode: '', main: supportBudget(selected) ? 40 : 20 });
   }
@@ -168,6 +170,7 @@ function scoringFocus(rows, selected) {
   ).join('')}
   <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
     <p>Only artifact stats count. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
+    ${selected === 'Wriothesley' ? '<p>Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.</p>' : ''}
     ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">
       ${label ? `<p><strong>${escapeHtml(label)}</strong>${mode ? ` · ${escapeHtml(mode)}` : ''}</p>` : ''}
       <p><strong>${100-main} / 100</strong> points from weighted substat rolls. <strong>${main} / 100</strong> from suitable main stats on the Sands, Goblet, and Circlet.</p>
@@ -178,10 +181,13 @@ function scoringFocus(rows, selected) {
 
 export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0) {
   const url = (name, start = 0) => name ? '#build-score?' + new URLSearchParams({character:name,offset:String(start)}).toString() : '#build-score';
-  const selectedCharacter = selected === ventiSupport ? 'Venti' : selected;
+  const selectedCharacter = selected === ventiSupport ? 'Venti' : selected === wrioMelt ? 'Wriothesley' : selected;
   const modeTabs = isVentiRanking(selected) ? `<nav class="ranking-mode-tabs" aria-label="Venti leaderboard mode">
     <a class="button" href="${url('Venti')}" ${selected === 'Venti' ? 'aria-current="page"' : ''}>Hexerei DPS</a>
     <a class="button" href="${url(ventiSupport)}" ${selected === ventiSupport ? 'aria-current="page"' : ''}>Support</a>
+  </nav>` : isWrioRanking(selected) ? `<nav class="ranking-mode-tabs" aria-label="Wriothesley leaderboard mode">
+    <a class="button" href="${url('Wriothesley')}" ${selected === 'Wriothesley' ? 'aria-current="page"' : ''}>Stellar-Conduct</a>
+    <a class="button" href="${url(wrioMelt)}" ${selected === wrioMelt ? 'aria-current="page"' : ''}>Reverse Melt</a>
   </nav>` : '';
   const renderPicker = picker => {
     const pickerId = picker === 'dialog' ? 'character-filter-dialog' : 'character-filter-' + picker;
