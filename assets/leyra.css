@@ -996,11 +996,10 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 
 .personal-card .card-set-icon { display: none; }
 
-/* Hide the desktop card branding without changing mobile or PNG exports. */
+/* Desktop card identity and equipment layout. */
 @media (min-width: 891px) {
-  #content .personal-card > .card-footer-brand { display: none; }
   @container (min-width: 821px) {
-    /* Reuse the identification line at the top and reclaim the footer row. */
+    /* Keep attribution in the character area without bringing back a footer row. */
     #content .personal-card {
       grid-template-columns: minmax(0, 59.3fr) minmax(0, 40.7fr);
       grid-template-rows: minmax(39cqw, auto) auto;
@@ -1039,11 +1038,16 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
     #content .personal-card .card-loadout .card-stats dt > .card-extra-stat-icon {
       translate: 0 .12em;
     }
+    #content .personal-card > .card-footer-brand {
+      top: 1.2cqw;
+      left: 1.55cqw;
+    }
     #content .personal-card > .personal-card-foot {
       position: absolute;
-      inset: 1.2cqw auto auto 1.55cqw;
+      grid-area: 1 / 1 / 2 / 2;
+      inset: auto auto 1.35cqw 21.5cqw;
       z-index: 4;
-      max-width: 42cqw;
+      max-width: min(28cqw, calc(100% - 23cqw));
       padding: 0;
       text-shadow: 0 1px 5px #090912, 0 1px 2px #090912;
     }
@@ -1271,13 +1275,9 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .card-actions .build-action-label { display: none; }
 }
 
-/* Give UID profiles more desktop space without scaling the Build Card. */
+/* Widen the desktop UID profile and its Build Card together. */
 @media (min-width: 891px) {
   #content.shell:has(> [data-profile-toolbar]) {
-    width: min(1280px, calc(100% - 64px));
-  }
-  #content.shell:has(> [data-profile-toolbar]) #profile-build-content {
-    width: min(100%, 1082px);
-    margin-inline: auto;
+    width: min(1360px, calc(100% - 64px));
   }
 }
