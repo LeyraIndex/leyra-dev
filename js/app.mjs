@@ -2,7 +2,7 @@ import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute,
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-swipe-stats';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-set-popup';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -20,13 +20,13 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-swipe-stats';
+import * as views from './views.mjs?v=20261204.leyra-dev-leaderboard-set-popup';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-artifact-database-info';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-leaderboard-set-popup';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 
@@ -305,7 +305,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       disconnectFavorites = connectPlayerFavorites(content);
       connectPlayers(isCurrent);
     } else if (Object.hasOwn(gameCategories,page)) {
-      if (rawId === undefined) disconnectTooltips = gameDirectory(content, page, params, isCurrent);
+      if (rawId === undefined) gameDirectory(content, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) await gameDetail(content,page,rawId,isCurrent);
       else content.innerHTML = views.errorPage('This game database item is unavailable.');
     } else if (page === 'leaderboards') {

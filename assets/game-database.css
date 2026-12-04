@@ -91,17 +91,3 @@
     width: min(1440px, calc(100% - 64px));
   }
 }
-
-/* The info button is a sibling of the tile link, so it never navigates away. */
-.game-artifact-tile { position: relative; display: grid; min-width: 0; }
-.game-artifact-tile > .game-tile { padding-inline-end: 2.45rem; }
-.game-artifact-info {
-  position: absolute; inset-block-start: .35rem; inset-inline-end: .35rem;
-  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
-  color: var(--accent); background: var(--raised); border: 1px solid var(--line); border-radius: .48rem; cursor: pointer;
-}
-.game-artifact-info[aria-expanded="true"], .game-artifact-info:focus-visible { border-color: var(--accent); }
-@media (any-pointer: coarse) {
-  .game-artifact-tile > .game-tile { padding-inline-end: 2.7rem; }
-  .game-artifact-info { width: 36px; height: 36px; }
-}

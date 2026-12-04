@@ -237,9 +237,9 @@ function scoringFocus(rows, selected) {
     if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
     compact.get(stat).substat = true;
   }
-  const ventiSet = selected === ventiSupport ? ['UI_RelicIcon_15002_4','Requires 4-piece Viridescent Venerer'] :
-    selected === 'Venti' ? ['UI_RelicIcon_15044_4','Recommended: 4-piece A Day Carved From Rising Winds'] : null;
-  const setIcon = ventiSet ? `<li><button type="button" class="ranking-stat-button ranking-set-requirement" aria-label="${escapeHtml(ventiSet[1])}" aria-expanded="false" data-ranking-stat="${escapeHtml(ventiSet[1])}"><img width="21" height="21" src="${escapeHtml(gameAsset(ventiSet[0]))}" alt="" data-fallback referrerpolicy="no-referrer"></button></li>` : '';
+  const ventiSet = selected === ventiSupport ? ['15002','Viridescent Venerer','Required for this ranking: 4-piece set.'] :
+    selected === 'Venti' ? ['15044','A Day Carved From Rising Winds','Recommended for this ranking, not required.'] : null;
+  const setIcon = ventiSet ? `<li><button type="button" class="ranking-stat-button ranking-set-requirement ranking-detail-trigger" data-ranking-category="artifacts" data-ranking-id="${ventiSet[0]}" data-ranking-set-context="${escapeHtml(ventiSet[2])}" aria-label="View ${escapeHtml(ventiSet[1])} set bonuses" aria-expanded="false"><img width="21" height="21" src="${escapeHtml(gameAsset('UI_RelicIcon_' + ventiSet[0] + '_4'))}" alt="" data-fallback referrerpolicy="no-referrer"></button></li>` : '';
   const compactStats = `<div class="ranking-stat-group ranking-compact-stats" data-ranking-stat-row>
     <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}${setIcon}</ul>
     <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>

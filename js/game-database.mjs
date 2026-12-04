@@ -91,14 +91,10 @@ function fieldsFor(category){
 }
 function tile(category,item){
   const meta=[item.element,item.weapon,item.region,category==='weapons'?item.secondary:null].filter(Boolean).join(' · ');
-  const link = `<a class="game-tile" data-rarity="${Number(item.rarity)||0}" href="${url(category,item.id)}">
+  return `<a class="game-tile" data-rarity="${Number(item.rarity)||0}" href="${url(category,item.id)}">
     ${image(item.icon)}<span class="game-tile-copy"><strong>${e(item.name)}</strong><small class="game-rarity">${e(rarity(item))}</small>
     ${meta?`<small>${e(meta)}</small>`:''}${category==='weapons'&&item.baseAtk!=null?`<small>${n(item.baseAtk)} Base ATK</small>`:''}
     ${item.bonus?`<small class="game-bonus">${e(item.bonus)}</small>`:''}</span></a>`;
-  if (category !== 'artifacts' || !/^\d{1,10}$/.test(String(item.id))) return link;
-  return `<div class="game-artifact-tile">${link}<button type="button" class="ranking-detail-trigger game-artifact-info" data-ranking-category="artifacts" data-ranking-id="${e(item.id)}" aria-label="View ${e(item.name)} set bonuses" aria-expanded="false">
-    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
-  </button></div>`;
 }
 export function gameDirectory(root,category,params,active){
   root.innerHTML=`<div class="page-heading game-heading"><h1>${categories[category]}</h1></div>
@@ -109,7 +105,7 @@ export function gameDirectory(root,category,params,active){
   const form=root.querySelector('.game-filters'),grid=root.querySelector('.game-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
   for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}
-  let serial=0,offset=0,timer,disconnectArtifactInfo;
+  let serial=0,offset=0,timer;
   const facets=(select,items)=>{
     if(!select)return;
     const value=select.value;
@@ -135,15 +131,8 @@ export function gameDirectory(root,category,params,active){
       if(!active()||attempt!==serial)return;
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
       const items=result.rows.map(item=>tile(category,item)).join('');
-      if (category === 'artifacts') {
-        disconnectArtifactInfo?.();
-        disconnectArtifactInfo = undefined;
-      }
       if(append)grid.insertAdjacentHTML('beforeend',items);
       else grid.innerHTML=items;
-      if (category === 'artifacts' && grid.querySelector('.game-artifact-info')) {
-        disconnectArtifactInfo = connectRankingDetails(root);
-      }
       status.textContent=items?'':'No matching items.';
       more.hidden=!result.hasMore;
     }catch(error){
@@ -161,7 +150,6 @@ export function gameDirectory(root,category,params,active){
   form.addEventListener('reset',()=>{clearTimeout(timer);timer=setTimeout(load,0);});
   more.addEventListener('click',()=>{offset+=24;void load(true);});
   void load();
-  if (category === 'artifacts') return () => { serial++; clearTimeout(timer); disconnectArtifactInfo?.(); };
 }
 
 function statLabel(value,type){
@@ -368,7 +356,8 @@ function rankingDetailMarkup(item,category,trigger) {
     return heading+'<div class="ranking-preview-meta">C'+count+' · '+count+'/6 unlocked</div>'+(count===0?'<p>No constellations unlocked.</p>':entries.length?entries.map((x,i)=>'<section class="ranking-preview-effect"><strong>C'+(i+1)+' · '+e(x.name??'Constellation')+'</strong><p>'+e(x.description??'')+'</p></section>').join(''):'<p>Constellation details unavailable.</p>')+'<a class="ranking-preview-link" href="'+url('characters',item.id)+'">Open Database</a>';
   }
   if(category==='artifacts'){
-    return heading+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+'<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
+    const context=trigger.dataset.rankingSetContext;
+    return heading+(context ? '<p class="ranking-preview-meta">'+e(context)+'</p>' : '')+(d.bonuses??[]).map(b=>'<section class="ranking-preview-effect"><strong>'+e(b.pieces)+'-Piece Bonus</strong><p>'+e(b.description)+'</p></section>').join('')+'<a class="ranking-preview-link" href="'+url(category,item.id)+'">Open Database</a>';
   }
   const level=Number(trigger.dataset.level),refinement=Number(trigger.dataset.refinement),promote=Number(trigger.dataset.promote);
   const levels=Array.isArray(d.levels)?d.levels:[];
