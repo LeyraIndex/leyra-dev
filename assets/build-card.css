@@ -344,6 +344,8 @@
       grid-template-rows: minmax(calc(39cqw - 14px), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
+      --card-loadout-nudge: 4px;
+      top: var(--card-loadout-nudge);
       padding-block-start: max(8px, calc(1.6cqw - 9px));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
@@ -488,6 +490,8 @@
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv {
       display: block;
+      position: relative;
+      top: calc(-1 * var(--card-loadout-nudge));
       translate: 0 33px;
       margin: 0;
       color: var(--secondary);
