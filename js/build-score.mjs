@@ -166,7 +166,7 @@ export function buildScoreRows(rows = []) {
 }
 const pickerElements = { Pyro:'Fire', Hydro:'Water', Anemo:'Wind', Electro:'Electric', Dendro:'Grass', Cryo:'Ice', Geo:'Rock' };
 function pickerElementButtons() {
-  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameAsset('UI_Buff_Element_'+asset)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
+  return '<button type="button" class="picker-element" data-picker-element="" aria-pressed="true">'+icon('globe')+'<span>All</span></button>'+Object.entries(pickerElements).map(([element,asset])=>`<button type="button" class="picker-element ranking-element--${element.toLowerCase()}" data-picker-element="${element.toLowerCase()}" aria-pressed="false" aria-label="${element}" title="${element}"><img src="${element==='Cryo'?'https://gi.yatta.moe/assets/UI/UI_Buff_Element_Ice.png':gameAsset('UI_Buff_Element_'+asset)}" alt="" width="24" height="24" data-fallback ${element==='Cryo'?'data-game-icon-fallback="assets/icons/cryo-fallback.svg"':''} referrerpolicy="no-referrer"><span>${element}</span></button>`).join('');
 }
 export function matchesPickerCharacter(name, element, query = '', selectedElement = '') {
   query = query.trim().toLowerCase();
@@ -299,12 +299,12 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   const renderPicker = picker => {
     const pickerId = picker === 'dialog' ? 'character-filter-dialog' : 'character-filter-' + picker;
     return `<${picker} class="character-filter-dialog${picker === 'dialog' ? '' : picker === 'aside' ? ' panel ranking-desktop-picker' : ' panel character-leaderboard-picker'}" id="${pickerId}" data-leaderboard-picker aria-labelledby="${pickerId}-title">
-    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><span class="picker-title-icon">${icon('users')}</span><div><h2 id="${pickerId}-title">Select character</h2><p>Explore character leaderboards.</p></div></div>${picker === 'dialog' ? '<form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>' : ''}</div>
+    <div class="character-filter-controls"><div class="character-filter-header"><div class="picker-title"><h2 id="${pickerId}-title" tabindex="-1">Choose a character</h2></div>${picker === 'dialog' ? '<form method="dialog"><button class="button character-filter-close" aria-label="Close character filter" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></form>' : ''}</div>
     <label class="character-filter-search">${icon('search')}<input type="search" placeholder="Search characters…" aria-label="Search characters" autocomplete="off"></label>
     <div class="picker-elements" role="group" aria-label="Filter by element">${pickerElementButtons()}</div>
-    <div class="picker-list-heading"><span>Characters</span><span class="picker-count" role="status">${previews.length} characters</span></div></div>
+    <div class="picker-list-heading"><span>Available rankings</span><span class="picker-count" role="status">${previews.length} characters</span></div></div>
     <div class="picker-scroll"><nav class="build-ranking-filters character-filter-grid" aria-label="Leaderboard categories">
-  ${[...previews].sort((a,b)=>a[0].localeCompare(b[0],'en')).map(([name,asset,element,stats])=>`<div class="build-ranking-filter-group" data-character-option="${escapeHtml(name.toLowerCase())}" data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}" title="${name}" ${selectedCharacter===name?'aria-current="true"':''}><img src="${escapeHtml(rows.find(row=>row.characterName===name && isGameAsset(row.characterArtwork))?.characterArtwork ?? gameAsset('UI_AvatarIcon_'+(name==='Skirk'?'SkirkNew_Circle':asset)) ?? '')}" alt="" width="44" height="44" loading="lazy" data-fallback referrerpolicy="no-referrer"><span class="build-ranking-name">${name}<small class="ranking-element-label">${element}</small></span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
+  ${[...previews].sort((a,b)=>a[0].localeCompare(b[0],'en')).map(([name,asset,element])=>`<div class="build-ranking-filter-group" data-character-option="${escapeHtml(name.toLowerCase())}" data-element="${escapeHtml(element.toLowerCase())}"><a class="build-ranking-filter ranking-element--${element.toLowerCase()}" href="${url(name)}" aria-label="${name}" title="${name}" ${selectedCharacter===name?'aria-current="true"':''}><span class="picker-portrait"><img src="${escapeHtml(rows.find(row=>row.characterName===name && isGameAsset(row.characterArtwork))?.characterArtwork ?? gameAsset('UI_AvatarIcon_'+(name==='Skirk'?'SkirkNew_Circle':asset)) ?? '')}" alt="" width="44" height="44" loading="lazy" data-fallback referrerpolicy="no-referrer"></span><span class="build-ranking-name">${escapeHtml(name)}</span><span class="picker-selected-mark" aria-hidden="true">✓</span></a></div>`).join('')}
   </nav>
     <div class="character-filter-empty" hidden><span>${icon('search')}</span><strong>No matching characters</strong><p>Try a different name or element.</p><button class="button" type="button" data-picker-reset>Clear filters</button></div></div>
   </${picker}>`;
@@ -376,10 +376,12 @@ function connectPicker(dialog, trigger) {
   trigger?.addEventListener('click', () => {
     reset();
     dialog.showModal();
-    search.focus({preventScroll:true});
+    dialog.querySelector("h2").focus({preventScroll:true});
+    const current = dialog.querySelector('[aria-current="true"]');
+    current?.scrollIntoView({block:"nearest", inline:"nearest"});
   });
   for (const button of elements) button.addEventListener('click', () => {
-    selectedElement = button.dataset.pickerElement;
+    selectedElement = selectedElement === button.dataset.pickerElement ? "" : button.dataset.pickerElement;
     filter();
   });
   dialog.querySelector('[data-picker-reset]').addEventListener('click', () => { reset(); search.focus(); });
