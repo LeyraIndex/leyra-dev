@@ -350,14 +350,16 @@
       --card-loadout-top-space: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
       --card-weapon-inset: calc(var(--card-loadout-top-space) + var(--card-loadout-nudge) + var(--card-weapon-drop));
       /* Trim only the strip above the content, matching the gap below the artifact row. */
-      --card-upper-trim: max(0px, calc(var(--card-weapon-inset) - var(--artifact-edge)));
-      grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut) - var(--card-upper-trim)), auto) auto;
+      --card-edge-trim: max(0px, calc(var(--card-weapon-inset) - var(--artifact-edge)));
+      grid-template-rows: minmax(calc(39cqw - 14px - var(--card-top-cut) - var(--card-edge-trim)), auto) auto;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout {
       --card-loadout-inset: 8px;
       --card-stat-inset: 8px;
       top: var(--card-loadout-nudge);
-      margin-block-start: calc(-1 * var(--card-upper-trim));
+      margin-block-start: calc(-1 * var(--card-edge-trim));
+      /* Match the right inset to the trimmed top inset without resizing the loadout. */
+      inset-inline-start: var(--card-edge-trim);
       padding-block-start: var(--card-loadout-top-space);
       padding-inline-start: var(--card-loadout-inset);
       padding-inline-end: var(--card-weapon-inset);
