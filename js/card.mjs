@@ -1,7 +1,7 @@
 import { isGameAsset } from './game.mjs';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-portrait-badge-off';
 
-const width = 1200;
+const width = 1216;
 
 const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-build-card-flatter', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);

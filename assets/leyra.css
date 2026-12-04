@@ -1122,3 +1122,11 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 
 .uid-profile-identity .uid-profile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .55em; }
 .uid-profile-meta .region-tag { font-size: .82em; text-shadow: none; }
+
+/* Let the wide UID Build Card use a little more of the existing panel. */
+@media (min-width: 891px) {
+  #content :is(#profile-build-content, .skeleton-uid-page) #build-card-view > .build-card-frame {
+    width: calc(100% + 16px);
+    margin-inline: -8px;
+  }
+}
