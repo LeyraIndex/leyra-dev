@@ -1176,7 +1176,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       min-width: 0;
       position: relative;
       z-index: 1;
-      gap: .24cqw;
+      row-gap: calc(.24cqw + 1px);
     }
     #content .personal-card .card-substats > div {
       display: grid;
