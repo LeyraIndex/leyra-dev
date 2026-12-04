@@ -1,6 +1,6 @@
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-ayaka-rvbonus';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-three-dps';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
@@ -245,7 +245,7 @@ export function characterDetail(character) {
 
 export function build(build, settings, embedded = false) {
   if (!build) return errorPage('This character build is unavailable.');
-  const leaderboard = characterBuildScoreLink(build.name);
+  const leaderboard = characterBuildScoreLink(build.name, build.element, build.characterId ?? build.id);
   return `${embedded ? '' : `<h1 class="${build.savedName ? 'saved-title' : 'sr-only'}">${escapeText(build.savedName ?? build.name)}</h1>`}
     ${build.savedName ? `<p class="saved-build-caption">Saved ${date(build.savedAt)} · ${build.public ? 'Public' : 'Private'}</p>` : ''}
     ${!embedded ? `<div class="build-section-heading"><h2>${build.savedName ? 'Saved Builds' : 'Character Builds'}</h2>

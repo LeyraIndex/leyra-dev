@@ -3,6 +3,9 @@ import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
 const previews = [
+  ['Cryo Traveler','PlayerBoy','Cryo','CRIT Rate · CRIT DMG · ATK · EM · ER'],
+  ['Cyno','Cyno','Electro','CRIT Rate · CRIT DMG · ATK · EM · ER'],
+  ['Neuvillette','Neuvillette','Hydro','HP · CRIT Rate · CRIT DMG · ER'],
   ['Kamisato Ayaka','Ayaka','Cryo','CRIT DMG · ATK · CRIT Rate · ER'],
   ['Zibai','Zibai','Geo','CRIT Rate · CRIT DMG · DEF · EM · ER'],
   ['Columbina','Columbina','Hydro','HP · CRIT Rate · CRIT DMG · EM · ER'],
@@ -46,6 +49,9 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
+  'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
+  Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
+  Neuvillette: 'Charged Attack DPS favors HP% Sands, Hydro DMG Bonus Goblet, and CRIT Circlet. HP% Goblet and Circlet are close alternatives. ATK does not score.',
   'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight until the CRIT Rate cap. Ayaka’s Freeze RV uses 5% base CRIT Rate and 15 percentage points from assumed Cryo Resonance to check that cap. Only up to 80% CRIT Rate from artifacts can count. A separate Cryo Resonance bonus adds RV. Weapon CRIT Rate and Blizzard Strayer are excluded.',
   Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.',
   [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Electro DMG Bonus and ER do not score.',
@@ -54,8 +60,9 @@ const mainStatNotes = {
 };
 const supportBudget = name => name === 'Kaedehara Kazuha' || name === ventiSupport;
 export const isBuildScoreCharacter = name => previews.some(([character]) => character === rankingCharacter(name));
-export function characterBuildScoreLink(name) {
-  const title = name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
+export function characterBuildScoreLink(name, element, characterId) {
+  const cryoTraveler = element === 'Cryo' && ['c-10000005-505','c-10000007-705'].includes(characterId);
+  const title = cryoTraveler ? 'Cryo Traveler' : name === 'Cryo Traveler' ? '' : name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
   return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
 }
 // Render only public server-ranked rows.
