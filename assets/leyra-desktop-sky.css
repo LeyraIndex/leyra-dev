@@ -17,11 +17,17 @@
 }
 /* Keep the compact top motif; add a quieter chart lower on narrow and touch screens. */
 @media (max-width: 1050px), (hover: none), (pointer: coarse) {
+  html { background-color: var(--bg, #100e16); }
   body { isolation: isolate; }
   body::before {
     content: "";
     position: fixed;
-    inset: 0;
+    /* Decorative only: keep the artwork the same size as mobile browser
+       controls expand/retract, and extend behind them instead of re-fitting. */
+    inset-inline: 0;
+    inset-block-start: 0;
+    block-size: 100vh;
+    block-size: 100lvh;
     z-index: -1;
     pointer-events: none;
     background:
