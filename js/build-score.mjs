@@ -49,6 +49,7 @@ const altFocus = {
   [yaeStellar]: 'CRIT Rate · CRIT DMG · ATK · EM', [nahidaOff]: 'EM · CRIT Rate · CRIT DMG · ER',
 };
 const mainStatNotes = {
+  Arlecchino: 'This is one shared ranking, regardless of the weapon equipped. Elemental Mastery counts because the artifact profile is based on Vaporize.',
   'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
   Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
   Neuvillette: 'Charged Attack DPS favors HP% Sands, Hydro DMG Bonus Goblet, and CRIT Circlet. HP% Goblet and Circlet are close alternatives. ATK does not score.',
@@ -203,14 +204,25 @@ function scoringFocus(rows, selected) {
   return `<div class="ranking-stat-focus" aria-label="Scoring focus">${[...sets.values()].map(({ stats, label }) =>
     `<div class="ranking-stat-focus-row"><strong>${escapeHtml(sets.size > 1 && label ? label : exact ? 'Scored substats' : 'Stat focus')}</strong><ul>${stats.map(([stat]) => `<li>${escapeHtml(stat)}</li>`).join('')}</ul></div>`
   ).join('')}
-  <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
-    <p>Equipped weapons, constellations, character level, talents, and set effects do not affect RV. Points come from artifact stats, with a Cryo Resonance bonus on Ayaka’s Freeze board.</p>
-    ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
-    ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">
-      ${label ? `<p><strong>${escapeHtml(label)}</strong>${mode ? ` · ${escapeHtml(mode)}` : ''}</p>` : ''}
-      <p><strong>${100-main}%</strong> of the score budget comes from weighted substats${selected === 'Kamisato Ayaka' ? ' plus the resonance bonus' : ''}. <strong>${main}%</strong> comes from suitable main stats on the Sands, Goblet, and Circlet.</p>
-      ${exact ? `<p><strong>Substat weights:</strong> ${stats.map(([stat, weight]) => `${escapeHtml(stat)} ×${formatPoints(weight)}`).join(' · ')}. Zero-weight stats do not count.</p>` : ''}
-    </div>`).join('')}
+  <details class="ranking-scoring-explainer ranking-notes">
+    <summary><span class="ranking-notes-icon" aria-hidden="true">i</span><span>How scoring works</span><svg class="ranking-notes-chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+    <div class="ranking-notes-body">
+      <div class="ranking-note-card">
+        <h3>What counts</h3>
+        <p>Points mainly come from artifact stats. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
+        ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
+      </div>
+      ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-note-card ranking-scoring-profile">
+        <h3>${label ? escapeHtml(label) : 'Score breakdown'}</h3>
+        ${mode ? `<p class="ranking-notes-mode">${escapeHtml(mode)}</p>` : ''}
+        <div class="ranking-notes-budget">
+          <div><strong>${100-main}%</strong><span>Substats${selected === 'Kamisato Ayaka' ? ' + resonance' : ''}</span></div>
+          <div><strong>${main}%</strong><span>Main stats</span></div>
+        </div>
+        <p>Main-stat points come from the Sands, Goblet, and Circlet.</p>
+        ${exact ? `<h4>Substat weights</h4><ul class="ranking-note-weights">${stats.map(([stat, weight]) => `<li><span>${escapeHtml(stat)}</span><strong>×${formatPoints(weight)}</strong></li>`).join('')}</ul><p>Unlisted stats do not count.</p>` : ''}
+      </div>`).join('')}
+    </div>
   </details></div>`;
 }
 

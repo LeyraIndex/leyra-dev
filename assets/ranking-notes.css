@@ -1,0 +1,41 @@
+/* Collapsible scoring guide. Keep the ranking table and compact mobile columns untouched. */
+.ranking-stat-focus .ranking-notes {
+  width: min(100%, 40rem);
+  margin-top: .2rem;
+  color: var(--text);
+}
+.ranking-stat-focus .ranking-notes > summary {
+  display: inline-flex; align-items: center; gap: .55rem;
+  width: fit-content; max-width: 100%; min-height: 2.5rem;
+  padding: .4rem .7rem;
+  border: 1px solid var(--line); border-radius: .65rem;
+  background: var(--raised); color: var(--text);
+  font-weight: 650; list-style: none;
+}
+.ranking-notes > summary::-webkit-details-marker { display: none; }
+.ranking-stat-focus .ranking-notes > summary:is(:hover, :focus-visible) { border-color: var(--accent); color: var(--accent); }
+.ranking-notes-icon {
+  display: inline-grid; place-items: center; flex: 0 0 1.05rem;
+  width: 1.05rem; height: 1.05rem; color: var(--accent);
+  border: 1px solid currentColor; border-radius: 50%; font-size: .73rem; line-height: 1;
+}
+.ranking-notes-chevron { flex: 0 0 auto; color: var(--muted); }
+.ranking-notes[open] .ranking-notes-chevron { transform: rotate(180deg); }
+.ranking-notes-body { display: grid; gap: .5rem; margin-top: .5rem; }
+.ranking-notes .ranking-note-card {
+  min-width: 0; margin: 0; padding: .65rem .75rem; overflow-wrap: anywhere;
+  border: 1px solid var(--line); border-radius: .7rem; background: var(--raised);
+}
+.ranking-notes .ranking-note-card h3,
+.ranking-notes .ranking-note-card h4 { margin: 0; color: var(--text); font-size: .84rem; line-height: 1.3; }
+.ranking-notes .ranking-note-card h4 { margin-top: .6rem; }
+.ranking-notes .ranking-note-card p { color: var(--muted); font-size: .8rem; }
+.ranking-notes-budget {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .45rem; margin-top: .5rem;
+}
+.ranking-notes-budget > div { display: grid; gap: .12rem; padding: .42rem .5rem; border: 1px solid var(--line); border-radius: .5rem; }
+.ranking-notes-budget strong { color: var(--accent); font-variant-numeric: tabular-nums; }
+.ranking-notes-budget span { color: var(--muted); }
+.ranking-note-weights { display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: .35rem 0 0; list-style: none; }
+.ranking-note-weights li { display: inline-flex; flex-wrap: wrap; gap: .15rem .4rem; max-width: 100%; padding: .2rem .4rem; border: 1px solid var(--line); border-radius: .4rem; }
+.ranking-note-weights strong { color: var(--accent); font-variant-numeric: tabular-nums; }

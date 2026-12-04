@@ -1,6 +1,6 @@
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-three-dps';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-scoring-notes';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
