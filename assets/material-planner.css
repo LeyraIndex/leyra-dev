@@ -248,8 +248,7 @@
 /* Optional talent planner and the material-category switch share the same grid. */
 .planner-portrait-trigger > .planner-portrait { width: 94px; height: 94px; }
 .planner-talent-plan { grid-column: 1 / -1; border-top: 1px solid #ae98e12c; min-width: 0; }
-.planner-talent-plan summary { padding-top: .7rem; font-weight: 650; color: #ebdcff; cursor: pointer; }
-.planner-talent-plan summary small { margin-left: .4rem; color: var(--muted); font-weight: 400; }
+.planner-talent-plan h2 { margin: .7rem 0 0; font-size: 1rem; font-weight: 650; color: #ebdcff; }
 .planner-talent-grid {
   display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem;
   margin-top: .55rem;

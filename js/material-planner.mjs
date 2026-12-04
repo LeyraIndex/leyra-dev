@@ -62,8 +62,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
             <button type="button" data-target="90">90</button>
           </div>
         </div>
-        <details class="planner-talent-plan" data-talent-plan>
-          <summary><span>Talents</span><small>Optional</small></summary>
+        <section class="planner-talent-plan" data-talent-plan aria-labelledby="planner-talents-title">
+          <h2 id="planner-talents-title">Talents</h2>
           <p class="planner-talent-intro" data-talent-status role="status">Choose a character to plan talents.</p>
           <div class="planner-talent-grid" data-talent-grid hidden>
             ${talentSlots.map((name, index) => `<fieldset class="planner-talent-slot">
@@ -74,7 +74,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
             </fieldset>`).join('')}
           </div>
           <p class="planner-note" data-talent-warning role="status" hidden></p>
-        </details>
+        </section>
         <p role="status" data-storage-status></p>
       </form>
       <section class="panel planner-result" aria-label="Materials needed">
@@ -387,7 +387,6 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     stages(fields.fromStage, plan?.from, plan?.fromStage);
     stages(fields.toStage, plan?.to, plan?.toStage);
     setTalentControls(plan);
-    if (plan?.talents?.some(row => row?.from !== row?.to)) talentPanel.open = true;
     update();
   }
 
