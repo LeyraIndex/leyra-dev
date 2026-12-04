@@ -1,3 +1,4 @@
+import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerOwned, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.leyra-dev-my-collection';
@@ -34,6 +35,7 @@ const activeFilters = filters => Object.entries(filters).filter(([, value]) => v
 function matchesFilters(item, filters) {
   return activeFilters(filters).every(([key, value]) => key === 'rarity'
     ? [item.rarity, ...(item.rarities ?? [])].some(rarity => String(rarity) === value)
+    : key === 'element' && item.id === travelerId ? travelerElements.some(([name]) => name === value)
     : String(item[key] ?? '') === value);
 }
 const show = (value, prefix = '') => value == null ? 'Unknown' : prefix + value;
@@ -296,6 +298,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   });
 
   function owned(item, copies, builds) {
+    if (section === 'characters' && item.id === travelerId) return travelerOwned(data.collection.characters, builds);
     return section === 'characters' ? data.collection.characters[item.id]?.owned ?? Boolean(builds.length) :
       Boolean(copies.length || builds.length);
   }
@@ -303,13 +306,20 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   function index() {
     const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
     const builds = groupBy(data.showcase.filter(build => section === 'characters' || build.weapon?.itemId),
-      build => section === 'characters' ? build.characterId : String(build.weapon.itemId));
-    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters) : [...copies.keys()];
+      build => section === 'characters' ? travelerIdentity(build.characterId) : String(build.weapon.itemId));
+    const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).map(travelerIdentity) : [...copies.keys()];
     const items = new Map([...new Set([...fallbackIds, ...builds.keys()])].map(id => {
       const entry = builds.get(id)?.[0];
       return [id, { id, name: (section === 'characters' ? entry?.name : entry?.weapon?.name) ?? id }];
     }));
-    for (const item of catalogues[section] ?? []) items.set(item.id, item);
+    for (const item of catalogues[section] ?? []) {
+      if (section === 'characters' && travelerBase(item.id)) {
+        items.set(travelerId, { id:travelerId, name:'Traveler', rarity:5, weapon:'Sword' });
+      } else items.set(item.id, item);
+    }
+    if (section === 'characters' && items.has(travelerId)) {
+      items.set(travelerId, { id:travelerId, name:'Traveler', rarity:5, weapon:'Sword' });
+    }
     return { items, copies, builds };
   }
 
@@ -322,27 +332,33 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     root.querySelectorAll('[data-filter]').forEach(button =>
       button.setAttribute('aria-pressed', button.dataset.filter === filter));
     const catalogue = catalogues[section];
-    get('[data-count]').textContent = catalogue
-      ? `${catalogue.filter(item => owned(item, copies.get(item.id) ?? [], builds.get(item.id) ?? [])).length} / ${catalogue.length} owned`
+    const catalogueIds = catalogue && [...new Set(catalogue.map(item => section === 'characters' ? travelerIdentity(item.id) : item.id))];
+    get('[data-count]').textContent = catalogueIds
+      ? `${catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])).length} / ${catalogueIds.length} owned`
       : '';
     const rows = [];
     for (const item of [...items.values()].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
       const observations = builds.get(item.id) ?? [];
       const weaponCopies = copies.get(item.id) ?? [];
       const isOwned = owned(item, weaponCopies, observations);
-      if (!(item.name.toLowerCase().includes(search) || item.id.includes(search)) ||
+      if (!(item.name.toLowerCase().includes(search) || item.id.includes(search) ||
+          (section === 'characters' && item.id === travelerId && travelerSearch.includes(search))) ||
           (filter === 'owned' && !isOwned) || (filter === 'missing' && isOwned) || !matchesFilters(item, advanced[section])) continue;
       const row = data.collection.characters[item.id];
       const image = gameAsset(item.icon);
       if (section === 'characters') {
         const observed = observations[0];
-        const shown = { ...observed, ...row };
+        const isTraveler = item.id === travelerId;
+        const shown = isTraveler ? { level:travelerCollectionLevel(data.collection.characters) ?? observed?.level } : { ...observed, ...row };
+        const portrait = isTraveler ? travelerPortraitFiles.map((file, i) =>
+          `<img class="collection-traveler-half collection-traveler-half--${i}" src="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
+          image ? `<img src="${image}" alt="" loading="lazy" width="128" height="128">` : '';
         const progressionText = [shown.level == null ? '' : 'Lv. ' + shown.level,
           shown.constellation == null ? '' : 'C' + shown.constellation].filter(Boolean).join(' · ');
         const detailTag = editing || isOwned ? 'button' : 'div';
         rows.push(`<article class="collection-character${isOwned ? '' : ' collection-missing'}">
           <${detailTag}${detailTag === 'button' ? ' type="button" data-edit="' + e(item.id) + '" aria-label="' + (editing ? 'Edit ' : 'View ') + e(item.name) + '"' : ''} class="collection-card-detail">
-            <span class="collection-portrait" aria-hidden="true">${image ? `<img src="${image}" alt="" loading="lazy" width="128" height="128">` : ''}</span>
+            <span class="collection-portrait${isTraveler ? ' collection-traveler-portrait' : ''}" aria-hidden="true">${portrait}</span>
             <strong>${e(item.name)}</strong>
             <span class="collection-progression">${e(progressionText)}</span>
           </${detailTag}>
@@ -463,32 +479,62 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     }
   }
 
-  function editor(id, copy) {
+  function travelerOwnershipChanges(ownedValue) {
+    const rows = data.collection.characters;
+    return [...new Set([travelerId, ...Object.keys(rows).filter(travelerBase)])]
+      .map(id => ({ section:'characters', id, before:rows[id], after:{ ...rows[id], owned:ownedValue } }));
+  }
+
+  function editor(id, copy, travelerChoice) {
     const category = section;
     const item = index().items.get(id);
     const isCharacter = category === 'characters';
-    const key = isCharacter ? id : copy ?? crypto.randomUUID();
+    const isTraveler = isCharacter && id === travelerId;
+    const allObserved = isCharacter ? data.showcase.filter(build =>
+      isTraveler ? travelerBase(build.characterId) : build.characterId === id) : [];
+    const element = isTraveler ? travelerChoice ?? advanced.characters.element ?? '' : '';
+    const observations = isTraveler && element ? allObserved.filter(build =>
+      travelerElement(build.characterId) === element || build.element === element) : allObserved;
+    const candidates = isTraveler && element ? travelerBases.map(base => travelerForm(base, element)).filter(Boolean) : [];
+    const key = isTraveler ? candidates.find(candidate => observations.some(build => build.characterId === candidate)) ??
+      candidates.find(candidate => data.collection.characters[candidate]) ?? candidates[0] ?? travelerId :
+      isCharacter ? id : copy ?? crypto.randomUUID();
     const row = data.collection[category][key];
-    const observations = isCharacter ? data.showcase.filter(build => build.characterId === id) : [];
-    const ownedByDefault = row?.owned ?? Boolean(observations.length);
+    const level = isTraveler ? travelerCollectionLevel(data.collection.characters) ?? observations[0]?.level : row?.level;
+    const ownedByDefault = isTraveler ? travelerOwned(data.collection.characters, allObserved) : row?.owned ?? Boolean(observations.length);
+    const elementChoice = isTraveler ? `<label class="game-filter"><span>Traveler element</span>
+      <select aria-label="Traveler element" data-collection-traveler-element>
+        <option value="">General</option>${travelerElements.map(([name]) =>
+          `<option value="${name}"${name === element ? ' selected' : ''}>${name}</option>`).join('')}
+      </select></label>` : '';
+    const connectElement = () => dialog.querySelector('[data-collection-traveler-element]')?.addEventListener('change', event => {
+      // Changing the detail view never saves or discards typed edits without confirmation.
+      if (editing && dialog.querySelector('form')?.dataset.travelerDirty === 'true' &&
+          !window.confirm('Discard unsaved Traveler changes?')) { event.target.value = element; return; }
+      editor(id, copy, event.target.value);
+      dialog.querySelector('[data-collection-traveler-element]')?.focus();
+    });
     if (!editing) {
       if (!isCharacter || !ownedByDefault) return;
       const snapshot = observations[0];
-      const summary = { ...snapshot, ...row, owned: true, talents: { ...snapshot?.talents, ...row?.talents } };
+      const summary = { ...snapshot, ...row, ...(isTraveler ? {level} : {}), owned: true, talents: { ...snapshot?.talents, ...row?.talents } };
       open(`<h2 id="collection-dialog-title">${e(item.name)}</h2>
+        ${elementChoice}
         <p>${e(editDescription(summary))}</p>
         ${observations.map(buildMarkup).join('')}
         <button type="button" class="button" data-cancel>Close</button>`);
+      connectElement();
       return;
     }
     open(`<form>
       <h2 id="collection-dialog-title">${e(item.name)}${!isCharacter ? ' · Weapon copy' : ''}</h2>
       <div class="collection-edit-fields">
+        ${elementChoice}
         ${isCharacter ? `<label class="collection-owned"><input name="owned" type="checkbox" ${ownedByDefault ? 'checked' : ''}> Owned</label>` : ''}
-        ${number('Level', 'level', row?.level, 100)}
-        ${isCharacter ? select('Constellation', 'constellation', row?.constellation, 0, 6, 'C') :
+        ${number('Level', 'level', level, 100)}
+        ${isCharacter ? (!isTraveler || element ? select('Constellation', 'constellation', row?.constellation, 0, 6, 'C') : '') :
           select('Refinement', 'refinement', row?.refinement, 1, 5, 'R')}
-        ${isCharacter ? Object.entries(talentLabels).map(([field, label]) => number(label, field, row?.talents?.[field], 20)).join('') : ''}
+        ${isCharacter && (!isTraveler || element) ? Object.entries(talentLabels).map(([field, label]) => number(label, field, row?.talents?.[field], 20)).join('') : ''}
       </div>
       ${observations.map(buildMarkup).join('')}
       <p role="status" data-dialog-status></p>
@@ -500,11 +546,32 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     </form>`);
     dialog.querySelector('[data-remove]')?.addEventListener('click', () =>
       preview([{ section: category, id: key, before: row }], 'Remove weapon copy'));
+    connectElement();
+    dialog.querySelector('form').addEventListener('input', event => {
+      if (isTraveler && !event.target.matches('[data-collection-traveler-element]')) event.currentTarget.dataset.travelerDirty = 'true';
+    });
     dialog.querySelector('form').addEventListener('submit', event => {
       event.preventDefault();
       const values = new FormData(event.currentTarget);
       const numbers = fields => Object.fromEntries(fields.flatMap(field =>
-        values.get(field) === '' ? [] : [[field, Number(values.get(field))]]));
+        values.get(field) == null || values.get(field) === '' ? [] : [[field, Number(values.get(field))]]));
+      if (isTraveler) {
+        const ownedValue = values.has('owned');
+        const changes = travelerOwnershipChanges(ownedValue);
+        const shared = changes.find(change => change.id === travelerId);
+        delete shared.after.level;
+        Object.assign(shared.after, numbers(['level']));
+        if (element && key !== travelerId) {
+          const existing = changes.find(change => change.id === key);
+          const after = { ...row, owned:ownedValue, talents:numbers(Object.keys(talentLabels)) };
+          delete after.constellation;
+          Object.assign(after, numbers(['constellation']));
+          if (existing) existing.after = after;
+          else changes.push({section:category,id:key,before:row,after});
+        }
+        void save(changes);
+        return;
+      }
       const after = isCharacter ? { owned: values.has('owned'), ...numbers(['level', 'constellation']),
         talents: numbers(Object.keys(talentLabels)) } : { weaponId: id, ...numbers(['level', 'refinement']) };
       void save([{ section: category, id: key, before: row, after }]);
@@ -530,7 +597,9 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     if (saving || syncing) { check.checked = !check.checked; return; }
     const id = check.dataset.check;
     const before = data.collection.characters[id];
-    void save([{ section: 'characters', id, before, after: { ...before, owned: check.checked } }], id);
+    const changes = id === travelerId ? travelerOwnershipChanges(check.checked) :
+      [{ section:'characters', id, before, after:{ ...before, owned:check.checked } }];
+    void save(changes, id);
   });
   root.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
     filters[section] = button.dataset.filter;

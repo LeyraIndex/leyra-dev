@@ -1,8 +1,9 @@
+import { travelerBases, travelerCollectionLevel, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { matchPlannerShowcase, plannerCharacterBase, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-traveler';
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
-import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-traveler';
+import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
@@ -16,6 +17,8 @@ const imageArt = (name, lazy = false) => {
   return src ? '<img src="' + src + '" alt="" width="44" height="44" decoding="async"' + (lazy ? ' loading="lazy"' : '') + '>' : '';
 };
 const portraitArt = (name, lazy = false) => '✦' + imageArt(name, lazy);
+const travelerArt = lazy => '✦' + travelerPortraitFiles.map((name, i) =>
+  '<span class="planner-traveler-half planner-traveler-half--' + i + '">' + imageArt(name, lazy) + '</span>').join('');
 function plannerArt(key, name) {
   const [type, fallback, fixed] = key === 'mora' ? ['mora', '◉', 'UI_ItemIcon_202'] :
     key.startsWith('book-') ? ['exp', '▤', 'UI_ItemIcon_' + key.slice(5)] : ['material', '✦', name];
@@ -147,6 +150,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   pickerButton.disabled = characters.size === 0;
   if (!characters.has(state.selected)) state.selected = '';
   const restoredForms = state.travelerForms;
+  const previousBase = plannerCharacterBase(state.selected);
+  if (travelerBases.includes(previousBase)) state.travelerBase = previousBase;
   state.travelerForms = Object.fromEntries(['c-10000005', 'c-10000007'].flatMap(base => {
     const id = restoredForms?.[base];
     return plannerTravelerOptions(characters, base).some(option => option.id === id) ? [[base,id]] : [];
@@ -162,24 +167,25 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   }
 
   let favorites = new Set();
-  try { favorites = new Set([...readPlannerFavorites()].map(plannerCharacterBase)); } catch { /* Continue without stored favorites. */ }
+  try { favorites = new Set([...readPlannerFavorites()].map(travelerIdentity)); } catch { /* Continue without stored favorites. */ }
   let showcase = new Set(), showcaseStatus = 'loading', showcaseTask;
   const favoriteNotice = form.querySelector('[data-favorite-status]');
   const favoriteButton = form.querySelector('[data-planner-favorite]');
 
   function updateFavoriteButton() {
     const character = characters.get(state.selected);
-    const starred = Boolean(character && favorites.has(plannerCharacterBase(character.id)));
+    const starred = Boolean(character && favorites.has(travelerIdentity(character.id)));
+    const name = travelerIdentity(character?.id) === travelerId ? 'Traveler' : character?.name;
     favoriteButton.disabled = favoriteButton.hidden = !character;
     favoriteButton.textContent = starred ? '★' : '☆';
     favoriteButton.setAttribute('aria-pressed', String(starred));
-    favoriteButton.setAttribute('aria-label', character ? 'Favorite ' + character.name : 'Favorite character');
+    favoriteButton.setAttribute('aria-label', character ? 'Favorite ' + name : 'Favorite character');
     favoriteButton.title = starred ? 'Remove favorite' : 'Add favorite';
   }
 
   favoriteButton.addEventListener('click', () => {
-    const id = plannerCharacterBase(state.selected);
-    if (!characters.has(id)) return;
+    const id = travelerIdentity(state.selected);
+    if (!characters.has(state.selected)) return;
     const next = new Set(favorites);
     if (!next.delete(id)) next.add(id);
     try {
@@ -196,16 +202,20 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   function renderPicker() {
     const focusId = picker.contains(document.activeElement) ? document.activeElement?.dataset?.characterId : null;
     const query = plannerSearchKey(pickerSearch.value);
-    const owned = new Set([...showcase].map(plannerCharacterBase));
-    const matches = [...characters.values()].filter(character =>
-      plannerCharacterBase(character.id) === character.id && plannerSearchKey(character.name).includes(query));
+    const owned = new Set([...showcase].map(travelerIdentity));
+    const ordinary = [...characters.values()].filter(character =>
+      travelerIdentity(character.id) === character.id && character.id !== travelerId &&
+      plannerSearchKey(character.name).includes(query));
+    const hasTraveler = [...characters.keys()].some(id => travelerIdentity(id) === travelerId);
+    const matches = [...ordinary, ...(hasTraveler && travelerSearch.includes(query) ?
+      [{id:travelerId, name:'Traveler'}] : [])].sort((a,b) => a.name.localeCompare(b.name, 'en'));
     const mine = matches.filter(character => owned.has(character.id));
     mine.sort((a,b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id)));
     const pinned = matches.filter(character => favorites.has(character.id) && !owned.has(character.id));
     const rest = matches.filter(character => !favorites.has(character.id) && !owned.has(character.id));
     const card = character => `<button type="button" class="planner-character-option" data-character-id="${e(character.id)}"
-      aria-pressed="${character.id === plannerCharacterBase(state.selected)}">
-      <span class="planner-portrait" aria-hidden="true">${portraitArt(character.portrait, true)}</span>
+      aria-pressed="${character.id === travelerIdentity(state.selected)}">
+      <span class="planner-portrait" aria-hidden="true">${character.id === travelerId ? travelerArt(true) : portraitArt(character.portrait, true)}</span>
       <span>${e(character.name)}</span>
     </button>`;
     const guestNotice = `<div class="planner-link-note">
@@ -388,6 +398,14 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     const base = plannerCharacterBase(selected);
     let plan = state.plans.get(selected);
     const character = characters.get(selected);
+    const isTraveler = travelerIdentity(selected) === travelerId;
+    if (isTraveler) {
+      state.travelerBase = base;
+      const other = travelerBases.find(id => id !== base);
+      const comparableId = elementOf(selected) ? travelerForm(other, elementOf(selected)) : other;
+      const legacy = state.plans.get(comparableId);
+      if (legacy && !plan) { plan = { ...legacy }; state.plans.set(selected, plan); }
+    }
     setTravelerElement();
     if (base !== selected) {
       state.travelerForms[base] = selected;
@@ -398,15 +416,19 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
         state.plans.set(selected, plan);
       }
     }
-    root.querySelector('[data-portrait]').innerHTML = portraitArt(character?.portrait);
-    root.querySelector('[data-current-character]').textContent = characters.get(base)?.name ?? character?.name ?? 'Choose a character';
-    pickerButton.setAttribute('aria-label', character ? 'Change character: ' + character.name : 'Choose a character');
+    root.querySelector('[data-portrait]').innerHTML = isTraveler ? travelerArt(false) : portraitArt(character?.portrait);
+    const name = isTraveler ? 'Traveler' : character?.name;
+    root.querySelector('[data-current-character]').textContent = name ?? 'Choose a character';
+    pickerButton.setAttribute('aria-label', name ? 'Change character: ' + name : 'Choose a character');
     favoriteNotice.hidden = true;
     updateFavoriteButton();
     suggestion.textContent = '';
     if (selected && !plan) {
       let level;
-      try { level = browserCollection().collection.characters[selected]?.level; }
+      try {
+        const collection = browserCollection().collection.characters;
+        level = isTraveler ? travelerCollectionLevel(collection) : collection[selected]?.level;
+      }
       catch { /* A missing or unreadable collection does not prevent planning. */ }
       if (availableStages(level).length) suggestion.textContent = 'Level suggested from My Collection.';
       else if (level > 90) suggestion.textContent = 'The level in My Collection is outside this planner’s range.';
@@ -455,10 +477,21 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   pickerSearch.addEventListener('input', renderPicker);
   pickerGrid.addEventListener('click', event => {
     const option = event.target.closest('[data-character-id]');
-    if (!option || !characters.has(option.dataset.characterId)) return;
+    if (!option) return;
     const id = option.dataset.characterId;
-    const ownedForm = [...showcase].find(form => form !== id && plannerCharacterBase(form) === id);
-    state.selected = state.travelerForms[id] || ownedForm || id;
+    if (id === travelerId) {
+      const ownedForm = [...showcase].find(form => travelerIdentity(form) === travelerId && characters.has(form));
+      const preferred = [state.travelerBase, plannerCharacterBase(ownedForm),
+        ...travelerBases.filter(base => state.travelerForms[base]), ...travelerBases]
+        .find(base => travelerBases.includes(base) && characters.has(base));
+      const selection = state.travelerForms[preferred] ??
+        (!state.travelerBase && plannerCharacterBase(ownedForm) === preferred ? ownedForm : null) ?? preferred;
+      if (!selection || !characters.has(selection)) return;
+      state.selected = selection;
+    } else {
+      if (!characters.has(id)) return;
+      state.selected = id;
+    }
     loadCharacter();
     save();
     picker.close();

@@ -289,3 +289,10 @@
   color: #eee2ff; background: #171123; border: 1px solid #aa91dd4d; border-radius: .5rem;
   font: inherit; color-scheme: dark;
 }
+
+.planner-traveler-half { position: absolute; inset: 0; pointer-events: none; }
+.planner-traveler-half--0 { clip-path: inset(0 50% 0 0); }
+.planner-traveler-half--1 { clip-path: inset(0 0 0 50%); }
+.planner-traveler-half--1::after {
+  content: ""; position: absolute; inset: 0 auto 0 50%; width: 1px; background: #e7d4ff70;
+}

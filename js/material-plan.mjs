@@ -73,6 +73,7 @@ export function restorePlanner(storage = localStorage) {
       Number.isSafeInteger(row[1]) && row[1] >= 0)),
     ...(saved.travelerForms && typeof saved.travelerForms === 'object' &&
       !Array.isArray(saved.travelerForms) ? { travelerForms: saved.travelerForms } : {}),
+    ...(/^c-1000000[57]$/.test(saved.travelerBase) ? { travelerBase: saved.travelerBase } : {}),
   };
 }
 
@@ -80,6 +81,7 @@ export function persistPlanner(state, storage = localStorage) {
   storage.setItem(plannerKey, JSON.stringify({
     version: 1, selected: state.selected, plans: [...state.plans], stock: [...state.stock],
     ...(state.travelerForms ? { travelerForms: state.travelerForms } : {}),
+    ...(state.travelerBase ? { travelerBase: state.travelerBase } : {}),
   }));
 }
 

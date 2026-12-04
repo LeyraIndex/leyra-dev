@@ -249,7 +249,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-traveler');
+      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-merged-traveler');
       if (isCurrent()) await showMaterialPlanner(content, isCurrent, async (readShowcase) => {
         await authReady;
         const owner = accountSettings?.currentUser();
@@ -272,7 +272,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.leyra-dev-my-collection');
+      const { showCollection } = await import('./collection.mjs?v=20261204.planner-merged-traveler');
       if (!isCurrent()) return;
       await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent});
     } else if (section === 'announcements') {
