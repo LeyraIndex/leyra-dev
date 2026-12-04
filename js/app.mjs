@@ -7,7 +7,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.desktop-card-bonus-
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.uid-banner-actions1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261203.account-menu-fix1';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-layout-parity1';
 import { api, setApiSessionProvider } from './api.mjs?v=20261202.93';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -59,7 +59,7 @@ function saveCardSettings(settings) {
 setApiSessionProvider(accessToken);
 let availability = { flags: {} };
 let availabilityCheckedAt = 0;
-const previewUnavailable = new Set(['verification', 'refresh', 'saved', 'support', 'reports']);
+const previewUnavailable = new Set(['saved', 'support', 'reports']);
 const enabled = feature => !previewUnavailable.has(feature) && availability.flags[feature] !== false;
 let dirtyPage = false;
 let activeHash = currentRoute();

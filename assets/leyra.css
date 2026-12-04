@@ -1246,7 +1246,3 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   }
   .card-actions .build-action-label { display: none; }
 }
-
-/* Temporary GitHub Pages layout preview. */
-.leyra-dev-banner { margin: 0; padding: 6px 12px; text-align: center; font-size: .79rem; color: #dec8ff; background: #211b35; }
-#discord-account, #account-toggle, #account-menu, #request-removal { display: none !important; }
