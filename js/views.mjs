@@ -206,7 +206,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
       </div>` : heading(title, 'This profile is unavailable in the public directory.')}
     <section class="panel details">
 
-      <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'namecard') : ''}
+      <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-namecard-backdrop') + image(player.namecard, 'namecard') : ''}
       ${player ? '<div class="uid-banner-actions" data-profile-banner-actions></div>' : ''}
       <div class="uid-profile-header">
       <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}${verifiedBadge(player?.verified)}</h1><p>${escapeText(regionLabel(player?.region))} · ${publicUid(player?.uid)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>

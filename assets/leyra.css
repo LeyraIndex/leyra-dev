@@ -1048,16 +1048,42 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .card-actions .build-action-label { display: none; }
 }
 
-/* Keep the namecard at its original width inside the wider shared shell. */
-#content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard {
-  width: min(1322px, calc(100% - 24px));
-  margin-inline: auto;
-}
+/* A sharp center at the original size, with a soft full-width desktop backdrop. */
+#content .uid-banner.has-namecard { --uid-namecard-width: min(1322px, calc(100% - 24px)); }
+.uid-namecard-backdrop { display: none; }
 @media (max-width: 1050px) {
-  #content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard { width: calc(100% - 36px); }
+  #content .uid-banner.has-namecard { --uid-namecard-width: calc(100% - 36px); }
 }
 @media (max-width: 760px) {
-  #content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard { width: calc(100% - 8px); }
+  #content .uid-banner.has-namecard { --uid-namecard-width: calc(100% - 8px); }
+}
+@media (max-width: 890px) {
+  #content.shell:has(> :is([data-profile-toolbar], .skeleton-uid-page)) .uid-banner.has-namecard {
+    width: var(--uid-namecard-width);
+    margin-inline: auto;
+  }
+}
+@media (min-width: 891px) {
+  #content .uid-banner .uid-namecard-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.06);
+    filter: blur(26px) brightness(.53) saturate(.9);
+    z-index: -3;
+    pointer-events: none;
+  }
+  #content .uid-banner .namecard {
+    inset-inline: 0;
+    width: var(--uid-namecard-width);
+    margin-inline: auto;
+    mask-image: linear-gradient(90deg, transparent, #000 min(5%, 64px), #000 max(95%, calc(100% - 64px)), transparent);
+  }
 }
 
 /* Mobile PNG preview keeps the rendered image available to the system context menu. */
