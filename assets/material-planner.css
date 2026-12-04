@@ -133,3 +133,13 @@
   .planner-materials small { font-size: .71rem; }
   .planner-character-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
 }
+
+/* Follow the Tier List's desktop shell; preserve the compact mobile layout. */
+@media (min-width: 891px) {
+  #content[data-page="tools"] {
+    width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
+  }
+}
+@media (min-width: 891px) and (max-width: 1050px) {
+  #content[data-page="tools"] { width: calc(100% - 28px); }
+}
