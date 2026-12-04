@@ -129,10 +129,24 @@
 .personal-card .card-substats { grid-template-columns: 1fr; gap: .12em; margin-top: .35cqw; }
 .card-substats :is(dt,dd) { font-size: .92em; }
 }
-.card-artifact:has(.card-artifact-cv[data-rating="Godlike"]) { border-color: #ffcf65; }
-.card-artifact:has(.card-artifact-cv[data-rating="Elite"]) { border-color: #c8a0ff; }
-.card-artifact:has(.card-artifact-cv[data-rating="Excellent"]) { border-color: #77b9ed; }
-.card-artifact:has(.card-artifact-cv[data-rating="Good"]) { border-color: #75c9a1; }
+.card-artifact:has(.card-artifact-cv[data-rating]) { border-color: var(--artifact-cv-color, #ffffff35); }
+.card-artifact:has(.card-artifact-cv[data-rating="Godlike"]) {
+  --artifact-cv-color: #ff647e;
+  box-shadow: 0 0 .65rem #ff45602e;
+}
+.card-artifact:has(.card-artifact-cv[data-rating="Elite"]) {
+  --artifact-cv-color: #ffdb76;
+  box-shadow: 0 0 .55rem #ffc34f26;
+}
+.card-artifact:has(.card-artifact-cv[data-rating="Excellent"]) {
+  --artifact-cv-color: #d6ad61;
+}
+.card-artifact:has(.card-artifact-cv[data-rating="Good"]) {
+  --artifact-cv-color: #bd98f1;
+}
+.card-artifact:has(.card-artifact-cv[data-rating="Average"]) {
+  --artifact-cv-color: #77b9ed;
+}
 
 /* V4 approved concept: generous equipment tiles and a continuous artwork backdrop. */
 @container (min-width: 821px) {
@@ -171,10 +185,7 @@
 /* V4 final spacing: CV is in normal flow, never over the stats. */
 .card-artifact-body { display:flex; flex-direction:column; gap:.3em; }
 .card-artifact-cv { position:static; transform:none; align-self:center; margin-top:auto; padding:.25em .5em; border:1px solid currentColor; border-radius:.4em; }
-.card-artifact-cv[data-rating="Elite"] { color:#c8a0ff; }
-.card-artifact-cv[data-rating="Excellent"] { color:#77b9ed; }
-.card-artifact-cv[data-rating="Good"] { color:#75c9a1; }
-.card-artifact-cv[data-rating="Godlike"] { color:#ffcf65; }
+.card-artifact-cv[data-rating] { color: var(--artifact-cv-color, #d3d5df); }
 .card-footer-brand { flex-shrink:0; }
 .card-vitals .card-heart,.card-vitals .friendship-max { display:none; }
 @container (min-width:821px) {

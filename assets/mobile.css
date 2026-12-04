@@ -305,10 +305,9 @@
       border-radius: .6rem;
       background: linear-gradient(150deg,#101019ed,color-mix(in srgb,var(--card-base) 70%,#101019));
     }
-    #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating="Godlike"]) { border-color: #ffcf65; }
-    #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating="Elite"]) { border-color: #c8a0ff; }
-    #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating="Excellent"]) { border-color: #77b9ed; }
-    #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating="Good"]) { border-color: #75c9a1; }
+    #content .personal-card .card-artifact:has(.card-artifact-cv[data-rating]) {
+      border-color: var(--artifact-cv-color, #ffffff35);
+    }
     #content .personal-card .card-artifact:has(.card-artifact-body) {
       --mobile-art-size: clamp(80px, 26cqw, 108px);
       position: relative;

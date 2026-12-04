@@ -19,7 +19,7 @@ export function artifactCV(artifact) {
   return Math.round(cv * 10) / 10;
 }
 export function artifactRating(cv) {
-  return cv == null ? '—' : cv >= 50 ? 'Godlike' : cv >= 40 ? 'Elite' : cv >= 30 ? 'Excellent' : cv >= 20 ? 'Good' : cv >= 10 ? 'Average' : 'Poor';
+  return cv == null ? '—' : cv >= 50 ? 'Godlike' : cv >= 40 ? 'Elite' : cv >= 35 ? 'Excellent' : cv >= 28 ? 'Good' : cv >= 18 ? 'Average' : 'Poor';
 }
 export function buildCV(build) {
   const values = slots.map(slot => artifactCV(build?.artifacts?.[slot]));
