@@ -1,0 +1,134 @@
+import { isGameAsset } from './game.mjs';
+import { personalCard } from './personal-card.mjs?v=20261204.build-card-set-cv-live1';
+
+const width = 1200;
+
+const stylesheet = new URL('../assets/build-card.css?v=20261204.build-card-set-cv-live1', import.meta.url);
+
+async function inlineImage(image) {
+  if (image.classList.contains('card-footer-brand')) return;
+  if (image.getAttribute('src') === 'assets/leyra.svg') { image.src = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="2" y="2" width="60" height="60" rx="16" fill="#231c36" stroke="#483768" stroke-width="2"/><path d="M32 9c2.8 13.3 9.7 20.2 23 23-13.3 2.8-20.2 9.7-23 23-2.8-13.3-9.7-20.2-23-23 13.3-2.8 20.2-9.7 23-23Z" fill="#c6a9ff"/><path d="m32 23 9 9-9 9-9-9Z" fill="#241b37"/></svg>'); return; }
+  const sources = [image.getAttribute('src'), ...(image.dataset.portraitFallback ?? '').split(' ')];
+  for (const source of sources.filter(isGameAsset)) {
+    try {
+      const response = await fetch(source, { signal: AbortSignal.timeout(3000), referrerPolicy: 'no-referrer' });
+      if (!response.ok || !/^image\/(?:png|jpeg)\b/i.test(response.headers.get('content-type') ?? '')) continue;
+      const data = await response.blob();
+      const url = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(data);
+      });
+      image.src = url;
+      if (source !== sources[0]) image.classList.add('card-portrait-fallback');
+      return;
+    } catch {
+      // Continue with the next permitted portrait.
+    }
+  }
+  if (image.classList.contains('card-splash')) {
+    image.remove();
+  } else {
+    const placeholder = document.createElement('span');
+    placeholder.className = `${image.className} image-placeholder`;
+    image.replaceWith(placeholder);
+  }
+}
+
+export async function downloadCard(build, settings) {
+  const template = document.createElement('template');
+  template.innerHTML = personalCard(build, settings);
+  const frame = template.content.firstElementChild;
+  const css = await fetch(stylesheet).then(response => {
+    if (!response.ok) throw new Error('Card styling is unavailable');
+    return response.text();
+  });
+  const style = document.createElement('style');
+  style.textContent = css;
+  frame.prepend(style);
+  frame.style.width = `${width}px`;
+  await Promise.all([...frame.querySelectorAll('img')].map(inlineImage));
+
+  frame.style.position = 'absolute';
+  frame.style.left = '100vw';
+  document.body.append(frame);
+  try {
+    const height = Math.ceil(frame.getBoundingClientRect().height);
+    let png;
+    try {
+      png = await renderSvg(frame, height);
+    } catch {
+      const { default: renderCanvas } = await import('./vendor/html2canvas-pro.mjs');
+      // Explicit stacking keeps the splash above the card background in the canvas renderer.
+      frame.querySelector('.card-character').style.zIndex = '0';
+      await rasterizeSplash(frame.querySelector('.card-splash'));
+      const canvas = await renderCanvas(frame, {
+        width, height, scale: 2, windowWidth: width, backgroundColor: null, logging: false,
+      });
+      png = await encodePng(canvas);
+    }
+    const filename = `LeyraShowcase-${String(build.name || 'Showcase').trim().replace(/[^\p{L}\p{N}-]+/gu, '-').replace(/^-+|-+$/g, '') || 'Showcase'}.png`;
+    const download = document.createElement('a');
+    download.href = URL.createObjectURL(png);
+    download.download = filename;
+    download.textContent = 'Save PNG';
+    return download;
+  } finally {
+    frame.remove();
+  }
+}
+
+// The canvas fallback does not paint CSS masks. Bake the desktop crop and fade into its bitmap.
+async function rasterizeSplash(image) {
+  if (!image) return;
+  await image.decode();
+  const style = getComputedStyle(image);
+  const { width: boxWidth, height: boxHeight } = image.getBoundingClientRect();
+  const [positionX, positionY] = style.objectPosition.split(' ').map(value => parseFloat(value) / 100);
+  const fadeStart = parseFloat(style.getPropertyValue('--splash-fade-start')) / 100;
+  const fadeEnd = parseFloat(style.getPropertyValue('--splash-fade-end')) / 100;
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(boxWidth * 2);
+  canvas.height = Math.ceil(boxHeight * 2);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+  const artWidth = image.naturalWidth * scale;
+  const artHeight = image.naturalHeight * scale;
+  context.drawImage(image, (canvas.width - artWidth) * positionX, (canvas.height - artHeight) * positionY, artWidth, artHeight);
+  const mask = context.createLinearGradient(0, 0, canvas.width, 0);
+  mask.addColorStop(fadeStart, '#000');
+  mask.addColorStop(fadeEnd, 'transparent');
+  context.globalCompositeOperation = 'destination-in';
+  context.fillStyle = mask;
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  image.style.objectFit = 'fill';
+  image.src = canvas.toDataURL('image/png');
+  await image.decode();
+}
+
+async function renderSvg(frame, height) {
+  const snapshot = frame.cloneNode(true);
+  snapshot.style.position = '';
+  snapshot.style.left = '';
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 2}" height="${height * 2}" viewBox="0 0 ${width} ${height}"><foreignObject width="${width}" height="${height}">${new XMLSerializer().serializeToString(snapshot)}</foreignObject></svg>`;
+  const rendered = new Image();
+  rendered.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+  await rendered.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = width * 2;
+  canvas.height = height * 2;
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('Canvas unavailable');
+  context.drawImage(rendered, 0, 0);
+  if (!context.getImageData(width, height, 1, 1).data[3]) throw new Error('Empty image');
+  return encodePng(canvas);
+}
+
+function encodePng(canvas) {
+  return new Promise((resolve, reject) => canvas.toBlob(
+    blob => blob ? resolve(blob) : reject(new Error('PNG encoding failed')),
+    'image/png',
+  ));
+}

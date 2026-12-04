@@ -1,0 +1,921 @@
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261203.paths1';
+import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261202.93';
+import { personalCard } from './personal-card.mjs?v=20261204.desktop-card-bonus-icons2';
+import { leaderboardsEnabled } from './features.mjs';
+import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.uid-banner-actions1';
+import { looksLikeUid, uidRegion } from './regions.mjs';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261203.account-menu-fix1';
+import { api, setApiSessionProvider } from './api.mjs?v=20261202.93';
+import { isPublicId } from './data.mjs?v=20261202.209';
+import { catalogue } from './game.mjs';
+import { icon } from './icons.mjs?v=20261202.290';
+import { downloadCard } from './card.mjs?v=20261204.build-card-set-cv-live1';
+import { connectSavedActions, connectSelector, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.uid-banner-actions1';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.uid-guide-copy1';
+import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
+import * as views from './views.mjs?v=20261204.desktop-card-bonus-icons2';
+import { connectProfileLink } from './profile-link.mjs?v=20261204.uid-guide-copy1';
+import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
+
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.desktop-card-set-badges1';
+
+import { listSkeleton, pageSkeleton, pageSkeletonKind } from './skeleton.mjs?v=20261203.loadouts2';
+
+import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
+
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261203.tier-tab-polish1';
+
+const content = document.querySelector('#content');
+const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
+const nav = document.querySelector('#navigation');
+const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about'];
+let routeVersion = 0;
+let renderedHash;
+let renderedUser;
+let disconnectTooltips;
+let disconnectRefresh;
+let disconnectAchievements;
+let disconnectHomepage;
+let disconnectFavorites;
+let disconnectBannerActions;
+let openRefreshFor;
+const cardSettings = { showName: true, showUid: true };
+try {
+  const saved = JSON.parse(localStorage.getItem('leyra.card-settings'));
+  for (const key of Object.keys(cardSettings)) if (typeof saved?.[key] === 'boolean') cardSettings[key] = saved[key];
+} catch { /* Local preferences are optional. */ }
+function saveCardSettings(settings) {
+  Object.assign(cardSettings, settings);
+  try { localStorage.setItem('leyra.card-settings', JSON.stringify(cardSettings)); } catch {}
+}
+
+setApiSessionProvider(accessToken);
+let availability = { flags: {} };
+let availabilityCheckedAt = 0;
+const previewUnavailable = new Set(['verification', 'refresh', 'saved', 'support', 'reports']);
+const enabled = feature => !previewUnavailable.has(feature) && availability.flags[feature] !== false;
+let dirtyPage = false;
+let activeHash = currentRoute();
+let activeUrl = location.href;
+let activeHistory = history.state;
+
+function showBackLink(fallback) {
+  const link = document.createElement('a');
+  link.className = 'back';
+  link.href = fallback;
+  link.innerHTML = '<span aria-hidden="true">←</span> Back';
+  link.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (dirtyPage && !confirm('Discard unsaved changes?')) {
+      event.preventDefault();
+      return;
+    }
+    setDirty(false);
+    if (activeHistory?.leyraPrevious) {
+      event.preventDefault();
+      history.back();
+    }
+  });
+  const toolbar = content.querySelector('[data-profile-toolbar]') ?? content;
+  toolbar.prepend(link);
+}
+const setDirty = value => { dirtyPage = value; };
+
+function routeKey(rawId, extra) {
+  try {
+    const id = rawId && !extra ? decodeURIComponent(rawId) : '';
+    return isPublicId(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+async function route(moveFocus = false, refreshedPlayerId = null) {
+  if (currentRoute().split('?')[0] === '#changelog') {
+    navigate('#announcements', { replace: true });
+    return;
+  }
+  refreshToast.hide();
+  document.querySelector('#ranking-card-dialog')?.close();
+  disconnectHomepage?.();
+  disconnectHomepage = undefined;
+  disconnectFavorites?.();
+  disconnectFavorites = undefined;
+  disconnectBannerActions?.();
+  disconnectBannerActions = undefined;
+  disconnectAchievements?.();
+  disconnectAchievements = undefined;
+  disconnectRefresh?.();
+  disconnectRefresh = undefined;
+  disconnectTooltips?.();
+  disconnectTooltips = undefined;
+  activeHash = currentRoute();
+  activeUrl = location.href;
+  if (history.state?.leyraRoute !== activeHash) history.replaceState({ leyraRoute: activeHash }, '');
+  activeHistory = history.state;
+  const version = ++routeVersion;
+  const [path, query] = currentRoute().slice(1).split('?');
+  const params = new URLSearchParams(query);
+  const [section, rawId, extra] = path.split('/');
+  document.body.dataset.sky = skyForRoute(section, rawId);
+  const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
+  const gamePage = Object.hasOwn(gameCategories, page);
+  const playerDirectory = section === 'players' && rawId === undefined;
+  content.dataset.page = playerDirectory ? 'players-directory' :
+    (gamePage || ['build-score','tier-list','achievements'].includes(section) ? section : '');
+  const id = routeKey(rawId, extra);
+  let backTo = '#home';
+  if (['settings', 'profileedit'].includes(section)) backTo = '#myprofile';
+  else if (['builds', 'saved'].includes(section)) backTo = '#players';
+  else if (rawId && (['players', ...Object.keys(gameCategories)].includes(section) || (section === 'leaderboards' && leaderboardsEnabled))) {
+    backTo = `#${section}`;
+  }
+  const isCurrent = () => version === routeVersion;
+  for (const link of nav.querySelectorAll('a')) {
+    if (linkRoute(link) === `#${page}`) link.setAttribute('aria-current', 'page');
+    else link.removeAttribute('aria-current');
+  }
+  nav.querySelector('.database-nav').open = false;
+  const currentUser = accountSettings?.currentUser();
+  const samePage = renderedHash === activeHash && renderedUser === currentUser;
+  const switchTierView = section === 'tier-list' && rawId === undefined && !samePage &&
+    renderedHash?.split('?')[0] === '#tier-list' && renderedUser === currentUser;
+  const reuseTierAvailability = switchTierView && Date.now() - availabilityCheckedAt < 60_000;
+  const keepTierShell = switchTierView && Boolean(content.querySelector(':scope > .tier-controls .tier-view-switch'));
+  const holdContent = samePage || keepTierShell || reuseTierAvailability || gamePage && moveFocus;
+  const placeholder = samePage || keepTierShell || reuseTierAvailability ? '' :
+    section==='tier-list' ? tierListSkeleton(params.get('view')) :
+    pageSkeleton(pageSkeletonKind(section, rawId !== undefined, gamePage));
+  const previous = content.firstElementChild;
+  content.setAttribute('aria-busy','true');
+  if (!holdContent) content.innerHTML = placeholder;
+  const loadingTimer = holdContent && !samePage && placeholder ? setTimeout(()=>{
+    if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
+  },160) : undefined;
+  if (moveFocus && !keepTierShell) {
+    content.focus({ preventScroll: true });
+    if (!holdContent) window.scrollTo(0, 0);
+  }
+  try {
+    if (!reuseTierAvailability) {
+      await authReady;
+      const state = await api('availability').catch(() => null);
+      if (!isCurrent()) return;
+      if (state?.flags) {
+        availability = state;
+        availabilityCheckedAt = Date.now();
+      }
+    }
+    const adminEntry = document.querySelector('#admin-menu-entry');
+    adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
+    const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
+    if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
+      content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
+        <a class="button" href="#support">Support</a></section>`;
+    } else if (section === 'admin') {
+      await showAdmin(content, query ? `${rawId ?? ''}?${query}` : rawId, api, isCurrent);
+    } else if (section === 'achievements') {
+      const cleanup = await showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion')});
+      if(isCurrent()) disconnectAchievements=cleanup;
+      else cleanup?.();
+      if(rawId)backTo='#achievements';
+    } else if (section === 'announcements') {
+      const offset = Math.min(10000, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20));
+      const data = await api('announcements', rawId ? { id:rawId } : { offset });
+      if (isCurrent()) content.innerHTML = rawId ? announcementPage(data) : announcementList(data, offset);
+      if (rawId) backTo = '#announcements';
+    } else if (section === 'support') {
+      if (!await accessToken()) content.innerHTML = views.errorPage('Sign in with Discord to open support.');
+      else await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended);
+    } else if (['users', 'myprofile', 'profileedit', 'settings'].includes(section)) {
+      await openUserPage(section, rawId, extra, isCurrent, params.get('uid'));
+    } else if (section === 'tier-list') {
+      if (keepTierShell) switchTierListView(content,isCurrent,params.get('view'));
+      else tierList(content,isCurrent,params.get('view'));
+      if (switchTierView && moveFocus) content.querySelector('.tier-view-switch [aria-current="page"]')?.focus({preventScroll:true});
+    } else if (section === 'build-score') {
+      const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
+      const selected = isBuildScoreCharacter(requested) ? requested : '';
+      const offset = Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
+      const ranking = await api('build-score', { id: selected, offset });
+      if (!isCurrent()) return;
+      content.innerHTML = buildScorePage(ranking.rows, selected, ranking.total, offset);
+      connectCharacterFilter(content);
+      connectRankingCards(isCurrent);
+      disconnectTooltips = connectRankingDetails(content);
+    } else if (section === 'leaderboards' && !leaderboardsEnabled) {
+      content.innerHTML = views.errorPage('Leaderboards are temporarily unavailable.');
+    } else if (section === 'builds' || section === 'saved') {
+      const build = id ? await (section === 'saved' ? savedRequest('get', { id }) : loadBuild(id)) : null;
+      if (!isCurrent()) return;
+      content.innerHTML = views.build(build, cardSettings);
+      if (build) {
+        if (isPublicId(build.playerId)) backTo = `#players/${encodeURIComponent(build.playerId)}`;
+        connectBuild(build, isCurrent);
+      }
+    } else if (page === 'players' && rawId !== undefined) {
+      const player = id ? await api('profile', { id }) : null;
+      if (!isCurrent()) return;
+      content.innerHTML = views.profile(player, { canLinkAccount: enabled('verification') && !availability.suspended });
+      if (player) {
+        disconnectFavorites = connectProfileFavorite(content, player);
+        connectProfile(player, isCurrent, params.get('tab'));
+        connectProfileLink(content, player.uid, authReady, () => accountSettings, () => { if (isCurrent()) void route(); }, player.name);
+        const refreshForm = content.querySelector('#profile-refresh');
+        if (!enabled('refresh')) refreshForm.hidden = true;
+        else if (player.id === refreshedPlayerId) {
+          requestAnimationFrame(() => {
+            if (isCurrent()) refreshToast.show();
+          });
+        }
+        disconnectBannerActions = connectProfileBannerActions(content);
+        if (openRefreshFor === player.id) focusRefresh();
+      }
+      openRefreshFor = undefined;
+    } else if (page === 'home') {
+      content.innerHTML = home({ enabled });
+      connectImport(content.querySelector('#home-search'), isCurrent, content.querySelector('.home-import-status'));
+      disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
+    } else if (page === 'players') {
+      content.innerHTML = views.players();
+      disconnectFavorites = connectPlayerFavorites(content);
+      connectPlayers(isCurrent);
+    } else if (Object.hasOwn(gameCategories,page)) {
+      if (rawId === undefined) gameDirectory(content, page, params, isCurrent);
+      else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) await gameDetail(content,page,rawId,isCurrent);
+      else content.innerHTML = views.errorPage('This game database item is unavailable.');
+    } else if (page === 'leaderboards') {
+      const characters = await catalogue();
+      if (!isCurrent()) return;
+      const character = characters.find(entry => entry.id === id);
+      if (id && character) {
+        content.innerHTML = views.leaderboard(character);
+        connectLeaderboard(character, isCurrent);
+      } else {
+        content.innerHTML = views.leaderboards(characters);
+      }
+    } else {
+      content.innerHTML = views[page]();
+      if (section === 'about' && params.has('privacy')) content.querySelector('#privacy-information')?.scrollIntoView();
+    }
+  } catch (error) {
+    if (isCurrent()) content.innerHTML = views.errorPage(error.message);
+  }
+  clearTimeout(loadingTimer);
+  if (isCurrent()) {
+    renderedHash = activeHash;
+    renderedUser = accountSettings?.currentUser();
+    if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    content.removeAttribute('aria-busy');
+    if (holdContent && moveFocus && !keepTierShell) window.scrollTo(0, 0);
+    const title = content.querySelector('h1')?.textContent;
+    document.title = section === 'home' || !section ? 'Leyra · Beyond your build.' : `${title ?? 'Leyra'} · Leyra`;
+  }
+}
+
+function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, skeletonKind = 'rows' }) {
+  let request = 0;
+  let offset = 0;
+  const update = async (reset = true) => {
+    if (reset) offset = 0;
+    const token = ++request;
+    result.setAttribute('aria-busy','true');
+    result.innerHTML = listSkeleton(skeletonKind);
+    try {
+      const rows = await fetchRows(offset);
+      if (isCurrent() && token === request) result.innerHTML = render(rows, offset);
+    } catch (error) {
+      if (isCurrent() && token === request) result.innerHTML = views.status(error.message);
+    } finally {
+      if (isCurrent() && token === request) result.removeAttribute('aria-busy');
+    }
+  };
+  form.addEventListener('submit', event => { event.preventDefault(); if (!onSubmit?.()) void update(); });
+  form.addEventListener('change', event => {
+    if (event.target instanceof HTMLSelectElement) void update();
+  });
+  result.addEventListener('click', event => {
+    const button = event.target.closest('button[data-offset]');
+    if (!button) return;
+    offset = Number(button.dataset.offset);
+    void update(false);
+  });
+  void update();
+  return update;
+}
+
+function connectPlayers(isCurrent) {
+  const form = content.querySelector('#player-filters');
+  const message = form.querySelector('#player-search-status');
+  const button = form.querySelector('button[type="submit"]');
+  const hint = message.textContent;
+  let directoryQuery = form.elements.search.value.trim();
+  let lookingUp = false;
+
+  async function searchUid(uid) {
+    if (lookingUp) return;
+    if (!enabled('imports')) {
+      message.textContent = 'UID lookup is temporarily unavailable. You can still search by player name or the last four UID digits.';
+      return;
+    }
+    lookingUp = true;
+    button.disabled = true;
+    form.elements.search.readOnly = true;
+    message.textContent = 'Searching for this UID…';
+    try {
+      // The existing import endpoint returns an indexed profile first and only
+      // contacts Enka for a missing profile. Its rate limits and opt-outs remain in force.
+      const result = await api('import', { uid });
+      if (isCurrent()) navigate(`players/${result.id}`);
+    } catch (error) {
+      if (isCurrent()) message.textContent = error.message;
+    } finally {
+      lookingUp = false;
+      button.disabled = false;
+      form.elements.search.readOnly = false;
+    }
+  }
+
+  connectDirectory({
+    form, result: content.querySelector('#player-results'), isCurrent, skeletonKind: 'cards',
+    onSubmit: () => {
+      if (lookingUp) return true;
+      const query = form.elements.search.value.trim();
+      if (looksLikeUid(query)) {
+        void searchUid(query);
+        return true;
+      }
+      directoryQuery = query;
+      message.textContent = hint;
+      return false;
+    },
+    fetchRows: offset => api('players', { query: directoryQuery, sort: 'achievements', offset }),
+    render: views.playerResults,
+  });
+}
+
+function connectImport(form, isCurrent, message = form.querySelector('[role="status"]')) {
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const uid = form.elements.uid.value.trim();
+    const button = form.querySelector('button');
+    if (button.disabled) return;
+    button.disabled = true;
+    message.textContent = 'Looking up this UID…';
+    try {
+      const result = await api('import', { uid });
+      if (!isCurrent()) return;
+      form.elements.uid.value = '';
+      navigate(`players/${result.id}`);
+    } catch (error) {
+      if (isCurrent()) message.textContent = error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
+
+let initializingProfile;
+async function userRequest(operation, options = {}) {
+  const owner = accountSettings.currentUser();
+  const token = await accessToken();
+  const data = await api('user', { operation, ...options }, token);
+  if (operation === 'me' || operation === 'initialize') accountSettings.setHeaderName(data.profile?.displayName, owner);
+  if (operation === 'patch' && options.category === 'profile') accountSettings.setHeaderName(options.displayName.trim(), owner);
+  return data;
+}
+
+async function ownProfile() {
+  const { profile } = await userRequest('me');
+  if (profile) return profile;
+  const owner = accountSettings.currentUser();
+  if (initializingProfile?.owner === owner) return initializingProfile.pending;
+  const pending = (async () => {
+    const avatar = await initialAvatar(suggestedProfileAvatar);
+    if (accountSettings.currentUser() !== owner) throw new Error('Sign in again with Discord.');
+    return (await userRequest('initialize', { avatar })).profile;
+  })();
+  initializingProfile = { owner, pending };
+  try { return await pending; }
+  finally { if (initializingProfile?.pending === pending) initializingProfile = undefined; }
+}
+
+async function openUserPage(section, value, extra, isCurrent, requestedUid) {
+  await authReady;
+  if (section !== 'users' && !await accessToken()) {
+    if (isCurrent()) {
+      if (section === 'settings' && value === 'linked' && !extra && enabled('verification') && !availability.suspended) {
+        content.innerHTML = '<section class="panel details"><h1>Link Genshin Account</h1><p>Sign in with Discord to verify your Genshin UID.</p><button class="button primary" type="button" id="link-account-sign-in">Sign in with Discord</button></section>';
+        content.querySelector('#link-account-sign-in').addEventListener('click', () => void accountSettings?.reauthenticate());
+      } else {
+        content.innerHTML = views.errorPage('Sign in with Discord to open your Leyra account.');
+      }
+    }
+    return;
+  }
+  if (section === 'users' && (!value || extra)) {
+    if (isCurrent()) content.innerHTML = views.errorPage('This Leyra profile is unavailable.');
+    return;
+  }
+  const essentialSettings = section === 'settings' && ['linked','account'].includes(value);
+  const profile = section === 'users' ? (await userRequest('get', { username: value })).profile :
+    essentialSettings && (availability.suspended || (availability.maintenance && availability.role !== 'Owner'))
+      ? { joinedAt: accountSettings.identity()?.joinedAt } : await ownProfile();
+  if (!isCurrent()) return;
+  if (section === 'profileedit' || (section === 'settings' && value === 'profile')) {
+    profileSettingsPage(content, profile, userRequest, setDirty, publishedCharacterOptions);
+  } else if (section === 'settings') {
+    settingsPage(content, value, profile, accountSettings, userRequest, cardSettings, saveCardSettings, setDirty);
+    const verification = content.querySelector('#ownership-form');
+    if (!enabled('verification') || availability.suspended) {
+      verification?.setAttribute('hidden','');
+    } else if (value === 'linked' && uidRegion(requestedUid) && verification) {
+      const field = verification.elements.uid;
+      if (!field.readOnly && field.value !== requestedUid) {
+        field.value = requestedUid;
+        field.dispatchEvent(new Event('input'));
+      }
+    }
+  } else {
+    content.innerHTML = userProfile(profile, profile.isOwner ? accountSettings.identity()?.name : undefined);
+    connectUserShare(content, profile.username);
+    connectProfileBuildCards(content, id => id.startsWith('s-') ? savedRequest('get', { id }) : loadBuild(id),
+      (build,titleId) => personalCard(build, { ...cardSettings, showUid:false }, false, titleId), isCurrent);
+    if (!enabled('profiles')) content.querySelector('#share-profile')?.setAttribute('hidden','');
+    if (availability.role && profile.public && !profile.isOwner && enabled('reports')) connectReport(content,profile,api);
+  }
+}
+
+async function savedRequest(operation, options) {
+  await authReady;
+  return api('saved', { operation, ...options }, await accessToken());
+}
+
+function connectProfile(player, isCurrent, initialTab) {
+  const savedList = enabled('saved') ? savedRequest('list', { id: player.id }) : Promise.resolve({ builds: [], canManage: false });
+  if (['characters', 'ranking', 'saved'].includes(initialTab)) requestAnimationFrame(() => {
+    if (isCurrent()) content.querySelector('#profile-character-builds')?.scrollIntoView({ block: 'start' });
+  });
+  const panel = content.querySelector('#profile-builds');
+  if (panel) {
+    const target = panel.querySelector('#profile-build-content');
+    const selector = panel.querySelector('nav');
+    const toggle = content.querySelector('[data-current-builds]');
+    const status = panel.querySelector('#profile-characters-status');
+    connectSelector(selector);
+    let selection = 0;
+    let activeId;
+    let activeVariant;
+    let pendingId;
+    const warm = new Map();
+    const prepare = id => {
+      if (warm.has(id)) return warm.get(id);
+      const promise = loadBuild(id, player.id).then(async build => {
+        if (!build) return build;
+        const template = document.createElement('template');
+        template.innerHTML = personalCard(build, cardSettings);
+        await Promise.race([
+          Promise.all([...template.content.querySelectorAll('img')].map(img => {
+            const preload = new Image();
+            preload.src = img.getAttribute('src');
+            return preload.decode().catch(() => {});
+          })),
+          new Promise(resolve => setTimeout(resolve, 700))
+        ]);
+        return build;
+      }).catch(error => { warm.delete(id); throw error; });
+      warm.set(id, promise);
+      return promise;
+    };
+    const select = async (id, variant = null) => {
+      const key = variant || id;
+      if (key === pendingId || (id === activeId && variant === activeVariant && !pendingId)) return;
+      pendingId = key;
+      const token = ++selection;
+      const current = () => isCurrent() && token === selection;
+      target.setAttribute('aria-busy', 'true');
+      if (!activeId) target.innerHTML = listSkeleton('rows', 3);
+      try {
+        const build = await (variant ? savedRequest('get', {id:variant}) : prepare(id));
+        if (!current()) return;
+        if (!build) throw new Error('Build unavailable.');
+        disconnectTooltips?.(); disconnectTooltips = undefined;
+        activeId = id;
+        activeVariant = variant;
+        for (const link of selector.querySelectorAll('a')) {
+          if (linkRoute(link) === '#builds/' + encodeURIComponent(id)) link.setAttribute('aria-current', 'true');
+          else link.removeAttribute('aria-current');
+        }
+        revealMobileSelection(selector,true);
+        target.innerHTML = views.build(build, cardSettings, true);
+        if (build) connectBuild(build, current, true);
+        void savedList.then(({builds}) => {
+          if (!current()) return;
+          const variants = builds.filter(b => b.characterId && b.characterId === build.characterId);
+          if (!variants.length) return;
+          const group = target.querySelector('.build-view-switch');
+          const add = (label, value) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'button build-variant';
+            button.textContent = label;
+            button.setAttribute('aria-pressed',String(value === variant));
+            button.addEventListener('click', () => void select(id,value));
+            group.append(button);
+          };
+          add('Imported Build',null);
+          for (const b of variants) add(b.savedName,b.id);
+        }).catch(() => {});
+      } catch (error) {
+        if (current()) {
+          const status = target.querySelector('#build-status');
+          if (status) status.textContent = error.message;
+          else target.innerHTML = views.status(error.message);
+        }
+      } finally {
+        if (current()) { pendingId = undefined; target.removeAttribute('aria-busy'); }
+      }
+    };
+    selector.addEventListener('click', event => {
+      const link = event.target.closest('a');
+      if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      const id = routeKey(linkRoute(link).split('/')[1]);
+      if (id) void select(id);
+    });
+    const updateSelection = () => {
+      paintCharacters(selector, player.showcase ?? [], { id: activeId }, status);
+      const visible = [...selector.querySelectorAll('a')].map(link => routeKey(linkRoute(link).split('/')[1]));
+      if (!visible.length) {
+        selection++;
+        pendingId = activeId = undefined;
+        target.removeAttribute('aria-busy');
+        target.replaceChildren();
+        if (!player.showcase?.length) {
+          target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No character builds available</h3><p>This Genshin profile is saved on Leyra, but the player has no characters currently displayed in their public in-game showcase. Builds will appear here after characters are added to the showcase and the profile is refreshed.</p></div>';
+        } else if (toggle?.checked) {
+          target.innerHTML = '<div class="empty-state profile-empty-builds"><h3>No current builds match</h3><p>Turn off “Only Current Builds” to view retained builds.</p></div>';
+        }
+        disconnectTooltips?.();
+      } else if (!visible.includes(activeId) || (pendingId && !activeVariant && !visible.includes(pendingId))) {
+        pendingId = activeId = undefined;
+        void select(visible[0]);
+      }
+    };
+    if (toggle) currentFilter(toggle, updateSelection);
+    updateSelection();
+    void (async () => {
+      for (const sibling of (player.showcase ?? []).slice(1, 6)) {
+        if (!isCurrent()) break;
+        await prepare(sibling.id).catch(() => {});
+      }
+    })();
+  }
+  void savedList.catch(() => {});
+  disconnectRefresh = connectProfileRefresh(content.querySelector('#profile-refresh'), player, async () => {
+    clearShowcase(player.id);
+    await route(false, player.id);
+  });
+  content.querySelector('#request-removal').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    const status = content.querySelector('#removal-status');
+    button.disabled = true;
+    try {
+      await api('remove', { id: player.id });
+      if (isCurrent()) status.textContent = 'Removal request submitted for review.';
+    } catch (error) {
+      if (isCurrent()) status.textContent = error.message;
+      button.disabled = false;
+    }
+  });
+}
+
+function connectLeaderboard(character, isCurrent) {
+  const form = content.querySelector('#leaderboard-filters');
+  connectDirectory({
+    form, result: content.querySelector('#leaderboard-results'), isCurrent,
+    fetchRows: offset => {
+      const query = form.elements.search.value.trim();
+      if (looksLikeUid(query)) throw new Error('Search by player name or the last four digits of a UID.');
+      return api('leaderboard', { id: character.id, query, offset, region: form.elements.region.value });
+    },
+    render: (result, offset) => views.rankedResults(result, offset, character),
+  });
+}
+
+function connectRankingCards(isCurrent) {
+  const dialog = document.createElement('dialog');
+  dialog.id = 'ranking-card-dialog';
+  dialog.className = 'ranking-card-dialog';
+  dialog.setAttribute('aria-labelledby','ranking-card-heading');
+  dialog.innerHTML = '<div class="ranking-card-header"><h2 id="ranking-card-heading">Build Card</h2><form method="dialog"><button class="button" type="submit" aria-label="Close build card">Close</button></form></div><div class="ranking-card-body" aria-live="polite"></div>';
+  content.append(dialog);
+  const body = dialog.querySelector('.ranking-card-body');
+  let request = 0;
+  let previousFocus;
+  let disconnectCardDetails;
+  dialog.addEventListener('close', () => {
+    disconnectCardDetails?.(); disconnectCardDetails=undefined;
+    request++;
+    body.replaceChildren();
+    if (previousFocus?.isConnected && isCurrent()) previousFocus.focus({preventScroll:true});
+  });
+  dialog.addEventListener('click', event => { if (event.target === dialog) { const bounds=dialog.getBoundingClientRect(); if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) dialog.close(); } });
+  async function open(row) {
+    const id = row.dataset.buildId;
+    if (!/^b-[a-f0-9]{32}$/.test(id) || !isCurrent() || dialog.open) return;
+    previousFocus = row.querySelector('.ranking-open-build');
+    const ticket=++request;
+    body.textContent = 'Loading build card…';
+    dialog.showModal();
+    try {
+      const build = await loadBuild(id);
+      if (ticket!==request || !dialog.open || !isCurrent()) return;
+      if (!build) throw new Error('Build unavailable.');
+      body.innerHTML = personalCard(build,cardSettings,true);
+      void linkBuildDatabase(null,build,body);
+      disconnectCardDetails = connectRankingDetails(dialog);
+    } catch (error) {
+      if (ticket===request && dialog.open && isCurrent()) body.textContent = error?.message || 'Build unavailable.';
+    }
+  }
+  for(const row of content.querySelectorAll('.ranking-build-row')) {
+    row.addEventListener('click',event=>{ if(event.target.closest('a,button')) return; void open(row); });
+    row.querySelector('.ranking-open-build').addEventListener('click',()=>void open(row));
+  }
+}
+
+function connectBuild(build, isCurrent, embedded = false) {
+  connectArtifactAnalyzer(content, () => build.savedName || build.id?.startsWith('s-') ?
+    savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true }), isCurrent);
+  let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
+  disconnectTooltips = () => { disconnectCard?.(); };
+  const card = content.querySelector('#build-card-view');
+  void linkBuildDatabase(null,build,card);
+  const settings = content.querySelector('#card-settings');
+  const status = content.querySelector('#build-status');
+  content.querySelector('#display-card').addEventListener('click', () => settings.showModal());
+  settings.addEventListener('change', event => {
+    if (!Object.hasOwn(cardSettings, event.target.name)) return;
+    saveCardSettings({ [event.target.name]: event.target.checked });
+    disconnectCard?.();
+    card.innerHTML = personalCard(build, cardSettings,true);
+    void linkBuildDatabase(null,build,card);
+    disconnectCard = connectRankingDetails(card);
+  });
+  content.querySelector('#export-card').addEventListener('click', async event => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    status.textContent = 'Preparing high-resolution PNG…';
+    try {
+      const download = await downloadCard(build, { ...cardSettings });
+      if (isCurrent()) {
+        status.replaceChildren('PNG ready. ', download);
+        download.click();
+      }
+      setTimeout(() => {
+        URL.revokeObjectURL(download.href);
+        download.remove();
+      }, 120_000);
+    } catch {
+      if (isCurrent()) status.textContent = 'PNG export is unavailable in this browser.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  content.querySelector('#share-build')?.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(routeHref(`#${build.savedName ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}`), location.origin).href);
+      status.textContent = 'Build link copied.';
+    } catch {
+      status.textContent = 'Unable to copy the build link.';
+    }
+  });
+  if (!build.playerId) return;
+  const selector = content.querySelector('#build-characters');
+  if (selector) connectSelector(selector);
+  if (!embedded && !build.savedName) {
+    let characters = [build];
+    const renderCharacters = () => paintCharacters(selector, characters, build);
+    currentFilter(content.querySelector('[data-current-builds]'), renderCharacters);
+    renderCharacters();
+    void loadShowcase(build).then(result => {
+      if (isCurrent() && result.length) {
+        characters = result;
+        renderCharacters();
+      }
+    }).catch(() => {});
+  }
+
+  if (!enabled('saved')) return;
+  void savedRequest('list', { id: build.playerId }).then(result => {
+    if (!isCurrent()) return;
+    if (build.savedName && selector) paintSaved(selector, result.builds, build);
+    if (!result.canManage || (build.savedName && !build.canManage)) return;
+    connectSavedActions(content.querySelector('#saved-build-actions'), build, savedRequest, (action, response) => {
+      if (!isCurrent()) return;
+      if (action === 'create') navigate(`saved/${response.id}`);
+      else if (action === 'delete') navigate(`players/${build.playerId}`);
+      else void route();
+    });
+  }).catch(() => {});
+}
+
+content.addEventListener('error', event => {
+  if (event.target instanceof HTMLImageElement && event.target.dataset.fallback !== undefined) {
+    if (event.target.dataset.gameIconFallback) {
+      const alternate = event.target.dataset.gameIconFallback;
+      delete event.target.dataset.gameIconFallback;
+      event.target.src = alternate;
+      return;
+    }
+    const alternatives = event.target.dataset.portraitFallback?.split(' ').filter(Boolean);
+    if (alternatives?.length) {
+      const [next, ...remaining] = alternatives;
+      event.target.dataset.portraitFallback = remaining.join(' ');
+      event.target.classList.add('card-portrait-fallback');
+      event.target.src = next;
+      return;
+    }
+    if (event.target.dataset.portraitFallback !== undefined) {
+      event.target.remove();
+      return;
+    }
+    const placeholder = document.createElement('span');
+    placeholder.className = `${event.target.className} image-placeholder`;
+    placeholder.innerHTML = icon('star');
+    event.target.replaceWith(placeholder);
+  }
+}, true);
+const shareSite = document.querySelector('#share-site');
+const shareLabel = shareSite.querySelector('span');
+let shareFeedback;
+shareSite.addEventListener('click', async () => {
+  const url = new URL('/', location.origin).href;
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'Leyra', url });
+      return;
+    } catch (error) {
+      if (error.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    shareLabel.textContent = 'Copied';
+    shareSite.setAttribute('aria-label','Leyra link copied');
+    clearTimeout(shareFeedback);
+    shareFeedback = setTimeout(() => {
+      shareLabel.textContent = 'Share';
+      shareSite.setAttribute('aria-label','Share Leyra');
+    },1800);
+  } catch {
+    const dialog = document.querySelector('#share-site-dialog');
+    const input = dialog.querySelector('input');
+    input.value = url;
+    dialog.showModal();
+    input.select();
+  }
+});
+document.querySelector('.skip').addEventListener('click', event => {
+  event.preventDefault();
+  content.focus();
+});
+const backToTop = document.querySelector('#back-to-top');
+const updateBackToTop = () => backToTop.toggleAttribute('data-visible', window.scrollY >= 400);
+window.addEventListener('scroll', updateBackToTop, { passive:true });
+backToTop.addEventListener('click', event => {
+  if (event.detail === 0) content.focus({ preventScroll:true });
+  window.scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth' });
+});
+updateBackToTop();
+
+const siteHeader = document.querySelector('.site-header');
+const updateHeaderHeight = () => document.documentElement.style.setProperty(
+  '--site-header-height', `${siteHeader.getBoundingClientRect().height}px`,
+);
+updateHeaderHeight();
+new ResizeObserver(updateHeaderHeight).observe(siteHeader);
+const headerIcons = { home:'star', players:'users', 'build-score':'target', 'tier-list':'ranking' };
+for (const link of nav.querySelectorAll(':scope > a')) {
+  const glyph = headerIcons[linkRoute(link).slice(1)];
+  if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph));
+}
+nav.querySelector('.database-nav > summary').insertAdjacentHTML('afterbegin',icon('builds'));
+const desktopDatabase = nav.querySelector('.database-nav');
+for (const link of desktopDatabase.querySelectorAll('[data-database-icon]')) link.insertAdjacentHTML('afterbegin',icon(link.dataset.databaseIcon));
+const desktopDatabaseHover = matchMedia('(min-width: 891px) and (hover: hover) and (pointer: fine)');
+desktopDatabase.addEventListener('pointerenter', event => {
+  if (desktopDatabaseHover.matches && event.pointerType === 'mouse') desktopDatabase.open = true;
+});
+desktopDatabase.addEventListener('pointerleave', event => {
+  if (desktopDatabaseHover.matches && event.pointerType === 'mouse' && !desktopDatabase.querySelector(':focus-visible')) desktopDatabase.open = false;
+});
+desktopDatabase.querySelector('summary').addEventListener('click', event => {
+  // Hover already opens the menu. Keep the native click/keyboard behavior on other inputs.
+  if (desktopDatabaseHover.matches && event.detail > 0 && desktopDatabase.matches(':hover')) {
+    event.preventDefault();
+    desktopDatabase.open = true;
+  }
+});
+desktopDatabase.addEventListener('focusout', event => {
+  if (!desktopDatabase.contains(event.relatedTarget) && !desktopDatabase.matches(':hover')) desktopDatabase.open = false;
+});
+desktopDatabaseHover.addEventListener('change', () => { desktopDatabase.open = false; });
+desktopDatabase.addEventListener('keydown',event=>{
+  if(event.key==='Escape' && desktopDatabase.open){
+    desktopDatabase.open=false;
+    desktopDatabase.querySelector('summary').focus();
+  }
+});
+document.addEventListener('click',event=>{if(!desktopDatabase.contains(event.target))desktopDatabase.open=false;});
+const mobile=connectMobileNavigation({nav});
+const authReady = connectAccount(mobile);
+void authReady.then(() => watchVerificationRefresh(() => accountSettings)).catch(() => {});
+normalizeLegacyRoute();
+let headerOwner;
+void authReady.then(async () => {
+  headerOwner=accountSettings.currentUser();
+  if (!headerOwner) return;
+  if (currentRoute() && currentRoute() !== '#home') await ownProfile();
+  else await userRequest('me');
+}).catch(() => { /* The account pages retry initialization on demand. */ });
+window.addEventListener('leyra:ownership', () => {
+  const owner=accountSettings.currentUser();
+  if (owner && owner === headerOwner && content.querySelector('.uid-link-dialog[open]')) return;
+  if (owner && owner!==headerOwner) void userRequest('me').catch(()=>{});
+  headerOwner=owner;
+  if (!currentRoute() || currentRoute() === '#home' || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
+    setDirty(false);
+    queueMicrotask(() => void route());
+  }
+});
+connectRoutes({ canNavigate() {
+  if (dirtyPage && !confirm('Discard unsaved changes?')) return false;
+  setDirty(false);
+  return true;
+} });
+window.addEventListener('leyra:routechange', () => {
+  if (currentRoute() === activeHash) return;
+  if (dirtyPage && !confirm('Discard unsaved changes?')) {
+    history.replaceState(activeHistory,'',activeUrl);
+    return;
+  }
+  if (history.state?.leyraRoute !== currentRoute()) {
+    history.replaceState({ leyraRoute: currentRoute(), leyraPrevious: currentRoute() !== activeHash }, '');
+  }
+  setDirty(false);
+  void route(true);
+});
+window.addEventListener('beforeunload', event => {
+  if (!dirtyPage) return;
+  event.preventDefault();
+  event.returnValue = '';
+});
+function connectProfileBannerActions(root) {
+  const toolbar = root.querySelector('[data-profile-toolbar]');
+  const banner = root.querySelector('[data-profile-banner-actions]');
+  const form = root.querySelector('#profile-refresh');
+  if (!toolbar || !banner || !form) return;
+  const refresh = form.querySelector('.uid-refresh-control');
+  const cooldown = form.querySelector('[data-refresh-cooldown]');
+  const favorite = toolbar.querySelector('[data-player-favorite]');
+  const feedback = toolbar.querySelector('[data-favorite-feedback]');
+  const desktop = matchMedia('(min-width: 891px)');
+  function place() {
+    if (desktop.matches) {
+      if (refresh && !form.hidden) banner.append(refresh);
+      if (favorite) banner.append(favorite);
+    } else {
+      if (refresh) form.insertBefore(refresh, cooldown);
+      if (favorite) toolbar.insertBefore(favorite, feedback);
+    }
+  }
+  place();
+  desktop.addEventListener('change', place);
+  return () => desktop.removeEventListener('change', place);
+}
+
+function focusRefresh() {
+  const button = content.querySelector('#refresh-profile');
+  if (!button || button.form?.hidden) return;
+  button.scrollIntoView({ block: 'center' });
+  button.focus({ preventScroll: true });
+}
+
+window.addEventListener('leyra:open-refresh', event => {
+  const hash = `#players/${event.detail}`;
+  if (currentRoute() === hash) focusRefresh();
+  else {
+    openRefreshFor = event.detail;
+    navigate(hash);
+  }
+});
+void route();

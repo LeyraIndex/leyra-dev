@@ -1,0 +1,142 @@
+import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
+import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261202.105';
+import { publicUid } from './data.mjs?v=20261202.209';
+import { gameAsset, isGameAsset } from './game.mjs';
+import { icon } from './icons.mjs?v=20261201.9';
+
+const themes = {
+  Anemo: ['#b2ffe5', '#257963', '#102f2e'],
+  Geo: ['#ffe2a1', '#97642a', '#392a20'],
+  Electro: ['#edd3ff', '#7546a4', '#292041'],
+  Dendro: ['#e1ffa3', '#5b7d29', '#27351b'],
+  Hydro: ['#c5edff', '#2876aa', '#192d47'],
+  Pyro: ['#ffdcc0', '#9d263c', '#32121e'],
+  Cryo: ['#cdfaff', '#285c94', '#202345'],
+};
+function statGlyph(label) {
+  const png = genshinStatIcon(label);
+  const alignment = /(?:\b(?:DMG|Healing) Bonus|^Shield Strength)$/i.test(label) ? ' class="card-extra-stat-icon"' : '';
+  return png
+    ? `<svg${alignment} width="20" height="20" viewBox="0 0 64 64" aria-hidden="true"><image width="64" height="64" href="data:image/png;base64,${png}" /></svg>`
+    : icon('spark');
+}
+const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
+export const displayStat = value => typeof value === 'number' ? number.format(value) : value;
+export const cardText = value => String(value ?? '—').replace(/[&<>"']/g, char => entities[char]);
+
+export function portraitSources(build) {
+  const sources = [build.portrait, build.artwork].filter(isGameAsset);
+  const name = sources.map(source => source.match(/\/UI_AvatarIcon_(?:Side_)?([\w]+)\.png$/)?.[1]).find(Boolean);
+  return [...new Set([name && gameAsset(`UI_Gacha_AvatarImg_${name}`), ...sources].filter(Boolean))];
+}
+
+export function personalCardData(build, settings = {}) {
+  const [accent, shade, base] = Object.hasOwn(themes, build.element) ? themes[build.element] : ['#eadbff', '#67508c', '#302041'];
+  return {
+    ...build, accent, shade, base, displayUid: settings.showUid === false ? null : publicUid(build.uid),
+    displayName: settings.showName === false ? null : build.playerName,
+    total: totalArtifactCV(build),
+    incomplete: Object.values(build.artifacts ?? {}).some(piece => piece && (!piece.mainStat || !Array.isArray(piece.substats))),
+    rows: slots.map(slot => {
+      const artifact = build.artifacts?.[slot];
+      const cv = artifactCV(artifact);
+      return { slot, artifact, cv, rating: artifactRating(cv) };
+    }),
+  };
+}
+
+function asset(source, className) {
+  return isGameAsset(source)
+    ? `<img class="${className}" data-fallback src="${cardText(source)}" alt="" referrerpolicy="no-referrer">`
+    : `<span class="${className} image-placeholder">${icon('star')}</span>`;
+}
+
+function statList(entries, className, iconsOnly = false) {
+  return `<dl class="${className}">${entries.map(([label, value]) => `<div><dt${iconsOnly ? ' title="'+cardText(label)+'"' : ''}>${statGlyph(label)}${iconsOnly ? '<span class="card-stat-label">'+cardText(label)+'</span>' : cardText(label)}</dt><dd>${cardText(displayStat(value))}</dd></div>`).join('')}</dl>`;
+}
+
+function mainStatLine(mainStat) {
+  const pair=typeof mainStat==='string' && mainStat.match(/^(.+?)\s+([+-]?\d[\d,.]*(?:\s?%)?)$/);
+  if(!pair)return cardText(mainStat ?? 'Main stat unavailable');
+  const [, label, value]=pair;
+  return `<span class="card-artifact-value" title="${cardText(label)}">${statGlyph(label)}<span class="card-stat-label">${cardText(label)}: </span>${cardText(value)}</span>`;
+}
+
+function dateOnly(value) {
+  return Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—';
+}
+
+export function characterSelector(builds, selected) {
+  const order = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
+  const rank = b => { const i = order.findIndex(e => e.toLowerCase() === String(b.element ?? '').toLowerCase()); return i < 0 ? order.length : i; };
+  return [...builds].sort((a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en')).map(build => {
+    const saved = build.id?.startsWith('s-');
+    const label = build.savedName ?? build.name;
+    return `<a class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
+      title="${cardText(label)}" aria-label="${cardText(label)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
+      ${asset(build.portrait ?? build.artwork, 'selector-image')}<span>${cardText(label)}</span>
+      ${saved ? `<small>${cardText(dateOnly(build.savedAt))}${build.public ? '' : ' · Private'}</small>` : `
+      `}</a>`;
+  }).join('');
+}
+
+export function personalCard(build, settings, interactive = false, titleId = 'personal-card-title') {
+  const charId=String(build.characterId??'').match(/^c-(\d{1,10}(?:-\d{1,10})?)$/)?.[1];
+  function hover(category,id,fields={},label='Game details'){
+    if(!interactive || (category!=='artifact-piece' && !/^\d{1,10}(?:-\d{1,10})?$/.test(String(id??''))))return '';
+    return ' data-card-detail="true" data-ranking-category="'+category+'" data-ranking-id="'+cardText(id??'')+'" tabindex="0" role="button" aria-expanded="false" aria-label="'+cardText(label)+'"'+Object.entries(fields).filter(([,value])=>value!=null).map(([key,value])=>' data-'+key+'="'+cardText(value)+'"').join('');
+  }
+  const data = personalCardData(build, settings);
+  const art = portraitSources(build);
+  const stamp = build.updatedAt ? new Date(build.updatedAt).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : null;
+  const displayName = data.displayName && data.displayName !== '—' ? data.displayName : null;
+  const displayUid = data.displayUid && data.displayUid !== '—' ? data.displayUid : null;
+  const weapon = data.weapon;
+  const artifactCvLabel = `<strong>${data.total?.toFixed(1) ?? '—'}</strong> Artifact CV`;
+  return `<div class="build-card-frame"><article class="personal-card" style="--card-accent:${data.accent};--card-shade:${data.shade};--card-base:${data.base}" aria-labelledby="${cardText(titleId)}">
+    <div class="card-character">
+      ${art.length ? `<img class="card-splash" data-fallback data-portrait-fallback="${cardText(art.slice(1).join(' '))}"
+        src="${cardText(art[0])}" alt="" referrerpolicy="no-referrer">` : ''}
+      
+      <div class="card-character-info">
+        <p class="card-element">${cardText(build.element)} ${build.weaponType ? `· ${cardText(build.weaponType)}` : ''}</p>
+        <h2 id="${cardText(titleId)}"${hover('characters',charId,{},build.name+' details')}>${cardText(build.name)}</h2>
+        <div class="card-vitals">
+          ${build.level != null ? `<span>Lv. ${cardText(build.level)}</span>` : ''}
+
+          ${build.constellations != null ? `<span>C${cardText(build.constellations)}</span>` : ''}
+        </div>
+      </div>
+        ${build.constellationIcons?.length ? `<div class="card-constellations" aria-label="Constellations">${build.constellationIcons.map((src, index) =>
+          `<span class="card-skill ${index >= build.constellations ? 'card-locked' : ''}" ${hover('constellation',charId,{'constellation':index+1,unlocked:index<build.constellations},'Constellation '+(index+1)) || `title="Constellation ${index + 1}, ${index < build.constellations ? 'unlocked' : 'locked'}"`}>${asset(src, 'card-icon')}</span>`).join('')}</div>` : ''}
+        ${build.talents?.length ? `<div class="card-talents" aria-label="Talents">${build.talents.map(([name, level, src, index]) =>
+          `<span class="card-skill" ${hover('talents',charId,{level,index,'talent-name':name,'talent-icon':src},name+' details') || `title="${cardText(name)}: level ${cardText(level)}"`}>${asset(src, 'card-icon')}<b>${cardText(level)}</b></span>`).join('')}</div>` : ''}
+      </div>
+    <div class="card-loadout" aria-label="Weapon, character stats and active sets">
+      ${weapon ? `<div class="card-weapon"${hover('weapons',weapon.itemId,{level:weapon.level,refinement:weapon.refinement,promote:weapon.promote},weapon.name+' details')}>${asset(weapon.icon, 'card-weapon-icon')}<div><strong>${cardText(weapon.name)}</strong>
+        <p>${[weapon.level != null ? `Lv. ${cardText(weapon.level)}` : null, weapon.refinement != null ? `R${cardText(weapon.refinement)}` : null].filter(Boolean).join(' · ')}</p></div></div>`
+        : '<p class="card-unavailable">Weapon unavailable</p>'}
+      ${data.stats?.length ? statList(data.stats.filter(([label, value]) => label !== 'Healing Bonus' || !/^0(?:\.0+)?%?$/.test(String(value))), data.stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
+      <div class="card-loadout-summary">
+        ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(name)}</li>`).join('')}</ul>`
+          : '<p class="card-unavailable">No set bonuses reported</p>'}
+        <p class="card-loadout-cv"><strong>${data.total?.toFixed(1) ?? '—'}</strong> CV</p>
+      </div>
+    </div>
+    <div class="card-equipment" aria-label="Artifacts">
+      <div class="card-equipment-heading"><span>${artifactCvLabel}</span></div>
+      ${data.rows.map(({ slot, artifact, cv, rating }) => `<section class="card-artifact"${artifact?hover('artifact-piece',artifact.setId,{piece:JSON.stringify({name:artifact.name,slot,icon:artifact.icon,level:artifact.level,rarity:artifact.rarity,mainStat:artifact.mainStat,substats:artifact.substats,cv,rating})},slot+' artifact details'):''}${interactive&&artifact?'':` aria-label="${slot}"`}>${artifact ?
+        `${asset(artifact.icon, 'card-artifact-icon')}
+        <div class="card-artifact-body">
+          <div class="card-artifact-top"><strong title="${cardText(artifact.name)}">${cardText(artifact.name)}</strong>
+            </div>
+          <div class="card-artifact-main">${mainStatLine(artifact.mainStat)}
+            ${artifact.level != null ? `<span class="card-artifact-meta" title="Artifact level">+${cardText(artifact.level)}</span>` : ''}</div>
+          ${artifact.substats?.length ? statList(artifact.substats, 'card-substats', true) : ''}
+          ${cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
+        : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
+    </div>
+    <span class="card-footer-brand"><img src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyraindex.github.io'}</span></footer>
+  </article></div>${data.incomplete && build.playerId && !build.savedName ? `<p class="card-refresh-note">This snapshot is missing artifact values. <a href="#players/${encodeURIComponent(build.playerId)}">Refresh the player profile</a> to retrieve the latest showcase.</p>` : ''}`;
+}

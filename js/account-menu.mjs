@@ -1,0 +1,88 @@
+import { navigate } from './routes.mjs?v=20261203.paths1';
+import { icon } from './icons.mjs?v=20261201.2';
+
+function renderAvatar(target, avatar) {
+  if (target.dataset.url === (avatar ?? '')) return;
+  target.dataset.url = avatar ?? '';
+  target.innerHTML = icon('discord');
+  if (!avatar) return;
+  const image = new Image(28, 28);
+  image.alt = '';
+  image.referrerPolicy = 'no-referrer';
+  image.addEventListener('load', () => {
+    if (target.dataset.url === avatar) target.replaceChildren(image);
+  }, { once: true });
+  image.src = avatar;
+}
+
+export function connectAccountMenu({ signOut, mobile }) {
+  const nav = document.querySelector('#account-nav');
+  const login = nav.querySelector('#discord-account');
+  const controls = nav.querySelector('.account-controls');
+  const toggle = nav.querySelector('#account-toggle');
+  const menu = nav.querySelector('#account-menu');
+  const logout = menu.querySelector('#account-sign-out');
+  let user;
+
+  function setOpen(open, restoreFocus = false) {
+    menu.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    if (restoreFocus && user) toggle.focus();
+  }
+
+  toggle.addEventListener('click', () => {
+    if (!user) return;
+    if (mobile.isMobile()) mobile.openAccount(menu,toggle);
+    else setOpen(menu.hidden);
+  });
+  document.addEventListener('click', event => {
+    if (!mobile.hasAccount() && !nav.contains(event.target)) setOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !mobile.hasAccount() && !menu.hidden) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  window.addEventListener('leyra:routechange', () => setOpen(false));
+  const destinations = { profile: 'myprofile', settings: 'settings/appearance', support: 'support', admin: 'admin/dashboard' };
+  for (const link of menu.querySelectorAll('[data-account-view]')) {
+    link.addEventListener('click', () => {
+      if (!user) return;
+      const navigateToView = () => navigate(destinations[link.dataset.accountView]);
+      if (mobile.hasAccount()) mobile.dismiss(navigateToView);
+      else {
+        setOpen(false,true);
+        navigateToView();
+      }
+    });
+  }
+  logout.addEventListener('click', () => {
+    if (!user) return;
+    if (mobile.hasAccount()) mobile.dismiss(()=>void signOut(logout));
+    else {
+      setOpen(false,true);
+      void signOut(logout);
+    }
+  });
+
+  return (nextUser, identity, displayName) => {
+    const accountChanged = user?.id !== nextUser?.id;
+    user = nextUser;
+    controls.hidden = !user;
+    login.hidden = Boolean(user);
+    if (accountChanged) {
+      if (mobile.hasAccount()) mobile.dismiss();
+      setOpen(false);
+      menu.querySelector('#admin-menu-entry').hidden = true;
+    }
+    if (!user) return;
+    menu.querySelector('#account-menu-name').textContent = identity.name;
+    const name = nav.querySelector('#header-account-name');
+    const headerName = displayName?.trim() || identity.name;
+    name.hidden = user.user_metadata?.leyra_show_header_name === false;
+    name.textContent = name.hidden ? '' : headerName;
+    toggle.setAttribute('aria-label', name.hidden ? 'Account options' : `Account options for ${headerName}`);
+    for (const avatar of nav.querySelectorAll('[data-account-avatar]')) renderAvatar(avatar, identity.avatar);
+  };
+}

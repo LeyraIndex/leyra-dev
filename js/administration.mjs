@@ -1,0 +1,365 @@
+import { listSkeleton } from './skeleton.mjs?v=20261203.skeleton1';
+import { connectGameAdmin } from './game-admin.mjs?v=20261202.202';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261202.107';
+import { escapeText as e } from './views.mjs?v=20261202.209';
+import { isGameAsset } from './game.mjs';
+import { maskedUid } from './data.mjs?v=20261202.209';
+import { regions, regionLabel } from './regions.mjs';
+
+const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
+  data:'Data Management',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+const features = {
+  registrations:['New account registrations','Allow new Discord accounts to register.'],
+  imports:['Profile imports','Allow manual imports of public Genshin profiles.'],
+  refresh:['Manual profile refresh','Allow updates within the existing Enka cooldown.'],
+  verification:['Genshin account verification','Allow ownership challenges and verification.'],
+  profiles:['Public Leyra profiles','Allow visitors to open public Leyra profile links.'],
+  saved:['Saved Builds','Allow access to named build snapshots.'],
+  cv:['Personal CV Ranking','Show the personal CV ranking computed from individual builds.'],
+  leaderboards:['Global Leaderboards','Global cross-player rankings.',true],
+  reports:['Reports','Allow users to report public profiles.'],
+  support:['Support','Allow new support tickets and user replies.'],
+  autoRefresh:['Automatic profile refresh','Scheduled upstream profile updates.',true],
+  wishTracker:['Wish Tracker','Genshin wish history.',true],
+  guides:['Character Guides','Character guide pages.',true],
+};
+const reportStates = ['Open','Under Review','Resolved','Dismissed'];
+const ticketStates = ['Open','In Progress','Awaiting User Response','Resolved','Closed'];
+const reportCategories = ['Username','Profile picture','Banner','Biography','Impersonation','Genshin ownership','Other'];
+const ticketCategories = ['General Question','Account Issues','Genshin Verification','Import Issues','Bug Report','Privacy & Data Removal','Other'];
+const date = value => value ? new Date(value).toLocaleString('en-GB',{dateStyle:'medium',timeStyle:'short'}) : 'Unavailable';
+const options = choices => choices.map(value => {
+  const [key,label] = Array.isArray(value) ? value : [value,value];
+  return `<option value="${e(key)}">${e(label)}</option>`;
+}).join('');
+const picker = (name,label,choices) => `<label>${label}<select name="${name}">${options(choices)}</select></label>`;
+const textArea = (label,max=1000,required=true) => `<label>${label}<textarea name="message" rows="3" maxlength="${max}"${required?' required':''}></textarea></label>`;
+const link = (route,id,label) => id ? `<a href="#${route}/${encodeURIComponent(id)}">${e(label)}</a>` : '';
+const avatar = source => isGameAsset(source) || /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/.test(source ?? '')
+  ? `<img class="avatar" src="${e(source)}" alt="" referrerpolicy="no-referrer" loading="lazy">` : '';
+const button = (operation,id,label,value) => `<button type="button" class="button" data-operation="${operation}" data-id="${e(id)}"
+  ${value !== undefined ? `data-value="${e(value)}"` : ''}>${label}</button>`;
+const empty = label => `<p class="feedback">${label}</p>`;
+const formatOutcome = value => value ? String(value).replaceAll('_',' ') : 'Unavailable';
+
+function panel(title,content) {
+  return `<section class="panel details admin-card"><h3>${e(title)}</h3>${content}</section>`;
+}
+function dashboard(data) {
+  return `<div class="admin-metrics">${Object.entries(data.metrics).map(([label,count]) =>
+    panel(label,`<strong>${e(count)}</strong>`)).join('')}</div>
+    ${panel('System health',`<p>Supabase · Connected</p><p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p><p>Last successful synchronization · ${date(data.lastSync)}</p>`)}
+    <div class="admin-columns">
+    ${panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile pending')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.'))}
+    ${panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.'))}
+    ${panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'))}</div>`;
+}
+function system(data) {
+  return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
+    ${button('maintenance','maintenance',data.maintenance?'Disable maintenance':'Enable maintenance',String(!data.maintenance))}`) +
+    `<div class="admin-columns">${Object.entries(features).map(([key,[label,summary,locked]]) => panel(label,
+      `<p>${summary}</p><p>${key==='leaderboards' ? 'Disabled' : locked ? 'Not Implemented' : data.flags[key] ? 'Enabled' : 'Disabled'}</p>
+      ${locked ? '' : button('feature',key,data.flags[key]?'Disable':'Enable',String(!data.flags[key]))}`)).join('')}</div>`;
+}
+
+const canManageAccount = (actorRole, targetRole) => targetRole !== 'Owner' && (actorRole === 'Owner' || targetRole === 'Member');
+
+function row(section,x,role,linksOpen=false) {
+  const owner = role==='Owner';
+  const canManage = canManageAccount(role, x.role);
+  if (section==='users' || section==='roles') {
+    const auditLinks = `<a href="#admin/reports?query=${encodeURIComponent(x.id)}">Reports</a>`;
+    const linkedAccounts = section==='users'
+      ? `<details class="admin-user-links" data-user-links="${e(x.id)}"${linksOpen?' open':''}>
+          <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
+      : '';
+    return panel(x.display_name??x.username??'Profile pending',`<div class="admin-row-avatar">${avatar(x.avatar)}
+      <p>${e(x.username)} · Discord ${e(x.discord)} · ${e(x.role)} · ${x.suspended ? 'Suspended' : 'Active'}</p></div>
+      <p>Joined ${date(x.created_at)} · ${e(x.accounts)} verified accounts${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
+      <div class="actions">${x.is_public?link('users',x.username,'Public profile'):''}${auditLinks}
+      ${owner && canManage ? button('role',x.id,x.role==='Member'?'Promote to Developer':'Revoke Developer',x.role==='Member'?'Developer':'Member'):''}
+      ${section==='users' && canManage ? button(x.suspended?'restore':'suspend',x.id,x.suspended?'Restore':'Suspend')+
+        button('moderate',x.id,'Moderate profile')+button('hide-profile',x.id,'Hide public profile'):''}</div>${linkedAccounts}`);
+  }
+  if (section==='linked' || section==='data') {
+    const permitted = section==='data' || canManage;
+    return panel(x.display_name??'Showcase unavailable',`<div class="admin-row-avatar">${avatar(x.avatar)}
+      <p>${maskedUid(x.last_four)} · ${e(regionLabel(x.region))}${section==='linked'?' · AR '+e(x.adventure_rank):''}</p></div>
+      <p>Last update · ${date(x.updated_at)}</p>
+      ${section==='linked'? `<p>Verified · ${date(x.verified_at)}${x.is_primary?' · Primary':''} · ${link('users',x.username,x.username??'Leyra profile')}</p>`
+       : `<p>Current ${x.current} · Retained ${x.retained} · Public saved ${x.saved}</p><p>Refresh available · ${date(x.refresh_after)} · Last attempt: ${e(formatOutcome(x.outcome))}</p>`}
+      <div class="actions">${x.updated_at ? link('players',x.id,'Open showcase') : ''}
+      ${section==='data'?button('view-builds',x.id,'View builds')+button('manage-links',x.id,'Manage linked accounts')+
+        button('delete-uid-profile',x.id,'Delete UID profile')+button('ban-uid-profile',x.id,'Ban UID profile'):''}
+      ${permitted && x.updated_at?button('manual-refresh',x.id,'Manual refresh'):''}
+      ${section==='linked'&&canManage?button('revoke',x.id,'Revoke verification')+button('unlink',x.id,'Remove linked account')+
+        `<a href="#admin/reports?query=${encodeURIComponent(x.user_id)}">Ownership reports</a>`:''}
+      ${x.removal&&permitted?button('approve-removal',x.id,'Approve removal')+button('dismiss-removal',x.id,'Dismiss request'):''}</div>`);
+  }
+  if(section==='reports') return panel(x.category,`<p>${e(x.display_name??x.username)} · ${e(x.status)} · ${date(x.created_at)}</p>
+    <p class="admin-message">${e(x.message)}</p>${x.notes?`<p class="admin-message">Internal note · ${e(x.notes)}</p>`:''}
+    <p>Assigned · ${e(x.assigned??'Unassigned')}</p><div class="actions">${link('users',x.username,'View profile')}
+    <a href="#admin/users?query=${encodeURIComponent(x.target)}">Review account</a>${button('report-review',x.id,'Review report',x.status)}</div>`);
+  if(section==='own-support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
+    ${x.latest_reply ? `<p class="admin-message">${e(x.latest_reply)}</p>` : ''}<p>Last reply · ${date(x.updated_at)}</p>
+    <div class="actions">${button('view-ticket',x.id,'Open ticket')}</div>`);
+  if(section==='support') return panel(x.subject,`<p>${e(x.category)} · ${e(x.status)} · ${date(x.created_at)}</p>
+    <p class="admin-message">${e(x.latest_reply)}</p><p>Last reply · ${date(x.updated_at)} · Assigned ${e(x.assigned??'Unassigned')}</p>
+    <div class="actions">${button('view-ticket',x.id,'Open ticket')}${button('ticket-update',x.id,'Update ticket',x.status)}</div>`);
+  return panel(x.action,`<p>${date(x.created_at)} · ${e(x.administrator??x.actor??'Former administrator')} · ${e(x.target)}</p>
+    <p class="admin-message">${e(x.reason)}</p><p>${e(x.previous ? JSON.stringify(x.previous) : '—')} → ${e(x.next ? JSON.stringify(x.next) : '—')}</p>`);
+}
+const filters = {
+  users:['Member','Developer','Owner','Suspended'],roles:['Member','Developer','Owner'],
+  data:[...Object.entries(regions).filter(([id])=>id!=='global'),'Removal requests'],reports:reportStates,support:ticketStates,
+};
+
+function openForm(root,title,fields,submit) {
+  const dialog = document.createElement('dialog');
+  dialog.className = 'admin-dialog';
+  dialog.innerHTML = `<h2>${e(title)}</h2><form class="account-form">${fields}
+    <p role="status"></p><div class="actions"><button type="submit" class="button primary">Submit</button>
+    <button type="button" class="button" data-cancel>Cancel</button></div></form>`;
+  root.append(dialog);
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('[data-cancel]').onclick=()=>dialog.close();
+  const form=dialog.querySelector('form');
+  form.onsubmit=async event=>{
+    event.preventDefault();
+    event.submitter.disabled=true;
+    try {
+      await submit(Object.fromEntries(new FormData(form)));
+      if(dialog.open) dialog.close();
+    } catch (error) { form.querySelector('[role=status]').textContent=error.message; }
+    finally { event.submitter.disabled=false; }
+  };
+  dialog.showModal();
+  return form;
+}
+
+function adminForm(root,trigger,sectionData,api,refresh) {
+  const { operation:change,id,value }=trigger.dataset;
+  const assignment=picker('assigned','Assignment',[['keep','Keep assignment'],['me','Assign to me'],['none','Unassign'],...(sectionData.staff ?? [])]);
+  let fields='';
+  if (change==='unlink') fields='<p>The Genshin account will be unlinked and lose its verified badge. Its public showcase and imported builds will stay available.</p>';
+  if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
+  if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
+  if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the account and follows their showcase-removal choice.</p>';
+  if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
+  if (change==='moderate') fields=picker('value','Field to reset',[['username','Username'],['displayName','Display name'],['picture','Profile picture'],['banner','Banner'],['bio','Biography']]);
+  if (change==='report-review') fields=picker('value','Status',reportStates)+assignment+textArea('Internal note',1000,false);
+  if (change==='ticket-update') fields=picker('value','Status',ticketStates)+assignment;
+  if (['ticket-note','ticket-reply'].includes(change)) fields=textArea(change==='ticket-note'?'Private note':'Reply to user',1600);
+  if (change==='maintenance') fields=`<label>Public message<textarea name="message" minlength="5" maxlength="240" required>${e(sectionData.message)}</textarea></label>`;
+  const form=openForm(root,trigger.textContent,fields+
+    '<label>Administrative reason<textarea name="reason" minlength="5" maxlength="320" required></textarea></label><label class="account-checkbox"><input type="checkbox" required>Confirm this action</label>',
+    async data=>{
+      if (data.assigned==='keep') delete data.assigned;
+      else if (data.assigned==='none') data.assigned=null;
+      if (data.expiresAt !== undefined) data.expiresAt=data.expiresAt?new Date(data.expiresAt).toISOString():null;
+      if (data.message === '' && change === 'report-review') delete data.message;
+      await api('admin',{operation:'change',change,id,value,feature:id,enabled:value==='true',...data,confirm:true});
+      await refresh();
+    });
+  if (['report-review','ticket-update'].includes(change)) form.elements.value.value=value;
+}
+
+function messageList(ticket) {
+  return `<p>${e(ticket.category)} · ${e(ticket.status)} · ${date(ticket.created_at)}</p>
+    <ol class="admin-thread">${ticket.messages.map(m=>`<li><strong>${m.internal?'Internal note':m.staff?'Leyra Support':'User'}</strong>
+      <time>${date(m.created_at)}</time><p class="admin-message">${e(m.message)}</p></li>`).join('')}</ol>`;
+}
+
+export async function showAdmin(root,route,api,active) {
+  const [requested,search]=String(route??'').split('?');
+  const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
+  const account=await api('admin',{operation:'read',section:'access'});
+  if(!active())return;
+  root.innerHTML=`<div class="page-heading"><h1>Admin Panel</h1></div><div class="settings-layout">
+    <aside class="panel admin-sidebar"><div class="admin-signed-in">${avatar(account.avatar)}<div><strong>${e(account.name??account.username??'Administrator')}</strong><p>${e(account.role)}</p></div></div>
+    <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Administration menu</button>
+    <nav id="admin-navigation" class="settings-sidebar" aria-label="Administration">${Object.entries(sections)
+      .filter(([id])=>id!=='system'||account.role==='Owner').map(([id,label])=>
+        `<a href="#admin/${id}"${id===section?' aria-current="page"':''}>${label}</a>`).join('')}</nav></aside>
+    <section class="admin-main"><h2>${sections[section]}</h2>${section==='roles'?
+      '<p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support. Members have no administrative access.</p>':''}
+    <div class="admin-filter"></div><div class="admin-results" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
+  const sidebarToggle=root.querySelector('.admin-mobile-toggle');
+  sidebarToggle.addEventListener('click',()=>sidebarToggle.setAttribute('aria-expanded',String(sidebarToggle.getAttribute('aria-expanded')!=='true')));
+  const main=root.querySelector('.admin-main');
+  const results=main.querySelector('.admin-results');
+  if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
+  if(section==='game') { connectGameAdmin(results,api,active,account.role);return; }
+  const pager=main.querySelector('.admin-pagination');
+  let offset=0, data, requestId=0;
+  const expandedUsers=new Set();
+  let filter={query:new URLSearchParams(search??'').get('query')??''};
+  if(!['dashboard','system'].includes(section)){
+    main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search"><label>Search <input name="query" type="search" maxlength="80" value="${e(filter.query)}"></label>
+      ${filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
+      ${section==='audit'?'<label>Action<input name="filter"></label><label>Administrator<input name="admin"></label><label>From<input type="date" name="dateFrom"></label><label>To<input type="date" name="dateTo"></label>':''}
+      <button class="button">Search</button></form>`;
+    main.querySelector('form').onsubmit=event=>{
+      event.preventDefault();
+      filter=Object.fromEntries(new FormData(event.currentTarget));
+      offset=0;
+      void load();
+    };
+  }
+  async function load() {
+    const version=++requestId;
+    results.setAttribute('aria-busy','true');
+    results.innerHTML=listSkeleton();
+    try {
+      const readSection=section==='roles' && filter.filter==='Member' ? 'users' : section;
+      const current=await api('admin',{operation:'read',section:readSection,...filter,offset});
+      if(!active()||version!==requestId)return;
+      data=current;
+      results.innerHTML=section==='dashboard'?dashboard(data):section==='system'?system(data):
+        (data.rows.slice(0,20).map(item=>row(section,item,account.role,expandedUsers.has(item.id))).join('')||empty('No results.'));
+      pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
+        (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
+    }catch(error){if(active()&&version===requestId)results.textContent=error.message;}
+    finally{if(active()&&version===requestId)results.removeAttribute('aria-busy');}
+  }
+  results.addEventListener('toggle',async event=>{
+    const details=event.target;
+    if(!details.matches('[data-user-links]'))return;
+    const userId=details.dataset.userLinks;
+    if(!details.open){
+      expandedUsers.delete(userId);
+      return;
+    }
+    expandedUsers.add(userId);
+    if(details.dataset.loaded)return;
+    const output=details.querySelector('[data-linked-results]');
+    output.textContent='Loading linked accounts…';
+    try{
+      const {rows}=await api('admin',{operation:'read',section:'linked',query:userId});
+      if(!active()||!details.isConnected)return;
+      const accounts=rows.filter(entry=>entry.user_id===userId);
+      output.innerHTML=accounts.map(entry=>row('linked',entry,account.role)).join('')||empty('No linked Genshin accounts.');
+      details.dataset.loaded='true';
+    }catch(error){if(active()&&details.isConnected)output.textContent=error.message;}
+  },true);
+  main.addEventListener('click',async event=>{
+    const trigger=event.target.closest('button');
+    if(!trigger)return;
+    if(trigger.dataset.page){offset+=20*Number(trigger.dataset.page);void load();return;}
+    const {operation,id}=trigger.dataset;
+    if(!operation)return;
+    try{
+      if(operation==='manage-links'){
+        const {rows}=await api('admin',{operation:'read',section:'linked',query:id});
+        if(!active())return;
+        const accounts=rows.filter(entry=>entry.id===id);
+        const form=openForm(root,'Manage linked accounts','',async()=>{});
+        form.querySelector('[type=submit]').hidden=true;
+        form.insertAdjacentHTML('afterbegin',accounts.map(entry=>panel(entry.display_name??'Genshin account',
+          `<p>${maskedUid(entry.last_four)} · ${e(regionLabel(entry.region))}${entry.is_primary?' · Primary':''}</p>
+          ${canManageAccount(account.role,entry.role) ? button('unlink',entry.id,'Remove linked account') : '<p>Protected account</p>'}`
+        )).join('')||empty('No linked Genshin accounts.'));
+        form.addEventListener('click',click=>{
+          const remove=click.target.closest('[data-operation="unlink"]');
+          if(remove)adminForm(root,remove,data,api,async()=>{
+            form.closest('dialog').close();
+            await load();
+          });
+        });
+      }else if(operation==='view-builds'){
+        const {rows}=await api('admin',{operation:'read',section:'builds',id});
+        if(active()){
+          const form=openForm(root,'Stored builds','',async()=>{});
+          form.querySelector('[type=submit]').hidden=true;
+          form.insertAdjacentHTML('afterbegin',rows.map(build=>`<p>${link(build.kind==='Saved'?'saved':'builds',build.id,build.name)} · ${e(build.kind)} · ${date(build.updated_at)}</p>`).join('')||empty('No visible builds.'));
+        }
+      }else if(operation==='view-ticket'){
+        const ticket=await api('admin',{operation:'read',section:'ticket',id});
+        if(!active())return;
+        const form=openForm(root,ticket.subject,'',async()=>{});
+        form.querySelector('[type=submit]').hidden=true;
+        form.insertAdjacentHTML('afterbegin',messageList(ticket)+`<div class="actions">${button('ticket-reply',id,'Reply')}${button('ticket-note',id,'Add internal note')}${ticket.removal_requested && !['Closed','Resolved'].includes(ticket.status) ? button('account-removal',id,'Process account removal') : ''}</div>`);
+        form.addEventListener('click',click=>{
+          const reply=click.target.closest('[data-operation]');
+          if(reply)adminForm(root,reply,data,async(...args)=>api(...args),async()=>{form.closest('dialog').close();await load();});
+        });
+      }else {
+        if(['report-review','ticket-update'].includes(operation) && !data.staff) {
+          const staff=await api('admin',{operation:'read',section:'roles'});
+          if(!active())return;
+          data.staff=staff.rows.map(row=>[row.id,row.display_name??row.username??row.role]);
+        }
+        adminForm(root,trigger,data,api,load);
+      }
+    }catch(error){if(active())results.insertAdjacentHTML('afterbegin',`<p role="status">${e(error.message)}</p>`);}
+  });
+  await load();
+}
+
+export async function showSupport(root,api,active,canWrite=true) {
+  root.innerHTML='<div class="page-heading"><h1>Support</h1></div><button class="button primary" id="new-ticket" type="button">New ticket</button><div class="admin-results" aria-live="polite"></div>';
+  const list=root.querySelector('.admin-results');
+  const create=root.querySelector('#new-ticket');
+  if (!canWrite) create.textContent='New privacy request';
+  let offset=0;
+  const load=async()=>{
+    list.setAttribute('aria-busy','true');
+    list.innerHTML=listSkeleton();
+    try{
+      const {rows}=await api('support',{operation:'list',offset});
+      if(!active())return;
+      list.innerHTML=rows.map(t=>row('own-support',t,'Member')).join('')||empty('No tickets yet.');
+      list.insertAdjacentHTML('beforeend',`<div class="actions">${offset?'<button class="button" data-support-page="-1">Previous</button>':''}
+        ${rows.length===20?'<button class="button" data-support-page="1">Next</button>':''}</div>`);
+    }catch(error){if(active())list.textContent=error.message;}
+    finally{if(active())list.removeAttribute('aria-busy');}
+  };
+  create.onclick=()=>{
+    const form=openForm(root,'New support ticket',picker('category','Category',canWrite ? ticketCategories : ['Privacy & Data Removal'])+
+      '<label>Subject<input name="subject" required minlength="3" maxlength="80"></label>'+textArea('Message',1600)+
+      '<fieldset data-removal-request hidden><legend>Account deletion request</legend><p>To request permanent account deletion, type DELETE. Leave this blank for other privacy requests.</p>'+
+      '<label>Type DELETE<input name="deleteConfirmation" pattern="DELETE"></label>'+
+      '<label class="account-checkbox"><input type="checkbox" name="removeShowcases">Also remove my public Genshin showcases</label></fieldset>',
+      async data=>{
+        const {deleteConfirmation,removeShowcases,...ticket}=data;
+        if (deleteConfirmation) Object.assign(ticket,{deleteConfirmation,removeShowcases:removeShowcases==='on'});
+        await api('support',{operation:'create',...ticket});
+        await load();
+      });
+    const category=form.elements.category;
+    const fieldset=form.querySelector('[data-removal-request]');
+    const showRemoval=()=>{
+      fieldset.hidden=category.value!=='Privacy & Data Removal';
+      fieldset.disabled=fieldset.hidden;
+    };
+    category.addEventListener('change',showRemoval);
+    showRemoval();
+  };
+  list.onclick=async event=>{
+    const trigger=event.target.closest('button');
+    if(!trigger)return;
+    if(trigger.dataset.supportPage){offset+=20*Number(trigger.dataset.supportPage);await load();return;}
+    if(trigger.dataset.operation!=='view-ticket')return;
+    try{
+      const ticket=await api('support',{operation:'get',id:trigger.dataset.id});
+      if(!active())return;
+      const reply=(canWrite || ticket.category==='Privacy & Data Removal')&&!['Closed','Resolved'].includes(ticket.status);
+      const form=openForm(root,ticket.subject,messageList(ticket)+(reply?textArea('Reply',1600):''),async data=>{
+        await api('support',{operation:'reply',id:ticket.id,...data});
+        await load();
+      });
+      form.querySelector('[type=submit]').hidden=!reply;
+    }catch(error){if(active())list.insertAdjacentHTML('afterbegin',`<p role="status">${e(error.message)}</p>`);}
+  };
+  await load();
+}
+
+export function connectReport(root,profile,api) {
+  const block=root.querySelector('.user-cover-content .actions');
+  if(!block)return;
+  block.insertAdjacentHTML('beforeend','<button class="button" id="report-profile" type="button">Report Profile</button>');
+  root.querySelector('#report-profile').onclick=()=>openForm(root,'Report profile',picker('category','Category',reportCategories)+textArea('What happened?'),async data=>{
+    await api('report',{username:profile.username,...data});
+    root.querySelector('#user-share-status').textContent='Report submitted.';
+  });
+}

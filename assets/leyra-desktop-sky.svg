@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <title>Full-screen lavender star chart</title>
+  <defs>
+    <linearGradient id="l" x1="0" x2="1" y1=".9" y2=".1">
+      <stop stop-color="#b395e7" stop-opacity=".45"/>
+      <stop offset=".56" stop-color="#a684d2" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#9d7fc8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="r" x1="0" x2="1" y1="0" y2="1">
+      <stop stop-color="#9d7fc8" stop-opacity="0"/>
+      <stop offset=".56" stop-color="#ba96ec" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#b395e7" stop-opacity=".47"/>
+    </linearGradient>
+    <pattern id="grid" width="96" height="96" patternUnits="userSpaceOnUse">
+      <path d="M48 0l48 48-48 48L0 48Z" fill="none" stroke="#b398d8" stroke-opacity=".065"/>
+      <circle cx="48" cy="0" r="1.1" fill="#d8bef8" fill-opacity=".12"/>
+    </pattern>
+    <radialGradient id="grid-fade" cx=".1" cy=".85" r=".92">
+      <stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="grid-mask"><rect width="1600" height="1000" fill="url(#grid-fade)"/></mask>
+    <path id="star" d="M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z"/>
+  </defs>
+  <rect width="1600" height="1000" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <g fill="none" stroke="url(#l)" stroke-width="1">
+    <path d="M-50 839C142 519 430 383 882 395M-50 876C154 525 451 437 820 443M-35 939C178 616 435 503 752 497"/>
+    <path d="M-30 657C123 546 296 521 571 517M-15 955C153 781 342 724 623 698" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path d="M-22 498L81 474L140 540L211 507L294 574L379 528L501 572M140 540L107 648L197 705L294 574M107 648L49 748"/>
+    <circle cx="134" cy="643" r="100" opacity=".66"/><circle cx="134" cy="643" r="146" stroke-dasharray="1 9" opacity=".5"/>
+    <path d="M134 543v200M34 643h200" opacity=".28"/>
+  </g>
+  <g fill="none" stroke="url(#r)" stroke-width="1">
+    <path d="M783 500C1086 474 1411 552 1660 882M809 542C1126 519 1465 644 1667 943M894 608C1136 582 1421 694 1600 979"/>
+    <path d="M1131 351C1309 395 1482 512 1649 665M1072 801C1268 740 1437 769 1650 898" stroke-dasharray="2 8" stroke-linecap="round"/>
+    <path d="M1154 642L1249 618L1313 689L1406 649L1459 743L1532 706L1612 769M1313 689L1374 806L1459 743M1374 806L1303 862"/>
+    <circle cx="1463" cy="759" r="110" opacity=".75"/><circle cx="1463" cy="759" r="163" stroke-dasharray="1 10" opacity=".62"/>
+    <path d="M1463 649v220M1353 759h220" opacity=".34"/>
+  </g>
+  <g fill="#e1cefa">
+    <g opacity=".68">
+      <use href="#star" transform="translate(81 474) scale(4)"/><use href="#star" transform="translate(140 540) scale(6)"/>
+      <use href="#star" transform="translate(107 648) scale(7)"/><use href="#star" transform="translate(197 705) scale(5)"/>
+      <use href="#star" transform="translate(294 574) scale(4)"/><use href="#star" transform="translate(1459 743) scale(7)"/>
+      <use href="#star" transform="translate(1374 806) scale(5)"/><use href="#star" transform="translate(1532 706) scale(4)"/>
+      <use href="#star" transform="translate(1406 649) scale(5)"/><use href="#star" transform="translate(1249 618) scale(4)"/>
+    </g>
+    <g opacity=".51">
+      <circle cx="211" cy="507" r="1.8"/><circle cx="379" cy="528" r="1.7"/><circle cx="49" cy="748" r="2"/><circle cx="301" cy="740" r="1.6"/>
+      <circle cx="110" cy="859" r="1.7"/><circle cx="233" cy="852" r="1.2"/><circle cx="1313" cy="689" r="2"/>
+      <circle cx="1303" cy="862" r="1.8"/><circle cx="1482" cy="880" r="1.6"/><circle cx="1553" cy="589" r="1.2"/>
+    </g>
+  </g>
+</svg>

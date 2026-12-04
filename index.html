@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <base href="/leyra-dev/">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Leyra is a Genshin Impact profile and character build browser for players worldwide.">
+  <meta name="theme-color" content="#100e16">
+  <title>Leyra · Beyond your build.</title>
+  <link rel="icon" href="assets/leyra.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/leyra.css?v=20261204.desktop-card-icon-offset1">
+  <link rel="stylesheet" href="assets/leyra-constellations.css?v=20261203.sky1">
+  <link rel="stylesheet" href="assets/leyra-desktop-sky.css?v=20261203.mobile1">
+  <link rel="stylesheet" href="assets/build-card.css?v=20261204.build-card-set-cv-live1">
+  <link rel="stylesheet" href="assets/mobile.css?v=20261203.mobile-header-icons3">
+  <link rel="stylesheet" href="assets/account-link.css?v=20261204.uid-guide-copy1">
+  <link rel="stylesheet" href="assets/home.css?v=20261203.discover8">
+  <link rel="stylesheet" href="assets/game-database.css?v=20261203.345">
+  <link rel="stylesheet" href="assets/loading.css?v=20261203.skeleton1">
+  <link rel="stylesheet" href="assets/player-favorites.css?v=20261204.uid-favorite-toast1">
+  <link rel="stylesheet" href="assets/achievements.css?v=20261203.almostdone1">
+  <link rel="stylesheet" href="assets/profile-showcase.css?v=20261203.359">
+  <link rel="stylesheet" href="assets/tier-list.css?v=20261203.mobile-tier-order1">
+  <script type="module" src="js/app.mjs?v=20261204.desktop-card-bonus-icons2"></script>
+</head>
+<body data-sky="home">
+  <p class="leyra-dev-banner">Leyra Dev · Layout preview · Read-only</p>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-layout">
+      <a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="34" height="34">Leyra<span class="brand-dot">.</span></a>
+      <nav id="navigation" aria-label="Main navigation">
+        <a href="#home">Home</a><a href="#players">Players</a><a href="#tier-list">Tier List</a><a href="#build-score">Leaderboards</a><details class="database-nav"><summary>Database</summary><div class="database-nav-links">
+          <a href="#characters" data-database-icon="users">Characters</a><a href="#weapons" data-database-icon="sword">Weapons</a><a href="#artifacts" data-database-icon="builds">Artifacts</a>
+          <a href="#achievements" data-database-icon="trophy">Achievements</a>
+        </div></details>
+      </nav>
+      <div class="header-actions">
+        <button id="share-site" class="button" type="button" aria-label="Share Leyra">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 10.5 6.8-4m-6.8 7 6.8 4"/></svg>
+          <span>Share</span>
+        </button>
+        <div class="account-nav" id="account-nav">
+          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"></span><span class="account-name">Sign in with Discord</span></button>
+          <div class="account-controls" hidden>
+            <button id="account-toggle" class="button account-toggle" type="button" aria-label="Account options" aria-controls="account-menu" aria-expanded="false"><span class="account-avatar" data-account-avatar aria-hidden="true"></span>
+              <span id="header-account-name" class="account-name" hidden></span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <section id="account-menu" aria-label="Discord account" hidden>
+            <div class="account-identity">Signed in as <strong id="account-menu-name"></strong></div>
+            <ul class="account-list">
+              <li><button type="button" data-account-view="profile"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 21v-3a7 7 0 0 1 14 0v3"/></svg>My Profile</button></li>
+              <li><button type="button" data-account-view="settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9 3 6 0 1 3 3 1 2 4-2 2v3l-4 3-3-1-3 1-4-3v-3l-2-2 2-4 3-1z"/></svg>Settings</button></li>
+              <li><button type="button" data-account-view="support"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 4m0 3h.01"/></svg>Support</button></li>
+              <li id="admin-menu-entry" hidden><button type="button" data-account-view="admin"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m12 3 8 3v5c0 5-3 8-8 10-5-2-8-5-8-10V6z"/></svg>Admin Panel</button></li>
+              <li><button type="button" id="account-sign-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"/></svg>Sign Out</button></li>
+            </ul>
+          </section>
+        </div>
+        <button class="mobile-toggle button" type="button" aria-label="Menu" aria-controls="mobile-drawer" aria-expanded="false">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </div>
+    <p id="auth-status" class="shell auth-status" role="status"></p>
+  </header>
+  <dialog id="mobile-drawer" class="mobile-drawer" aria-labelledby="mobile-drawer-title">
+    <div class="mobile-drawer-panel">
+      <div class="mobile-drawer-heading"><h2 id="mobile-drawer-title">Menu</h2><button class="button" type="button" data-close-drawer aria-label="Close menu">×</button></div>
+      <div class="mobile-drawer-content"></div>
+    </div>
+  </dialog>
+  <dialog id="share-site-dialog" aria-labelledby="share-site-title">
+    <h2 id="share-site-title">Share Leyra</h2>
+    <p><label>Site link <input type="url" readonly></label></p>
+    <form method="dialog"><button class="button">Close</button></form>
+  </dialog>
+  <main class="shell" id="content" tabindex="-1">
+    <h1 class="sr-only">Beyond your build.</h1>
+    <div class="skeleton-shell skeleton-boot" aria-hidden="true">
+      <div class="panel skeleton-story skeleton-copy"><span class="skeleton-shape skeleton-title"></span><span class="skeleton-shape skeleton-short"></span><span class="skeleton-shape skeleton-search"></span></div>
+    </div>
+    <noscript><p>Enable JavaScript to browse Leyra.</p></noscript>
+  </main>
+  <div id="refresh-toast" class="refresh-toast" role="status" aria-atomic="true">
+    <span class="refresh-toast-inner" aria-hidden="true">Refreshed</span><span class="sr-only" data-toast-message></span>
+  </div>
+  <button class="button" type="button" id="back-to-top" aria-label="Back to top" title="Back to top">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+  </button>
+  <footer class="site-footer">
+    <div class="shell footer-layout">
+      <div class="footer-brand"><a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="27" height="27">Leyra<span class="brand-dot">.</span></a><span>Beyond your build.</span></div>
+      <nav class="footer-links" aria-label="Footer"><a href="#support">Support</a><a href="#about?privacy">Privacy</a></nav>
+      <p class="footer-attribution">Independent, non-commercial fan project. Genshin Impact and its game content belong to <a href="https://www.hoyoverse.com/">HoYoverse</a>.</p>
+      <a href="#announcements" class="version">v0.2.9 Alpha · Build 20261203.360</a>
+    </div>
+  </footer>
+  <template id="account-settings-panels">
+    <div data-account-panel="link" hidden>
+      <section class="account-privacy" aria-labelledby="ownership-title">
+        <div class="ownership-heading"><h3 id="ownership-title">Verified accounts</h3><span id="ownership-count" aria-label="Verified account count">0/3</span></div>
+        <p id="ownership-empty">No verified accounts yet.</p>
+        <ul id="verified-accounts"></ul>
+        <form class="account-form" id="ownership-form">
+          <p id="ownership-instructions">Connect your Genshin account by confirming its in-game signature.</p>
+          <div class="ownership-uid-row">
+            <label><strong>1. Enter your Genshin UID</strong><small>Find it at the bottom right of the game screen.</small><input name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" autocomplete="off" required></label>
+            <button type="submit" class="button" value="challenge">Get verification code</button>
+          </div>
+          <ol class="ownership-guide" id="ownership-guide" start="2">
+            <li><strong>Add the code to your in-game signature.</strong> In Genshin, open the Paimon menu, select the edit icon near your name, then <strong>Edit Signature</strong>. Enter your own code and choose <strong>Confirm</strong>. You can keep your existing signature if there’s enough room.
+            </li>
+            <li><strong>Come back and verify.</strong> Select <strong>Verify signature</strong>. If Leyra hasn’t found the code yet, wait a little and try again before it expires. After verification, you can remove the code from your signature.</li>
+          </ol>
+          <section class="ownership-proof" id="ownership-proof" aria-label="Verification code" hidden>
+            <div class="ownership-code-row"><code id="ownership-code"></code><button type="button" class="button" id="ownership-copy">Copy code</button><span id="ownership-copy-note" class="ownership-copy-note" role="status"></span></div>
+            <div class="ownership-timers">
+              <p>Code expires in <span id="ownership-timer" role="timer" aria-live="off"></span></p>
+              <p id="ownership-auto-timer" class="ownership-check-note" hidden>Next auto refresh in <span id="ownership-auto-countdown" role="timer" aria-live="off"></span></p>
+            </div>
+          </section>
+          <div class="privacy-actions">
+            <button type="submit" class="button primary" value="verify" hidden>Verify signature</button>
+            <button type="button" class="button destructive ownership-cancel-code" id="ownership-cancel-code" hidden>Cancel verification</button>
+            <button type="submit" class="button primary" value="restore" hidden>Restore public showcase</button>
+            <button type="button" class="button" id="cancel-restore" hidden>Cancel restore</button>
+          </div>
+          <p id="ownership-auto-result" class="ownership-check-note" role="status" hidden></p>
+          <p id="ownership-status" role="status"></p>
+          <section id="ownership-visual-guide" class="ownership-visual-guide" aria-label="Illustrated guide">
+            <div class="ownership-visual-steps">
+              <figure>
+                <figcaption><ol><li>Select the pencil.</li><li>Choose <strong>Edit Signature</strong>.</li></ol></figcaption>
+                <button type="button" class="ownership-visual-image" data-enlarge-guide aria-haspopup="dialog" aria-label="Enlarge the Edit Signature screenshot">
+                  <img src="https://leyraindex.vercel.app/assets/uid-guide/edit-signature.webp" width="1673" height="940" loading="lazy" decoding="async" alt="Genshin’s Paimon menu with the pencil marked 1 and Edit Signature marked 2.">
+                </button>
+              </figure>
+              <figure>
+                <figcaption><ol><li>Enter the code from Leyra.</li><li>Choose <strong>Confirm</strong>.</li></ol></figcaption>
+                <button type="button" class="ownership-visual-image" data-enlarge-guide aria-haspopup="dialog" aria-label="Enlarge the Confirm screenshot">
+                  <img src="https://leyraindex.vercel.app/assets/uid-guide/confirm-signature.webp" width="1673" height="940" loading="lazy" decoding="async" alt="Genshin’s Signature dialog with the example code field marked 1 and Confirm marked 2.">
+                </button>
+              </figure>
+              <p>The code in the pictures is an example. Use the one Leyra gave you.</p>
+              <p><strong>Signature not showing yet?</strong> After you save your signature in Genshin, allow up to 5 minutes for Leyra to see the update. If it still hasn’t appeared, try entering and leaving the Serenitea Pot (Teapot), or returning to Genshin’s title screen and entering the game again.</p>
+            </div>
+          </section>
+        </form>
+        <dialog class="ownership-cancel-confirm" aria-labelledby="ownership-cancel-title" aria-describedby="ownership-cancel-description">
+          <h3 id="ownership-cancel-title">Cancel verification?</h3>
+          <p id="ownership-cancel-description">Your current code will stop working. You can request a new one anytime.</p>
+          <form method="dialog" class="privacy-actions">
+            <button type="submit" class="button" value="keep" autofocus>Keep verification</button>
+            <button type="submit" class="button destructive ownership-cancel-code" value="cancel-verification">Cancel verification</button>
+          </form>
+        </dialog>
+        <dialog class="ownership-visual-viewer" aria-label="Guide screenshot">
+          <button type="button" class="button ownership-viewer-close" aria-label="Close screenshot">×</button>
+          <img alt="">
+        </dialog>
+      </section>
+    </div>
+    <div data-account-panel="account" hidden>
+      <section class="danger-zone" aria-labelledby="danger-title">
+        <h3 id="danger-title">Danger Zone</h3>
+        <p>Delete your Leyra account, settings, and verified ownership associations. This action is permanent.</p>
+        <button type="button" class="button destructive" id="open-account-deletion">Delete Leyra Account</button>
+        <div id="account-deletion" hidden>
+          <p id="account-deletion-auth" role="status"></p>
+          <button type="button" class="button" id="account-reauth" hidden>Sign in again with Discord</button>
+          <form id="account-deletion-form" class="account-form" hidden>
+            <label class="account-checkbox"><input type="checkbox" name="remove">Also remove my verified public showcases and block future imports</label>
+            <label>Type DELETE to confirm<input name="confirm" pattern="DELETE" required autocomplete="off"></label>
+            <button type="submit" class="button destructive">Permanently delete my Leyra account</button>
+          </form>
+        </div>
+        <p id="account-deletion-status" role="status"></p>
+      </section>
+    </div>
+  </template>
+</body>
+</html>

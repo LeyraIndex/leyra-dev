@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="460" height="920" viewBox="0 0 460 920" preserveAspectRatio="xMidYMid slice">
+  <title>Mobile lavender star chart</title>
+  <defs>
+    <linearGradient id="fade" x1="0" x2="0" y1="0" y2="1">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".25" stop-color="#fff" stop-opacity=".12"/>
+      <stop offset=".48" stop-color="#fff" stop-opacity=".68"/>
+      <stop offset=".75" stop-color="#fff"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".82"/>
+    </linearGradient>
+    <mask id="veil"><path fill="url(#fade)" d="M0 0h460v920H0z"/></mask>
+    <pattern id="grid" width="78" height="78" patternUnits="userSpaceOnUse">
+      <path d="M39 0 78 39 39 78 0 39Z" fill="none" stroke="#b899e9" stroke-opacity=".065"/>
+    </pattern>
+    <path id="star" d="M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z"/>
+  </defs>
+  <g mask="url(#veil)">
+    <path d="M0 260h460v660H0z" fill="url(#grid)"/>
+    <g fill="none" stroke="#b69adc" stroke-width="1">
+      <path d="M-78 897Q-4 656 204 568M-42 891Q23 684 186 608M-26 740Q21 627 154 558"
+            opacity=".37"/>
+      <path d="M298 563Q434 611 508 837M282 617Q431 672 498 872M311 723Q433 748 483 904"
+            opacity=".35"/>
+      <path d="M-16 682Q50 566 174 548M303 675Q415 725 482 871" stroke-dasharray="1 9" stroke-linecap="round" opacity=".38"/>
+      <path d="M-11 644L51 594L101 637L70 724L15 764M101 637L176 584M51 594L21 531M351 591L392 651L431 637L449 708L393 759L362 733M431 637L480 609M393 759L424 814"
+            opacity=".33"/>
+      <circle cx="41" cy="708" r="67" opacity=".19"/><circle cx="421" cy="731" r="76" opacity=".21"/>
+    </g>
+    <g fill="#e1cefa">
+      <g opacity=".66">
+        <use href="#star" transform="translate(51 594) scale(4)"/>
+        <use href="#star" transform="translate(70 724) scale(5.5)"/>
+        <use href="#star" transform="translate(15 764) scale(3.2)"/>
+        <use href="#star" transform="translate(431 637) scale(4.5)"/>
+        <use href="#star" transform="translate(393 759) scale(5.6)"/>
+        <use href="#star" transform="translate(424 814) scale(3.2)"/>
+      </g>
+      <g opacity=".43">
+        <circle cx="21" cy="531" r="1.2"/><circle cx="101" cy="637" r="1.8"/>
+        <circle cx="176" cy="584" r="1.1"/><circle cx="33" cy="829" r="1.3"/>
+        <circle cx="351" cy="591" r="1.3"/><circle cx="392" cy="651" r="1.7"/>
+        <circle cx="449" cy="708" r="1.9"/><circle cx="362" cy="733" r="1.3"/>
+        <circle cx="442" cy="853" r="1.2"/>
+      </g>
+    </g>
+  </g>
+</svg>

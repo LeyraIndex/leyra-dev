@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="360" viewBox="0 0 920 360">
+  <title>Namecard constellation</title>
+  <defs>
+    <linearGradient id="fade" x2="0.82" y2="1">
+      <stop stop-color="#c1a4f5" stop-opacity=".33"/>
+      <stop offset=".62" stop-color="#c1a4f5" stop-opacity=".31"/>
+      <stop offset="1" stop-color="#c1a4f5" stop-opacity=".02"/>
+    </linearGradient>
+  </defs>
+  <path d="M288 282Q586 15 914 105M389 299Q657 80 914 143" stroke="#c1a4f5" stroke-width="1" fill="none" opacity=".14" stroke-dasharray="1 9" stroke-linecap="round"/>
+  <path d="M483 149L593 83L731 59L860 95L756 200L629 229L483 149M593 83L629 229M731 59L756 200M593 83L707 141L756 200M731 59L707 141L629 229" stroke="url(#fade)" fill="none" stroke-width="1"/>
+  <g fill="#e2cffb" opacity=".57">
+    <circle cx="483" cy="149" r="2"/><circle cx="593" cy="83" r="2"/><circle cx="731" cy="59" r="2"/><circle cx="860" cy="95" r="2"/><circle cx="756" cy="200" r="2"/><circle cx="629" cy="229" r="2"/>
+  </g>
+  <g fill="#e2cffb" opacity=".73">
+    <path d="M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z" transform="translate(593 83) scale(4)"/><path d="M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z" transform="translate(707 141) scale(7)"/><path d="M0-1Q.15-.15 1 0Q.15.15 0 1Q-.15.15-1 0Q-.15-.15 0-1Z" transform="translate(860 95) scale(5)"/>
+  </g>
+  <g fill="#e2cffb" opacity=".29">
+    <circle cx="389" cy="106" r="1.1"/><circle cx="529" cy="66" r="1.1"/><circle cx="735" cy="32" r="1"/>
+    <circle cx="851" cy="124" r="1.1"/><circle cx="888" cy="205" r="1.1"/><circle cx="759" cy="249" r="1.1"/>
+  </g>
+</svg>

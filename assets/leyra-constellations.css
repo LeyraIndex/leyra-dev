@@ -1,0 +1,59 @@
+/*
+ * Optional constellation layer. The original background is still defined in
+ * leyra.css. Removing this stylesheet from index.html restores it unchanged.
+ */
+body {
+  --leyra-sky-pattern: url("./leyra-constellations.svg");
+  --leyra-sky-size: min(850px, 71vw);
+  --leyra-sky-position: right max(0px, calc((100% - 1480px) / 2)) top 44px;
+  --leyra-sky-color: #6b45952c;
+  background-image:
+    var(--leyra-sky-pattern),
+    radial-gradient(ellipse at 82% 0%, var(--leyra-sky-color), transparent 70%);
+  background-repeat: no-repeat;
+  background-size: var(--leyra-sky-size) auto, 100% 440px;
+  background-position: var(--leyra-sky-position), center top;
+}
+
+/* Each route uses its own motif, with the original background color underneath. */
+body[data-sky="home"] { --leyra-sky-pattern: url("./skies/home.svg"); --leyra-sky-color: #6b459532; }
+body[data-sky="players"] { --leyra-sky-pattern: url("./skies/players.svg"); --leyra-sky-color: #5d45892a; }
+body[data-sky="uid"] { --leyra-sky-pattern: url("./skies/uid.svg"); --leyra-sky-color: #7250922d; }
+body[data-sky="profile"] { --leyra-sky-pattern: url("./skies/profile.svg"); --leyra-sky-color: #754d9930; }
+body[data-sky="build"] { --leyra-sky-pattern: url("./skies/build.svg"); --leyra-sky-color: #6c4a8d2b; }
+body[data-sky="saved"] { --leyra-sky-pattern: url("./skies/saved.svg"); --leyra-sky-color: #68477e2a; }
+body[data-sky="rankings"] { --leyra-sky-pattern: url("./skies/rankings.svg"); --leyra-sky-color: #6b4ba32d; }
+body[data-sky="leaderboards"] { --leyra-sky-pattern: url("./skies/leaderboards.svg"); --leyra-sky-color: #7147972c; }
+body[data-sky="achievements"] { --leyra-sky-pattern: url("./skies/achievements.svg"); --leyra-sky-color: #8563842e; }
+body[data-sky="characters"] { --leyra-sky-pattern: url("./skies/characters.svg"); --leyra-sky-color: #59447f2e; }
+body[data-sky="weapons"] { --leyra-sky-pattern: url("./skies/weapons.svg"); --leyra-sky-color: #6c47852d; }
+body[data-sky="artifacts"] { --leyra-sky-pattern: url("./skies/artifacts.svg"); --leyra-sky-color: #76508731; }
+body[data-sky="announcements"] { --leyra-sky-pattern: url("./skies/announcements.svg"); --leyra-sky-color: #6946872f; }
+body[data-sky="changelog"] { --leyra-sky-pattern: url("./skies/changelog.svg"); --leyra-sky-color: #6c52822b; }
+body[data-sky="about"] { --leyra-sky-pattern: url("./skies/about.svg"); --leyra-sky-color: #61478227; }
+body[data-sky="settings"] { --leyra-sky-pattern: url("./skies/settings.svg"); --leyra-sky-color: #5d45851c; }
+body[data-sky="support"] { --leyra-sky-pattern: url("./skies/support.svg"); --leyra-sky-color: #694c8327; }
+body[data-sky="admin"] { --leyra-sky-pattern: url("./skies/admin.svg"); --leyra-sky-color: #5c44791d; }
+
+/* Keep the constellation above the dense tier board; let the lower page be flat. */
+body:has(#content[data-page="tier-list"]) {
+  --leyra-sky-size: min(780px, 63vw);
+  --leyra-sky-color: #68449335;
+  background-size: var(--leyra-sky-size) auto, 100% 345px;
+}
+
+@media (max-width: 720px) {
+  body,
+  body:has(#content[data-page="tier-list"]) {
+    --leyra-sky-size: min(530px, 112vw);
+    --leyra-sky-position: right -28px top 51px;
+    background-size: var(--leyra-sky-size) auto, 100% 295px;
+  }
+}
+
+@media (forced-colors: active) {
+  body,
+  body:has(#content[data-page="tier-list"]) {
+    background-image: none;
+  }
+}
