@@ -58,6 +58,10 @@ export function buildCardSkeleton() {
   </div></div>`;
 }
 
+export function profileBuildSkeleton() {
+  return `<div class="build-switcher" aria-hidden="true"></div>${buildCardSkeleton()}`;
+}
+
 function uidProfileSkeleton() {
   return shell('skeleton-uid-page', `<div class="uid-profile-toolbar skeleton-uid-toolbar">${block('back')}${block('updated')}</div>
     <section class="panel details">
@@ -66,9 +70,9 @@ function uidProfileSkeleton() {
         <div class="uid-profile-header"><div class="uid-profile-identity">${block('profile-avatar')}<div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div></div>
         <div class="uid-profile-stats">${repeat(4, () => `<div><div class="skeleton-copy">${block('short')}${block()}</div></div>`)}</div>
       </div>
-      <div class="build-section-heading skeleton-uid-build-heading">${block('line')}${block('short')}</div>
-      <div class="profile-character-strip skeleton-uid-strip">${repeat(7, () => `<span class="skeleton-uid-choice">${block('portrait')}${block('short')}</span>`)}</div>
-      ${buildCardSkeleton()}
+      <div class="build-section-heading skeleton-uid-build-heading"><h2 class="skeleton-uid-label">&nbsp;</h2><span class="current-builds-toggle skeleton-uid-label">&nbsp;</span></div>
+      <div class="profile-character-strip skeleton-uid-strip"><nav class="character-selector">${repeat(7, () => `<span class="portrait-choice"><span class="portrait-frame"><span class="selector-image skeleton-shape"></span></span><span class="skeleton-uid-label">&nbsp;</span></span>`)}</nav></div>
+      <p></p>${profileBuildSkeleton()}
     </section>`);
 }
 

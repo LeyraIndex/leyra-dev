@@ -115,11 +115,12 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-uid-toolbar .skeleton-updated { width: min(8rem, 28vw); height: .75rem; }
 .skeleton-uid-actions { position: absolute; inset: .85rem .85rem auto auto; display: flex; gap: .45rem; }
 .skeleton-uid-actions .skeleton-dot { width: 2rem; height: 2rem; border-radius: 50%; }
-.skeleton-uid-build-heading .skeleton-shape:first-child { width: 9rem; }
-.skeleton-uid-build-heading .skeleton-shape:last-child { width: min(9rem, 28%); }
-.skeleton-uid-strip { overflow: clip; gap: .5rem; min-height: 84px; padding: 3px 4px 12px; }
-.skeleton-uid-choice { display: grid; flex: 0 0 auto; justify-items: center; gap: .35rem; }
-.skeleton-uid-choice .skeleton-short { height: .55rem; }
+/* Reuse the real character-selector, portrait and heading dimensions. */
+.skeleton-uid-label { position: relative; }
+.skeleton-uid-label::after { content: ""; position: absolute; inset: 20% 0; border-radius: 6px; background: #2a2335; }
+.skeleton-uid-build-heading h2 { width: min(9rem, 45%); }
+.skeleton-uid-build-heading .current-builds-toggle { width: min(9rem, 35%); }
+.skeleton-uid-strip .skeleton-uid-label { width: 68%; }
 .skeleton-build-frame { pointer-events: none; }
 .skeleton-build-frame .skeleton-personal-card { --card-base: #211b2e; --card-shade: #292137; --card-accent: #988bb2; }
 .skeleton-card-character { display: grid; grid-template-rows: minmax(0,1fr) auto; gap: .8rem; padding: clamp(.55rem,1.3cqw,1rem); }
@@ -134,8 +135,6 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .skeleton-card-piece { display: flex; gap: .5rem; align-items: center; min-width: 0; min-height: clamp(96px, 12.8cqw, 160px); padding: .6rem; border-radius: .6rem; background: #171322; }
 .skeleton-card-piece .skeleton-portrait { width: clamp(2rem,4.75cqw,4rem); height: auto; aspect-ratio: 1; }
 @media (max-width: 890px) {
-  .skeleton-uid-strip { min-height: 74px; }
-  .skeleton-uid-choice .skeleton-portrait { width: 48px; height: 48px; }
   .skeleton-card-art { min-height: clamp(150px,49cqw,300px); }
   .skeleton-card-piece .skeleton-portrait { width: clamp(2.5rem,11cqw,3.8rem); }
 }

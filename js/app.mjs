@@ -26,7 +26,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.desktop-card-set-badges1';
 
-import { buildCardSkeleton, listSkeleton, pageSkeleton, pageSkeletonKind } from './skeleton.mjs?v=20261204.leyra-dev-uid-skeleton1';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-uid-skeleton-strip2';
 
 import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
 
@@ -533,7 +533,7 @@ function connectProfile(player, isCurrent, initialTab) {
       const token = ++selection;
       const current = () => isCurrent() && token === selection;
       target.setAttribute('aria-busy', 'true');
-      if (!activeId) target.innerHTML = buildCardSkeleton();
+      if (!activeId) target.innerHTML = profileBuildSkeleton();
       try {
         const build = await (variant ? savedRequest('get', {id:variant}) : prepare(id));
         if (!current()) return;
