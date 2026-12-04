@@ -269,8 +269,12 @@ function scoringFocus(rows, selected) {
     `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}${setIcon}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
   ).join('')}
   </div></div>
-  <details class="ranking-scoring-explainer ranking-notes">
-    <summary><span class="ranking-notes-icon" aria-hidden="true">i</span><span>How scoring works</span><svg class="ranking-notes-chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
+  <button type="button" class="ranking-notes-trigger" data-open-scoring-notes aria-haspopup="dialog" aria-controls="ranking-scoring-dialog"><span class="ranking-notes-icon" aria-hidden="true">i</span><span class="ranking-notes-label">How scoring works</span></button>
+  <dialog id="ranking-scoring-dialog" class="ranking-scoring-explainer ranking-notes" aria-labelledby="ranking-scoring-heading">
+    <div class="ranking-scoring-header">
+      <h2 id="ranking-scoring-heading">How scoring works</h2>
+      <form method="dialog"><button class="ranking-scoring-close" type="submit" aria-label="Close scoring guide" autofocus><span aria-hidden="true">×</span></button></form>
+    </div>
     <div class="ranking-notes-body">
       <div class="ranking-note-card">
         <h3>What counts</h3>
@@ -290,7 +294,7 @@ function scoringFocus(rows, selected) {
         ${exact ? `<h4>Substat weights</h4><ul class="ranking-note-weights">${stats.map(([stat, weight]) => `<li><span>${escapeHtml(stat)}</span><strong>×${formatPoints(weight)}</strong></li>`).join('')}</ul><p>Unlisted stats do not count.</p>` : ''}
       </div>`).join('')}
     </div>
-  </details></div>`;
+  </dialog></div>`;
 }
 
 export function buildScorePage(rows = [], selected = '', total = rows.length, offset = 0) {
@@ -330,6 +334,27 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
 
 export function connectCharacterFilter(root) {
   connectRankingStatTips(root);
+  const scoringDialog = root.querySelector('#ranking-scoring-dialog');
+  const scoringTrigger = root.querySelector('[data-open-scoring-notes]');
+  if (scoringDialog && scoringTrigger) {
+    scoringTrigger.addEventListener('click', () => {
+      if (!scoringDialog.open) {
+        scoringDialog.showModal();
+        scoringDialog.querySelector('.ranking-notes-body').scrollTop = 0;
+      }
+    });
+    let pressedOutside = false;
+    const outsideDialog = event => {
+      const { left, right, top, bottom } = scoringDialog.getBoundingClientRect();
+      return event.target === scoringDialog &&
+        (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom);
+    };
+    scoringDialog.addEventListener('pointerdown', event => { pressedOutside = outsideDialog(event); });
+    scoringDialog.addEventListener('click', event => {
+      if (pressedOutside && outsideDialog(event)) scoringDialog.close();
+      pressedOutside = false;
+    });
+  }
   for (const picker of root.querySelectorAll('[data-leaderboard-picker]')) {
     connectPicker(picker, picker.matches('dialog') ? root.querySelector('.character-filter-trigger') : null);
   }
