@@ -350,6 +350,13 @@
       padding-block-start: calc(max(8px, calc(1.6cqw - 9px)) - var(--card-top-cut));
     }
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
+    :is(#content, #leyra-export-frame) .personal-card .card-weapon > div { flex: 1 1 auto; min-width: 0; }
+    :is(#content, #leyra-export-frame) .personal-card .card-weapon strong {
+      font-size: min(2cqw, 29px);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
       --card-stat-row-size: 2.55cqw;
       min-block-size: calc(8 * var(--card-stat-row-size));
@@ -395,8 +402,8 @@
       translate: 0 .12em;
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand {
-      grid-area: 1 / 1 / 2 / 2;
-      inset: auto 6.4cqw calc(1.35cqw - 10px) auto;
+      top: max(5px, calc(1.2cqw - 8px));
+      left: calc(1.55cqw + 3px);
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-footer-brand > img {
       filter: drop-shadow(0 1px 3px #09091295);

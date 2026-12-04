@@ -1,9 +1,10 @@
 import { isGameAsset } from './game.mjs';
+import { fitWeaponTitles } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-title-fit';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-short-set-labels';
 
 const width = 1216;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-card-top-edge', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-weapon-title-fit', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
@@ -175,6 +176,7 @@ export async function downloadCard(build, settings, liveCard) {
   document.body.append(frame);
   try {
     await Promise.all([...frame.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
+    fitWeaponTitles(frame);
     const height = Math.ceil(frame.getBoundingClientRect().height);
     let png;
     try {

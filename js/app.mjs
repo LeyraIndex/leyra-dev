@@ -13,7 +13,8 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-card-top-edge';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-weapon-title-fit';
+import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-title-fit';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-short-set-labels';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
@@ -34,6 +35,7 @@ import { showAchievements } from './achievements.mjs?v=20261203.almostdone1';
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261203.tier-tab-polish1';
 
 const content = document.querySelector('#content');
+connectWeaponTitleFit(content);
 content.addEventListener('dragstart', event => {
   if (event.target instanceof Element && event.target.closest('.character-selector .portrait-choice, .build-card-frame img')) event.preventDefault();
 });
