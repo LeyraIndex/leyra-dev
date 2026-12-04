@@ -73,21 +73,36 @@ function filterIcon(name,value){
  const src=asset&&gameAsset(asset);
  return src?`<img class="game-filter-icon" data-alt-src="${fallback}" src="${src}" width="24" height="24" alt="" referrerpolicy="no-referrer">`:'';
 }
+const toolbarElements=['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
+function gameFacet(name,label,items){
+ const iconFacet=name!=='rarity';
+ return `<fieldset class="game-chip-group game-facet-${name}" data-game-facet>
+   <legend class="sr-only">${e(label)}</legend>
+   <div class="game-chip-row team-element-switch" style="--game-facet-count:${items.length+1}">
+     <button type="button" class="team-element-option game-facet-all" data-game-facet-all aria-pressed="true" aria-label="All ${e(label.toLowerCase())}">All</button>
+     ${items.map(([v,t])=>`<label class="game-chip${name==='element'?' rank-element-'+v.toLowerCase():''}" title="${e(t)}">
+       <input type="checkbox" name="${name}" value="${e(v)}" aria-label="${e(t)}">
+       <span class="team-element-option" data-filter-value="${e(v)}">${iconFacet?filterIcon(name,v)+'<span class="game-filter-initial" aria-hidden="true">'+e(String(v).slice(0,2))+'</span>':e(t)}</span></label>`).join('')}
+   </div>
+ </fieldset>`;
+}
 function fieldsFor(category){
- const chips=(name,label,items)=>`<fieldset class="game-chip-group"><legend>${label}</legend><div class="game-chip-row">${items.map(([v,t])=>`<label class="game-chip"><input type="checkbox" name="${name}" value="${e(v)}"><span data-filter-value="${e(v)}">${filterIcon(name,v)}<span>${e(t)}</span></span></label>`).join('')}</div></fieldset>`;
- const all=[`<label class="game-filter"><span>Name</span><input type="search" name="query" placeholder="Search ${category}…" maxlength="80"></label>`];
- if(category==='characters')all.push(chips('element','Element',values(elementOrder)));
- if(category!=='artifacts')all.push(chips('weapon','Weapon type',values(weapons)));
- all.push(chips('rarity','Rarity',(category==='characters'?[5,4]:[5,4,3,2,1]).map(v=>[v,v+' ★'])));
- if(category==='characters')all.push(field('region','Region',[],'All regions'));
- if(category==='weapons')all.push(field('secondary','Secondary stat',[],'All stats'));
- if(category==='artifacts')all.push(`<label class="game-filter"><span>Set bonus</span><input type="search" name="effect" maxlength="80" placeholder="Search bonus text…"></label>`);
+ const search=`<label class="game-filter game-toolbar-search"><span class="sr-only">Search ${category}</span><input type="search" name="query" placeholder="Search ${category}…" maxlength="80"></label>`;
+ const weapon=category!=='artifacts'?gameFacet('weapon','Weapon types',values(weapons)):'';
+ const rarity=gameFacet('rarity','Rarities',(category==='characters'?[5,4]:[5,4,3,2,1]).map(v=>[v,v+' ★']));
+ const main=category==='characters'?gameFacet('element','Elements',values(toolbarElements)):category==='weapons'?weapon:rarity;
+ const additional=category==='characters'?weapon+rarity:category==='weapons'?rarity:'';
+ let extra='';
+ if(category==='characters')extra=field('region','Region',[],'All regions');
+ if(category==='weapons')extra=field('secondary','Secondary stat',[],'All stats');
+ if(category==='artifacts')extra=`<label class="game-filter"><span>Set bonus</span><input type="search" name="effect" maxlength="80" placeholder="Search bonus text…"></label>`;
  const order=[['name','Name A–Z'],['rarity','Highest rarity']];
  if(category==='characters')order.unshift(['element','Element']);
  if(category==='weapons')order.push(['attack','Highest base ATK']);
  order.unshift(['release','Newest'],['release_old','Oldest']);
- all.push(field('sort','Sort by',order));
- return all.join('');
+ return `<div class="game-filter-primary">${main}${search}</div>
+   <div class="game-filter-secondary">${additional}${extra}${field('sort','Sort by',order)}
+   <button class="button game-reset" type="reset">Reset filters</button></div>`;
 }
 function tile(category,item){
   const meta=[item.element,item.weapon,item.region,category==='weapons'?item.secondary:null].filter(Boolean).join(' · ');
@@ -98,13 +113,17 @@ function tile(category,item){
 }
 export function gameDirectory(root,category,params,active){
   root.innerHTML=`<div class="page-heading game-heading"><h1>${categories[category]}</h1></div>
-    <section class="game-directory" aria-label="${categories[category]} database"><form class="game-filters">${fieldsFor(category)}
-      <button class="button" type="reset">Reset filters</button></form>
+    <section class="game-directory" aria-label="${categories[category]} database"><form class="game-filters">${fieldsFor(category)}</form>
       <p class="game-status" role="status"></p><div class="game-grid" aria-busy="true">${gameTiles()}</div>
       <button type="button" class="button game-more" hidden>Load more</button></section>`;
   const form=root.querySelector('.game-filters'),grid=root.querySelector('.game-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
   for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}
+  const facetGroups=[...form.querySelectorAll('[data-game-facet]')];
+  const syncFacetButtons=()=>{
+    for(const group of facetGroups)group.querySelector('[data-game-facet-all]').setAttribute('aria-pressed',String(!group.querySelector('input:checked')));
+  };
+  syncFacetButtons();
   let serial=0,offset=0,timer;
   const facets=(select,items)=>{
     if(!select)return;
@@ -146,8 +165,24 @@ export function gameDirectory(root,category,params,active){
     }
   }
   form.addEventListener('submit',event=>{event.preventDefault();clearTimeout(timer);void load();});
-  form.addEventListener('input',event=>{clearTimeout(timer);timer=setTimeout(load,event.target instanceof HTMLSelectElement?0:220);});
-  form.addEventListener('reset',()=>{clearTimeout(timer);timer=setTimeout(load,0);});
+  const scheduleLoad=delay=>{
+    clearTimeout(timer);
+    ++serial;
+    more.hidden=true;
+    timer=setTimeout(()=>{syncFacetButtons();void load();},delay);
+  };
+  form.addEventListener('click',event=>{
+    const button=event.target.closest('[data-game-facet-all]');
+    if(!button||button.getAttribute('aria-pressed')==='true')return;
+    for(const input of button.closest('[data-game-facet]').querySelectorAll('input:checked'))input.checked=false;
+    syncFacetButtons();
+    scheduleLoad(0);
+  });
+  form.addEventListener('input',event=>{
+    syncFacetButtons();
+    scheduleLoad(event.target.matches('input[type="search"]')?220:0);
+  });
+  form.addEventListener('reset',()=>scheduleLoad(0));
   more.addEventListener('click',()=>{offset+=24;void load(true);});
   void load();
 }

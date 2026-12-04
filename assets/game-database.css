@@ -77,7 +77,6 @@
 }
 @media(prefers-reduced-motion:reduce){.game-tile{transition:none;}}
 
-.game-chip-group{min-width:0;margin:0;padding:0;border:0;grid-column:1/-1}.game-chip-group legend{font-size:.8rem;margin-bottom:6px;color:inherit}.game-chip-row{display:flex;flex-wrap:wrap;gap:6px}.game-chip{position:relative;cursor:pointer}.game-chip input{position:absolute;opacity:0;width:1px;height:1px}.game-chip>span{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:5px 9px;border:1px solid #514563;border-radius:8px;background:var(--raised,#211b2e);font-size:12px}.game-chip input:checked+span{border-color:#c6a9ff;background:#49345e;color:#fff}.game-chip input:focus-visible+span{outline:2px solid #c6a9ff;outline-offset:2px}.game-filter-icon{width:24px;height:24px;object-fit:contain;flex:none}.game-chip [data-filter-value="5"]{color:#eac17a}.game-chip [data-filter-value="4"]{color:#c6a9ff}.game-chip [data-filter-value="3"]{color:#8abef5}.game-chip [data-filter-value="2"]{color:#8acb9e}.game-chip [data-filter-value="1"]{color:#bfc0c6}
 
 /* Desktop database menu: open on hover without a disclosure arrow. */
 @media (min-width: 891px) {
@@ -90,4 +89,46 @@
   #content.shell:is([data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="achievements"]) {
     width: min(1440px, calc(100% - 64px));
   }
+}
+
+/* Same compact icon controls and touch layout as the Tier List toolbar. */
+.game-filters {
+  display:grid; gap:.68rem; margin-bottom:1rem;
+}
+.game-filter-primary,.game-filter-secondary {
+  display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .75rem; min-width:0;
+}
+.game-filters .game-toolbar-search { flex:1 1 11rem; max-width:22rem; }
+.game-filter-secondary .game-filter { flex:1 1 8rem; max-width:15rem; }
+.game-chip-group { display:block; min-inline-size:0; margin:0; padding:0; border:0; }
+.game-chip-group .game-chip-row { display:flex; flex-wrap:nowrap; align-items:center; gap:.3rem; margin:0; }
+.game-chip { position:relative; min-width:0; cursor:pointer; }
+.game-chip input { position:absolute; margin:0; opacity:0; width:1px; height:1px; }
+.game-filters .team-element-option {
+  position:relative; display:grid; place-items:center; height:44px; min-height:44px; min-width:42px;
+  padding:0 .45rem; line-height:1; white-space:nowrap;
+}
+.game-chip input:checked + .team-element-option {
+  --team-element-color:var(--chip-color,var(--accent));
+  color:var(--team-element-color);
+  background:color-mix(in srgb,var(--team-element-color) 13%,var(--surface));
+  border-color:color-mix(in srgb,var(--team-element-color) 43%,var(--line));
+}
+.game-chip input:focus-visible + .team-element-option { outline:2px solid var(--accent); outline-offset:2px; }
+.game-filter-icon { width:26px; height:26px; object-fit:contain; }
+.game-filter-icon + .game-filter-initial { display:none; }
+.game-facet-rarity [data-filter-value="5"]{color:#eac17a}
+.game-facet-rarity [data-filter-value="4"]{color:#c6a9ff}
+.game-facet-rarity [data-filter-value="3"]{color:#8abef5}
+.game-facet-rarity [data-filter-value="2"]{color:#8acb9e}
+.game-facet-rarity [data-filter-value="1"]{color:#bfc0c6}
+@media (max-width:890px) {
+  .game-filter-primary { display:grid; grid-template-columns:minmax(0,1fr); gap:.5rem; }
+  .game-filters .game-toolbar-search { max-width:none; }
+  .game-filters .game-chip-row { display:grid; grid-template-columns:repeat(var(--game-facet-count),minmax(0,1fr)); gap:4px; }
+  .game-filters .team-element-option { min-width:0; width:100%; padding:0; }
+  .game-filter-secondary .game-facet-weapon { flex:1 1 100%; max-width:19rem; }
+  .game-filter-secondary .game-facet-rarity { flex:0 1 min(100%, 19rem); }
+  .game-filter-secondary .game-facet-rarity .game-chip-row { max-width:19rem; }
+  .game-filter-secondary .game-filter { flex:1 1 min(100%,8rem); max-width:none; }
 }
