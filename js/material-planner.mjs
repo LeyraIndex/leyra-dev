@@ -70,7 +70,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
               <legend><span class="planner-art" data-talent-icon="${index}" aria-hidden="true">✦</span>${name}</legend>
               <div><label>Current<input type="number" min="1" max="10" inputmode="numeric" name="talentFrom${index}" value="1" data-talent-field disabled></label>
               <span aria-hidden="true">→</span>
-              <label>Target<input type="number" min="1" max="10" inputmode="numeric" name="talentTo${index}" value="1" data-talent-field disabled></label></div>
+              <label>Target<input type="number" min="1" max="10" inputmode="numeric" name="talentTo${index}" value="6" data-talent-field disabled></label></div>
             </fieldset>`).join('')}
           </div>
           <p class="planner-note" data-talent-warning role="status" hidden></p>
@@ -261,7 +261,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     talentSlots.forEach((name, index) => {
       const current = fields['talentFrom' + index], target = fields['talentTo' + index];
       current.value = plan?.talents?.[index]?.from ?? 1;
-      target.value = plan?.talents?.[index]?.to ?? 1;
+      const savedTarget = plan?.talents?.[index]?.to ?? 6;
+      target.value = Math.max(Number(current.value), savedTarget);
       current.disabled = target.disabled = !entry;
       current.setAttribute('aria-label', name + ' current level');
       target.setAttribute('aria-label', name + ' target level');
@@ -449,8 +450,26 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     update();
     save();
   });
+  function keepTalentTargetAtCurrent(index) {
+    const current = fields['talentFrom' + index].valueAsNumber;
+    const target = fields['talentTo' + index];
+    if (Number.isInteger(current) && current >= 1 && current <= 10 &&
+        Number.isFinite(target.valueAsNumber) && current > target.valueAsNumber) {
+      target.value = current;
+    }
+  }
+
   talentGrid.addEventListener('input', event => {
     if (!event.target.matches('[data-talent-field]')) return;
+    const changedCurrent = /^talentFrom([0-2])$/.exec(event.target.name);
+    if (changedCurrent) keepTalentTargetAtCurrent(changedCurrent[1]);
+    update();
+    save();
+  });
+  talentGrid.addEventListener('change', event => {
+    const changedTarget = /^talentTo([0-2])$/.exec(event.target.name);
+    if (!changedTarget) return;
+    keepTalentTargetAtCurrent(changedTarget[1]);
     update();
     save();
   });
