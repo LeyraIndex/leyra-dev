@@ -67,18 +67,21 @@ function dateOnly(value) {
   return Number.isFinite(Date.parse(value)) ? new Date(value).toLocaleDateString('en-GB', { dateStyle: 'medium' }) : '—';
 }
 
+// Keep the badges available without fetching constellation data while disabled.
+export const portraitConstellationBadgesEnabled = false;
+
 export function characterSelector(builds, selected) {
   const order = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
   const rank = b => { const i = order.findIndex(e => e.toLowerCase() === String(b.element ?? '').toLowerCase()); return i < 0 ? order.length : i; };
   return [...builds].sort((a,b) => rank(a)-rank(b) || String(a.name ?? '').localeCompare(String(b.name ?? ''),'en') || String(a.savedName ?? '').localeCompare(String(b.savedName ?? ''),'en')).map(build => {
     const saved = build.id?.startsWith('s-');
     const label = build.savedName ?? build.name;
-    const c = Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
+    const c = portraitConstellationBadgesEnabled && Number.isInteger(build.constellations) && build.constellations >= 0 && build.constellations <= 6 ? 'C' + build.constellations : '';
     const description = c ? label + ' · ' + c : label;
     return `<a draggable="false" class="portrait-choice${saved ? ' saved-portrait-choice' : ''}" href="#${saved ? 'saved' : 'builds'}/${encodeURIComponent(build.id)}"
       data-portrait-build="${cardText(build.id)}" data-portrait-label="${cardText(label)}"
       title="${cardText(description)}" aria-label="${cardText(description)}"${build.id === selected?.id ? ' aria-current="true"' : ''}>
-      <span class="portrait-frame">${asset(build.portrait ?? build.artwork, 'selector-image')}<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span></span><span>${cardText(label)}</span>
+      <span class="portrait-frame">${asset(build.portrait ?? build.artwork, 'selector-image')}${portraitConstellationBadgesEnabled ? `<span class="portrait-constellation" aria-hidden="true"${c ? '' : ' hidden'}>${c}</span>` : ''}</span><span>${cardText(label)}</span>
       ${saved ? `<small>${cardText(dateOnly(build.savedAt))}${build.public ? '' : ' · Private'}</small>` : `
       `}</a>`;
   }).join('');

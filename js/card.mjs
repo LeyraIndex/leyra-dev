@@ -1,5 +1,5 @@
 import { isGameAsset } from './game.mjs';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-png-build-layout';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-portrait-badge-off';
 
 const width = 1200;
 

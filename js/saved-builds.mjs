@@ -1,5 +1,5 @@
 import { icon } from './icons.mjs?v=20261204.uid-banner-actions1';
-import { characterSelector, cardText } from './personal-card.mjs?v=20261204.leyra-dev-portrait-constellations1';
+import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261204.leyra-dev-portrait-badge-off';
 import { isGameAsset } from './game.mjs';
 
 const preferenceKey = 'leyra.current-builds';
@@ -63,6 +63,7 @@ export function connectSelector(nav) {
 }
 
 export function connectPortraitConstellations(nav, fetchBuild, active) {
+  if (!portraitConstellationBadgesEnabled) return () => {};
   // Profile summaries from older versions do not include constellations.
   // Read only portraits that come into view and reuse the showcase's build cache.
   const queue = new Set(), reads = new Map();
