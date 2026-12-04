@@ -27,7 +27,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-character-search-first';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-wide-database';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
 

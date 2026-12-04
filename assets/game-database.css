@@ -85,9 +85,15 @@
   #navigation .database-nav[open] > summary { color: var(--accent); background: var(--raised); }
 }
 
-@media (min-width: 1100px) {
+/* Match the Tier List's desktop shell, including its compact desktop gutters. */
+@media (min-width: 891px) {
   #content.shell:is([data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="achievements"]) {
-    width: min(1440px, calc(100% - 64px));
+    width: min(var(--leyra-wide-page-max,1800px), calc(100% - 40px));
+  }
+}
+@media (min-width: 891px) and (max-width: 1050px) {
+  #content.shell:is([data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="achievements"]) {
+    width: calc(100% - 28px);
   }
 }
 
@@ -138,3 +144,26 @@
   display:grid; grid-template-columns:minmax(0,1fr);
 }
 .game-filters .game-character-search-first .game-toolbar-search { max-width:none; }
+
+/* Keep the phone's filter order, but align both icon groups on desktop. */
+.game-character-extra { display:contents; }
+@media (min-width: 891px) {
+  .game-filters:has(> .game-character-search-first) {
+    grid-template-columns:max-content minmax(0,1fr);
+    column-gap:1rem;
+    align-items:end;
+  }
+  .game-filters > .game-character-search-first,
+  .game-character-search-first + .game-filter-secondary {
+    display:contents;
+  }
+  .game-character-search-first > .game-toolbar-search,
+  .game-character-extra { grid-column:1 / -1; }
+  .game-character-search-first > .game-facet-element { grid-row:2; grid-column:1; }
+  .game-character-search-first + .game-filter-secondary > .game-facet-weapon {
+    grid-row:2; grid-column:2; justify-self:start;
+  }
+  .game-character-extra {
+    display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .75rem; min-width:0;
+  }
+}

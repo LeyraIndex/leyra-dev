@@ -91,7 +91,7 @@ function fieldsFor(category){
  const weapon=category!=='artifacts'?gameFacet('weapon','Weapon types',values(weapons)):'';
  const rarity=gameFacet('rarity','Rarities',(category==='characters'?[5,4]:[5,4,3,2,1]).map(v=>[v,v+' ★']));
  const main=category==='characters'?gameFacet('element','Elements',values(toolbarElements)):category==='weapons'?weapon:rarity;
- const additional=category==='characters'?weapon+rarity:category==='weapons'?rarity:'';
+ const rarityExtra=category==='artifacts'?'':rarity;
  let extra='';
  if(category==='characters')extra=field('region','Region',[],'All regions');
  if(category==='weapons')extra=field('secondary','Secondary stat',[],'All stats');
@@ -100,9 +100,10 @@ function fieldsFor(category){
  if(category==='characters')order.unshift(['element','Element']);
  if(category==='weapons')order.push(['attack','Highest base ATK']);
  order.unshift(['release','Newest'],['release_old','Oldest']);
+ const extraControls=`${rarityExtra}${extra}${field('sort','Sort by',order)}
+   <button class="button game-reset" type="reset">Reset filters</button>`;
  return `<div class="game-filter-primary${category==='characters'?' game-character-search-first':''}">${category==='characters'?search+main:main+search}</div>
-   <div class="game-filter-secondary">${additional}${extra}${field('sort','Sort by',order)}
-   <button class="button game-reset" type="reset">Reset filters</button></div>`;
+   <div class="game-filter-secondary">${category==='characters'?weapon+`<div class="game-character-extra">${extraControls}</div>`:extraControls}</div>`;
 }
 function tile(category,item){
   const meta=[item.element,item.weapon,item.region,category==='weapons'?item.secondary:null].filter(Boolean).join(' · ');
