@@ -310,6 +310,7 @@
     }
     #content .personal-card .card-artifact:has(.card-artifact-body) {
       --mobile-art-size: clamp(80px, 26cqw, 108px);
+      --mobile-art-left: 5px;
       position: relative;
       isolation: isolate;
       overflow: clip;
@@ -325,7 +326,7 @@
     #content .personal-card .card-artifact-top { display: none; }
     #content .personal-card .card-artifact-icon {
       position: absolute;
-      inset: auto auto -5px -5px;
+      inset: auto auto -5px var(--mobile-art-left);
       width: var(--mobile-art-size);
       height: var(--mobile-art-size);
       object-position: left bottom;
@@ -377,6 +378,7 @@
   @container (min-width: 380px) and (max-width: 820px) {
     #content .personal-card .card-artifact:has(.card-artifact-body) {
       --mobile-art-size: clamp(67px, 17cqw, 105px);
+      --mobile-art-left: -1px;
     }
   }
 }
