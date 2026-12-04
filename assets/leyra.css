@@ -1067,7 +1067,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       font-variant-numeric: tabular-nums;
     }
     #content .personal-card .card-owner-divider { order: -1; }
-    #content .personal-card .card-owner-name { font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
+    #content .personal-card .card-owner-name { font-size: 1.18em; font-weight: 800; overflow: hidden; text-overflow: ellipsis; }
     #content .personal-card > .personal-card-foot > span:nth-child(2) { display: none; }
     #content .personal-card .card-character .card-character-info { bottom: calc(2.2cqw - 30px); translate: 0 -5px; }
     #content .personal-card .card-character .card-character-info::before {
