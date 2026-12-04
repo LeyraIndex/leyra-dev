@@ -13,14 +13,14 @@ import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } 
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-glyphs';
+import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-nav-glyphs';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-nav-medal';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';

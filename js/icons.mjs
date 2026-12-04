@@ -1,4 +1,5 @@
 const paths = {
+  'nav-medal': '<path d="m8 3 2 7m4 0 2-7H8m-1 0H4l4 8m8 0 4-8h-3"/><circle cx="12" cy="15.5" r="5.5"/><path d="m10 15.5 1.4 1.4 2.7-2.8"/>',
   'nav-portrait': '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/>',
   'nav-tiers': '<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/>',
   'nav-book': '<path d="M12 5.5C9.5 4 6.5 3.8 3 4.8v14c3.5-1 6.5-.8 9 .7 2.5-1.5 5.5-1.7 9-.7v-14c-3.5-1-6.5-.8-9 .7Zm0 0v14M6 8.3c1-.07 2 .02 3 .3m6 0c1-.28 2-.37 3-.3"/>',
