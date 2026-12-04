@@ -349,6 +349,7 @@
       justify-self: end;
       width: min(100%, 4.65rem);
       margin: 0;
+      translate: -20px 0;
       row-gap: 4px;
     }
     #content .personal-card .card-substats > div {
@@ -357,7 +358,7 @@
       justify-content: start;
       align-items: center;
       gap: .34rem;
-      font-size: .79rem;
+      font-size: .9rem;
     }
     #content .personal-card .card-substats :is(dt,dd) { font-size: inherit; line-height: 1.2; }
     #content .personal-card .card-substats dt > svg { width: 1.1em; height: 1.1em; }
