@@ -6,32 +6,64 @@ const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
 const catalogueUrl = new URL('../assets/data/material-planner.json', import.meta.url);
 
+const artPath = name => typeof name === 'string' && /^UI_[a-zA-Z0-9_]+$/.test(name) ?
+  'https://enka.network/ui/' + name + '.png' : '';
+const imageArt = name => {
+  const src = artPath(name);
+  return src ? '<img src="' + src + '" alt="" width="44" height="44" decoding="async">' : '';
+};
+const portraitArt = name => '✦' + imageArt(name);
+function plannerArt(key, name) {
+  const [type, fallback, fixed] = key === 'mora' ? ['mora', '◉', 'UI_ItemIcon_202'] :
+    key === 'exp' ? ['exp', '▤', 'UI_ItemIcon_104003'] : ['material', '✦', name];
+  return '<span class="planner-art planner-art--' + type + '" aria-hidden="true">' +
+    fallback + imageArt(fixed) + '</span>';
+}
+
 export async function showMaterialPlanner(root, active) {
   root.innerHTML = `<header class="page-heading game-heading"><h1>Material Planner</h1></header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
-        <label class="game-filter" for="planner-character">Character</label>
-        <select id="planner-character" name="character" disabled><option value="">Choose a character</option></select>
-        <p data-catalogue-status role="status">Loading character data…</p>
-        <div class="planner-progression">
-          <fieldset><legend>Current</legend>
-            <label class="game-filter">Current level<input name="from" type="number" min="1" max="90" step="1"></label>
-            <label class="game-filter">Current ascension<select name="fromStage" aria-label="Current ascension"></select></label>
-            <p data-suggestion></p>
-          </fieldset>
-          <fieldset><legend>Target</legend>
-            <label class="game-filter">Target level<input name="to" type="number" min="1" max="90" step="1"></label>
-            <label class="game-filter">Target ascension<select name="toStage" aria-label="Target ascension"></select></label>
-          </fieldset>
+        <div class="planner-choice">
+          <span class="planner-portrait" data-portrait aria-hidden="true">✦</span>
+          <div>
+            <label for="planner-character">Character</label>
+            <select id="planner-character" name="character" disabled><option value="">Choose a character</option></select>
+            <p data-catalogue-status role="status">Loading character data…</p>
+          </div>
         </div>
-        <p>At a level cap, choose whether the character has already ascended. EXP starts at the beginning of the current level.</p>
+        <div class="planner-progression">
+          <div>
+            <label for="planner-from">Current level</label>
+            <input id="planner-from" name="from" type="number" min="1" max="90" step="1" inputmode="numeric">
+            <label data-stage hidden><span class="planner-sr">Current ascension</span><select name="fromStage" aria-label="Current ascension"></select></label>
+            <p data-suggestion></p>
+          </div>
+          <span class="planner-arrow" aria-hidden="true">→</span>
+          <div>
+            <label for="planner-to">Target level</label>
+            <input id="planner-to" name="to" type="number" min="1" max="90" step="1" inputmode="numeric">
+            <label data-stage hidden><span class="planner-sr">Target ascension</span><select name="toStage" aria-label="Target ascension"></select></label>
+          </div>
+          <div class="planner-presets" aria-label="Quick target levels">
+            <button type="button" data-target="70">70</button>
+            <button type="button" data-target="80">80</button>
+            <button type="button" data-target="90">90</button>
+          </div>
+        </div>
         <p role="status" data-storage-status></p>
       </form>
-      <section class="panel planner-result" aria-label="Requirements">
-        <h2>Requirements</h2>
-        <div data-plan-results><p>Choose a character to plan levels and ascension.</p></div>
+      <section class="panel planner-result" aria-label="Materials needed">
+        <h2>Materials needed</h2>
+        <div data-plan-results><p class="planner-empty">Choose a character to see what you need.</p></div>
       </section>
     </div>`;
+  // Keep the decorative fallback if a catalogue icon is not available on the CDN.
+  const layout = root.querySelector('.planner-layout');
+  layout.addEventListener('error', event => {
+    const img = event.target;
+    if (img instanceof HTMLImageElement && img.closest('.planner-art, .planner-portrait')) img.remove();
+  }, true);
   const form = root.querySelector('form');
   const results = root.querySelector('[data-plan-results]');
   const catalogueStatus = root.querySelector('[data-catalogue-status]');
@@ -72,16 +104,18 @@ export async function showMaterialPlanner(root, active) {
   function stages(field, level, value) {
     const choices = availableStages(level);
     field.replaceChildren();
-    if (choices.length !== 1) field.add(new Option(choices.length ? 'Choose stage' : '—', ''));
-    for (const stage of choices) field.add(new Option('Stage ' + stage, stage));
+    if (choices.length !== 1) field.add(new Option(choices.length ? 'Choose ascension' : '—', ''));
+    choices.forEach((stage, index) => field.add(new Option(choices.length === 2 ?
+      (index === 0 ? 'Before ascension' : 'Already ascended') : 'Stage ' + stage, stage)));
     field.value = choices.length === 1 ? choices[0] : choices.includes(value) ? value : '';
     field.disabled = choices.length < 2;
+    field.closest('[data-stage]').hidden = field.disabled;
   }
 
   function requirements() {
     const plan = state.plans.get(state.selected);
     if (!plan) {
-      results.innerHTML = '<p>Choose a character to plan levels and ascension.</p>';
+      results.innerHTML = '<p class="planner-empty">Choose a character to see what you need.</p>';
       return;
     }
     const result = calculatePlan(plan, characters.get(state.selected), catalogue?.exp);
@@ -96,8 +130,18 @@ export async function showMaterialPlanner(root, active) {
         'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
       ]),
     ];
+    const stockOpen = results.querySelector('[data-stock-panel]')?.open ?? false;
+    const stepsOpen = results.querySelector('.planner-steps')?.open ?? false;
     results.innerHTML = `${result.missingCosts || result.exp === null ?
       '<p class="planner-unknown" role="status">Some catalogue data is missing. Unknown totals or known minimums (≥) are shown below.</p>' : ''}
+      <p class="planner-range">Level ${plan.from} <span aria-hidden="true">→</span><span class="planner-sr">to</span> ${plan.to}</p>
+      <ul class="planner-materials">
+        ${rows.map(([key, name, required, partial]) => `<li>
+          ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
+          <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
+        </li>`).join('')}
+      </ul>
+      <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
       <p class="planner-note">Enter stock in EXP units, Mora or item counts. Leveling Mora excludes EXP item overflow.</p>
       <ul class="planner-stock">
         ${rows.map(([key, name, required, partial]) => `<li data-stock-row>
@@ -109,7 +153,8 @@ export async function showMaterialPlanner(root, active) {
           <span><small>Missing</small><output>${e(amount(required === null ? null : remaining(required, state.stock.get(key)), partial))}</output></span>
         </li>`).join('')}
       </ul>
-      <details class="planner-steps"><summary>Progression steps</summary>
+      </details>
+      <details class="planner-details planner-steps" ${stepsOpen ? 'open' : ''}><summary>Level and ascension steps</summary>
         ${result.steps.length ? `<ol>${result.steps.map(step => step.type === 'level'
           ? `<li>Level ${step.from} → ${step.to} · ${e(amount(step.exp))} EXP</li>`
           : `<li>Ascend to stage ${step.stage} at level ${step.level}${step.complete ? '' : ' · Materials unknown'}</li>`).join('')}</ol>`
@@ -120,6 +165,7 @@ export async function showMaterialPlanner(root, active) {
   function loadCharacter() {
     const selected = state.selected;
     let plan = state.plans.get(selected);
+    root.querySelector('[data-portrait]').innerHTML = portraitArt(characters.get(selected)?.portrait);
     suggestion.textContent = '';
     if (selected && !plan) {
       let level;
@@ -139,6 +185,10 @@ export async function showMaterialPlanner(root, active) {
   }
 
   function update() {
+    for (const button of form.querySelectorAll('[data-target]')) {
+      button.disabled = !state.selected || Number(button.dataset.target) < Number(fields.from.value);
+      button.setAttribute('aria-pressed', String(button.dataset.target === fields.to.value));
+    }
     if (state.selected) {
       const fieldValue = field => field.value === '' ? null : Number(field.value);
       state.plans.set(state.selected, Object.fromEntries(
@@ -165,6 +215,15 @@ export async function showMaterialPlanner(root, active) {
       save();
     });
   }
+  form.addEventListener('click', event => {
+    const button = event.target.closest('[data-target]');
+    if (!button || button.disabled) return;
+    fields.to.value = button.dataset.target;
+    const choices = availableStages(Number(fields.to.value));
+    stages(fields.toStage, Number(fields.to.value), choices[0]);
+    update();
+    save();
+  });
   results.addEventListener('input', event => {
     const input = event.target.closest('[data-stock]');
     if (!input || !input.validity.valid) return;

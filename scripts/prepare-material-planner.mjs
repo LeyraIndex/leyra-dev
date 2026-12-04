@@ -15,6 +15,8 @@ const exp = Array.from({ length: 89 }, (_, index) => {
 });
 const options = { matchCategories: true, verboseCategories: true, resultLanguage: 'English' };
 const materials = {};
+const icons = {};
+const materialCatalogue = new Map(library.materials("names", options).map(item => [String(item.id), item]));
 const characters = [];
 const elements = { Fire: 'Pyro', Water: 'Hydro', Ice: 'Cryo', Electric: 'Electro',
   Wind: 'Anemo', Rock: 'Geo', Grass: 'Dendro' };
@@ -24,16 +26,20 @@ for (const character of library.characters('names', options)) {
   for (const [key, items] of Object.entries(character.costs ?? {})) {
     if (!/^ascend[1-6]$/.test(key) || !Array.isArray(items)) continue;
     ascension[key.slice(-1)] = items.map(({ id, name, count }) => {
-      if (typeof name === 'string' && name) materials[id] = name;
+      if (typeof name === 'string' && name) {
+        materials[id] = name;
+        const item = materialCatalogue.get(String(id));
+        if (String(item?.id) === String(id) && item.images?.filename_icon) icons[id] = item.images.filename_icon;
+      }
       return [String(id), count];
     });
   }
   const id = String(character.id);
-  characters.push({ id: 'c-' + id, name: character.name, ascension });
+  characters.push({ id: 'c-' + id, name: character.name, portrait: character.images?.filename_icon, ascension });
   if (id === '10000005' || id === '10000007') {
     for (const [key, avatar] of Object.entries(avatars)) {
       if (!key.startsWith(id + '-') || !elements[avatar.Element]) continue;
-      characters.push({ id: 'c-' + key, name: character.name + ' (' + elements[avatar.Element] + ')', ascension });
+      characters.push({ id: 'c-' + key, name: character.name + ' (' + elements[avatar.Element] + ')', portrait: character.images?.filename_icon, ascension });
     }
   }
 }
@@ -43,4 +49,5 @@ await writeFile(output, '{\n' +
   '  "sourceVersion": ' + JSON.stringify(version) + ',\n' +
   '  "exp": ' + JSON.stringify(exp) + ',\n' +
   '  "materials": ' + JSON.stringify(materials) + ',\n' +
+  '  "icons": ' + JSON.stringify(icons) + ',\n' +
   '  "characters": [\n' + rows + '\n  ]\n}\n');
