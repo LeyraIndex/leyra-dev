@@ -355,7 +355,7 @@
     /* Seven standard stats plus a bonus row: keep the total CV at the eight-row position. */
     :is(#content, #leyra-export-frame) .personal-card .card-weapon {
       position: relative;
-      top: calc(var(--card-loadout-inset) - var(--card-loadout-nudge) - var(--card-loadout-top-space));
+      top: 12px;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon > div { flex: 1 1 auto; min-width: 0; }
     :is(#content, #leyra-export-frame) .personal-card .card-weapon strong {
@@ -372,6 +372,7 @@
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout .card-stats {
       --card-stat-row-size: 2.55cqw;
+      padding-inline-start: 8px;
       min-block-size: calc(8 * var(--card-stat-row-size));
       align-content: start;
       position: relative;

@@ -13,7 +13,7 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-weapon-inset';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-weapon-down-stats-right';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-short-set-labels';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
