@@ -545,10 +545,15 @@
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment > .card-equipment-heading { display: none; }
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment {
       grid-template-rows: auto;
-      padding-block-end: max(0px, calc(.5cqw - 6px));
-      /* Raise the equipment without changing the card or its grid height. */
+      --artifact-lift: 6px;
+      --artifact-bottom-padding: max(0px, calc(.5cqw - var(--artifact-lift)));
+      --artifact-edge: calc(var(--artifact-lift) + var(--artifact-bottom-padding));
+      padding-block-end: var(--artifact-bottom-padding);
+      padding-inline: var(--artifact-edge);
+      /* Redistribute the removed side padding across the four column gaps. */
+      column-gap: calc(.65cqw + (1cqw - var(--artifact-edge)) / 2);
       position: relative;
-      top: -6px;
+      top: calc(-1 * var(--artifact-lift));
     }
     /* Compact Leyra artifact tiles: artwork and main stat alongside the substats. */
     :is(#content, #leyra-export-frame) .personal-card .card-artifact { min-height: calc(13.6cqw - 10px); }
