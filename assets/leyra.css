@@ -1109,15 +1109,15 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 
 /* Desktop UID identity: keep the profile details readable in the wider banner. */
 @media (min-width: 891px) {
-  #content .uid-banner .uid-profile-identity { --uid-identity-size: clamp(34px, 3.6vw, 48px); gap: 18px; }
+  #content .uid-banner .uid-profile-identity { --uid-identity-size: clamp(34px, 3.6vw, 48px); --uid-number-size: clamp(26px, 2.4vw, 32px); gap: 18px; }
   #content .uid-banner .uid-profile-identity > div { align-self: flex-end; padding-block-end: 2px; }
   #content .uid-banner .uid-profile-identity :is(.avatar, .skeleton-profile-avatar) { width: clamp(148px, 12vw, 164px); height: clamp(148px, 12vw, 164px); }
   #content .uid-banner .uid-profile-identity h1 { font-size: var(--uid-identity-size); line-height: 1.12; }
   #content .uid-banner .uid-profile-identity .uid-profile-meta { margin-block-start: 4px; column-gap: .75rem; }
-  #content .uid-profile-meta > span:first-child { font-size: var(--uid-identity-size); line-height: 1.12; font-weight: 750; font-variant-numeric: tabular-nums; }
-  #content .uid-profile-meta .region-tag { font-size: clamp(17px, 1.55vw, 22px); padding: 4px 11px; }
+  #content .uid-profile-meta > span:first-child { font-size: var(--uid-number-size); line-height: 1.12; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #content .uid-profile-meta .region-tag { font-size: clamp(18px, 1.4vw, 20px); padding: 3px 9px; }
   #content .skeleton-player .uid-profile-identity .skeleton-title { height: calc(var(--uid-identity-size) * .75); }
-  #content .skeleton-player .uid-profile-identity .skeleton-short { height: calc(var(--uid-identity-size) * .75); }
+  #content .skeleton-player .uid-profile-identity .skeleton-short { height: calc(var(--uid-number-size) * .75); }
 }
 
 .uid-profile-identity .uid-profile-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .3em .55em; }
