@@ -1148,7 +1148,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
     #content .personal-card .card-artifact-top { display: none; }
     #content .personal-card .card-artifact-icon {
       position: absolute;
-      inset: auto auto calc(-.45cqw - 2px) -1.1cqw;
+      inset: auto auto calc(-.45cqw - 7px) -1.1cqw;
       width: 13.2cqw;
       height: 13.2cqw;
       object-position: left bottom;
