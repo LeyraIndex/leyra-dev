@@ -1,4 +1,4 @@
-import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
+import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameTiles } from './skeleton.mjs?v=20261202.119';
 import { gameAsset, isGameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';

@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-rv-cap99';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-cap99';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-rv-cap99';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -21,13 +21,13 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-clean-urls';
-import * as views from './views.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
+import * as views from './views.mjs?v=20261204.leyra-dev-rv-cap99';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-wide-database';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-cap99';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-stable-ranking';
 

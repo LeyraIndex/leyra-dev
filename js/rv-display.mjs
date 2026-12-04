@@ -4,4 +4,7 @@ export function rvDisplayPoints(value) {
   if (value == null || value === '' || !Number.isFinite(Number(value))) return null;
   return Number(value) * rvDisplayMax / 100;
 }
-export const rvDisplayScore = rvDisplayPoints;
+export function rvDisplayScore(value) {
+  const points = rvDisplayPoints(value);
+  return points === null ? null : Math.min(points, 99);
+}

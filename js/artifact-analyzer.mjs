@@ -1,4 +1,4 @@
-import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
+import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { escapeText as e } from './views.mjs?v=20261202.277';
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits:2 });
