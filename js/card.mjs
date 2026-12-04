@@ -3,7 +3,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-portrait-
 
 const width = 1200;
 
-const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-artifact-padding', import.meta.url);
+const stylesheet = new URL('../assets/build-card.css?v=20261204.leyra-dev-artifact-cv-restored', import.meta.url);
 const logo = new URL('../assets/leyra.svg', import.meta.url);
 
 const dataUrl = blob => new Promise((resolve, reject) => {
