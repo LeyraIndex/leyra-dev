@@ -15,25 +15,36 @@
     background-attachment: fixed;
   }
 }
-/* Keep the compact top motif; add a quieter chart lower on narrow and touch screens. */
+/* Mobile: paint the lower chart on the page rather than in a fixed layer.
+   It leaves with the footer instead of jumping independently during overscroll. */
 @media (max-width: 1050px), (hover: none), (pointer: coarse) {
   html { background-color: var(--bg, #100e16); }
-  body { isolation: isolate; }
-  body::before {
-    content: "";
-    position: fixed;
-    /* Decorative only: keep the artwork the same size as mobile browser
-       controls expand/retract, and extend behind them instead of re-fitting. */
-    inset-inline: 0;
-    inset-block-start: 0;
-    block-size: 100vh;
-    block-size: 100lvh;
-    z-index: -1;
-    pointer-events: none;
-    background:
-      url("./leyra-mobile-sky.svg") center bottom / max(100%, 450px) 100% no-repeat,
-      radial-gradient(ellipse at 5% 88%, var(--leyra-sky-color), transparent 58%) center / cover no-repeat,
-      radial-gradient(ellipse at 94% 92%, #60408627, transparent 53%) center / cover no-repeat;
+  body,
+  body:has(#content[data-page="tier-list"]) {
+    --leyra-top-glow-height: 440px;
+    --leyra-bottom-chart-height: min(100vh, 920px);
+    background-image:
+      var(--leyra-sky-pattern),
+      radial-gradient(ellipse at 82% 0%, var(--leyra-sky-color), transparent 70%),
+      url("./leyra-mobile-sky.svg"),
+      radial-gradient(ellipse at 5% 88%, var(--leyra-sky-color), transparent 58%),
+      radial-gradient(ellipse at 94% 92%, #60408627, transparent 53%);
+    background-size:
+      var(--leyra-sky-size) auto, 100% var(--leyra-top-glow-height),
+      max(100%, 450px) var(--leyra-bottom-chart-height),
+      100% var(--leyra-bottom-chart-height), 100% var(--leyra-bottom-chart-height);
+    background-position: var(--leyra-sky-position), center top, center bottom, center bottom, center bottom;
+    background-repeat: no-repeat;
+    background-attachment: scroll;
+  }
+  body:has(#content[data-page="tier-list"]) { --leyra-top-glow-height: 345px; }
+  @media (max-width: 720px) {
+    body,
+    body:has(#content[data-page="tier-list"]) { --leyra-top-glow-height: 295px; }
+  }
+  @supports (height: 100svh) {
+    body,
+    body:has(#content[data-page="tier-list"]) { --leyra-bottom-chart-height: min(100svh, 920px); }
   }
 }
 @media (forced-colors: active) {
