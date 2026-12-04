@@ -182,13 +182,14 @@ function rankingPager(url, total, offset) {
   </nav>`;
 }
 
-function substatGlyph(stat) {
+function substatGlyph(stat, context = '') {
   const full = { EM:'Elemental Mastery', ER:'Energy Recharge', 'Flat ATK':'Flat ATK','Flat DEF':'Flat DEF','Flat HP':'Flat HP' };
   const title = Object.hasOwn(full, stat) ? full[stat] : stat;
+  const tip = context ? title + ' · ' + context : title;
   const png = genshinStatIcon(title.replace(/^Flat /, ''));
   const glyph = png ? `<img width="21" height="21" alt="" aria-hidden="true" src="data:image/png;base64,${png}">` : `<span aria-hidden="true">${escapeHtml(stat)}</span>`;
   const qualifier = stat.endsWith('%') ? '%' : stat.startsWith('Flat ') ? '+' : '';
-  return `<li><button type="button" class="ranking-stat-button" aria-label="${escapeHtml(title)}" aria-expanded="false" data-ranking-stat="${escapeHtml(title)}">${glyph}${qualifier ? `<small aria-hidden="true">${qualifier}</small>` : ''}</button></li>`;
+  return `<li><button type="button" class="ranking-stat-button" aria-label="${escapeHtml(tip)}" aria-expanded="false" data-ranking-stat="${escapeHtml(tip)}">${glyph}${qualifier ? `<small aria-hidden="true">${qualifier}</small>` : ''}</button></li>`;
 }
 
 function scoringFocus(rows, selected) {
@@ -222,12 +223,30 @@ function scoringFocus(rows, selected) {
       return `<div class="ranking-recommended-slot ranking-stat-focus-row" data-ranking-stat-row><strong>${slot}</strong><div class="ranking-stat-group"><ul>${preferred.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`;
     }).join('')}</div>
   </div>` : '';
-  return `<div class="ranking-stat-focus" aria-label="Recommended artifact stats"><div class="ranking-recommended"><h3>Recommended artifact stats</h3>
-  ${recommendedMain}
+  const compact = new Map();
+  for (const slot of ['Sands','Goblet','Circlet']) {
+    const choices = profile?.slots[slot] ?? [];
+    for (const [stat, factor] of choices) {
+      if (factor !== choices[0]?.[1]) break;
+      if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
+      compact.get(stat).slots.push(slot);
+    }
+  }
+  for (const { stats } of sets.values()) for (const [stat] of stats) {
+    if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
+    compact.get(stat).substat = true;
+  }
+  const compactStats = `<div class="ranking-stat-group ranking-compact-stats" data-ranking-stat-row>
+    <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}</ul>
+    <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>
+  </div>`;
+  return `<div class="ranking-stat-focus" aria-label="Leaderboard stats"><div class="ranking-recommended"><h3>Leaderboard stats</h3>
+  ${compactStats}
+  <div class="ranking-desktop-stats">${recommendedMain}
   ${[...sets.values()].map(({ stats, label }) =>
-    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats that count')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
+    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
   ).join('')}
-  </div>
+  </div></div>
   <details class="ranking-scoring-explainer ranking-notes">
     <summary><span class="ranking-notes-icon" aria-hidden="true">i</span><span>How scoring works</span><svg class="ranking-notes-chevron" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m4 6 4 4 4-4"/></svg></summary>
     <div class="ranking-notes-body">
