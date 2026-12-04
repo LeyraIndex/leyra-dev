@@ -167,3 +167,21 @@
     display:flex; flex-wrap:wrap; align-items:end; gap:.55rem .75rem; min-width:0;
   }
 }
+
+/* On roomy desktops keep every character filter on one line below search. */
+@media (min-width: 1200px) {
+  .game-filters:has(> .game-character-search-first) {
+    grid-template-columns: max-content max-content minmax(0,1fr);
+    column-gap: .85rem;
+  }
+  .game-character-search-first + .game-filter-secondary > .game-character-extra {
+    grid-row: 2; grid-column: 3;
+    flex-wrap: nowrap; gap: .55rem;
+  }
+  .game-character-extra > .game-filter {
+    flex: 1 1 8rem; max-width: 12rem; min-width: 0;
+  }
+  .game-character-extra > .game-facet-rarity,
+  .game-character-extra > .game-reset { flex: 0 0 auto; }
+  .game-character-extra > .game-reset { white-space: nowrap; }
+}
