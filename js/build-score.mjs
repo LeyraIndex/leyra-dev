@@ -240,7 +240,7 @@ function scoringFocus(rows, selected) {
     <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}</ul>
     <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>
   </div>`;
-  return `<div class="ranking-stat-focus" aria-label="Leaderboard stats"><div class="ranking-recommended"><h3>Leaderboard stats</h3>
+  return `<div class="ranking-stat-focus" aria-label="Leaderboard stats"><div class="ranking-recommended">
   ${compactStats}
   <div class="ranking-desktop-stats">${recommendedMain}
   ${[...sets.values()].map(({ stats, label }) =>
