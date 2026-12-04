@@ -1270,3 +1270,14 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   }
   .card-actions .build-action-label { display: none; }
 }
+
+/* Give UID profiles more desktop space without scaling the Build Card. */
+@media (min-width: 891px) {
+  #content.shell:has(> [data-profile-toolbar]) {
+    width: min(1280px, calc(100% - 64px));
+  }
+  #content.shell:has(> [data-profile-toolbar]) #profile-build-content {
+    width: min(100%, 1082px);
+    margin-inline: auto;
+  }
+}
