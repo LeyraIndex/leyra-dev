@@ -8,11 +8,11 @@ const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261204.pl
 
 const artPath = name => typeof name === 'string' && /^UI_[a-zA-Z0-9_]+$/.test(name) ?
   'https://enka.network/ui/' + name + '.png' : '';
-const imageArt = name => {
+const imageArt = (name, lazy = false) => {
   const src = artPath(name);
-  return src ? '<img src="' + src + '" alt="" width="44" height="44" decoding="async">' : '';
+  return src ? '<img src="' + src + '" alt="" width="44" height="44" decoding="async"' + (lazy ? ' loading="lazy"' : '') + '>' : '';
 };
-const portraitArt = name => '✦' + imageArt(name);
+const portraitArt = (name, lazy = false) => '✦' + imageArt(name, lazy);
 function plannerArt(key, name) {
   const [type, fallback, fixed] = key === 'mora' ? ['mora', '◉', 'UI_ItemIcon_202'] :
     key.startsWith('book-') ? ['exp', '▤', 'UI_ItemIcon_' + key.slice(5)] : ['material', '✦', name];
@@ -21,14 +21,16 @@ function plannerArt(key, name) {
 }
 
 export async function showMaterialPlanner(root, active) {
-  root.innerHTML = `<header class="page-heading game-heading"><h1>Material Planner</h1></header>
+  root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Material Planner</h1><p>Pick a character and see exactly what to farm.</p></header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
         <div class="planner-choice">
           <span class="planner-portrait" data-portrait aria-hidden="true">✦</span>
           <div>
             <label for="planner-character">Character</label>
-            <select id="planner-character" name="character" disabled><option value="">Choose a character</option></select>
+            <button type="button" class="planner-character-button" id="planner-character" aria-haspopup="dialog" aria-controls="planner-picker" disabled>
+              <span data-current-character>Choose a character</span><span aria-hidden="true">⌄</span>
+            </button>
             <p data-catalogue-status role="status">Loading character data…</p>
           </div>
         </div>
@@ -57,6 +59,15 @@ export async function showMaterialPlanner(root, active) {
         <h2>Materials needed</h2>
         <div data-plan-results><p class="planner-empty">Choose a character to see what you need.</p></div>
       </section>
+      <dialog id="planner-picker" class="planner-picker" aria-labelledby="planner-picker-heading">
+        <div class="planner-picker-head">
+          <h2 id="planner-picker-heading">Choose a character</h2>
+          <button type="button" class="planner-picker-close" aria-label="Close character picker" data-close-picker>×</button>
+        </div>
+        <input type="search" class="planner-search" aria-label="Search characters" placeholder="Search characters…" autofocus>
+        <div class="planner-character-grid" data-character-grid></div>
+        <p class="planner-empty" data-picker-empty hidden>No matching characters.</p>
+      </dialog>
     </div>`;
   // Keep the decorative fallback if a catalogue icon is not available on the CDN.
   const layout = root.querySelector('.planner-layout');
@@ -65,6 +76,11 @@ export async function showMaterialPlanner(root, active) {
     if (img instanceof HTMLImageElement && img.closest('.planner-art, .planner-portrait')) img.remove();
   }, true);
   const form = root.querySelector('form');
+  const picker = root.querySelector('#planner-picker');
+  const pickerButton = root.querySelector('#planner-character');
+  const pickerSearch = picker.querySelector('input');
+  const pickerGrid = picker.querySelector('[data-character-grid]');
+  const pickerEmpty = picker.querySelector('[data-picker-empty]');
   const results = root.querySelector('[data-plan-results]');
   const catalogueStatus = root.querySelector('[data-catalogue-status]');
   const storageStatus = root.querySelector('[data-storage-status]');
@@ -91,10 +107,22 @@ export async function showMaterialPlanner(root, active) {
     if (id && !characters.has(id)) characters.set(id, { id, name: id + ' (catalogue unavailable)' });
   }
   const fields = form.elements;
-  for (const { id, name } of characters.values()) fields.character.add(new Option(name, id));
-  fields.character.disabled = characters.size === 0;
-  fields.character.value = state.selected;
-  if (!fields.character.value) state.selected = '';
+  pickerButton.disabled = characters.size === 0;
+  if (!characters.has(state.selected)) state.selected = '';
+
+  function filterKey(value) {
+    return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  }
+
+  function renderPicker() {
+    const query = filterKey(pickerSearch.value.trim());
+    const matches = [...characters.values()].filter(character => filterKey(character.name).includes(query));
+    pickerGrid.innerHTML = matches.map(character => `<button type="button" class="planner-character-option"
+      data-character-id="${e(character.id)}" aria-pressed="${character.id === state.selected}">
+      <span class="planner-portrait" aria-hidden="true">${portraitArt(character.portrait, true)}</span>
+      <span>${e(character.name)}</span></button>`).join('');
+    pickerEmpty.hidden = matches.length > 0;
+  }
 
   function save() {
     try { persistPlanner(state); }
@@ -147,17 +175,21 @@ export async function showMaterialPlanner(root, active) {
         'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
       ]),
     ];
+    const [bookRow, moraRow, ...materialRows] = rows;
+    const card = ([key, name, required, partial]) => `<li>
+      ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
+      <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
+    </li>`;
     const stockOpen = results.querySelector('[data-stock-panel]')?.open ?? false;
     const stepsOpen = results.querySelector('.planner-steps')?.open ?? false;
     results.innerHTML = `${result.missingCosts || result.exp === null ?
       '<p class="planner-unknown" role="status">Some catalogue data is missing. Unknown totals or known minimums (≥) are shown below.</p>' : ''}
       <p class="planner-range">Level ${plan.from} <span aria-hidden="true">→</span><span class="planner-sr">to</span> ${plan.to}</p>
-      <ul class="planner-materials">
-        ${rows.filter(row => row[2] !== 0 || !row[0].startsWith('book-')).map(([key, name, required, partial]) => `<li>
-          ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
-          <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
-        </li>`).join('')}
-      </ul>
+      <div class="planner-material-groups">
+        <h3>XP &amp; Mora</h3>
+        <ul class="planner-materials planner-materials--priority">${[bookRow, moraRow].filter(row => row[2] !== 0 || row === moraRow).map(card).join('')}</ul>
+        ${materialRows.length ? `<h3>Ascension materials</h3><ul class="planner-materials">${materialRows.map(card).join('')}</ul>` : ''}
+      </div>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
       <p class="planner-note">Enter how many purple books and materials you own. Book and Mora totals use the rounded purple-book estimate.</p>
       <ul class="planner-stock">
@@ -184,7 +216,9 @@ export async function showMaterialPlanner(root, active) {
   function loadCharacter() {
     const selected = state.selected;
     let plan = state.plans.get(selected);
-    root.querySelector('[data-portrait]').innerHTML = portraitArt(characters.get(selected)?.portrait);
+    const character = characters.get(selected);
+    root.querySelector('[data-portrait]').innerHTML = portraitArt(character?.portrait);
+    pickerButton.querySelector('[data-current-character]').textContent = character?.name ?? 'Choose a character';
     suggestion.textContent = '';
     if (selected && !plan) {
       let level;
@@ -217,11 +251,25 @@ export async function showMaterialPlanner(root, active) {
   }
 
   form.addEventListener('submit', event => event.preventDefault());
-  fields.character.addEventListener('change', () => {
-    state.selected = fields.character.value;
+  pickerButton.addEventListener('click', () => {
+    if (picker.open) return;
+    pickerSearch.value = '';
+    renderPicker();
+    picker.showModal();
+    picker.scrollTop = 0;
+    pickerSearch.focus();
+  });
+  picker.querySelector('[data-close-picker]').addEventListener('click', () => picker.close());
+  pickerSearch.addEventListener('input', renderPicker);
+  pickerGrid.addEventListener('click', event => {
+    const option = event.target.closest('[data-character-id]');
+    if (!option || !characters.has(option.dataset.characterId)) return;
+    state.selected = option.dataset.characterId;
     loadCharacter();
     save();
+    picker.close();
   });
+  picker.addEventListener('close', () => { if (active() && pickerButton.isConnected) pickerButton.focus(); });
   for (const key of ['from', 'to']) {
     fields[key].addEventListener('input', () => {
       stages(fields[key + 'Stage'], Number(fields[key].value));
