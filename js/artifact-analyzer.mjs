@@ -1,4 +1,4 @@
-import { rvDisplayMax, rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv99';
+import { rvDisplayMax, rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { escapeText as e } from './views.mjs?v=20261202.277';
 
 const number = new Intl.NumberFormat('en-GB', { maximumFractionDigits:2 });
@@ -25,7 +25,7 @@ export function artifactAnalysisMarkup(analysis) {
   if (!Number.isFinite(analysis?.score) || !Array.isArray(analysis.slots)) return '<p>RV analysis is unavailable for this build.</p>';
   const hint = improvement(analysis.slots, analysis.role, analysis.mainstatMaxPoints === 40);
   return `<header class="artifact-analysis-heading"><div><strong>${e(analysis.role)}</strong><small>${e(analysis.teamType)}</small></div>
-    <div><strong>${points(rvDisplayScore(analysis.score))} / ${rvDisplayMax} RV</strong><small>${displayPoints(analysis.substatMaxPoints)} substat points · ${displayPoints(analysis.mainstatMaxPoints)} main-stat points before the display cap</small></div></header>
+    <div><strong>${points(rvDisplayScore(analysis.score))} / ${rvDisplayMax} RV</strong><small>${displayPoints(analysis.substatMaxPoints)} substat points · ${displayPoints(analysis.mainstatMaxPoints)} main-stat points</small></div></header>
     ${hint ? `<p class="artifact-analysis-hint"><strong>Best improvement</strong> ${e(hint)}</p>` : ''}
     <div class="artifact-analysis-grid">${analysis.slots.map(slot => `<article>
       <h3>${e(slot.slot)} <small>${displayPoints(slot.mainPoints+slot.subPoints)} RV</small></h3>

@@ -1,4 +1,4 @@
-import { rvDisplayMax, rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv99';
+import { rvDisplayMax, rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
@@ -190,7 +190,7 @@ function scoringFocus(rows, selected) {
   ).join('')}
   <details class="ranking-scoring-explainer"><summary>How scoring works</summary>
     <p>Only artifact stats count. Equipped weapons, constellations, character level, talents, and set effects do not affect RV.</p>
-    <p>The displayed total is capped at ${rvDisplayMax}. The breakdown shows points before the cap, and rankings use the original uncapped score.</p>
+    <p>RV is displayed on a 0–${rvDisplayMax} scale. The underlying score, ranking order, and quality tiers are unchanged.</p>
     ${Object.hasOwn(mainStatNotes, selected) ? `<p>${escapeHtml(mainStatNotes[selected])}</p>` : ''}
     ${[...sets.values()].map(({ stats, label, mode, main }) => `<div class="ranking-scoring-profile">
       ${label ? `<p><strong>${escapeHtml(label)}</strong>${mode ? ` · ${escapeHtml(mode)}` : ''}</p>` : ''}
