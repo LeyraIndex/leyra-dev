@@ -91,16 +91,33 @@
 .collection-options-panel button[hidden] { display: none; }
 .collection-options-panel button:hover { color: var(--accent); }
 .collection-options-panel button:disabled { opacity: .5; cursor: default; }
-.collection-nav { border-bottom: 1px solid var(--line); }
+.collection-nav { padding-block: .1rem .25rem; }
 .collection-tabs, .collection-filters { display: flex; align-items: center; gap: .2rem; }
+.collection-tabs {
+  display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .2rem;
+  padding: 3px; border: 1px solid var(--line); border-radius: .75rem; background: var(--surface);
+}
 .collection-tabs button, .collection-filters button {
   border: 0; background: none; color: var(--muted); cursor: pointer;
   font: inherit; font-size: .81rem; font-weight: 650; min-height: 36px;
   padding: .4rem .6rem;
 }
-.collection-tabs button { border-bottom: 2px solid transparent; }
-.collection-tabs [aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-.collection-filters { background: color-mix(in srgb, currentColor 5%, transparent); border-radius: .55rem; }
+.collection-tabs button {
+  display: inline-flex; gap: .4rem; align-items: center; justify-content: center;
+  min-height: 34px; padding: 0 .65rem; border-radius: .5rem; white-space: nowrap;
+}
+.collection-tabs svg { width: 16px; height: 16px; flex: none; }
+.collection-tabs button:hover { color: var(--text); background: var(--raised); }
+.collection-tabs [aria-pressed="true"] {
+  color: var(--accent); background: color-mix(in srgb, var(--accent) 15%, var(--raised));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 25%, transparent);
+}
+.collection-tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.collection-filters {
+  background: color-mix(in srgb, currentColor 5%, transparent); border-radius: .55rem;
+  padding: 3px;
+}
+.collection-filters button { min-height: 34px; padding-block: 0; }
 .collection-filters [aria-pressed="true"] {
   color: var(--accent); border-radius: .45rem; background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
@@ -213,7 +230,7 @@
 
 .collection-element-filters { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .55rem; }
 .collection-element-filters[hidden] { display: none; }
-.collection-element-filters .team-element-option { display: inline-grid; place-items: center; min-width: 39px; min-height: 39px; padding: .3rem; }
+.collection-element-filters .team-element-option { display: inline-grid; place-items: center; min-width: 39px; min-height: var(--collection-control-height, 40px); padding: .3rem; }
 .collection-element-filters .team-element-option[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,var(--surface)); }
 .collection-element-button img { display: block; width: 23px; height: 23px; object-fit: contain; }
 .collection-element-button:has(img) span { display: none; }
@@ -243,10 +260,10 @@
 
 .collection-character-facets { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem .8rem; margin-top: .55rem; }
 .collection-character-facets[hidden] { display: none; }
-.collection-character-facets .collection-element-filters { margin-top: 0; }
+.collection-character-facets .collection-element-filters { margin: 0; }
 .collection-rarity-filters { display: inline-flex; gap: .25rem; align-items: center; }
 .collection-rarity-filters .team-element-option {
-  min-height: 39px; min-width: 41px; padding: .3rem .6rem; font-size: .79rem; white-space: nowrap;
+  min-height: var(--collection-control-height, 40px); min-width: 41px; padding: .3rem .6rem; font-size: .79rem; white-space: nowrap;
 }
 .collection-rarity-filters [aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb,var(--accent) 15%,var(--surface)); }
 .collection-rarity-filters .collection-rarity-5 { color: #ffda84; }
@@ -277,10 +294,10 @@
 .skeleton-collection-page .skeleton-collection-title { display: block; width: 12rem; max-width: 46vw; height: 2.45rem; }
 .skeleton-collection-page .skeleton-collection-caption { display: block; width: 9rem; max-width: 40vw; height: .8rem; margin-top: .2rem; }
 .skeleton-collection-page .skeleton-collection-button { width: 44px; height: 44px; border-radius: .75rem; }
-.skeleton-collection-page .skeleton-collection-tabs { width: 9.5rem; height: 36px; }
-.skeleton-collection-page .skeleton-collection-search { width: min(32rem,60%); height: 39px; }
-.skeleton-collection-page .skeleton-collection-owned { width: 8.5rem; height: 36px; }
-.skeleton-collection-page .skeleton-collection-facet { width: 39px; height: 39px; border-radius: .5rem; }
+.skeleton-collection-page .skeleton-collection-tabs { width: 13.5rem; max-width: 72%; height: 42px; }
+.skeleton-collection-page .skeleton-collection-search { width: min(32rem,60%); height: var(--collection-control-height, 40px); }
+.skeleton-collection-page .skeleton-collection-owned { width: 10.7rem; height: var(--collection-control-height, 40px); }
+.skeleton-collection-page .skeleton-collection-facet { width: 39px; height: var(--collection-control-height, 40px); border-radius: .5rem; }
 .skeleton-collection-page .collection-element-filters { margin: 0; }
 @media (max-width: 520px) {
   .skeleton-collection-page .skeleton-collection-title { height: 1.7rem; }
@@ -288,12 +305,23 @@
   .skeleton-collection-page .skeleton-collection-owned { height: 40px; }
 }
 
+.collection-controls { --collection-control-height: 40px; justify-content: flex-start; }
+.collection-controls :is(.collection-search-tools .collection-search, .collection-filter-toggle) {
+  height: var(--collection-control-height); min-height: var(--collection-control-height);
+}
 .collection-controls .collection-character-facets { margin: 0; min-width: 0; }
+.collection-controls .collection-filters button { height: calc(var(--collection-control-height) - 6px); min-height: 0; }
+@media (max-width: 520px) {
+  .collection-controls { --collection-control-height: 44px; }
+  .collection-tabs button { min-height: 44px; padding-inline: .5rem; }
+  .skeleton-collection-page .skeleton-collection-tabs { height: 52px; }
+  .skeleton-collection-page .skeleton-collection-owned { height: var(--collection-control-height); }
+}
 .collection-controls .collection-search-tools { flex: 0 1 clamp(12rem, 27vw, 32rem); }
 .collection-controls > .collection-filters, .skeleton-collection-owned { margin-inline-start: auto; }
 .skeleton-collection-page .skeleton-collection-search { flex: 1 1 auto; min-width: 0; width: auto; }
-.skeleton-collection-page .skeleton-collection-filter-button { flex: 0 0 4.6rem; height: 39px; }
-.skeleton-collection-page .skeleton-collection-owned { flex: 0 0 8.5rem; }
+.skeleton-collection-page .skeleton-collection-filter-button { flex: 0 0 4.6rem; height: var(--collection-control-height, 40px); }
+.skeleton-collection-page .skeleton-collection-owned { flex: 0 0 10.7rem; }
 .collection-controls .collection-character-facets[hidden] { display: none; }
 @media (max-width: 1060px) {
   .collection-controls { flex-wrap: wrap; }

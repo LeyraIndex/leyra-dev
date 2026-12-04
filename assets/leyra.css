@@ -1270,3 +1270,13 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   [data-leaderboard-picker] .picker-portrait { height:64px; }
   [data-leaderboard-picker] .character-filter-grid .picker-portrait img { width:60px; height:60px; }
 }
+
+/* Game art is interactive but should not select or drag like document content. */
+#content:is([data-page="build-score"], [data-page="tier-list"], [data-page="characters"],
+  [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"])
+  img:not(.png-preview-image) {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}

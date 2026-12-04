@@ -40,8 +40,16 @@ import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.ley
 const content = document.querySelector('#content');
 connectDesktopCardScale(content);
 connectWeaponTitleFit(content);
+// Stop native image/link dragging without swallowing intentional clicks or touch scrolling.
+const gameIconPage = () => content.matches('[data-page="build-score"], [data-page="tier-list"], [data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"]');
 content.addEventListener('dragstart', event => {
-  if (event.target instanceof Element && event.target.closest('.character-selector .portrait-choice, .build-card-frame img')) event.preventDefault();
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  if (target.closest('.character-selector .portrait-choice, .build-card-frame img') ||
+      (gameIconPage() && target.matches('img, a:has(img)'))) event.preventDefault();
+});
+content.addEventListener('contextmenu', event => {
+  if (gameIconPage() && event.target instanceof HTMLImageElement && !event.target.matches('.png-preview-image')) event.preventDefault();
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
@@ -263,7 +271,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.collection-loading');
+      const { showCollection } = await import('./collection.mjs?v=20261204.collection-toolbar-icons');
       if (!isCurrent()) return;
       await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
         loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});

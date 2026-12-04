@@ -113,9 +113,9 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       <input type="file" accept=".json,application/json" data-file hidden>
     </div>
     <div class="collection-nav">
-      <div class="collection-tabs" aria-label="Collection sections">
-        <button type="button" data-section="characters" aria-pressed="true">Characters</button>
-        <button type="button" data-section="weapons" aria-pressed="false">Weapons</button>
+      <div class="collection-tabs" role="group" aria-label="Collection sections">
+        <button type="button" data-section="characters" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Characters</button>
+        <button type="button" data-section="weapons" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m14 15 6-7 1-5-5 1-7 6M8 9l7 7M10 12l-6 6a1.4 1.4 0 0 0 2 2l6-6"/></svg>Weapons</button>
       </div>
       <p class="collection-count" data-count aria-live="polite"></p>
     </div>
