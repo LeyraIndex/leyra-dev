@@ -1,4 +1,4 @@
-import { api } from './api.mjs?v=20261202.93';
+import { api } from './api.mjs?v=20261204.leyra-dev-discord1';
 
 function countdown(seconds) {
   const hours = Math.floor(seconds / 3600);

@@ -1,5 +1,5 @@
 import { escapeText } from './views.mjs?v=20261202.209';
-import { connectPrivacy } from './account-privacy.mjs?v=20261204.uid-guide-copy1';
+import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
 import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261202.333';
 
 const categories = { appearance: 'Appearance', linked: 'Linked Accounts', privacy: 'Privacy', account: 'Account' };

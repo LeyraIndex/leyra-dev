@@ -52,19 +52,20 @@ const messages = {
 };
 
 const previewReads = new Set(['availability', 'announcements', 'build', 'build-score', 'leaderboard', 'players', 'profile']);
-export async function api(action, options = {}) {
+export async function api(action, options = {}, accessToken) {
   const operation = options.operation;
-  if (!previewReads.has(action) && !(action === 'user' && operation === 'get') &&
-      !(action === 'achievements' && operation === 'catalogue')) {
-    throw new Error('This layout preview is read-only. Open live Leyra to make changes.');
+  const accountRead = action === 'user' && ['get', 'me', 'options', 'availability'].includes(operation);
+  const savedRead = action === 'saved' && ['list', 'get'].includes(operation);
+  const achievementsRead = action === 'achievements' && ['catalogue', 'read'].includes(operation);
+  if (!previewReads.has(action) && !accountRead && !savedRead && !achievementsRead) {
+    throw new Error('Changes to live data are disabled on this preview.');
   }
-  let accessToken;
 
   let response;
   try {
     accessToken ??= await sessionProvider?.();
     response = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}) },
-      body: JSON.stringify({ action, ...options }), signal: AbortSignal.timeout(30000) });
+      body: JSON.stringify({ ...options, action }), signal: AbortSignal.timeout(30000) });
   } catch {
     throw new Error('Leyra’s data service could not be reached. Please try again.');
   }
