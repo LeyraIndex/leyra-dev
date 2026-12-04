@@ -21,3 +21,7 @@ The static planner catalogue projects character IDs and ascension costs from Gen
 ### Regenerate the catalogue
 
 Run `node scripts/prepare-material-planner.mjs <directory-with-genshin-db-installed> <avatars.json> <AvatarLevelExcelConfigData.json> assets/data/material-planner.json`. The current snapshot uses [Genshin-DB 5.2.15](https://www.npmjs.com/package/genshin-db/v/5.2.15), [Enka avatar metadata](https://github.com/EnkaNetwork/API-docs/blob/a688237beea2c3ebb7ffbe1462016709d32dee96/store/gi/avatars.json), and [AvatarLevel EXP](https://github.com/DimbreathBot/AnimeGameData/blob/433284d22ef1a704e9d49ae22fb96cf7a245828e/ExcelBinOutput/AvatarLevelExcelConfigData.json).
+
+Planner talent costs use the same pinned Genshin-DB package as the ascension catalogue. Regenerate the separate asset with:
+`node scripts/prepare-planner-talents.mjs <package-directory> assets/data/material-planner.json assets/data/material-planner-talents.json`.
+Generic Traveler entries do not guess an element; select an elemental variant to calculate its talent costs.

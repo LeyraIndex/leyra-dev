@@ -1,3 +1,4 @@
+import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
 import { matchPlannerShowcase, plannerSearchKey, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-character-favorites';
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
@@ -5,9 +6,10 @@ import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planX
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
+const talentUrl = new URL('../assets/data/material-planner-talents.json?v=20261204.planner-talents', import.meta.url);
 const catalogueUrl = new URL('../assets/data/material-planner.json?v=20261204.planner-icons', import.meta.url);
 
-const artPath = name => typeof name === 'string' && /^UI_[a-zA-Z0-9_]+$/.test(name) ?
+const artPath = name => typeof name === 'string' && /^(?:UI_|Skill_)[a-zA-Z0-9_]+$/.test(name) ?
   'https://enka.network/ui/' + name + '.png' : '';
 const imageArt = (name, lazy = false) => {
   const src = artPath(name);
@@ -60,6 +62,19 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
             <button type="button" data-target="90">90</button>
           </div>
         </div>
+        <details class="planner-talent-plan" data-talent-plan>
+          <summary><span>Talents</span><small>Optional</small></summary>
+          <p class="planner-talent-intro" data-talent-status role="status">Choose a character to plan talents.</p>
+          <div class="planner-talent-grid" data-talent-grid hidden>
+            ${talentSlots.map((name, index) => `<fieldset class="planner-talent-slot">
+              <legend><span class="planner-art" data-talent-icon="${index}" aria-hidden="true">✦</span>${name}</legend>
+              <div><label>Current<input type="number" min="1" max="10" inputmode="numeric" name="talentFrom${index}" value="1" data-talent-field disabled></label>
+              <span aria-hidden="true">→</span>
+              <label>Target<input type="number" min="1" max="10" inputmode="numeric" name="talentTo${index}" value="1" data-talent-field disabled></label></div>
+            </fieldset>`).join('')}
+          </div>
+          <p class="planner-note" data-talent-warning role="status" hidden></p>
+        </details>
         <p role="status" data-storage-status></p>
       </form>
       <section class="panel planner-result" aria-label="Materials needed">
@@ -96,6 +111,13 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   const catalogueStatus = root.querySelector('[data-catalogue-status]');
   const storageStatus = root.querySelector('[data-storage-status]');
   const suggestion = root.querySelector('[data-suggestion]');
+  const talentPanel = form.querySelector('[data-talent-plan]');
+  const talentGrid = talentPanel.querySelector('[data-talent-grid]');
+  const talentStatus = talentPanel.querySelector('[data-talent-status]');
+  const talentWarning = talentPanel.querySelector('[data-talent-warning]');
+  const talentRequest = fetch(talentUrl, { signal: AbortSignal.timeout(8000) })
+    .then(r => r.ok ? r.json() : null).catch(() => null);
+  let talentData, materialFilter = 'all';
   let state = { selected: '', plans: new Map(), stock: new Map() };
   try { state = restorePlanner(); }
   catch { storageStatus.textContent = 'Saved plans could not be read.'; }
@@ -229,9 +251,28 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
       [plan.counts[index] + '× ' + e(book.name)] : []).join(' · ');
   }
 
+  function setTalentControls(plan) {
+    const entry = talentData?.byCharacter?.[state.selected];
+    talentGrid.hidden = !entry;
+    talentStatus.textContent = entry ? 'Use base talent levels 1–10, before constellation bonuses.' :
+      !state.selected ? 'Choose a character to plan talents.' :
+      /^c-1000000[57]$/.test(state.selected) ? 'Choose an Aether or Lumine variant with an element to plan talents.' :
+      talentData === undefined ? 'Loading talent materials…' : 'Talent materials are unavailable for this character.';
+    talentSlots.forEach((name, index) => {
+      const current = fields['talentFrom' + index], target = fields['talentTo' + index];
+      current.value = plan?.talents?.[index]?.from ?? 1;
+      target.value = plan?.talents?.[index]?.to ?? 1;
+      current.disabled = target.disabled = !entry;
+      current.setAttribute('aria-label', name + ' current level');
+      target.setAttribute('aria-label', name + ' target level');
+      talentGrid.querySelector('[data-talent-icon="' + index + '"]').innerHTML = portraitArt(entry?.[index + 1]);
+    });
+  }
+
   function requirements() {
     const plan = state.plans.get(state.selected);
     range.hidden = true;
+    talentWarning.hidden = true;
     if (!plan) {
       results.innerHTML = '<p class="planner-empty planner-result-empty">Choose a character to see what you need.</p>';
       return;
@@ -246,34 +287,60 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     const books = planXpBooks(result.steps);
     const purple = xpBooks[0];
     const estimatedBooks = estimateHerosWit(result.exp);
-    const rows = [
+    const talent = calculateTalentPlan(plan.talents, talentData, state.selected);
+    const needsAscension = !talent.error && talent.minStage > plan.toStage;
+    if (talent.error || needsAscension) {
+      talentWarning.hidden = false;
+      talentWarning.textContent = talent.error ?? ('The talent target requires ascending at Lv. ' +
+        talentAscensionNote(talent.minStage) + '. Raise your character target or select Already ascended at that cap.');
+    }
+    const materialOrder = id => id.startsWith('1041') ? 0 : id.startsWith('100') ? 1 :
+      id.startsWith('113') && result.materials.has(id) ? 2 : id.startsWith('112') ? 3 :
+      id === '104319' ? 7 : id.startsWith('1043') ? 4 : id.startsWith('113') ? 5 : 6;
+    const items = (map, partial) => [...map]
+      .sort(([a],[b]) => materialOrder(a) - materialOrder(b) || Number(a) - Number(b))
+      .map(([id, value]) => [
+        'item-' + id, catalogue?.materials?.[id] ?? talentData?.materials?.[id] ?? 'Material #' + id, value, partial,
+      ]);
+    const talentCosts = talent.error ? new Map() : talent.materials;
+    const partial = result.missingCosts || talent.missing || Boolean(talent.error);
+    const [bookRow, moraRow] = [
       ['book-' + purple.id, purple.name, estimatedBooks, false],
-      ['mora', 'Mora', result.mora, result.missingCosts],
-      ...[...result.materials].map(([id, value]) => [
-        'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
-      ]),
+      ['mora', 'Mora', result.mora === null ? null : result.mora + (talent.error ? 0 : talent.mora), partial],
     ];
-    const [bookRow, moraRow, ...materialRows] = rows;
+    const combined = mergePlannerMaterials(result.materials, talentCosts);
+    const rows = [bookRow, moraRow, ...items(combined, partial)];
+    const materialRows = materialFilter === 'ascension' ? items(result.materials, result.missingCosts) :
+      materialFilter === 'talents' ? items(talentCosts, talent.missing || Boolean(talent.error)) :
+      items(combined, partial);
     const card = ([key, name, required, partial]) => `<li data-material-kind="${key === 'mora' ? 'mora' : key.startsWith('book-') ? 'exp' : 'ascension'}">
-      ${plannerArt(key, catalogue?.icons?.[key.slice(5)])}
+      ${plannerArt(key, catalogue?.icons?.[key.slice(5)] ?? talentData?.icons?.[key.slice(5)])}
       <div><strong>${e(amount(required, partial))}</strong><small>${e(name)}</small></div>
     </li>`;
     const stockOpen = results.querySelector('[data-stock-panel]')?.open ?? false;
     const stepsOpen = results.querySelector('.planner-steps')?.open ?? false;
-    results.innerHTML = `${result.missingCosts || result.exp === null ?
+    results.innerHTML = `${partial || result.exp === null ?
       '<p class="planner-unknown" role="status">Some catalogue data is missing. Unknown totals or known minimums (≥) are shown below.</p>' : ''}
-      <div class="planner-material-groups ${materialRows.length ? '' : 'planner-material-groups--single'}">
+      <div class="planner-material-groups">
         <section class="planner-budget" aria-labelledby="planner-budget-title">
           <h3 id="planner-budget-title">XP &amp; Mora</h3>
           <ul class="planner-materials planner-materials--priority">${[bookRow, moraRow].filter(row => row[2] !== 0 || row === moraRow).map(card).join('')}</ul>
         </section>
-        ${materialRows.length ? `<section class="planner-ascension" aria-labelledby="planner-ascension-title">
-          <h3 id="planner-ascension-title">Ascension materials</h3>
-          <ul class="planner-materials">${materialRows.map(card).join('')}</ul>
-        </section>` : ''}
+        <section class="planner-ascension" aria-labelledby="planner-ascension-title">
+          <div class="planner-material-toolbar">
+            <h3 id="planner-ascension-title">Materials</h3>
+            <div class="planner-material-filters" role="group" aria-label="Filter materials">
+              ${[['all','All'],['ascension','Ascension'],['talents','Talents']].map(([key,label]) =>
+                `<button type="button" data-material-filter="${key}" aria-pressed="${materialFilter === key}">${label}</button>`).join('')}
+            </div>
+          </div>
+          ${materialRows.length ? `<ul class="planner-materials">${materialRows.map(card).join('')}</ul>` :
+            `<p class="planner-empty planner-filter-empty">${materialFilter === 'talents' && !talent.requested && !talent.error ?
+              'Set a higher target in Talents to see its materials.' : 'No materials to show for this filter.'}</p>`}
+        </section>
       </div>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
-      <p class="planner-note">Enter how many purple books and materials you own. The book count rounds up; Mora uses exact XP and ascension costs.</p>
+      <p class="planner-note">Enter how many purple books and materials you own. The book count rounds up; Mora includes exact XP, ascensions and planned talent upgrades.</p>
       <ul class="planner-stock">
         ${rows.map(([key, name, required, partial]) => `<li data-stock-row>
           <strong>${e(name)}</strong>
@@ -319,6 +386,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     fields.from.disabled = fields.to.disabled = !plan;
     stages(fields.fromStage, plan?.from, plan?.fromStage);
     stages(fields.toStage, plan?.to, plan?.toStage);
+    setTalentControls(plan);
+    if (plan?.talents?.some(row => row?.from !== row?.to)) talentPanel.open = true;
     update();
   }
 
@@ -329,8 +398,12 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     }
     if (state.selected) {
       const fieldValue = field => field.value === '' ? null : Number(field.value);
-      state.plans.set(state.selected, Object.fromEntries(
-        ['from', 'fromStage', 'to', 'toStage'].map(key => [key, fieldValue(fields[key])])));
+      const before = state.plans.get(state.selected);
+      const levels = Object.fromEntries(['from', 'fromStage', 'to', 'toStage'].map(key => [key, fieldValue(fields[key])]));
+      const talents = talentGrid.hidden ? before?.talents : talentSlots.map((_, index) => ({
+        from: fieldValue(fields['talentFrom' + index]), to: fieldValue(fields['talentTo' + index]),
+      }));
+      state.plans.set(state.selected, { ...levels, ...(talents ? { talents } : {}) });
     }
     requirements();
   }
@@ -377,6 +450,18 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     update();
     save();
   });
+  talentGrid.addEventListener('input', event => {
+    if (!event.target.matches('[data-talent-field]')) return;
+    update();
+    save();
+  });
+  results.addEventListener('click', event => {
+    const filter = event.target.closest('[data-material-filter]');
+    if (!filter || filter.dataset.materialFilter === materialFilter) return;
+    materialFilter = filter.dataset.materialFilter;
+    requirements();
+    results.querySelector('[data-material-filter="' + materialFilter + '"]')?.focus({ preventScroll:true });
+  });
   results.addEventListener('input', event => {
     const input = event.target.closest('[data-stock]');
     if (!input || !input.validity.valid) return;
@@ -389,4 +474,10 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   });
 
   loadCharacter();
+  void talentRequest.then(data => {
+    if (!active()) return;
+    talentData = data;
+    setTalentControls(state.plans.get(state.selected));
+    requirements();
+  });
 }

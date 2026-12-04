@@ -244,3 +244,36 @@
   .planner-ascension .planner-materials li { min-height: 91px; }
   .planner-ascension .planner-materials small { font-size: .74rem; }
 }
+
+/* Optional talent planner and the material-category switch share the same grid. */
+.planner-portrait-trigger > .planner-portrait { width: 94px; height: 94px; }
+.planner-talent-plan { grid-column: 1 / -1; border-top: 1px solid #ae98e12c; min-width: 0; }
+.planner-talent-plan summary { padding-top: .7rem; font-weight: 650; color: #ebdcff; cursor: pointer; }
+.planner-talent-plan summary small { margin-left: .4rem; color: var(--muted); font-weight: 400; }
+.planner-talent-grid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .55rem;
+  margin-top: .55rem;
+}
+.planner-talent-grid[hidden] { display: none; }
+.planner-talent-slot {
+  margin: 0; padding: .5rem .65rem .65rem; min-width: 0; border: 1px solid #b393ec39;
+  border-radius: .65rem; background: #ad88e910;
+}
+.planner-talent-slot legend { color: #ede0fe; padding: 0 .4rem; font-size: .85rem; font-weight: 650; }
+.planner-talent-slot legend .planner-art { display: inline-grid; vertical-align: middle; width: 28px; height: 28px; margin-right: .25rem; }
+.planner-talent-slot > div { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: end; gap: .45rem; }
+.planner-talent-slot > div > span { padding-bottom: .85rem; color: var(--muted); }
+.planner-talent-slot label input { display: block; margin-top: .18rem; }
+.planner-note[data-talent-warning]:not([hidden]) { color: #ffd597; }
+.planner-material-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .35rem .7rem; margin-bottom: .55rem; }
+.planner-material-toolbar h3 { margin: 0; }
+.planner-material-filters { display: flex; gap: .14rem; padding: .16rem; border: 1px solid #ac91dd33; border-radius: .6rem; background: #130f20; }
+.planner-material-filters button { padding: .32rem .62rem; font: inherit; font-size: .75rem; border: 0; border-radius: .42rem; color: var(--muted); background: transparent; cursor: pointer; min-height: 34px; }
+.planner-material-filters button[aria-pressed="true"] { background: #4a355d; color: #f0e2ff; }
+.planner-material-filters button:focus-visible { outline: 2px solid #ccacff; outline-offset: 1px; }
+.planner-filter-empty { padding: .65rem; border: 1px dashed #aa90db3d; border-radius: .55rem; }
+@media (max-width: 640px) {
+  .planner-talent-grid { grid-template-columns: minmax(0,1fr); }
+  .planner-portrait-trigger > .planner-portrait { width: 66px; height: 66px; }
+}
+.planner-character-name-row .planner-star { font-size: 1.65rem; }
