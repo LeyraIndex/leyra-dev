@@ -1187,8 +1187,8 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       font-size: clamp(11px, 1.34cqw, 18px);
     }
     #content .personal-card .card-substats :is(dt, dd) {
-      font-size: clamp(12px, 1.48cqw, 20px);
-      line-height: 1.15;
+      font-size: clamp(13px, 1.6cqw, 22px);
+      line-height: 1.08;
     }
     #content .personal-card .card-substats dt > svg {
       width: 1.22em;
