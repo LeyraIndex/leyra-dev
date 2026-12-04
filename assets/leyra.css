@@ -1040,12 +1040,12 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
     }
     #content .personal-card > .card-footer-brand {
       top: 1.2cqw;
-      left: 1.55cqw;
+      left: calc(1.55cqw + 6px);
     }
     #content .personal-card > .personal-card-foot {
       position: absolute;
       grid-area: 1 / 1 / 2 / 2;
-      inset: auto auto 1.35cqw 21.5cqw;
+      inset: auto auto calc(1.35cqw - 10px) 21.5cqw;
       z-index: 4;
       max-width: min(28cqw, calc(100% - 23cqw));
       padding: 0;
