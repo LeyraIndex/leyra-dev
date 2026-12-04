@@ -541,16 +541,16 @@
       display: block;
       position: relative;
       top: calc(-1 * var(--card-loadout-nudge));
-      translate: 0 33px;
+      translate: 0 39px;
       margin: 0;
       color: var(--secondary);
-      font-size: 1.18cqw;
+      font-size: 1.12cqw;
       white-space: nowrap;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-loadout-cv strong {
       margin-inline-end: .12em;
       color: var(--total-cv-color, #d3d5df);
-      font-size: 1.7em;
+      font-size: 1.55em;
       font-variant-numeric: tabular-nums;
     }
     :is(#content, #leyra-export-frame) .personal-card > .card-equipment-heading,
