@@ -462,7 +462,7 @@
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info {
       bottom: calc(2.2cqw - 30px);
       inset-inline-start: var(--artifact-edge);
-      padding-inline-start: 0;
+      padding-inline-start: 6px;
       translate: 0 -5px;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-character .card-character-info::before {
