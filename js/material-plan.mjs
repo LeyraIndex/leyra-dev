@@ -71,12 +71,15 @@ export function restorePlanner(storage = localStorage) {
       row[1] && typeof row[1] === 'object')),
     stock: new Map(saved.stock.filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
       Number.isSafeInteger(row[1]) && row[1] >= 0)),
+    ...(saved.travelerForms && typeof saved.travelerForms === 'object' &&
+      !Array.isArray(saved.travelerForms) ? { travelerForms: saved.travelerForms } : {}),
   };
 }
 
 export function persistPlanner(state, storage = localStorage) {
   storage.setItem(plannerKey, JSON.stringify({
     version: 1, selected: state.selected, plans: [...state.plans], stock: [...state.stock],
+    ...(state.travelerForms ? { travelerForms: state.travelerForms } : {}),
   }));
 }
 

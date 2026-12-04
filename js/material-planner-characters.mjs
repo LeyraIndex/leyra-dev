@@ -58,3 +58,18 @@ export function matchPlannerShowcase(characters, showcase) {
   }
   return owned;
 }
+
+export function plannerCharacterBase(id) {
+  return typeof id === 'string' ? id.match(/^(c-1000000[57])(?:-\d{1,10})?$/)?.[1] ?? id : '';
+}
+
+export function plannerTravelerOptions(characters, id) {
+  const base = plannerCharacterBase(id);
+  if (!/^c-1000000[57]$/.test(base)) return [];
+  const order = ['Anemo','Geo','Electro','Dendro','Hydro','Pyro','Cryo'];
+  return [...characters.values()].flatMap(row => {
+    if (!row.id.startsWith(base + '-')) return [];
+    const element = row.name.match(/\(([^)]+)\)$/)?.[1];
+    return order.includes(element) ? [{id:row.id, element}] : [];
+  }).sort((a,b) => order.indexOf(a.element) - order.indexOf(b.element));
+}

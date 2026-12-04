@@ -280,3 +280,12 @@
   .planner-portrait-trigger > .planner-portrait { width: 66px; height: 66px; }
 }
 .planner-character-name-row .planner-star { font-size: 1.65rem; }
+
+.planner-choice .planner-element-choice:not([hidden]) {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .3rem .5rem; margin: .45rem 0 0;
+}
+.planner-choice .planner-element-choice select {
+  width: auto; max-width: 100%; min-height: 34px; padding: .25rem .55rem;
+  color: #eee2ff; background: #171123; border: 1px solid #aa91dd4d; border-radius: .5rem;
+  font: inherit; color-scheme: dark;
+}

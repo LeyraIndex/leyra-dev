@@ -249,7 +249,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-talent-defaults');
+      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-traveler');
       if (isCurrent()) await showMaterialPlanner(content, isCurrent, async (readShowcase) => {
         await authReady;
         const owner = accountSettings?.currentUser();

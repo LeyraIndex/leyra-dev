@@ -40,3 +40,18 @@ test('favorites round trip without mixing in private records or invalid IDs', ()
   writePlannerFavorites(new Set(['c-10000021','c-10000007-705','invalid']),storage);
   assert.deepEqual([...readPlannerFavorites(storage)],['c-10000021','c-10000007-705']);
 });
+
+test('Traveler variants share a picker identity but only expose their own elements', async () => {
+  const { plannerCharacterBase, plannerTravelerOptions } = await import('../js/material-planner-characters.mjs');
+  const catalogue = new Map([
+    ['c-10000005', { id:'c-10000005', name:'Aether' }],
+    ['c-10000005-505', { id:'c-10000005-505', name:'Aether (Cryo)' }],
+    ['c-10000005-504', { id:'c-10000005-504', name:'Aether (Anemo)' }],
+    ['c-10000007-703', { id:'c-10000007-703', name:'Lumine (Hydro)' }],
+  ]);
+  assert.equal(plannerCharacterBase('c-10000005-505'), 'c-10000005');
+  assert.equal(plannerCharacterBase('c-10000007-703'), 'c-10000007');
+  assert.equal(plannerCharacterBase('c-10000021'), 'c-10000021');
+  assert.deepEqual(plannerTravelerOptions(catalogue,'c-10000005-505').map(x=>x.element),['Anemo','Cryo']);
+  assert.deepEqual(plannerTravelerOptions(catalogue,'c-10000007').map(x=>x.element),['Hydro']);
+});

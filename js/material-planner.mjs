@@ -1,8 +1,8 @@
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
-import { matchPlannerShowcase, plannerSearchKey, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-character-favorites';
+import { matchPlannerShowcase, plannerCharacterBase, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-traveler';
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
-import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-hero-wit';
+import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-traveler';
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
@@ -39,6 +39,10 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
             <button type="button" class="planner-star" data-planner-favorite aria-label="Favorite character" aria-pressed="false" disabled hidden>☆</button>
             </div>
             <p class="planner-character-hint">Select the portrait to switch.</p>
+            <label class="planner-element-choice" data-traveler-element hidden>
+              <span>Traveler element</span>
+              <select name="travelerElement" aria-label="Traveler element" disabled></select>
+            </label>
             <p data-catalogue-status role="status">Loading character data…</p>
             <p data-favorite-status role="status" hidden></p>
           </div>
@@ -142,16 +146,30 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   const fields = form.elements;
   pickerButton.disabled = characters.size === 0;
   if (!characters.has(state.selected)) state.selected = '';
+  const restoredForms = state.travelerForms;
+  state.travelerForms = Object.fromEntries(['c-10000005', 'c-10000007'].flatMap(base => {
+    const id = restoredForms?.[base];
+    return plannerTravelerOptions(characters, base).some(option => option.id === id) ? [[base,id]] : [];
+  }));
+  const travelerElement = fields.travelerElement;
+  const travelerLabel = travelerElement.closest('[data-traveler-element]');
+  function setTravelerElement() {
+    const options = plannerTravelerOptions(characters, state.selected);
+    travelerLabel.hidden = travelerElement.disabled = !options.length;
+    travelerElement.replaceChildren(new Option('Choose an element', ''));
+    for (const { id, element } of options) travelerElement.add(new Option(element, id));
+    travelerElement.value = options.some(option => option.id === state.selected) ? state.selected : '';
+  }
 
   let favorites = new Set();
-  try { favorites = readPlannerFavorites(); } catch { /* Continue without stored favorites. */ }
+  try { favorites = new Set([...readPlannerFavorites()].map(plannerCharacterBase)); } catch { /* Continue without stored favorites. */ }
   let showcase = new Set(), showcaseStatus = 'loading', showcaseTask;
   const favoriteNotice = form.querySelector('[data-favorite-status]');
   const favoriteButton = form.querySelector('[data-planner-favorite]');
 
   function updateFavoriteButton() {
     const character = characters.get(state.selected);
-    const starred = Boolean(character && favorites.has(character.id));
+    const starred = Boolean(character && favorites.has(plannerCharacterBase(character.id)));
     favoriteButton.disabled = favoriteButton.hidden = !character;
     favoriteButton.textContent = starred ? '★' : '☆';
     favoriteButton.setAttribute('aria-pressed', String(starred));
@@ -160,7 +178,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   }
 
   favoriteButton.addEventListener('click', () => {
-    const id = state.selected;
+    const id = plannerCharacterBase(state.selected);
     if (!characters.has(id)) return;
     const next = new Set(favorites);
     if (!next.delete(id)) next.add(id);
@@ -178,13 +196,15 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   function renderPicker() {
     const focusId = picker.contains(document.activeElement) ? document.activeElement?.dataset?.characterId : null;
     const query = plannerSearchKey(pickerSearch.value);
-    const matches = [...characters.values()].filter(character => plannerSearchKey(character.name).includes(query));
-    const mine = matches.filter(character => showcase.has(character.id));
+    const owned = new Set([...showcase].map(plannerCharacterBase));
+    const matches = [...characters.values()].filter(character =>
+      plannerCharacterBase(character.id) === character.id && plannerSearchKey(character.name).includes(query));
+    const mine = matches.filter(character => owned.has(character.id));
     mine.sort((a,b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id)));
-    const pinned = matches.filter(character => favorites.has(character.id) && !showcase.has(character.id));
-    const rest = matches.filter(character => !favorites.has(character.id) && !showcase.has(character.id));
+    const pinned = matches.filter(character => favorites.has(character.id) && !owned.has(character.id));
+    const rest = matches.filter(character => !favorites.has(character.id) && !owned.has(character.id));
     const card = character => `<button type="button" class="planner-character-option" data-character-id="${e(character.id)}"
-      aria-pressed="${character.id === state.selected}">
+      aria-pressed="${character.id === plannerCharacterBase(state.selected)}">
       <span class="planner-portrait" aria-hidden="true">${portraitArt(character.portrait, true)}</span>
       <span>${e(character.name)}</span>
     </button>`;
@@ -256,7 +276,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     talentGrid.hidden = !entry;
     talentStatus.textContent = entry ? 'Use base talent levels 1–10, before constellation bonuses.' :
       !state.selected ? 'Choose a character to plan talents.' :
-      /^c-1000000[57]$/.test(state.selected) ? 'Choose an Aether or Lumine variant with an element to plan talents.' :
+      /^c-1000000[57]$/.test(state.selected) ? 'Choose the Traveler’s element above to plan talents.' :
       talentData === undefined ? 'Loading talent materials…' : 'Talent materials are unavailable for this character.';
     talentSlots.forEach((name, index) => {
       const current = fields['talentFrom' + index], target = fields['talentTo' + index];
@@ -365,10 +385,21 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
 
   function loadCharacter() {
     const selected = state.selected;
+    const base = plannerCharacterBase(selected);
     let plan = state.plans.get(selected);
     const character = characters.get(selected);
+    setTravelerElement();
+    if (base !== selected) {
+      state.travelerForms[base] = selected;
+      const shared = state.plans.get(base);
+      if (shared) {
+        const { from, fromStage, to, toStage } = shared;
+        plan = { ...plan, from, fromStage, to, toStage };
+        state.plans.set(selected, plan);
+      }
+    }
     root.querySelector('[data-portrait]').innerHTML = portraitArt(character?.portrait);
-    root.querySelector('[data-current-character]').textContent = character?.name ?? 'Choose a character';
+    root.querySelector('[data-current-character]').textContent = characters.get(base)?.name ?? character?.name ?? 'Choose a character';
     pickerButton.setAttribute('aria-label', character ? 'Change character: ' + character.name : 'Choose a character');
     favoriteNotice.hidden = true;
     updateFavoriteButton();
@@ -404,6 +435,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
         from: fieldValue(fields['talentFrom' + index]), to: fieldValue(fields['talentTo' + index]),
       }));
       state.plans.set(state.selected, { ...levels, ...(talents ? { talents } : {}) });
+      const base = plannerCharacterBase(state.selected);
+      if (base !== state.selected) state.plans.set(base, { ...state.plans.get(base), ...levels });
     }
     requirements();
   }
@@ -423,12 +456,23 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   pickerGrid.addEventListener('click', event => {
     const option = event.target.closest('[data-character-id]');
     if (!option || !characters.has(option.dataset.characterId)) return;
-    state.selected = option.dataset.characterId;
+    const id = option.dataset.characterId;
+    const ownedForm = [...showcase].find(form => form !== id && plannerCharacterBase(form) === id);
+    state.selected = state.travelerForms[id] || ownedForm || id;
     loadCharacter();
     save();
     picker.close();
   });
   picker.addEventListener('close', () => { if (active() && pickerButton.isConnected) pickerButton.focus(); });
+  travelerElement.addEventListener('change', () => {
+    const base = plannerCharacterBase(state.selected);
+    const id = travelerElement.value;
+    if (id && !plannerTravelerOptions(characters, base).some(option => option.id === id)) return;
+    if (!id) delete state.travelerForms[base];
+    state.selected = id || base;
+    loadCharacter();
+    save();
+  });
   for (const key of ['from', 'to']) {
     fields[key].addEventListener('input', () => {
       stages(fields[key + 'Stage'], Number(fields[key].value));
