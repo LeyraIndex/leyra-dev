@@ -692,19 +692,32 @@ function connectRankingCards(isCurrent) {
   content.append(dialog);
   const body = dialog.querySelector('.ranking-card-body');
   let request = 0;
-  let previousFocus;
+  let previousFocus, openedRow, viewedRow;
+  let keyboardOpen = false, cardLoaded = false;
   let disconnectCardDetails;
   dialog.addEventListener('close', () => {
     disconnectCardDetails?.(); disconnectCardDetails=undefined;
     request++;
     body.replaceChildren();
-    if (previousFocus?.isConnected && isCurrent()) previousFocus.focus({preventScroll:true});
+    if (!isCurrent()) return;
+    if (cardLoaded && openedRow?.isConnected) {
+      viewedRow?.classList.remove('ranking-build-viewed');
+      openedRow.classList.add('ranking-build-viewed');
+      viewedRow = openedRow;
+    }
+    if (previousFocus?.isConnected) {
+      previousFocus.toggleAttribute('data-rank-pointer-restore', !keyboardOpen);
+      previousFocus.focus({preventScroll:true});
+    }
   });
   dialog.addEventListener('click', event => { if (event.target === dialog) { const bounds=dialog.getBoundingClientRect(); if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) dialog.close(); } });
-  async function open(row) {
+  async function open(row, fromKeyboard = false) {
     const id = row.dataset.buildId;
     if (!/^b-[a-f0-9]{32}$/.test(id) || !isCurrent() || dialog.open) return;
     previousFocus = row.querySelector('.ranking-open-build');
+    openedRow = row;
+    keyboardOpen = fromKeyboard;
+    cardLoaded = false;
     const ticket=++request;
     body.textContent = 'Loading build card…';
     dialog.showModal();
@@ -713,6 +726,7 @@ function connectRankingCards(isCurrent) {
       if (ticket!==request || !dialog.open || !isCurrent()) return;
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true);
+      cardLoaded = true;
       void linkBuildDatabase(null,build,body);
       disconnectCardDetails = connectRankingDetails(dialog);
     } catch (error) {
@@ -721,7 +735,9 @@ function connectRankingCards(isCurrent) {
   }
   for(const row of content.querySelectorAll('.ranking-build-row')) {
     row.addEventListener('click',event=>{ if(event.target.closest('a,button')) return; void open(row); });
-    row.querySelector('.ranking-open-build').addEventListener('click',()=>void open(row));
+    const trigger = row.querySelector('.ranking-open-build');
+    trigger.addEventListener('click',event=>void open(row, event.detail === 0));
+    trigger.addEventListener('blur',()=>trigger.removeAttribute('data-rank-pointer-restore'));
   }
 }
 

@@ -165,3 +165,18 @@
   .character-rankings-selected .ranking-switch-label-short { display: inline; }
   .character-rankings-selected .ranking-notes-icon { flex-basis: 17px; width: 17px; height: 17px; font-size: .74rem; }
 }
+
+/* Keep the last previewed build visible without framing the rank number. */
+.character-rankings-selected .ranking-build-viewed {
+  background: color-mix(in srgb,var(--accent) 10%,var(--surface));
+}
+.character-rankings-selected .ranking-build-viewed > td:first-child {
+  box-shadow: inset 2px 0 color-mix(in srgb,var(--accent) 50%,transparent);
+}
+.character-rankings-selected .ranking-open-build[data-rank-pointer-restore]:focus { outline: none; }
+@supports selector(tr:has(button:focus-visible)) {
+  .character-rankings-selected .ranking-open-build:focus-visible { outline: none; }
+  .character-rankings-selected .ranking-build-row:has(.ranking-open-build:not([data-rank-pointer-restore]):focus-visible) {
+    outline: 2px solid var(--accent); outline-offset: -2px;
+  }
+}
