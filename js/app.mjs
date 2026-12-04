@@ -282,7 +282,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const offset = demo ? Math.min(40, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20)) :
         Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
       const ranking = demo ? { rows: demo.vodyanitsaRows.slice(offset, offset + 20), total: demo.vodyanitsaRows.length } :
-        selected ? await api('build-score', { id: selected, offset }) : null;
+        selected ? await api('build-score', { id: selected, offset, githubSetScoring: showPreviewInPicker }) : null;
       if (!isCurrent()) return;
       const markup = buildScorePage(ranking?.rows ?? [], selected, ranking?.total ?? 0, offset, demo?.demoVodyanitsa, showPreviewInPicker, ranking?.setBonusEnabled === true || ranking?.rows?.some(row => row.setBonusPoints != null));
       keptRankingShell = switchRanking && replaceRankingResults(content, markup);
@@ -791,7 +791,7 @@ function connectRankingCards(isCurrent, demoBuild) {
 
 function connectBuild(build, isCurrent, embedded = false) {
   connectArtifactAnalyzer(content, () => build.savedName || build.id?.startsWith('s-') ?
-    savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true }), isCurrent);
+    savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true, githubSetScoring: location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/') }), isCurrent);
   let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
