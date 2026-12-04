@@ -152,3 +152,15 @@ export function pageSkeleton(kind) {
       return shell('', `${back}${heading()}${story()}`);
   }
 }
+
+/* Mirror the selected leaderboard shell without pulling in artwork or fake scores. */
+export function buildScoreSkeleton(selected) {
+  const back = '<div class="ranking-skeleton-back skeleton-shape" aria-hidden="true"></div>';
+  if (!selected) return back + pageSkeleton('ranking');
+  const picker = `<aside class="panel ranking-desktop-picker ranking-skeleton-picker" aria-hidden="true">${block('short')}${block('filter')}<div>${repeat(8, () => block('filter'))}</div>${repeat(10, () => block('line'))}</aside>`;
+  const header = `<div class="ranking-toolbar ranking-character-header ranking-skeleton-header"><div class="skeleton-copy">${block('title')}${block('filter')}<div class="ranking-skeleton-stats">${repeat(3, () => block('filter'))}</div>${block('short')}</div></div>`;
+  const columns = ['rank','player','weapon','constellation','artifact','rv','cv'];
+  const sample = value => columns.map(c => `<${value} class="ranking-${c}-cell ${c === 'rv' ? 'ranking-score-cell ranking-rv-cell' : c === 'cv' ? 'ranking-score-cell ranking-cv-cell' : ''}">${block(c === 'player' ? 'short' : 'line')}</${value}>`).join('');
+  return back + `<div class="page-heading ranking-skeleton-heading" aria-hidden="true"><h1><span class="skeleton-shape">Character Leaderboards</span></h1><p><span class="skeleton-shape">Compare builds for the same character using role-specific Roll Value scores.</span></p></div>
+    <div class="build-ranking-layout character-rankings-selected" aria-hidden="true">${picker}<section class="panel details build-ranking-results">${header}<div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr>${sample('th')}</tr></thead><tbody>${repeat(6, () => '<tr>'+sample('td')+'</tr>')}</tbody></table></div></section></div>`;
+}

@@ -161,3 +161,25 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
   #profile-build-content .build-card-frame.build-card-arrived { animation: build-card-arrive 120ms ease-out both; }
   @keyframes build-card-arrive { from { opacity: .8; } to { opacity: 1; } }
 }
+
+.ranking-skeleton-back { width: 76px; height: 38px; margin-bottom: 15px; }
+.ranking-skeleton-heading .skeleton-shape {
+  display:inline; color:transparent; box-decoration-break:clone; -webkit-box-decoration-break:clone;
+}
+.ranking-skeleton-picker { display: grid; align-content: start; gap: .55rem; padding: 14px; }
+.ranking-skeleton-picker > div { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: .35rem; }
+.ranking-skeleton-picker > .skeleton-line { height: 40px; }
+.ranking-skeleton-header .skeleton-copy { width:min(38rem, 55%); }
+.ranking-skeleton-header .skeleton-title { height: 1.65rem; }
+.ranking-skeleton-stats { display: grid; gap: .4rem; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.ranking-skeleton-header .skeleton-filter { height: 38px; }
+#content[data-page="build-score"] .build-ranking-results:not(:has(.ranking-build-row)) .ranking-table td > .skeleton-shape { height: 32px; }
+@media (max-width: 890px) {
+  .ranking-skeleton-picker { display:none; }
+  .ranking-skeleton-header { min-height: clamp(165px, calc(24vw + 54px), 211px); }
+  .ranking-skeleton-header .skeleton-copy { width:100%; }
+}
+@keyframes ranking-result-swap { from { opacity: .8; } to { opacity: 1; } }
+@media (prefers-reduced-motion: no-preference) {
+  .build-ranking-results.ranking-swap-in { animation: ranking-result-swap 120ms ease-out; }
+}

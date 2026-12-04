@@ -332,6 +332,39 @@ export function buildScorePage(rows = [], selected = '', total = rows.length, of
   ${selected ? `<section class="panel details build-ranking-results" data-element="${escapeHtml(selectedElement ?? '')}"><div class="ranking-toolbar ranking-character-header"${selectedSplash ? ` style="--ranking-artwork:url('${escapeHtml(selectedSplash)}')"` : ''}><div><div class="ranking-character-meta"><div class="leaderboard-title-line"><h2>${escapeHtml(selectedCharacter)} rankings</h2><span data-board-like-slot="${escapeHtml(selected)}"></span></div>${modeTabs}${selected === ventiSupport ? '<p>Requires 4-piece Viridescent Venerer.</p>' : ''}<div class="ranking-filter-actions"><button type="button" class="button character-filter-trigger" aria-haspopup="dialog" aria-controls="character-filter-dialog" aria-label="Change character, currently ${escapeHtml(selectedCharacter)}">${selectedPortrait ? `<img class="ranking-switch-portrait" src="${escapeHtml(selectedPortrait)}" alt="" width="22" height="22" data-fallback referrerpolicy="no-referrer">` : ''}<span class="ranking-switch-label">Change character</span></button></div></div>${scoringFocus(rows, selected)}</div></div><div class="table-wrap"><table class="ranking-table"><colgroup><col class="ranking-col-rank"><col class="ranking-col-player"><col class="ranking-col-character ranking-col-weapon"><col class="ranking-col-cons"><col class="ranking-col-artifact"><col class="ranking-col-value ranking-col-rv"><col class="ranking-col-value ranking-col-cv"></colgroup><thead><tr><th scope="col" class="ranking-rank-cell">Rank</th><th scope="col" class="ranking-player-cell">Player</th><th scope="col" class="ranking-weapon-cell">Weapon</th><th scope="col" class="ranking-constellation-cell" title="Constellation">Cons.</th><th scope="col" class="ranking-artifact-cell" title="Active 2-piece or 4-piece artifact sets">Artifact Set</th><th scope="col" class="ranking-score-cell ranking-rv-cell" title="Roll Value score">RV Score</th><th scope="col" class="ranking-score-cell ranking-cv-cell" title="Artifact Crit Value">Crit Value</th></tr></thead><tbody>${buildScoreRows(rows) || '<tr><td colspan="7">No ranked builds yet.</td></tr>'}</tbody></table></div>${rankingPager(start => url(selected, start), total, offset)}</section>` : ''}</div>`;
 }
 
+const connectedCharacterPickers = new WeakSet();
+
+export function replaceRankingResults(root, markup) {
+  const panel = root.querySelector('.build-ranking-results');
+  const picker = root.querySelector('.ranking-desktop-picker');
+  const mobile = root.querySelector('#character-filter-dialog');
+  if (!panel || !picker || !mobile) return false;
+  const draft = document.createElement('template');
+  draft.innerHTML = markup;
+  const nextPanel = draft.content.querySelector('.build-ranking-results');
+  const nextMobile = draft.content.querySelector('#character-filter-dialog');
+  const nextPicker = draft.content.querySelector('.ranking-desktop-picker');
+  if (!nextPanel || !nextMobile || !nextPicker) return false;
+  const key = link => link.closest('[data-character-option]').dataset.characterOption;
+  const previousLinks = [...picker.querySelectorAll('a.build-ranking-filter')];
+  const nextLinks = [...nextPicker.querySelectorAll('a.build-ranking-filter')];
+  if (previousLinks.length !== nextLinks.length || previousLinks.some((link,i) => key(link) !== key(nextLinks[i]))) return false;
+  const focused = document.activeElement;
+  const restoreChangeButton = panel.contains(focused) && focused.matches('.character-filter-trigger');
+  const scrollY = window.scrollY;
+  for (const [i,link] of previousLinks.entries()) {
+    if (nextLinks[i].hasAttribute('aria-current')) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  }
+  root.querySelector('#ranking-card-dialog')?.remove();
+  nextPanel.classList.add('ranking-swap-in');
+  panel.replaceWith(nextPanel);
+  mobile.replaceWith(nextMobile);
+  if (restoreChangeButton) nextPanel.querySelector('.character-filter-trigger')?.focus({preventScroll:true});
+  if (window.scrollY !== scrollY) window.scrollTo({top:scrollY, behavior:'instant'});
+  return true;
+}
+
 export function connectCharacterFilter(root) {
   connectRankingStatTips(root);
   const scoringDialog = root.querySelector('#ranking-scoring-dialog');
@@ -356,6 +389,8 @@ export function connectCharacterFilter(root) {
     });
   }
   for (const picker of root.querySelectorAll('[data-leaderboard-picker]')) {
+    if (connectedCharacterPickers.has(picker)) continue;
+    connectedCharacterPickers.add(picker);
     connectPicker(picker, picker.matches('dialog') ? root.querySelector('.character-filter-trigger') : null);
   }
 }

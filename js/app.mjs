@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-full-ranking-aura';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-stable-ranking';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-full-ranking-aura';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-stable-ranking';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -21,7 +21,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-clean-urls';
-import * as views from './views.mjs?v=20261204.leyra-dev-full-ranking-aura';
+import * as views from './views.mjs?v=20261204.leyra-dev-stable-ranking';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
@@ -29,7 +29,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-wide-database';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-build-switch-loading';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-stable-ranking';
 
 import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-clean-urls';
 
@@ -193,9 +193,15 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     renderedHash?.split('?')[0] === '#tier-list' && renderedUser === currentUser;
   const reuseTierAvailability = switchTierView && Date.now() - availabilityCheckedAt < 60_000;
   const keepTierShell = switchTierView && Boolean(content.querySelector(':scope > .tier-controls .tier-view-switch'));
-  const holdContent = samePage || keepTierShell || reuseTierAvailability || gamePage && moveFocus;
-  const placeholder = samePage || keepTierShell || reuseTierAvailability ? '' :
+  const switchRanking = section === 'build-score' && !samePage &&
+    renderedHash?.split('?')[0] === '#build-score' && renderedUser === currentUser &&
+    Boolean(content.querySelector('.build-ranking-results')) && Boolean(params.get('character'));
+  const reuseRankingAvailability = switchRanking && Date.now() - availabilityCheckedAt < 60_000;
+  let keptRankingShell = false;
+  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
+  const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
+    section==='build-score' ? buildScoreSkeleton(Boolean(params.get('character'))) :
     pageSkeleton(pageSkeletonKind(section, rawId !== undefined, gamePage));
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
@@ -203,12 +209,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepTierShell) {
+  if (moveFocus && !keepTierShell && !switchRanking) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!reuseTierAvailability) {
+    if (!reuseTierAvailability && !reuseRankingAvailability) {
       await authReady;
       const state = await api('availability').catch(() => null);
       if (!isCurrent()) return;
@@ -250,7 +256,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const offset = Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
       const ranking = selected ? await api('build-score', { id: selected, offset }) : null;
       if (!isCurrent()) return;
-      content.innerHTML = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset) : buildScorePage();
+      const markup = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset) : buildScorePage();
+      keptRankingShell = switchRanking && replaceRankingResults(content, markup);
+      if (!keptRankingShell) content.innerHTML = markup;
       connectCharacterFilter(content);
       disconnectLeaderboardFavorites = connectLeaderboardFavorites(content, () => accountSettings, selected);
       void authReady.then(() => {
@@ -339,9 +347,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (isCurrent()) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
-    if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    if (section && section !== 'home' && !((keepTierShell || keptRankingShell) && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !keepTierShell) window.scrollTo(0, 0);
+    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
     const title = content.querySelector('h1')?.textContent;
     document.title = section === 'home' || !section ? 'Leyra · Beyond your build.' : `${title ?? 'Leyra'} · Leyra`;
   }
