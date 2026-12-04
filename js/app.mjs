@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-stable-ranking';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-stable-ranking';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -21,7 +21,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.leyra-dev-clean-urls';
-import * as views from './views.mjs?v=20261204.leyra-dev-stable-ranking';
+import * as views from './views.mjs?v=20261204.leyra-dev-vodyanitsa-preview';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
@@ -252,22 +252,28 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (switchTierView && moveFocus) content.querySelector('.tier-view-switch [aria-current="page"]')?.focus({preventScroll:true});
     } else if (section === 'build-score') {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
-      const selected = isBuildScoreCharacter(requested) ? requested : '';
-      const offset = Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
-      const ranking = selected ? await api('build-score', { id: selected, offset }) : null;
+      // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
+      const demo = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/') &&
+        params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
+        await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-vodyanitsa-preview') : null;
+      const selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
+      const offset = demo ? Math.min(40, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20)) :
+        Math.min(100000, Math.max(0, Math.floor(Number(params.get('offset')) || 0)));
+      const ranking = demo ? { rows: demo.vodyanitsaRows.slice(offset, offset + 20), total: demo.vodyanitsaRows.length } :
+        selected ? await api('build-score', { id: selected, offset }) : null;
       if (!isCurrent()) return;
-      const markup = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset) : buildScorePage();
+      const markup = ranking ? buildScorePage(ranking.rows, selected, ranking.total, offset, demo?.demoVodyanitsa) : buildScorePage();
       keptRankingShell = switchRanking && replaceRankingResults(content, markup);
       if (!keptRankingShell) content.innerHTML = markup;
       connectCharacterFilter(content);
-      disconnectLeaderboardFavorites = connectLeaderboardFavorites(content, () => accountSettings, selected);
+      if (!demo) disconnectLeaderboardFavorites = connectLeaderboardFavorites(content, () => accountSettings, selected);
       void authReady.then(() => {
         if (!isCurrent()) return;
         // Public rankings do not wait for Discord session restoration.
         content.dispatchEvent(new Event('leyra:leaderboard-session-ready'));
       });
       if (ranking) {
-        connectRankingCards(isCurrent);
+        connectRankingCards(isCurrent, demo?.getVodyanitsaDemoBuild);
         disconnectTooltips = connectRankingDetails(content);
       }
     } else if (section === 'leaderboards' && !leaderboardsEnabled) {
@@ -701,13 +707,14 @@ function connectLeaderboard(character, isCurrent) {
   });
 }
 
-function connectRankingCards(isCurrent) {
+function connectRankingCards(isCurrent, demoBuild) {
   const dialog = document.createElement('dialog');
   dialog.id = 'ranking-card-dialog';
   dialog.className = 'ranking-card-dialog';
   dialog.setAttribute('aria-labelledby','ranking-card-heading');
   dialog.innerHTML = '<div class="ranking-card-header"><h2 id="ranking-card-heading">Build Card</h2><form method="dialog"><button class="button" type="submit" aria-label="Close build card">Close</button></form></div><div class="ranking-card-body" aria-live="polite"></div>';
   content.append(dialog);
+  if (demoBuild) dialog.querySelector('#ranking-card-heading').textContent = 'Preview Build Card';
   const body = dialog.querySelector('.ranking-card-body');
   let request = 0;
   let previousFocus, openedRow, viewedRow;
@@ -731,7 +738,7 @@ function connectRankingCards(isCurrent) {
   dialog.addEventListener('click', event => { if (event.target === dialog) { const bounds=dialog.getBoundingClientRect(); if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom) dialog.close(); } });
   async function open(row, fromKeyboard = false) {
     const id = row.dataset.buildId;
-    if (!/^b-[a-f0-9]{32}$/.test(id) || !isCurrent() || dialog.open) return;
+    if (!(demoBuild ? /^demo-vodyanitsa-\d{1,2}$/ : /^b-[a-f0-9]{32}$/).test(id) || !isCurrent() || dialog.open) return;
     previousFocus = row.querySelector('.ranking-open-build');
     openedRow = row;
     keyboardOpen = fromKeyboard;
@@ -740,12 +747,12 @@ function connectRankingCards(isCurrent) {
     body.textContent = 'Loading build card…';
     dialog.showModal();
     try {
-      const build = await loadBuild(id);
+      const build = demoBuild ? demoBuild(id) : await loadBuild(id);
       if (ticket!==request || !dialog.open || !isCurrent()) return;
       if (!build) throw new Error('Build unavailable.');
       body.innerHTML = personalCard(build,settingsForBuild(build),true);
       cardLoaded = true;
-      void linkBuildDatabase(null,build,body);
+      if (!demoBuild) void linkBuildDatabase(null,build,body);
       disconnectCardDetails = connectRankingDetails(dialog);
     } catch (error) {
       if (ticket===request && dialog.open && isCurrent()) body.textContent = error?.message || 'Build unavailable.';
