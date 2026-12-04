@@ -1,5 +1,6 @@
 /* Leyra Meta Index: compact, portrait-first tier board */
-#content[data-page="tier-list"],#content.shell:has(> :is([data-profile-toolbar],.skeleton-uid-page)){width:min(1800px,calc(100% - 40px))}
+#content[data-page="tier-list"],#content.shell:has(> :is([data-profile-toolbar],.skeleton-uid-page)){width:min(var(--leyra-wide-page-max,1800px),calc(100% - 40px))}
+#content.shell:has(> :is([data-profile-toolbar],.skeleton-uid-page)){--leyra-wide-page-max:1600px}
 .tier-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
 .tier-heading .eyebrow{margin-bottom:6px}.tier-heading h1{font-size:clamp(2rem,4vw,3.3rem)}
 .tier-heading p{margin-top:5px;font-size:.88rem}
