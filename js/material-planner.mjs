@@ -1,6 +1,6 @@
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
-import { availableStages, calculatePlan, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-xp-books';
+import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-hero-wit';
 
 const format = new Intl.NumberFormat('en-GB');
 const amount = (value, partial = false) => value === null ? 'Unknown' : (partial ? '≥ ' : '') + format.format(value);
@@ -115,9 +115,13 @@ export async function showMaterialPlanner(root, active) {
   function stepBooks(step) {
     const plan = planXpBooks([step]);
     if (!plan) return '';
-    const labels = xpBooks.flatMap((book, index) => plan.counts[index] ?
-      [plan.counts[index] + '× ' + e(book.name)] : []);
-    return labels.length ? '<br><small>' + labels.join(' · ') + '</small>' : '';
+    const label = bookTags(plan);
+    return label ? '<br><small>' + label + '</small>' : '';
+  }
+
+  function bookTags(plan) {
+    return xpBooks.flatMap((book, index) => plan.counts[index] ?
+      [plan.counts[index] + '× ' + e(book.name)] : []).join(' · ');
   }
 
   function requirements() {
@@ -132,13 +136,13 @@ export async function showMaterialPlanner(root, active) {
       return;
     }
     const books = planXpBooks(result.steps);
-    const bookRows = xpBooks.map((book, index) => [
-      'book-' + book.id, book.name, books ? books.counts[index] : null, false,
-    ]);
-    const mora = books && result.mora !== null ? result.mora + books.overflow / 5 : result.mora;
+    const purple = xpBooks[0];
+    const estimatedBooks = estimateHerosWit(result.exp);
+    const estimateOverflow = estimatedBooks === null ? 0 : estimatedBooks * purple.xp - result.exp;
+    const mora = result.mora === null ? null : result.mora + estimateOverflow / 5;
     const rows = [
-      ...bookRows,
-      ['mora', 'Mora', mora, result.missingCosts],
+      ['book-' + purple.id, purple.name, estimatedBooks, false],
+      ['mora', 'Mora (estimate)', mora, result.missingCosts],
       ...[...result.materials].map(([id, value]) => [
         'item-' + id, catalogue?.materials?.[id] ?? 'Material #' + id, value, result.missingCosts,
       ]),
@@ -155,7 +159,7 @@ export async function showMaterialPlanner(root, active) {
         </li>`).join('')}
       </ul>
       <details class="planner-details" data-stock-panel ${stockOpen ? 'open' : ''}><summary>Track my stock <small>Optional</small></summary>
-      <p class="planner-note">Enter how many books and materials you own. Missing quantities refer to the book mix shown above.</p>
+      <p class="planner-note">Enter how many purple books and materials you own. Book and Mora totals use the rounded purple-book estimate.</p>
       <ul class="planner-stock">
         ${rows.map(([key, name, required, partial]) => `<li data-stock-row>
           <strong>${e(name)}</strong>
@@ -168,7 +172,8 @@ export async function showMaterialPlanner(root, active) {
       </ul>
       </details>
       <details class="planner-details planner-steps" ${stepsOpen ? 'open' : ''}><summary>Level and ascension steps</summary>
-        <p class="planner-note">${e(amount(result.exp))} total character EXP. The planner rounds the book mix separately at each ascension cap.</p>
+        <p class="planner-note">${e(amount(result.exp))} total character EXP. The main estimate rounds up to Hero’s Wit (20,000 XP per book). Using only purple books at each ascension cap may take a few more.</p>
+        ${books && estimatedBooks > 0 ? `<p><strong>Lower-waste mix:</strong> ${bookTags(books)}</p>` : ''}
         ${result.steps.length ? `<ol>${result.steps.map(step => step.type === 'level'
           ? `<li>Level ${step.from} → ${step.to} · ${e(amount(step.exp))} EXP${stepBooks(step)}</li>`
           : `<li>Ascend to stage ${step.stage} at level ${step.level}${step.complete ? '' : ' · Materials unknown'}</li>`).join('')}</ol>`

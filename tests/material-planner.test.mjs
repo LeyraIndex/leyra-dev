@@ -74,3 +74,12 @@ test('XP book mix rounds per ascension phase, not across caps', async () => {
   assert.deepEqual(planXpBooks([]), { counts: [0, 0, 0], overflow: 0 });
   assert.equal(planXpBooks([{ type: 'level', exp: null }]), null);
 });
+
+test('purple-book estimate rounds the total once, like the 419-book reference', async () => {
+  const { estimateHerosWit } = await import('../js/material-plan.mjs');
+  assert.equal(estimateHerosWit(8_362_650), 419);
+  assert.equal(estimateHerosWit(20_000), 1);
+  assert.equal(estimateHerosWit(20_001), 2);
+  assert.equal(estimateHerosWit(0), 0);
+  assert.equal(estimateHerosWit(null), null);
+});

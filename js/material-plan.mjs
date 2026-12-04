@@ -105,3 +105,9 @@ export function planXpBooks(steps) {
   return { counts: totals, overflow };
 }
 
+
+// HoYoLAB-style planning estimate: convert total XP to purple books once.
+// Using only purple books in-game can require separate rounding at caps.
+export function estimateHerosWit(exp) {
+  return Number.isSafeInteger(exp) && exp >= 0 ? Math.ceil(exp / xpBooks[0].xp) : null;
+}

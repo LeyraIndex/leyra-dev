@@ -249,7 +249,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-xp-books');
+      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-hero-wit');
       if (isCurrent()) await showMaterialPlanner(content, isCurrent);
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
