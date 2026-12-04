@@ -7,6 +7,36 @@ const checkbox = (field, label, active) => `<label class="account-checkbox"><inp
 const settingsForm = controls => `<form class="account-form" id="settings-form">${controls}
   <button class="button primary" type="submit">Save Changes</button><p role="status"></p></form>`;
 
+export function guestSettingsPage(root, cardSettings, saveCardSettings, signIn, setDirty) {
+  root.innerHTML = `<div class="page-heading"><h1>Settings</h1><p>Preferences saved in this browser.</p></div>
+    <div class="guest-settings-layout">
+      <section class="panel details settings-content">
+        <h2>Build Card privacy</h2>
+        <p>Set the defaults for your Build Cards and PNG exports. Per-build edits still take priority.</p>
+        ${settingsForm(`
+          ${checkbox('showName','Show player name',cardSettings.showName)}
+          ${checkbox('showUid','Show UID',cardSettings.showUid)}`)}
+      </section>
+      <section class="panel details settings-content">
+        <h2>Leyra account</h2><p>Sign in to manage your profile, linked UIDs, or account privacy.</p>
+        <div class="actions">
+          <button class="button" type="button" data-guest-sign-in>Sign in with Discord</button>
+          <a class="button" href="#support">Support</a>
+        </div>
+      </section>
+    </div>`;
+  const form = root.querySelector('#settings-form');
+  form.addEventListener('change', () => setDirty(true));
+  form.onsubmit = event => {
+    event.preventDefault();
+    const settings = {showName:form.elements.showName.checked,showUid:form.elements.showUid.checked};
+    const stored = saveCardSettings(settings);
+    setDirty(false);
+    form.querySelector('[role=status]').textContent = stored ? 'Saved in this browser.' : 'Applied for this visit. Browser storage is unavailable.';
+  };
+  root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn());
+}
+
 export function profileSettingsPage(root, profile, request, setDirty, loadCharacters) {
   const team=profile.featuredTeam;
   root.innerHTML = `<div class="page-heading"><h1>Profile Settings</h1></div>

@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.upgrade-calculator';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.guest-settings';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -18,9 +18,9 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.upgrade-calculator';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.upgrade-calculator';
+import { guestSettingsPage, settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.guest-settings';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.upgrade-calculator';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.guest-settings';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -73,7 +73,7 @@ try {
 } catch { /* Local preferences are optional. */ }
 function saveCardSettings(settings) {
   Object.assign(cardSettings, settings);
-  try { localStorage.setItem('leyra.card-settings', JSON.stringify(cardSettings)); } catch {}
+  try { localStorage.setItem('leyra.card-settings', JSON.stringify(cardSettings)); return true; } catch { return false; }
 }
 
 // Per-build edits stay in this browser; global card settings provide defaults.
@@ -203,7 +203,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (section === 'build-score') {
     backTo = isRankingOriginProfile(activeHistory?.leyraRankingOrigin) ? activeHistory.leyraRankingOrigin :
       params.get('character') ? '#build-score' : '#home';
-  } else if (['settings', 'profileedit'].includes(section)) backTo = '#myprofile';
+  } else if (section === 'profileedit' || section === 'settings' && accountSettings.currentUser()) backTo = '#myprofile';
   else if (['builds', 'saved'].includes(section)) backTo = '#players';
   else if (rawId && (['players', ...Object.keys(gameCategories)].includes(section) || (section === 'leaderboards' && leaderboardsEnabled))) {
     backTo = `#${section}`;
@@ -327,8 +327,23 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (isCurrent()) content.innerHTML = rawId ? announcementPage(data) : announcementList(data, offset);
       if (rawId) backTo = '#announcements';
     } else if (section === 'support') {
-      if (!await accessToken()) content.innerHTML = views.errorPage('Sign in with Discord to open support.');
-      else await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended);
+      const token = await accessToken();
+      if (!isCurrent()) return;
+      if (!token) {
+        content.innerHTML = `<div class="page-heading"><h1>Support</h1></div>
+          <div class="guest-settings-layout">
+            <section class="panel details settings-content">
+              <h2>Browser and site help</h2>
+              <p>Change local Build Card preferences or learn how Leyra works without signing in.</p>
+              <div class="actions"><a class="button" href="#settings/privacy">Browser settings</a><a class="button" href="#about">About Leyra</a></div>
+            </section>
+            <section class="panel details settings-content">
+              <h2>Support tickets</h2><p>Sign in to open or view your tickets.</p>
+              <button class="button primary" type="button" data-support-sign-in>Sign in with Discord</button>
+            </section>
+          </div>`;
+        content.querySelector('[data-support-sign-in]').addEventListener('click', () => void accountSettings?.reauthenticate());
+      } else await showSupport(content,api,isCurrent,enabled('support') && !availability.suspended);
     } else if (['users', 'myprofile', 'profileedit', 'settings'].includes(section)) {
       await openUserPage(section, rawId, extra, isCurrent, params.get('uid'));
     } else if (section === 'tier-list') {
@@ -594,6 +609,8 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
       if (section === 'settings' && value === 'linked' && !extra && enabled('verification') && !availability.suspended) {
         content.innerHTML = '<section class="panel details"><h1>Link Genshin Account</h1><p>Sign in with Discord to verify your Genshin UID.</p><button class="button primary" type="button" id="link-account-sign-in">Sign in with Discord</button></section>';
         content.querySelector('#link-account-sign-in').addEventListener('click', () => void accountSettings?.reauthenticate());
+      } else if (section === 'settings' && !extra) {
+        guestSettingsPage(content, cardSettings, saveCardSettings, () => accountSettings?.reauthenticate(), setDirty);
       } else {
         content.innerHTML = views.errorPage('Sign in with Discord to open your Leyra account.');
       }

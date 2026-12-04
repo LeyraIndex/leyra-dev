@@ -18,6 +18,7 @@ function renderAvatar(target, avatar) {
 export function connectAccountMenu({ signOut, mobile }) {
   const nav = document.querySelector('#account-nav');
   const login = nav.querySelector('#discord-account');
+  const guestSettings = document.querySelector('#guest-settings');
   const controls = nav.querySelector('.account-controls');
   const toggle = nav.querySelector('#account-toggle');
   const menu = nav.querySelector('#account-menu');
@@ -71,6 +72,7 @@ export function connectAccountMenu({ signOut, mobile }) {
     user = nextUser;
     controls.hidden = !user;
     login.hidden = Boolean(user);
+    if (guestSettings) guestSettings.hidden = Boolean(user);
     if (accountChanged) {
       if (mobile.hasAccount()) mobile.dismiss();
       setOpen(false);

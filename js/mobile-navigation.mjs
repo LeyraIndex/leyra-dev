@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, navigate } from './routes.mjs?v=20261204.upgrade-calculator';
+import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261204.upgrade-calculator';
 import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 
 const icons = { home:'star',players:'nav-portrait','build-score':'trophy',characters:'builds','tier-list':'nav-tiers',achievements:'nav-medal','my-collection':'bookmark',changelog:'clock',about:'globe' };
@@ -124,6 +124,19 @@ export function connectMobileNavigation({ nav }) {
       if (item.tagName === 'A') decorate(item, true);
       else for (const link of item.querySelectorAll('a')) decorate(link);
       links.append(item);
+    }
+    const guestSettings = document.querySelector('#guest-settings:not([hidden])');
+    if (guestSettings) {
+      const guestLink = guestSettings.cloneNode(true);
+      guestLink.removeAttribute('id');
+      guestLink.className = 'mobile-guest-settings';
+      guestLink.append('Settings');
+      decorate(guestLink, true);
+      const supportLink = document.createElement('a');
+      supportLink.href = routeHref('#support');
+      supportLink.innerHTML = icon('notes', 18) + 'Support';
+      decorate(supportLink, true);
+      links.append(guestLink, supportLink);
     }
     body.append(links);
     const share=document.createElement('button');
