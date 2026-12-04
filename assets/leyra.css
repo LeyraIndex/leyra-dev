@@ -1039,8 +1039,8 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       translate: 0 .12em;
     }
     #content .personal-card > .card-footer-brand {
-      top: 1.2cqw;
-      left: calc(1.55cqw + 6px);
+      top: max(5px, calc(1.2cqw - 5px));
+      left: calc(1.55cqw + 3px);
     }
     #content .personal-card > .card-footer-brand > img {
       filter: drop-shadow(0 1px 3px #09091295);
