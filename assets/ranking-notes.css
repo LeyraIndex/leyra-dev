@@ -298,3 +298,8 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
     inset-inline-start: 14%; max-height: 154px;
   }
 }
+
+/* Keep sparse pages at the same row count without making a slot look interactive. */
+.build-ranking-results .ranking-table .ranking-empty-slot { height: 56px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.ranking-empty-slot td > span:not(.ranking-empty-player), .ranking-empty-player > [aria-hidden] { opacity: .48; }
+.ranking-empty-player { display: flex; align-items: center; padding-inline-start: 4px; }
