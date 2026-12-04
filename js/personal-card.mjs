@@ -1,5 +1,5 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261204.leyra-dev-crit-main-cv1';
+import { artifactCV, artifactRating, totalArtifactCV, slots } from './cv.mjs?v=20261204.leyra-dev-circlet-cv1';
 import { publicUid } from './data.mjs?v=20261202.209';
 import { gameAsset, isGameAsset } from './game.mjs';
 import { icon } from './icons.mjs?v=20261201.9';
@@ -41,7 +41,7 @@ export function personalCardData(build, settings = {}) {
     rows: slots.map(slot => {
       const artifact = build.artifacts?.[slot];
       const cv = artifactCV(artifact);
-      return { slot, artifact, cv, rating: artifactRating(cv, artifact?.mainStat) };
+      return { slot, artifact, cv, rating: artifactRating(cv, artifact?.mainStat, slot) };
     }),
   };
 }

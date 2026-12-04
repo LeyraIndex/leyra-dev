@@ -18,12 +18,12 @@ export function artifactCV(artifact) {
   }
   return Math.round(cv * 10) / 10;
 }
-// Crit main stats exclude one crit substat, reducing the 5-star ceiling by one roll.
-// Keep the raw CV intact; these thresholds affect the individual artifact's rating only.
-export function artifactRating(cv, mainStat) {
+// Crit circlets cannot roll both crit substats. Only the rating thresholds are halved.
+export function artifactRating(cv, mainStat, slot) {
   if (cv == null) return '—';
-  const critMain = /^CRIT\s+(?:Rate|DMG|Damage)\s+\d+(?:\.\d+)?\s*%$/i.test(String(mainStat ?? '').trim());
-  const [godlike, elite, excellent, good, average] = critMain ? [43, 34, 30, 24, 15] : [50, 40, 35, 28, 18];
+  const critCirclet = slot === 'Circlet' && /^CRIT\s+(?:Rate|DMG|Damage)\s+\d+(?:\.\d+)?\s*%$/i.test(String(mainStat ?? '').trim());
+  const scale = critCirclet ? 0.5 : 1;
+  const [godlike, elite, excellent, good, average] = [50, 40, 35, 28, 18].map(threshold => threshold * scale);
   return cv >= godlike ? 'Godlike' : cv >= elite ? 'Elite' : cv >= excellent ? 'Excellent' : cv >= good ? 'Good' : cv >= average ? 'Average' : 'Poor';
 }
 export function buildCV(build) {
