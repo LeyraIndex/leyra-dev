@@ -204,31 +204,9 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
 @media (min-width: 891px) {
   .character-rankings-selected .ranking-character-header {
     --ranking-art-width: clamp(225px, 46%, 640px);
-    position: relative; isolation: isolate;
     align-items: flex-start; min-height: 300px;
     padding: clamp(12px, 1.4vw, 22px);
     border-radius: 12px;
-    background: radial-gradient(ellipse at 82% 45%,
-      color-mix(in srgb, var(--ranking-glow) 20%, transparent), transparent 58%);
-  }
-
-
-
-
-
-
-
-  .build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header::after {
-    content: ""; pointer-events: none;
-    position: absolute; z-index: -2;
-    inset-block-start: 0; inset-inline-end: 0;
-    width: min(57%, 820px); height: min(100%, 360px);
-    background:
-      radial-gradient(ellipse at 63% 46%, transparent 42%, color-mix(in srgb, var(--ranking-glow) 47%, transparent) 42.6%, transparent 43.3%),
-      radial-gradient(ellipse at 63% 46%, transparent 56%, color-mix(in srgb, var(--ranking-glow) 32%, transparent) 56.6%, transparent 57.3%),
-      repeating-linear-gradient(var(--ranking-aura-angle, 145deg), transparent 0 42px, color-mix(in srgb, var(--ranking-glow) 18%, transparent) 42px 43px, transparent 43px 62px),
-      radial-gradient(ellipse at 66% 45%, color-mix(in srgb, var(--ranking-glow) 52%, var(--surface)), color-mix(in srgb, var(--ranking-glow) 22%, transparent) 44%, transparent 76%);
-    mask-image: radial-gradient(ellipse at 64% 46%, #000 38%, transparent 88%);
   }
   .ranking-character-header::before {
     content: ""; pointer-events: none;
@@ -256,13 +234,13 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   }
 }
 
-.build-ranking-results[data-element="Pyro"] { --ranking-glow: #e58f7e; --ranking-aura-angle: 142deg; }
-.build-ranking-results[data-element="Hydro"] { --ranking-glow: #71b6ec; --ranking-aura-angle: 167deg; }
-.build-ranking-results[data-element="Dendro"] { --ranking-glow: #9aca78; --ranking-aura-angle: 38deg; }
-.build-ranking-results[data-element="Electro"] { --ranking-glow: #bf9cf3; --ranking-aura-angle: 122deg; }
-.build-ranking-results[data-element="Anemo"] { --ranking-glow: #85d5bb; --ranking-aura-angle: 158deg; }
-.build-ranking-results[data-element="Cryo"] { --ranking-glow: #9fdce9; --ranking-aura-angle: 52deg; }
-.build-ranking-results[data-element="Geo"] { --ranking-glow: #dbb575; --ranking-aura-angle: 48deg; }
+.build-ranking-results[data-element="Pyro"] { --ranking-glow: #e58f7e; --ranking-sky: #713037; }
+.build-ranking-results[data-element="Hydro"] { --ranking-glow: #71b6ec; --ranking-sky: #203e6c; }
+.build-ranking-results[data-element="Dendro"] { --ranking-glow: #9aca78; --ranking-sky: #304b34; }
+.build-ranking-results[data-element="Electro"] { --ranking-glow: #bf9cf3; --ranking-sky: #4c306d; }
+.build-ranking-results[data-element="Anemo"] { --ranking-glow: #85d5bb; --ranking-sky: #21524f; }
+.build-ranking-results[data-element="Cryo"] { --ranking-glow: #9fdce9; --ranking-sky: #204f65; }
+.build-ranking-results[data-element="Geo"] { --ranking-glow: #dbb575; --ranking-sky: #604629; }
 
 /* Keep the mobile artwork behind the title block, above the stat strip. */
 @media (max-width: 890px) {
@@ -272,23 +250,14 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
     min-height: clamp(110px, 24vw, 154px);
     padding-block: .4rem; border-radius: .65rem;
   }
-  .ranking-character-header .ranking-character-meta::before,
-  .ranking-character-header .ranking-character-meta::after {
+  .ranking-character-header .ranking-character-meta::before {
     content: ""; pointer-events: none;
     position: absolute; inset: 0 0 0 18%; border-radius: inherit;
-  }
-  .ranking-character-header .ranking-character-meta::before {
     z-index: -1;
     background: var(--ranking-artwork, none) right 3% center / auto 110% no-repeat;
     mask-image: linear-gradient(90deg, transparent, #000 64%),
       linear-gradient(to bottom, #000 82%, transparent);
     mask-composite: intersect;
-  }
-  .ranking-character-header .ranking-character-meta::after {
-    z-index: -2;
-    background:
-      radial-gradient(ellipse at 73% 48%, transparent 37%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 39%, transparent) 38%, transparent 40%),
-      radial-gradient(ellipse at 77% 49%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 53%, var(--surface)), color-mix(in srgb, var(--ranking-glow, var(--accent)) 19%, transparent) 51%, transparent 80%);
   }
   .ranking-character-meta :is(.leaderboard-title-line h2, p) {
     text-shadow: 0 1px 3px var(--surface), 0 0 10px var(--surface), 0 0 15px var(--surface);
@@ -296,10 +265,34 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   .ranking-character-meta :is(.ranking-mode-tabs, .ranking-filter-actions) { align-self: flex-start; }
 }
 
-/* Keep the element color in the full header and leave the table surface neutral. */
-.character-rankings-selected .build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header {
-  border-radius: .75rem;
+
+/* A star field in the character's element, from the panel's top edge to the table. */
+.character-rankings-selected .build-ranking-results { --ranking-header-bleed: 18px; }
+@media (max-width: 760px) {
+  .character-rankings-selected .build-ranking-results { --ranking-header-bleed: 12px; }
+}
+.character-rankings-selected .ranking-character-header { position: relative; isolation: isolate; }
+.build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header > :first-child::before {
+  content: ""; pointer-events: none; position: absolute; z-index: -3;
+  inset: calc(-1 * var(--ranking-header-bleed)) calc(-1 * var(--ranking-header-bleed)) 0;
+  border-radius: 10px 10px 0 0;
   background:
-    radial-gradient(ellipse at 86% 9%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 29%, transparent), transparent 70%),
-    linear-gradient(145deg, color-mix(in srgb, var(--ranking-glow, var(--accent)) 13%, var(--surface)), var(--surface) 44%, color-mix(in srgb, var(--ranking-glow, var(--accent)) 18%, var(--surface)));
+    linear-gradient(90deg, var(--surface), color-mix(in srgb, var(--surface) 85%, transparent) 28%, transparent 71%),
+    radial-gradient(ellipse at 83% 30%, var(--ranking-sky, var(--raised)), transparent 78%),
+    linear-gradient(155deg, var(--surface) 35%, color-mix(in srgb, var(--ranking-sky, var(--raised)) 46%, var(--surface)));
+}
+.build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header::after {
+  content: ""; pointer-events: none; position: absolute; z-index: -2;
+  inset: 0 0 0 22%; max-height: 360px;
+  background: color-mix(in srgb, var(--ranking-glow, var(--accent)) 79%, transparent);
+  mask-image: url("skies/ranking-stars.svg"), linear-gradient(90deg, transparent, #000 32%, #000 93%, transparent);
+  mask-size: cover, 100% 100%;
+  mask-position: center, center;
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+}
+@media (max-width: 890px) {
+  .build-ranking-results[data-element]:not([data-element=""]) .ranking-character-header::after {
+    inset-inline-start: 14%; max-height: 154px;
+  }
 }
