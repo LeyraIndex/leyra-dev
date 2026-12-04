@@ -221,7 +221,8 @@
   border: 1px solid color-mix(in srgb,var(--team-element-color) 43%,var(--line));
 }
 .team-element-chip { border-radius: .4rem; padding: .14rem .34rem; font-size: .7rem; }
-.team-element-option:hover { border-color: var(--chip-color, var(--accent)); }
+/* Only selection colors the outline; touch Safari can keep :hover after a tap. */
+.team-element-option { -webkit-tap-highlight-color: transparent; transition-property: none; }
 .rank-element-anemo { --chip-color: #9ce5d2; }
 .rank-element-geo { --chip-color: #f7d387; }
 .rank-element-electro { --chip-color: #d3b3fa; }

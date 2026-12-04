@@ -823,7 +823,7 @@ dialog.character-filter-dialog[open] { display:flex; flex-direction:column; max-
 .picker-element { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:9px 3px 7px; color:var(--muted); font-size:.72rem; font-weight:650; border:1px solid var(--line); background:var(--raised); border-radius:9px; cursor:pointer; min-width:0; }
 .picker-element img,.picker-element svg { width:23px; height:23px; object-fit:contain; }
 .picker-element[class*="ranking-element--"] { color:var(--element-color); }
-.picker-element:hover { border-color:var(--element-color,var(--accent)); }
+.picker-element { -webkit-tap-highlight-color:transparent; transition-property:none; }
 .picker-element[aria-pressed="true"] { border-color:var(--element-color,var(--accent)); color:var(--element-color,var(--accent)); background:color-mix(in srgb,var(--element-color,var(--accent)) 12%,var(--surface)); box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--element-color,var(--accent)) 22%,transparent); }
 .character-filter-dialog .picker-global { display:flex; gap:10px; height:auto; min-height:58px; background:#282035; border:1px solid #49385d; margin-bottom:17px; padding:8px 11px; }
 .character-filter-dialog .picker-global[aria-current="true"] { border-color:var(--accent); }

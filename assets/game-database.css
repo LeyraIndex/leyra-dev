@@ -102,7 +102,7 @@
 .game-filter-secondary .game-filter { flex:1 1 8rem; max-width:15rem; }
 .game-chip-group { display:block; min-inline-size:0; margin:0; padding:0; border:0; }
 .game-chip-group .game-chip-row { display:flex; flex-wrap:nowrap; align-items:center; gap:.3rem; margin:0; }
-.game-chip { position:relative; min-width:0; cursor:pointer; }
+.game-chip { position:relative; min-width:0; cursor:pointer; -webkit-tap-highlight-color:transparent; }
 .game-chip input { position:absolute; margin:0; opacity:0; width:1px; height:1px; }
 .game-filters .team-element-option {
   position:relative; display:grid; place-items:center; height:44px; min-height:44px; min-width:42px;
