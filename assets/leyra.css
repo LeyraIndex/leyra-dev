@@ -1170,7 +1170,7 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
     }
     #content .personal-card .card-substats {
       grid-area: 2 / 2;
-      translate: 5px 0;
+      translate: 5px -4px;
       margin: 0;
       margin-inline-end: 8px;
       min-width: 0;
