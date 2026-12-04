@@ -1,5 +1,5 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-all-ranking-notes';
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-rv-tuning';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv115';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
@@ -26,10 +26,10 @@ const previews = [
   ["Varka","Varka","Anemo","CRIT Rate · CRIT DMG · ATK"],
   ["Klee","Klee","Pyro","CRIT Rate · CRIT DMG · ATK · ER"],
   ["Lohen","Lohen","Cryo","CRIT Rate · CRIT DMG · ATK · EM · ER"],
-  ["Mualani","Mualani","Hydro","CRIT Rate · CRIT DMG · HP · EM · ER"],
+  ["Mualani","Mualani","Hydro","CRIT Rate · CRIT DMG · HP · EM"],
   ["Varesa","Varesa","Electro","CRIT Rate · CRIT DMG · ATK · ER"],
   ["Ineffa","Ineffa","Electro","CRIT Rate · CRIT DMG · ATK · EM · ER"],
-  ["Durin","Durin","Pyro","CRIT Rate · CRIT DMG · ATK · EM · ER"],
+  ["Durin","Durin","Pyro","CRIT Rate · CRIT DMG · ATK · ER"],
   ["Yae Miko","Yae","Electro","CRIT Rate · CRIT DMG · ATK · EM · ER"],
   ["Odette","Odette","Cryo","CRIT Rate · CRIT DMG · ATK · EM"],
   ["Linnea","Linnea","Geo","CRIT Rate · CRIT DMG · DEF · EM · ER"],
@@ -52,13 +52,16 @@ const altFocus = {
 };
 const mainStatNotes = {
   [ventiSupport]: 'Venti Support requires at least four equipped pieces of Viridescent Venerer. Set effects do not add RV points; the set requirement only determines eligibility.',
-  Arlecchino: 'This is one shared ranking, regardless of the weapon equipped. Elemental Mastery counts because the artifact profile is based on Vaporize.',
+  Arlecchino: 'This is one shared ranking, regardless of equipped weapon. EM counts for Vaporize. A Pyro Goblet is preferred; an ATK% Goblet gets partial credit.',
+  Durin: 'This ranking evaluates Durin as White Support. ATK% and Energy Recharge count; EM does not.',
+  Columbina: 'CRIT Circlets are preferred. HP% Circlets remain an alternative.',
+  Mualani: 'This Vaporize ranking prioritizes offensive rolls. Energy Recharge does not score.',
   'Cryo Traveler': 'This Stellar-Conduct ranking combines Aether and Lumine in their Cryo form only. ATK% or EM on Sands and Goblet, and CRIT on Circlet. Cryo DMG Bonus does not score.',
   Cyno: 'This category is Stellar-Conduct only. ATK% is preferred on Sands and Goblet, CRIT on Circlet. EM is an alternative, and ER substats count. Electro DMG Bonus does not score.',
   Neuvillette: 'Charged Attack DPS favors HP% Sands, Hydro DMG Bonus Goblet, and CRIT Circlet. HP% Goblet and Circlet are close alternatives. ATK does not score.',
   'Kamisato Ayaka': 'Freeze favors ATK% Sands, Cryo DMG Bonus Goblet, and CRIT DMG Circlet. CRIT Rate and CRIT DMG substats have equal weight until the CRIT Rate cap. Ayaka’s Freeze RV uses 5% base CRIT Rate and 15 percentage points from assumed Cryo Resonance to check that cap. Only up to 80% CRIT Rate from artifacts can count. A separate Cryo Resonance bonus adds RV. Weapon CRIT Rate and Blizzard Strayer are excluded.',
-  Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Cryo DMG Bonus and ER do not score.',
-  [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. Two EM main stats share the points of one. Electro DMG Bonus and ER do not score.',
+  Wriothesley: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. One EM main stat gets 95% credit. If both Sands and Goblet have EM, each gets 47.5%. Cryo DMG Bonus and ER do not score.',
+  [yaeStellar]: 'Stellar-Conduct: ATK% or EM on Sands or Goblet, and CRIT on Circlet. One EM main stat gets 95% credit. If both Sands and Goblet have EM, each gets 47.5%. Electro DMG Bonus and ER do not score.',
   [nahidaOff]: 'EM is preferred on Sands, Goblet, and Circlet. Dendro DMG Bonus Goblets and CRIT Circlets are close alternatives.',
   Klee: 'ATK% Sands and Pyro DMG Bonus Goblets are preferred. ATK% Goblets are an alternative. ER Sands receive partial credit.',
 };
