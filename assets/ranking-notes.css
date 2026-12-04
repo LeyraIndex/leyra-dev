@@ -327,13 +327,10 @@ dialog.ranking-notes::backdrop { background: #08060cb0; backdrop-filter: blur(4p
   }
 }
 
-/* Read the set rules directly above the leaderboard without opening a guide. */
-.ranking-scored-sets { display:grid; gap:.3rem; padding:.55rem .65rem; margin:.25rem 0 .45rem; border-inline-start:2px solid color-mix(in srgb,var(--accent) 45%,transparent); background:color-mix(in srgb,var(--raised) 45%,transparent); }
-.ranking-scored-sets > strong { font-size:.78rem; color:var(--text); }
+/* Scored set names and two-piece families inside the scoring guide. */
+.ranking-notes .ranking-scored-sets { display:grid; gap:.45rem; }
 .ranking-scored-sets > div, .ranking-set-badges { display:flex; flex-wrap:wrap; align-items:center; gap:.2rem .55rem; }
-.ranking-scored-sets-mock, .ranking-set-points, .ranking-set-types { color:var(--muted); font-size:.73rem; }
+.ranking-scored-sets-mock, .ranking-set-points, .ranking-set-types { color:var(--muted); font-size:.75rem; }
 .ranking-set-points { min-width:8.25rem; }
-.ranking-set-badge { display:inline-flex; align-items:center; gap:.28rem; max-width:100%; min-height:32px; border:0; border-radius:.35rem; padding:.15rem .35rem; background:var(--raised); color:var(--text); cursor:pointer; font:inherit; font-size:.72rem; text-align:start; }
+.ranking-set-badge { display:inline-flex; align-items:center; gap:.28rem; max-width:100%; min-height:28px; border-radius:.35rem; padding:.15rem .35rem; background:var(--raised); color:var(--text); font-size:.75rem; }
 .ranking-set-badge img { object-fit:contain; flex:none; }
-.ranking-set-badge:is(:hover,:focus-visible) { color:var(--accent); }
-@media (max-width: 890px) { .ranking-set-badge { min-height:36px; } .ranking-scored-sets > div { align-items:flex-start; } }
