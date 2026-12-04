@@ -55,9 +55,10 @@ const previewReads = new Set(['availability', 'announcements', 'build', 'build-s
 export async function api(action, options = {}, accessToken) {
   const operation = options.operation;
   const accountRead = action === 'user' && ['get', 'me', 'options', 'availability'].includes(operation);
+  const linkedRead = action === 'account' && operation === 'state';
   const savedRead = action === 'saved' && ['list', 'get'].includes(operation);
   const achievementsRead = action === 'achievements' && ['catalogue', 'read'].includes(operation);
-  if (!previewReads.has(action) && !accountRead && !savedRead && !achievementsRead) {
+  if (!previewReads.has(action) && !accountRead && !linkedRead && !savedRead && !achievementsRead) {
     throw new Error('Changes to live data are disabled on this preview.');
   }
 

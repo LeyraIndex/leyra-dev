@@ -1,3 +1,4 @@
+import { matchPlannerShowcase, plannerSearchKey, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-character-favorites';
 import { browserCollection } from './collection-data.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-hero-wit';
@@ -20,17 +21,19 @@ function plannerArt(key, name) {
     fallback + imageArt(fixed) + '</span>';
 }
 
-export async function showMaterialPlanner(root, active) {
+export async function showMaterialPlanner(root, active, loadShowcase = async () => null) {
   root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Material Planner</h1><p>Pick a character and see exactly what to farm.</p></header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
         <div class="planner-choice">
-          <span class="planner-portrait" data-portrait aria-hidden="true">✦</span>
+          <button type="button" class="planner-portrait-trigger" id="planner-character" aria-label="Choose a character" aria-haspopup="dialog" aria-controls="planner-picker" disabled>
+            <span class="planner-portrait" data-portrait aria-hidden="true">✦</span>
+            <span class="planner-swap" aria-hidden="true">⇄</span>
+          </button>
           <div>
-            <label for="planner-character">Character</label>
-            <button type="button" class="planner-character-button" id="planner-character" aria-haspopup="dialog" aria-controls="planner-picker" disabled>
-              <span data-current-character>Choose a character</span><span aria-hidden="true">⌄</span>
-            </button>
+            <span class="planner-character-caption">Character</span>
+            <strong class="planner-character-name" data-current-character>Choose a character</strong>
+            <p class="planner-character-hint">Select the portrait to switch.</p>
             <p data-catalogue-status role="status">Loading character data…</p>
           </div>
         </div>
@@ -65,7 +68,8 @@ export async function showMaterialPlanner(root, active) {
           <button type="button" class="planner-picker-close" aria-label="Close character picker" data-close-picker>×</button>
         </div>
         <input type="search" class="planner-search" aria-label="Search characters" placeholder="Search characters…" autofocus>
-        <div class="planner-character-grid" data-character-grid></div>
+        <p class="planner-empty" data-favorite-status role="status" hidden></p>
+        <div data-character-grid></div>
         <p class="planner-empty" data-picker-empty hidden>No matching characters.</p>
       </dialog>
     </div>`;
@@ -110,18 +114,62 @@ export async function showMaterialPlanner(root, active) {
   pickerButton.disabled = characters.size === 0;
   if (!characters.has(state.selected)) state.selected = '';
 
-  function filterKey(value) {
-    return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-  }
+  let favorites = new Set();
+  try { favorites = readPlannerFavorites(); } catch { /* Continue without stored favorites. */ }
+  let showcase = new Set(), showcaseStatus = 'loading', showcaseTask;
+  const favoriteNotice = picker.querySelector('[data-favorite-status]');
 
   function renderPicker() {
-    const query = filterKey(pickerSearch.value.trim());
-    const matches = [...characters.values()].filter(character => filterKey(character.name).includes(query));
-    pickerGrid.innerHTML = matches.map(character => `<button type="button" class="planner-character-option"
-      data-character-id="${e(character.id)}" aria-pressed="${character.id === state.selected}">
-      <span class="planner-portrait" aria-hidden="true">${portraitArt(character.portrait, true)}</span>
-      <span>${e(character.name)}</span></button>`).join('');
+    const focused = picker.contains(document.activeElement) ? document.activeElement?.dataset : null;
+    const focusId = focused?.favoriteId ?? focused?.characterId;
+    const pressedStar = Boolean(focused?.favoriteId);
+    const query = plannerSearchKey(pickerSearch.value);
+    const matches = [...characters.values()].filter(character => plannerSearchKey(character.name).includes(query));
+    const mine = matches.filter(character => showcase.has(character.id));
+    mine.sort((a,b) => Number(favorites.has(b.id)) - Number(favorites.has(a.id)));
+    const pinned = matches.filter(character => favorites.has(character.id) && !showcase.has(character.id));
+    const rest = matches.filter(character => !favorites.has(character.id) && !showcase.has(character.id));
+    const card = character => {
+      const starred = favorites.has(character.id);
+      return `<div class="planner-character-tile">
+        <button type="button" class="planner-character-option" data-character-id="${e(character.id)}"
+          aria-pressed="${character.id === state.selected}">
+          <span class="planner-portrait" aria-hidden="true">${portraitArt(character.portrait, true)}</span>
+          <span>${e(character.name)}</span>
+        </button>
+        <button type="button" class="planner-star" data-favorite-id="${e(character.id)}"
+          aria-label="Favorite ${e(character.name)}" aria-pressed="${starred}" title="${starred ? 'Remove favorite' : 'Add favorite'}">${starred ? '★' : '☆'}</button>
+      </div>`;
+    };
+    const group = (title, items, note = '') => items.length || note ? `<section class="planner-picker-group" aria-label="${title}">
+      <h3>${title}</h3>${note ? `<p class="planner-empty" role="status">${note}</p>` : ''}
+      ${items.length ? `<div class="planner-character-grid">${items.map(card).join('')}</div>` : ''}
+    </section>` : '';
+    const statuses = {
+      loading: 'Checking linked showcases…',
+      guest: 'Sign in and link a Showcase to see your characters here.',
+      empty: 'No characters in your linked public Showcases yet.',
+      failed: 'Some linked Showcases couldn’t be loaded.'
+    };
+    pickerGrid.innerHTML = group('My Characters', mine, !query ? statuses[showcaseStatus] : '') +
+      group('Favorites', pinned) + group('All Characters', rest);
     pickerEmpty.hidden = matches.length > 0;
+    if (focusId && picker.open) {
+      [...pickerGrid.querySelectorAll(pressedStar ? '[data-favorite-id]' : '[data-character-id]')]
+        .find(node => (pressedStar ? node.dataset.favoriteId : node.dataset.characterId) === focusId)
+        ?.focus({ preventScroll: true });
+    }
+  }
+
+  function loadMyCharacters() {
+    if (showcaseTask) return;
+    showcaseTask = Promise.resolve().then(() => loadShowcase(readPlannerShowcase)).then(value => {
+      if (!active()) return;
+      showcase = matchPlannerShowcase(characters, value?.profiles ?? []);
+      showcaseStatus = !value ? 'guest' : value.failed ? 'failed' : showcase.size ? 'ready' : 'empty';
+    }).catch(() => { if (active()) showcaseStatus = 'failed'; }).finally(() => {
+      if (active() && picker.open) renderPicker();
+    });
   }
 
   function save() {
@@ -218,7 +266,8 @@ export async function showMaterialPlanner(root, active) {
     let plan = state.plans.get(selected);
     const character = characters.get(selected);
     root.querySelector('[data-portrait]').innerHTML = portraitArt(character?.portrait);
-    pickerButton.querySelector('[data-current-character]').textContent = character?.name ?? 'Choose a character';
+    root.querySelector('[data-current-character]').textContent = character?.name ?? 'Choose a character';
+    pickerButton.setAttribute('aria-label', character ? 'Change character: ' + character.name : 'Choose a character');
     suggestion.textContent = '';
     if (selected && !plan) {
       let level;
@@ -258,10 +307,28 @@ export async function showMaterialPlanner(root, active) {
     picker.showModal();
     picker.scrollTop = 0;
     pickerSearch.focus();
+    loadMyCharacters();
   });
   picker.querySelector('[data-close-picker]').addEventListener('click', () => picker.close());
   pickerSearch.addEventListener('input', renderPicker);
   pickerGrid.addEventListener('click', event => {
+    const star = event.target.closest('[data-favorite-id]');
+    if (star) {
+      const id = star.dataset.favoriteId;
+      if (!characters.has(id)) return;
+      const next = new Set(favorites);
+      if (!next.delete(id)) next.add(id);
+      try {
+        writePlannerFavorites(next);
+        favorites = next;
+        favoriteNotice.hidden = true;
+        renderPicker();
+      } catch {
+        favoriteNotice.textContent = 'This browser could not save your favorite.';
+        favoriteNotice.hidden = false;
+      }
+      return;
+    }
     const option = event.target.closest('[data-character-id]');
     if (!option || !characters.has(option.dataset.characterId)) return;
     state.selected = option.dataset.characterId;

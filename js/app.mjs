@@ -249,8 +249,18 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-character-picker');
-      if (isCurrent()) await showMaterialPlanner(content, isCurrent);
+      const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.planner-character-favorites');
+      if (isCurrent()) await showMaterialPlanner(content, isCurrent, async (readShowcase) => {
+        await authReady;
+        const owner = accountSettings?.currentUser();
+        const active = () => isCurrent() && accountSettings?.currentUser() === owner;
+        if (!owner || !active()) return null;
+        const token = await accessToken();
+        if (!active() || !token) return null;
+        // A versioned read-only client uses an explicit token so the shared API session stays intact.
+        const { api: readApi } = await import('./api.mjs?v=20261204.planner-linked-read');
+        return readShowcase((action, options) => readApi(action, options, token), active);
+      });
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
@@ -1090,7 +1100,7 @@ window.addEventListener('leyra:ownership', () => {
   if (owner && owner === headerOwner && content.querySelector('.uid-link-dialog[open]')) return;
   if (owner && owner!==headerOwner) void userRequest('me').catch(()=>{});
   headerOwner=owner;
-  if (!currentRoute() || currentRoute() === '#home' || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
+  if (!currentRoute() || currentRoute() === '#home' || /^#tools(?:\?|$)/.test(currentRoute()) || /^#achievements(?:\/|$)/.test(currentRoute()) || /^#(?:players|builds|saved|users)\//.test(currentRoute()) || /^#(?:myprofile|profileedit|settings(?:\/.*)?)$/.test(currentRoute()) && !accountSettings.currentUser()) {
     setDirty(false);
     queueMicrotask(() => void route());
   }
