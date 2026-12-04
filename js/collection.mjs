@@ -1,4 +1,4 @@
-import { collectionGridSkeleton } from './skeleton.mjs?v=20261204.collection-loading';
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
 import { readCollectionTraveler } from './collection-traveler-showcase.mjs?v=20261204.traveler-ranking-and-collection';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
@@ -472,11 +472,14 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         </article>`);
         continue;
       }
-      rows.push(`<article class="panel collection-card">
-        <div class="collection-item">
-          ${image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="48" height="48">` : ''}
-          <div><h2>${e(item.name)}</h2><p>${weaponCopies.length} manual ${weaponCopies.length === 1 ? 'copy' : 'copies'}</p></div>
+      const weaponRarity = [item.rarity, ...(item.rarities ?? [])].map(String).find(value => /^[1-5]$/.test(value)) ?? '';
+      rows.push(`<article class="collection-character collection-weapon${isOwned ? '' : ' collection-missing'}" data-weapon-rarity="${weaponRarity}">
+        <div class="collection-card-detail">
+          <span class="collection-portrait collection-weapon-portrait" aria-hidden="true">${image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="128" height="128">` : ''}</span>
+          <strong>${e(item.name)}</strong>
+          <span class="collection-progression">${weaponCopies.length} manual ${weaponCopies.length === 1 ? 'copy' : 'copies'}</span>
         </div>
+        <div class="collection-weapon-details">
         ${weaponCopies.map(([id, copy], i) => editing ? `<button type="button" class="button collection-copy"
             data-edit="${e(item.id)}" data-copy="${id}">Copy ${i + 1} · ${e(progression(copy))}</button>` :
             `<p>Copy ${i + 1} · ${e(progression(copy))}</p>`).join('')}
@@ -484,6 +487,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
             ${observations.length ? `<p>Enka equipped on ${e([...new Set(observations.map(build => build.name ?? build.characterId))].join(', '))}</p>` : ''}
             ${observations.map(build => `<p>${e(build.name ?? build.characterId)} · ${e(progression({ ...build.weapon, weaponId: item.id }))} ·
               ${e(new Date(build.observedAt).toLocaleDateString())}</p>`).join('')}
+        </div>
       </article>`);
     }
     grid.innerHTML = rows.join('') || '<p>No matching entries.</p>';

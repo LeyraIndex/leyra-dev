@@ -111,9 +111,7 @@ function uidProfileSkeleton() {
     </section>`);
 }
 
-export function collectionGridSkeleton(section = 'characters') {
-  if (section !== 'characters') return repeat(8, () =>
-    `<article class="panel collection-card skeleton-collection-weapon" aria-hidden="true">${block('avatar')}${block('short')}</article>`);
+export function collectionGridSkeleton() {
   return repeat(18, () => `<article class="collection-character" aria-hidden="true">
     <div class="collection-card-detail"><span class="collection-portrait skeleton-shape"></span><span class="skeleton-shape skeleton-collection-name"></span></div>
   </article>`);

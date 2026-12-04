@@ -348,3 +348,11 @@
     grid-row: 3; grid-column: 1; width: 100%; max-width: none; min-width: 0;
   }
 }
+
+.tier-controls .tier-rarity-filter { display: flex; gap: .3rem; align-items: center; }
+.tier-controls .tier-rarity-5 { --team-element-color: #ffda84; color: #ffda84; }
+.tier-controls .tier-rarity-4 { --team-element-color: #e0baff; color: #e0baff; }
+@media (max-width: 890px) {
+  #content[data-page="tier-list"] .tier-controls > .tier-rarity-filter { grid-row: 3; grid-column: 1; }
+  #content[data-page="tier-list"] .tier-rarity-filter .team-element-option { width: auto; min-width: 44px; }
+}
