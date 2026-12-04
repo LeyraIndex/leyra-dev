@@ -1,6 +1,6 @@
-import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261204.leyra-dev-clean-urls';
+import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261204.database-home';
 import { api } from './api.mjs?v=20261204.leyra-dev-discord1';
-import { connectAccountMenu } from './account-menu.mjs?v=20261204.leyra-dev-clean-urls';
+import { connectAccountMenu } from './account-menu.mjs?v=20261204.database-home';
 import { icon } from './icons.mjs';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 

@@ -1,7 +1,7 @@
 // Route keys stay hash-shaped for compatibility with existing navigation.
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 const sections = new Set([
-  'home', 'players', 'characters', 'weapons', 'artifacts', 'achievements',
+  'home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
   'users', 'myprofile', 'profileedit', 'settings', 'announcements', 'changelog',
   'admin', 'support', 'my-collection', 'tools',
@@ -13,10 +13,18 @@ export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ho
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
-const routeKey = value => cleanRoute(value).replace(/^showcase(?=\/|\?|$)/, 'players');
+const routeKey = value => cleanRoute(value)
+  .replace(/^showcase(?=\/|\?|$)/, 'players')
+  .replace(/^collection(?=\?|$)/, 'my-collection')
+  .replace(/^database\/(characters|weapons|artifacts|achievements)(?=\/|\?|$)/, '$1');
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
-const publicRoute = part => /^players(?:\?|$)/.test(part) || uidProfileRoute(part) ?
-  part.replace(/^players(?=\/|\?|$)/, 'showcase') : part;
+const publicRoute = part => {
+  if (/^players(?:\?|$)/.test(part) || uidProfileRoute(part))
+    return part.replace(/^players(?=\/|\?|$)/, 'showcase');
+  if (/^(characters|weapons|artifacts|achievements)(?=\/|\?|$)/.test(part))
+    return 'database/' + part;
+  return part.replace(/^my-collection(?=\?|$)/, 'collection');
+};
 const pathPart = url => {
   const root = siteRoot(url);
   if (root && url.pathname !== root && !url.pathname.startsWith(root + '/')) return '';

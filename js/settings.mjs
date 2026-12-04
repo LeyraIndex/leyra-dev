@@ -1,6 +1,6 @@
 import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.database-home';
 
 const categories = { appearance: 'Appearance', linked: 'Linked Accounts', privacy: 'Privacy', account: 'Account' };
 const checkbox = (field, label, active) => `<label class="account-checkbox"><input type="checkbox" name="${field}"${active ? ' checked' : ''}>${label}</label>`;

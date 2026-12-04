@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.material-planner1';
+import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.database-home';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.leyra-dev-clean-urls';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261204.database-home';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -17,23 +17,23 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.leyra-dev-clean-urls';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-clean-urls';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.database-home';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.database-home';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.material-planner1';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.database-home';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.leyra-dev-clean-urls';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.database-home';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
 
-import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-achievements-first-check';
+import { showAchievements } from './achievements.mjs?v=20261204.database-home';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.tier-rarity';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.database-home';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -53,7 +53,7 @@ content.addEventListener('contextmenu', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools'];
+const pages = ['home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -197,9 +197,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const gamePage = Object.hasOwn(gameCategories, page);
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['build-score','tier-list','achievements','my-collection','tools'].includes(section) ? section : '');
+    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
-  let backTo = '#home';
+  let backTo = gamePage || section === 'achievements' ? '#database' : '#home';
   if (section === 'build-score') {
     backTo = isRankingOriginProfile(activeHistory?.leyraRankingOrigin) ? activeHistory.leyraRankingOrigin :
       params.get('character') ? '#build-score' : '#home';
@@ -209,11 +209,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     backTo = `#${section}`;
   }
   const isCurrent = () => version === routeVersion;
+  const navPage = gamePage || page === 'achievements' ? 'database' : page;
   for (const link of nav.querySelectorAll('a')) {
-    if (linkRoute(link) === `#${page}`) link.setAttribute('aria-current', 'page');
+    if (linkRoute(link) === `#${navPage}`) link.setAttribute('aria-current', page === navPage ? 'page' : 'location');
     else link.removeAttribute('aria-current');
   }
-  nav.querySelector('.database-nav').open = false;
   const currentUser = accountSettings?.currentUser();
   const samePage = renderedHash === activeHash && renderedUser === currentUser;
   const switchTierView = section === 'tier-list' && rawId === undefined && !samePage &&
@@ -290,6 +290,20 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
       if(rawId)backTo='#achievements';
+    } else if (section === 'database') {
+      content.innerHTML = `<header class="page-heading game-heading">
+        <h1>Database</h1><p>Explore the Genshin Impact catalogue.</p>
+      </header>
+      <div class="database-home-grid">${[
+        ['characters', 'Characters', 'nav-portrait', 'Browse characters, elements, talents, and ascension materials.'],
+        ['weapons', 'Weapons', 'sword', 'Find weapons by type and rarity, and see their stats and passives.'],
+        ['artifacts', 'Artifacts', 'builds', 'Browse artifact sets and check their set bonuses.'],
+        ['achievements', 'Achievements', 'nav-medal', 'Find achievements and keep track of your progress.'],
+      ].map(([key, title, glyph, summary]) => `<a class="panel database-home-card" href="#${key}">
+        <span class="database-home-icon">${icon(glyph, 26)}</span>
+        <div><h2>${title}</h2><p>${summary}</p></div>
+        <span class="database-home-arrow" aria-hidden="true">→</span>
+      </a>`).join('')}</div>`;
     } else if (section === 'my-collection') {
       const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
       if (!isCurrent()) return;
@@ -1082,39 +1096,11 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
+const headerIcons = { home:'star', database:'nav-book', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
 for (const link of nav.querySelectorAll(':scope > a')) {
   const glyph = headerIcons[linkRoute(link).slice(1)];
   if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));
 }
-nav.querySelector('.database-nav > summary').insertAdjacentHTML('afterbegin',icon('nav-book', 18));
-const desktopDatabase = nav.querySelector('.database-nav');
-for (const link of desktopDatabase.querySelectorAll('[data-database-icon]')) link.insertAdjacentHTML('afterbegin',icon(link.dataset.databaseIcon));
-const desktopDatabaseHover = matchMedia('(min-width: 891px) and (hover: hover) and (pointer: fine)');
-desktopDatabase.addEventListener('pointerenter', event => {
-  if (desktopDatabaseHover.matches && event.pointerType === 'mouse') desktopDatabase.open = true;
-});
-desktopDatabase.addEventListener('pointerleave', event => {
-  if (desktopDatabaseHover.matches && event.pointerType === 'mouse' && !desktopDatabase.querySelector(':focus-visible')) desktopDatabase.open = false;
-});
-desktopDatabase.querySelector('summary').addEventListener('click', event => {
-  // Hover already opens the menu. Keep the native click/keyboard behavior on other inputs.
-  if (desktopDatabaseHover.matches && event.detail > 0 && desktopDatabase.matches(':hover')) {
-    event.preventDefault();
-    desktopDatabase.open = true;
-  }
-});
-desktopDatabase.addEventListener('focusout', event => {
-  if (!desktopDatabase.contains(event.relatedTarget) && !desktopDatabase.matches(':hover')) desktopDatabase.open = false;
-});
-desktopDatabaseHover.addEventListener('change', () => { desktopDatabase.open = false; });
-desktopDatabase.addEventListener('keydown',event=>{
-  if(event.key==='Escape' && desktopDatabase.open){
-    desktopDatabase.open=false;
-    desktopDatabase.querySelector('summary').focus();
-  }
-});
-document.addEventListener('click',event=>{if(!desktopDatabase.contains(event.target))desktopDatabase.open=false;});
 const mobile=connectMobileNavigation({nav});
 const authReady = connectAccount(mobile);
 void authReady.then(() => watchVerificationRefresh(() => accountSettings)).catch(() => {});
