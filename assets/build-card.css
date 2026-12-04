@@ -501,7 +501,7 @@
       grid-template-rows: auto;
       /* Raise the equipment without changing the card or its grid height. */
       position: relative;
-      top: -6px;
+      top: -9px;
     }
     /* Compact Leyra artifact tiles: artwork and main stat alongside the substats. */
     :is(#content, #leyra-export-frame) .personal-card .card-artifact { min-height: calc(13.6cqw - 10px); }
@@ -512,7 +512,7 @@
       grid-template-rows: auto minmax(9.1cqw, 1fr);
       align-items: center;
       gap: .28cqw .48cqw;
-      padding: .55cqw .65cqw;
+      padding: max(2px, calc(.55cqw - 2px)) .65cqw .55cqw;
     }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-body { display: contents; }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-top { display: none; }

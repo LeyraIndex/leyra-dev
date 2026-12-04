@@ -13,7 +13,7 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-artifact-row-inset';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-artifact-row-inset2';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-portrait-badge-off';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
