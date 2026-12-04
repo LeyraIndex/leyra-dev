@@ -35,14 +35,15 @@ function loadCatalogue(request) {
   return entry.promise;
 }
 
-export async function showAchievements(root, categoryId, {api, userId, active, initialCompletion}) {
+export async function showAchievements(root, categoryId, {api, userId, active, initialCompletion, preview = false}) {
   root.innerHTML=`<section class="achievement-tracker"><header class="page-heading"><h1>Achievements</h1></header>
     <div class="achievement-content">${achievementSkeleton(categoryId!==undefined)}</div></section>`;
   const main=root.querySelector('.achievement-content');
   const localProfile='local';
-  const storageKey=`leyra-achievement-progress:${userId}`;
-  function readLocal(){
-    const saved=JSON.parse(localStorage.getItem(storageKey)??'null');
+  const guestKey='leyra-achievement-progress:guest';
+  const storageKey=userId ? `leyra-achievement-progress:${userId}` : guestKey;
+  function readLocal(key=storageKey){
+    const saved=JSON.parse(localStorage.getItem(key)??'null');
     return { completed:Array.isArray(saved?.completed)?saved.completed:[], revision:saved?.revision??0 };
   }
   async function request(operation,data={}){
@@ -68,8 +69,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const linkedDefault=(accounts.find(item=>item.primary)??accounts[0])?.id;
   let hasSavedLocal=false;
   try{hasSavedLocal=Boolean(userId&&localStorage.getItem(storageKey));}catch{}
-  if(userId&&(!linkedDefault||hasSavedLocal))accounts=[...accounts,{id:localProfile,name:'Local progress'}];
-  const canTrack=Boolean(userId);
+  if(!linkedDefault||hasSavedLocal||preview)accounts=[...accounts,{id:localProfile,name:'Local progress'}];
   const indexed = new Map(achievements.map(item=>[item.id,item]));
   const byGroup = new Map(groups.map(group=>[group.id,[]]));
   for(const item of achievements) byGroup.get(item.group)?.push(item);
@@ -81,13 +81,13 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     if(!allChains.has(item.chain))allChains.set(item.chain,[]);
     allChains.get(item.chain).push(item);
   }
-  const openIncomplete = Boolean(group && canTrack && initialCompletion === 'incomplete');
+  const openIncomplete = Boolean(group && initialCompletion === 'incomplete');
   const filterFields = group
-    ? `${canTrack?`<label>Status <select name="completion">${options(statusOptions)}</select></label>`:''}
+    ? `<label>Status <select name="completion">${options(statusOptions)}</select></label>
       <label>Version <select name="version"><option value="">All versions</option>${options([...new Set(rows.map(item=>item.version).filter(Boolean))].sort((a,b)=>versionCompare(b,a)).map(v=>[v,v]))}</select></label>
       ${rows.some(item=>item.hidden)?'<label class="achievement-inline"><input type="checkbox" name="hidden"> Hidden only</label>':''}`
-    : `${canTrack?`<label>Category status <select name="categoryStatus">${options(categoryOptions)}</select></label>`:''}
-      <label>Sort by <select name="sort">${options(canTrack?sorts:sorts.filter(([value])=>!['high','low'].includes(value)))}</select></label>`;
+    : `<label>Category status <select name="categoryStatus">${options(categoryOptions)}</select></label>
+      <label>Sort by <select name="sort">${options(sorts)}</select></label>`;
   const categoryNavigation=group?`<aside class="panel achievement-category-sidebar">
     <details ${matchMedia('(min-width: 860px)').matches?'open':''}>
       <summary>Categories</summary>
@@ -98,7 +98,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     </details>
   </aside>`:'';
   if(group)main.classList.add('achievement-category-layout');
-  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${canTrack?(group?'':!linkedDefault?`<p class="achievement-account-uid">${accountError?'Linked accounts unavailable. Progress stays in this browser.':'Saved in this browser only.'}</p>`:`<div class="panel achievement-toolbar">
+  main.innerHTML=`${categoryNavigation}<div class="achievement-main">${!group&&linkedDefault?`<div class="panel achievement-toolbar">
       <div class="achievement-account-identity">
         <span class="achievement-account-avatar" aria-hidden="true"></span>
         <div class="achievement-account-details">
@@ -110,28 +110,28 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
         <label class="button achievement-file">${transferIcon('import')} Import JSON<input type="file" accept=".json,application/json" id="achievement-import" disabled></label>
         <button type="button" class="button" data-ach-action="export" disabled>${transferIcon('export')} Export JSON</button>
       </div>
-    </div>`):''}
+    </div>`:''}
+    <div class="achievement-storage-note" data-achievement-storage-note hidden>
+      <span data-achievement-storage-copy></span>
+      ${userId?'<button type="button" class="button" data-ach-action="merge-browser" hidden>Copy browser progress</button>':'<button type="button" class="button" data-achievement-sign-in>Sign in</button>'}
+    </div>
     <div id="achievement-summary"></div>
-    ${canTrack&&!group?`<section class="panel achievement-almost-done" aria-labelledby="achievement-almost-heading" hidden><h2 id="achievement-almost-heading">Almost done</h2><ul data-almost-list role="list"></ul></section>`:''}
+    ${!group?`<section class="panel achievement-almost-done" aria-labelledby="achievement-almost-heading" hidden><h2 id="achievement-almost-heading">Almost done</h2><ul data-almost-list role="list"></ul></section>`:''}
     <div class="achievement-filters">
       <input name="query" type="search" aria-label="Search ${group?'achievements':'categories'}" placeholder="Search ${group?'achievements':'categories'}…">
       <button type="button" class="button achievement-options" aria-controls="achievement-filter-fields" aria-expanded="${openIncomplete}">Filters</button>
-      ${group&&canTrack?`<button type="button" class="button achievement-options" aria-controls="achievement-bulk" aria-expanded="false" hidden>Actions</button>`:''}
+      ${group?`<button type="button" class="button achievement-options" aria-controls="achievement-bulk" aria-expanded="false" hidden>Actions</button>`:''}
       <div id="achievement-filter-fields" class="achievement-filter-fields"${openIncomplete?'':' hidden'}>${filterFields}</div>
-      ${group&&canTrack?'<div class="actions" id="achievement-bulk" hidden></div>':''}
+      ${group?'<div class="actions" id="achievement-bulk" hidden></div>':''}
     </div>
     <div id="achievement-notice" role="status"></div>
     <div id="achievement-results"></div></div>
-    ${canTrack?`<div class="achievement-save-toast" aria-hidden="true"><span data-ach-toast-icon></span><span data-ach-toast-copy></span></div>`:''}
-    ${canTrack?`<dialog id="achievement-confirm" aria-labelledby="achievement-confirm-title">
+    <div class="achievement-save-toast" aria-hidden="true"><span data-ach-toast-icon></span><span data-ach-toast-copy></span></div>
+    <dialog id="achievement-confirm" aria-labelledby="achievement-confirm-title">
       <h2 id="achievement-confirm-title">Confirm changes</h2><p data-confirm-text></p>
       <label data-import-choice hidden>Import source <select></select></label>
       <form method="dialog" class="actions"><button class="button" value="cancel">Cancel</button><button class="button primary" value="apply">Apply</button></form>
-    </dialog>`:`<dialog id="achievement-guest-dialog" aria-labelledby="achievement-guest-title">
-      <h2 id="achievement-guest-title">Sign in to track achievements</h2>
-      <p>Sign in with Discord to mark achievements and save your progress.</p>
-      <form method="dialog" class="actions"><button class="button" value="cancel" autofocus>Cancel</button><button class="button primary" type="button" data-achievement-guest-sign-in>Sign in with Discord</button></form>
-    </dialog>`}`;
+    </dialog>`;
   const pick=main.querySelector('#achievement-account'), results=main.querySelector('#achievement-results');
   const notice=main.querySelector('#achievement-notice'), header=main.querySelector('#achievement-summary');
   const bulk=main.querySelector('#achievement-bulk'), filters=main.querySelector('.achievement-filters');
@@ -157,12 +157,42 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const transfers=main.querySelector('.achievement-transfers');
   const chosen=new Set();
   let selecting=false, completed=new Set(), revision=0, busy=false, loaded=false, generation=0, limit=60, undo, pending;
-  const guestDialog=main.querySelector('#achievement-guest-dialog');
+  const storageNote=main.querySelector('[data-achievement-storage-note]');
+  const mergeButton=storageNote.querySelector('[data-ach-action="merge-browser"]');
   let remembered;
   try{remembered=sessionStorage.getItem('leyra-achievement-account');}catch{}
-  const defaultProfile=accounts.some(item=>item.id===remembered)?remembered:(linkedDefault??accounts[0]?.id);
+  const defaultProfile=accounts.some(item=>item.id===remembered)?remembered:((preview||!linkedDefault)?localProfile:linkedDefault);
   if(pick)pick.value=defaultProfile;
   const activeProfile=()=>pick?.value??defaultProfile;
+  function newBrowserAchievements(){
+    try{
+      const browserIds=readLocal(guestKey).completed;
+      if(activeProfile()!==localProfile)browserIds.push(...readLocal().completed);
+      return [...new Set(browserIds)].filter(id=>indexed.has(id)&&!completed.has(id));
+    }
+    catch{return [];}
+  }
+  function paintStorageNote(){
+    const local=activeProfile()===localProfile;
+    const canMerge=Boolean(userId && loaded && (!preview||local) && newBrowserAchievements().length);
+    storageNote.hidden=!local&&!canMerge;
+    if(mergeButton){
+      mergeButton.hidden=!canMerge;
+      mergeButton.disabled=busy;
+      mergeButton.textContent=local?'Copy guest progress':'Sync browser progress';
+    }
+    storageNote.querySelector('[data-achievement-storage-copy]').textContent=!userId
+      ? 'Progress is saved in this browser only. Sign in and link a Genshin UID to sync it across devices.'
+      : local
+        ? (preview?'Progress is saved in this browser only. Account sync is unavailable on this preview.'
+          : accountError?'Linked accounts are unavailable. Progress is saved in this browser only.'
+          : linkedDefault?'Progress is saved in this browser only. Select a linked Genshin UID to sync across devices.'
+          : 'Progress is saved in this browser only. Link a Genshin UID to sync across devices.')
+        : 'Sync progress from this browser to this Genshin UID. Existing checkmarks stay checked.';
+  }
+  storageNote.querySelector('[data-achievement-sign-in]')?.addEventListener('click',()=>{
+    document.querySelector('#discord-account')?.click();
+  });
 
   async function renderAccountIdentity(){
     if(!pick)return;
@@ -249,10 +279,10 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       if(sort==='newest'||sort==='oldest')return versionCompare(a.entry.version,b.entry.version)*(sort==='newest'?-1:1);
       return (completionPercent(a.stats)-completionPercent(b.stats))*(sort==='high'?-1:1);
     });
-    return `<div class="achievement-grid">${cards.map(({entry,stats})=>`<article class="panel achievement-category" data-complete="${canTrack&&stats.total>0&&stats.completed===stats.total}">
+    return `<div class="achievement-grid">${cards.map(({entry,stats})=>`<article class="panel achievement-category" data-complete="${stats.total>0&&stats.completed===stats.total}">
       <div class="achievement-title"><a href="#achievements/${entry.id}">${img(entry.icon)}<strong>${e(entry.name)}</strong></a>
-      ${canTrack?`<details class="achievement-menu" data-group="${entry.id}"><summary aria-label="Actions for ${e(entry.name)}">⋯</summary>
-        <div class="achievement-menu-items">${action('category-complete','Complete category')}${action('category-reset','Reset category')}</div></details>`:''}</div>
+      <details class="achievement-menu" data-group="${entry.id}"><summary aria-label="Actions for ${e(entry.name)}">⋯</summary>
+        <div class="achievement-menu-items">${action('category-complete','Complete category')}${action('category-reset','Reset category')}</div></details></div>
       <p>${stats.completed} / ${stats.total} · ${completionPercent(stats)}%</p>${bar(stats,entry.name)}
       <p><span class="achievement-gems achievement-gems-progress" title="Earned / available Primogems">${img('UI_ItemIcon_201')}<span>${stats.earned.toLocaleString('en-GB')} <span class="achievement-gems-total">/ ${stats.available.toLocaleString('en-GB')}</span></span></span></p>
     </article>`).join('')}</div>`+(cards.length?'':'<p>No categories match these filters.</p>');
@@ -272,11 +302,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
           <span>${e(item.description)}</span>
         </span>
         <span class="achievement-stage-meta">${gems(item.reward)}${item.version?`<span>v${e(item.version)}</span>`:''}
-          ${item.hidden&&!canTrack?'<span>Hidden</span>':''}</span>`;
+          ${item.hidden?'<span>Hidden</span>':''}</span>`;
       const state=completed.has(item.id);
-      if(!canTrack)return `<div class="achievement-stage achievement-guest-stage">
-        <button type="button" class="achievement-guest-mark" data-achievement-guest-mark aria-label="Complete ${e(label)}" aria-haspopup="dialog" aria-controls="achievement-guest-dialog"><span class="achievement-check" aria-hidden="true"></span></button>
-        ${body}</div>`;
       return `<label class="achievement-stage" data-completed="${state}">
         <input type="checkbox" class="achievement-check" ${selecting?`data-selection="${e(item.id)}" ${chosen.has(item.id)?'checked':''}`:
           `data-completion="${e(item.id)}" ${state?'checked':''}`} aria-label="${e(selecting?`Select ${label}`:`Complete ${label}`)}">
@@ -284,7 +311,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     }
     const openChains=[], completedChains=[];
     for(const [id,items] of chains){
-      const done=canTrack&&allChains.get(id).every(item=>completed.has(item.id));
+      const done=allChains.get(id).every(item=>completed.has(item.id));
       (done?completedChains:openChains).push(items);
     }
     return `<div class="achievement-list">${[...openChains,...completedChains].slice(0,limit).map(items=>{
@@ -292,8 +319,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       const stats=multi?achievementStats(allChains.get(first.chain),completed):null;
       return `<article class="panel achievement-chain">
         ${multi?`<div class="achievement-title"><h3>${e(first.name)}</h3>
-          ${canTrack?`<details class="achievement-menu" data-chain="${e(first.chain)}"><summary aria-label="Actions for ${e(first.name)}">⋯</summary>
-            <div class="achievement-menu-items">${action('chain-complete','Complete All Stages')}${action('chain-reset','Reset Stages')}</div></details>`:''}</div>`:''}
+          <details class="achievement-menu" data-chain="${e(first.chain)}"><summary aria-label="Actions for ${e(first.name)}">⋯</summary>
+            <div class="achievement-menu-items">${action('chain-complete','Complete All Stages')}${action('chain-reset','Reset Stages')}</div></details></div>`:''}
         ${stats?`<div class="achievement-stage-progress"><span>${stats.completed} / ${stats.total} stages completed</span>${bar(stats,`${first.name} stages completed`)}</div>`:''}
         ${items.map(renderStage).join('')}</article>`;
     }).join('')}</div>
@@ -324,6 +351,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   }
   function setBusy(value){
     busy=value;
+    paintStorageNote();
     main.toggleAttribute('data-saving',value);
     if(pick)pick.disabled=value;
     if(file){
@@ -398,21 +426,6 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     confirm.showModal();
   }
   filters.addEventListener('input',()=>{limit=60;if(!busy)paint();});
-  if(!canTrack){
-    loaded=true;
-    paint();
-    results.addEventListener('click',event=>{
-      if(event.target.closest('[data-ach-action="more"]')){limit+=60;paint();}
-      else if(event.target.closest('[data-achievement-guest-mark]')&&!guestDialog.open)guestDialog.showModal();
-    });
-    guestDialog.querySelector('[data-achievement-guest-sign-in]').addEventListener('click',()=>{
-      const signIn=document.querySelector('#discord-account');
-      if(!signIn||signIn.disabled)return;
-      guestDialog.close();
-      signIn.click();
-    });
-    return;
-  }
   confirm.addEventListener('close',()=>{
     if(confirm.returnValue==='apply'&&pending)void save(pending,{remember:true});
     pending=undefined;
@@ -438,6 +451,11 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       const url=URL.createObjectURL(new Blob([JSON.stringify({format:'leyra-achievements',version:1,completed:[...completed]},null,2)],{type:'application/json'}));
       const link=document.createElement('a');link.download='leyra-achievements.json';link.href=url;main.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),60000);return;
+    }
+    if(key==='merge-browser'){
+      if(!userId||(preview&&activeProfile()!==localProfile))return;
+      previewChange(changes(newBrowserAchievements(),true),activeProfile()===localProfile?'Copy guest progress':'Sync browser progress');
+      return;
     }
     if(key==='undo'){if(undo)void save(undo);return;}
     if(key==='more'){limit+=60;paint();return;}
@@ -488,7 +506,12 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     if(menu){menu.open=false;menu.querySelector('summary').focus();}
   });
   const refresh=()=>{if(active()&&loaded&&!busy&&!confirm.open)void load(true);};
+  const onStorage=event=>{
+    if(event.key===storageKey&&activeProfile()===localProfile)refresh();
+    else if(event.key===guestKey&&active())paintStorageNote();
+  };
   window.addEventListener('focus',refresh);
+  window.addEventListener('storage',onStorage);
   void load();
-  return ()=>{window.removeEventListener('focus',refresh);hideSaveToast();};
+  return ()=>{window.removeEventListener('focus',refresh);window.removeEventListener('storage',onStorage);hideSaveToast();};
 }

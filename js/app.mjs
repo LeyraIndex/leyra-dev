@@ -31,7 +31,7 @@ import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatab
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-ranking-back-skeleton';
 
-import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-clean-urls';
+import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-guest-achievements';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.leyra-dev-clean-urls';
 
@@ -254,7 +254,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'admin') {
       await showAdmin(content, query ? `${rawId ?? ''}?${query}` : rawId, api, isCurrent);
     } else if (section === 'achievements') {
-      const cleanup = await showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion')});
+      const cleanup = await showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
       if(rawId)backTo='#achievements';

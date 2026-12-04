@@ -262,3 +262,7 @@ label.achievement-stage { cursor: pointer; }
   display: block; flex: 0 0 16px; width: 16px; height: 16px;
 }
 .achievement-gems-progress .achievement-gems-total { color: var(--muted); }
+
+/* Browser progress notice for the tracker, not a blocking sign-in gate. */
+.achievement-storage-note:not([hidden]) { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem .65rem; margin-block-end:.55rem; color:var(--muted); font-size:.83rem; }
+.achievement-storage-note .button { padding-inline:.65rem; font-size:inherit; }
