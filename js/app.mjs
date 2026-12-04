@@ -1,9 +1,9 @@
-import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-like-on-ranking';
+import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.leyra-dev-favorite-card-layout';
 import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-uid-profile-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-ranking-portrait';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-favorites';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261204.leyra-dev-favorite-card-layout';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
 import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';

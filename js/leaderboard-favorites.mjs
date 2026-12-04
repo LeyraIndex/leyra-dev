@@ -1,4 +1,4 @@
-import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-leaderboard-favorites';
+import { leaderboardFavoriteOptions as boards } from './build-score.mjs?v=20261204.leyra-dev-favorite-card-layout';
 
 const key = 'leyra-board-favorites-v1';
 const boardKey = id => 'leyra_board_' + id.toLowerCase().replace(/[^a-z0-9]+/g, '_');
@@ -41,22 +41,21 @@ function updateToggle(button, liked, pending) {
   button.title = liked ? 'Remove from favorites' : 'Add to favorites';
   button.setAttribute('aria-disabled', String(pending));
 }
-function card(id, selected) {
+function card(id, selected, links) {
   const board = boards[id];
-  const item = node('div', 'leaderboard-favorite-chip ranking-element--' + board.element);
-  const a = node('a', 'leaderboard-favorite-link');
+  const original = links.get(board.character);
+  if (!original) return null;
+  const item = node('div', 'build-ranking-filter-group');
+  const a = original.cloneNode(true);
+  a.classList.add('leaderboard-favorite-link');
   a.href = target(id);
-  if (selected === id) a.setAttribute('aria-current', 'page');
-  if (board.image) {
-    const img = node('img');
-    img.src = board.image;
-    img.setAttribute('data-fallback', '');
-    img.alt = '';
-    img.loading = 'lazy';
-    img.referrerPolicy = 'no-referrer';
-    a.append(img);
+  a.removeAttribute('aria-current');
+  if (selected === id) a.setAttribute('aria-current', 'true');
+  if (id !== board.character && board.mode) {
+    a.setAttribute('aria-label', board.label);
+    a.title = board.label;
+    a.querySelector('.build-ranking-name')?.append(node('small', 'ranking-element-label', board.mode));
   }
-  a.append(node('span', '', board.label));
   item.append(a);
   return item;
 }
@@ -74,11 +73,15 @@ export function connectLeaderboardFavorites(root, getAccount, selected = '') {
     container.append(status);
     return status;
   });
-  const panels = trayByPicker.filter(Boolean).map(container => {
+  const panels = trayByPicker.flatMap((container, index) => {
+    if (!container) return [];
     const heading = node('h3', '', 'Favorites');
-    const strip = node('div', 'leaderboard-favorite-strip');
+    const strip = node('nav', 'build-ranking-filters character-filter-grid');
+    strip.setAttribute('aria-label', 'Favorite leaderboards');
     container.append(heading, strip);
-    return {container, strip};
+    const links = new Map([...pickers[index].querySelectorAll('[data-board-option]')].map(option =>
+      [option.dataset.boardOption, option.querySelector('a.build-ranking-filter')]));
+    return [{container, strip, links}];
   });
   let owner, scope, sync, ids = new Set(), pending = false, revision = 0;
   const announce = message => {
@@ -89,13 +92,13 @@ export function connectLeaderboardFavorites(root, getAccount, selected = '') {
   };
   function render() {
     if (signal.aborted) return;
-    for (const {container, strip} of panels) {
+    for (const {container, strip, links} of panels) {
       container.hidden = !ids.size;
       const order = JSON.stringify([...ids]);
       if (strip.dataset.order !== order) {
         const focusedLink = document.activeElement?.closest('.leaderboard-favorite-link');
         const restore = strip.contains(focusedLink) ? focusedLink.hash : '';
-        strip.replaceChildren(...[...ids].reverse().map(id => card(id, selected)));
+        strip.replaceChildren(...[...ids].reverse().map(id => card(id, selected, links)).filter(Boolean));
         strip.dataset.order = order;
         if (restore) {
           const link = [...strip.querySelectorAll('a')].find(item => item.hash === restore);
@@ -192,8 +195,6 @@ export function connectLeaderboardFavorites(root, getAccount, selected = '') {
     if (button && slot?.contains(button) && valid(button.dataset.boardLike)) {
       const id = button.dataset.boardLike;
       void modify([[id, !ids.has(id)]]);
-    } else if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
-      event.target.closest('.leaderboard-favorite-link')?.closest('dialog[open]')?.close();
     }
   }, {signal});
   root.addEventListener('leyra:leaderboard-session-ready', refresh, {signal});

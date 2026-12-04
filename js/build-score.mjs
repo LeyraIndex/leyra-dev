@@ -80,11 +80,11 @@ export function characterBuildScoreLink(name, element, characterId) {
   const title = cryoTraveler ? 'Cryo Traveler' : name === 'Cryo Traveler' ? '' : name === 'Kazuha' ? 'Kaedehara Kazuha' : name;
   return isBuildScoreCharacter(title) ? '#build-score?character=' + encodeURIComponent(title) : '';
 }
-export const leaderboardFavoriteOptions = Object.freeze(Object.fromEntries(previews.flatMap(([name, asset, element]) =>
+export const leaderboardFavoriteOptions = Object.freeze(Object.fromEntries(previews.flatMap(([name]) =>
   (characterModes[name] ?? [[name, '']]).map(([id, mode]) => [id, {
     label: mode ? name + ' · ' + mode : name,
-    image: gameAsset('UI_AvatarIcon_' + asset),
-    element: element.toLowerCase(),
+    character: name,
+    mode,
   }])
 )));
 // Render only public server-ranked rows.
