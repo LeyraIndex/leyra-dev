@@ -310,8 +310,8 @@
 
 /* Tools directory; planner content keeps its existing layout. */
 .tools-home-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .9rem;
-  max-width: 62rem;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .9rem;
+  max-width: 72rem;
 }
 a.tools-home-card {
   display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;

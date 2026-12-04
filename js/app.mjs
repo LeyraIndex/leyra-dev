@@ -268,7 +268,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
-          <h1>Tools</h1><p>Plan character upgrades and track your wishes.</p>
+          <h1>Progress</h1><p>Plan character upgrades, track your wishes, and check off achievements.</p>
         </header>
         <div class="tools-home-grid">
           <a class="panel tools-home-card" href="#tools/calculator">
@@ -287,10 +287,18 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
             </div>
             <span class="tools-home-card-end" aria-hidden="true">→</span>
           </a>
+          <a class="panel tools-home-card" href="#achievements">
+            <span class="tools-home-card-icon">${icon('nav-medal', 28)}</span>
+            <div class="tools-home-card-copy">
+              <h2>Achievement Tracker</h2>
+              <p>Mark achievements as completed and track your progress by category.</p>
+            </div>
+            <span class="tools-home-card-end" aria-hidden="true">→</span>
+          </a>
         </div>`;
       } else {
         backTo = '#tools';
-        content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from the Tools page.</p></div>';
+        content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Progress.</p></div>';
       }
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
       content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
@@ -1125,7 +1133,7 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', database:'nav-book', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
+const headerIcons = { home:'star', database:'nav-book', tools:'ranking', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
 for (const link of nav.querySelectorAll(':scope > a')) {
   const glyph = headerIcons[linkRoute(link).slice(1)];
   if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));

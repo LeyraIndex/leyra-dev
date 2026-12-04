@@ -6,7 +6,7 @@ When moving approved layout changes back to the production repository, apply the
 
 ## Upgrade Calculator
 
-**Tools → Material Planner** covers character levels 1–90 and ascension stages 0–6. It stores one plan per character and a shared stock list in the current browser. My Collection supplies the starting level for a new plan when available. Choose the stage explicitly at an ascension cap. EXP is measured from the beginning of the starting level. The Mora total includes ascension and EXP conversion before EXP-item overflow.
+**Progress → Upgrade Calculator** covers character levels 1–90 and ascension stages 0–6. It stores one plan per character and a shared stock list in the current browser. My Collection supplies the starting level for a new plan when available. Choose the stage explicitly at an ascension cap. EXP is measured from the beginning of the starting level. The Mora total includes ascension and EXP conversion before EXP-item overflow.
 
 The static planner catalogue projects character IDs and ascension costs from Genshin-DB 5.2.15 (game version 7.2), the same public source as Leyra’s game catalogue. Traveler variant IDs come from Enka. The level-to-level EXP curve is sourced from the numeric AvatarLevel data. Updating the static catalogue requires a source refresh. The planner loads this data from the test site itself.
 
@@ -28,7 +28,7 @@ Generic Traveler entries do not guess an element; select an elemental variant to
 
 ## Wish Counter
 
-Open **Tools → Wish Counter** on the GitHub preview. Select **Try sample data** for a fictional overview that never populates your storage. Import a Leyra Wish Counter v1 backup, a Paimon.moe Settings JSON export, or [UIGF v4.0–4.2](https://uigf.org/en/standards/uigf.html) JSON containing Genshin (`hk4e`) records. Review how many wishes will be added for each UID before applying the import. Reimports retain older wishes. Formats that supply an original decimal Wish ID deduplicate by UID plus that ID. Export a Leyra JSON backup to move all accounts to another browser. The browser stores history in IndexedDB; opening a previous preview migrates its old localStorage data only after the new copy is committed. Leyra does not upload wish data or require sign-in. Storage is per browser and site; export a backup before clearing site data or changing domains.
+Open **Progress → Wish Counter** on the GitHub preview. Select **Try sample data** for a fictional overview that never populates your storage. Import a Leyra Wish Counter v1 backup, a Paimon.moe Settings JSON export, or [UIGF v4.0–4.2](https://uigf.org/en/standards/uigf.html) JSON containing Genshin (`hk4e`) records. Review how many wishes will be added for each UID before applying the import. Reimports retain older wishes. Formats that supply an original decimal Wish ID deduplicate by UID plus that ID. Export a Leyra JSON backup to move all accounts to another browser. The browser stores history in IndexedDB; opening a previous preview migrates its old localStorage data only after the new copy is committed. Leyra does not upload wish data or require sign-in. Storage is per browser and site; export a backup before clearing site data or changing domains.
 
 ### Importing from Paimon.moe
 
