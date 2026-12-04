@@ -18,12 +18,11 @@ export function artifactCV(artifact) {
   }
   return Math.round(cv * 10) / 10;
 }
-// Crit circlets cannot roll both crit substats. Only the rating thresholds are halved.
+// Crit circlets cannot roll both crit substats. Use a separate scale without changing the displayed CV.
 export function artifactRating(cv, mainStat, slot) {
   if (cv == null) return '—';
   const critCirclet = slot === 'Circlet' && /^CRIT\s+(?:Rate|DMG|Damage)\s+\d+(?:\.\d+)?\s*%$/i.test(String(mainStat ?? '').trim());
-  const scale = critCirclet ? 0.5 : 1;
-  const [godlike, elite, excellent, good, average] = [48, 40, 35, 28, 18].map(threshold => threshold * scale);
+  const [godlike, elite, excellent, good, average] = critCirclet ? [40, 33, 29, 23, 14] : [48, 40, 35, 28, 18];
   return cv >= godlike ? 'Godlike' : cv >= elite ? 'Elite' : cv >= excellent ? 'Excellent' : cv >= good ? 'Good' : cv >= average ? 'Average' : 'Poor';
 }
 export function buildCV(build) {
