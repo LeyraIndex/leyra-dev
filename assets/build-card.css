@@ -512,7 +512,7 @@
       grid-template-rows: auto minmax(9.1cqw, 1fr);
       align-items: center;
       gap: .28cqw .48cqw;
-      padding: max(2px, calc(.55cqw - 2px)) .65cqw .55cqw;
+      padding: max(1px, calc(.55cqw - 4px)) .65cqw max(2px, calc(.55cqw - 3px));
     }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-body { display: contents; }
     :is(#content, #leyra-export-frame) .personal-card .card-artifact-top { display: none; }
