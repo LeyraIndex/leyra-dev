@@ -27,8 +27,48 @@ export function listSkeleton(kind = 'rows', count = 5) {
     : `<div class="skeleton-list">${rows(count)}</div>`);
 }
 
-export function achievementSkeleton(detail) {
-  return detail ? listSkeleton('rows', 6) : shell('', tiles(12));
+export function achievementSkeletonParts(detail) {
+  const text = value => `<span class="achievement-skeleton-text">${value}</span>`;
+  const summary = `<section class="panel details achievement-overview">
+    <div class="achievement-title"><div><h2>${detail ? block('achievement-mini-icon') : ''}${text(detail ? 'Wonders of the World' : 'Overall progress')}</h2>
+      <p>${text(detail ? '0 of 100 completed · 100 remaining' : '0 of 1500 completed · 1500 remaining')}</p></div><strong>${text('0%')}</strong></div>
+    <div class="achievement-progress">${block('achievement-bar')}</div>
+    <dl class="achievement-metrics">${['Earned Primogems','Remaining Primogems',...detail ? [] : ['Completed categories']].map((label,i) =>
+      `<div><dt>${text(label)}</dt><dd>${i===2 ? text('0 / 65') : `<span class="achievement-gems">${block('achievement-mini-icon')}${text(i===0 ? '0' : '1,500')}</span>`}</dd></div>`).join('')}</dl>
+  </section>`;
+  const results = detail
+    ? `<div class="achievement-list">${repeat(8, () => `<article class="panel achievement-chain">
+        <div class="achievement-stage"><span class="achievement-skeleton-check">${block('achievement-mini-icon')}</span>
+          <div class="achievement-stage-copy"><strong>${block('short')}</strong><span>${block()}</span></div>
+          <div class="achievement-stage-meta">${block('achievement-meta')}</div></div></article>`)}</div>`
+    : `<div class="achievement-grid">${repeat(12, () => `<article class="panel achievement-category achievement-skeleton-card">
+        <div class="achievement-title"><div class="achievement-skeleton-card-title">${block('achievement-emblem')}<strong>${text('Wonders of the World')}</strong></div></div>
+        <p>${block('achievement-count')}</p><div class="achievement-progress">${block('achievement-bar')}</div><p>${block('achievement-gems')}</p>
+      </article>`)}</div>`;
+  return { summary, results };
+}
+
+export function achievementSkeleton(detail, { guest = true, preview = false } = {}) {
+  const sidebar = detail ? `<aside class="panel achievement-category-sidebar">
+    <div class="achievement-skeleton-category-title">${block('short')}</div>
+    <div class="achievement-skeleton-category-links">${repeat(14, () =>
+      `<div>${block('achievement-mini-icon')}${block('short')}</div>`)}</div></aside>` : '';
+  const { summary, results } = achievementSkeletonParts(detail);
+  const filters = `<div class="achievement-filters">
+    ${block('achievement-search')}${block('achievement-status')}${block('achievement-options')}
+    ${detail ? block('achievement-actions') : ''}</div>`;
+  // The text is hidden; it preserves the exact wrapping of the guest notice.
+  const note = (guest || preview) ? `<div class="achievement-storage-note achievement-skeleton-storage">
+    <span>${guest ? 'Progress is saved in this browser only. Sign in and link a Genshin UID to sync it across devices.' :
+    'Progress is saved in this browser only. Account sync is unavailable on this preview.'}</span>
+    ${guest ? '<span class="button">Sign in</span>' : ''}</div>` : '';
+  return `<div class="skeleton-shell achievement-content${detail ? ' achievement-category-layout' : ''}" aria-hidden="true">
+    ${sidebar}<div class="achievement-main">${note}${summary}${filters}${results}</div></div>`;
+}
+
+export function achievementPageSkeleton(detail, options) {
+  return `<section class="achievement-tracker"><header class="page-heading"><h1>Achievements</h1></header>
+    ${achievementSkeleton(detail, options)}</section>`;
 }
 
 export function pageSkeletonKind(section, detail, gamePage) {
@@ -157,10 +197,11 @@ export function pageSkeleton(kind) {
     case 'ranking':
       return shell('', `${back}${heading()}${filters(3)}<div class="skeleton-list">${rows(8)}</div>`);
     case 'catalogue':
-    case 'achievements':
       return shell('', `${back}${heading()}${filters(2)}${tiles(12)}`);
+    case 'achievements':
     case 'achievement-detail':
-      return shell('', `${back}${heading()}${filters(3)}<div class="skeleton-list">${rows(6)}</div>`);
+      return '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' +
+        achievementPageSkeleton(kind === 'achievement-detail');
     case 'settings':
       return shell('', `${back}${heading()}<div class="skeleton-settings-layout"><div class="panel skeleton-story skeleton-copy">${lines()}${block('short')}</div>${story()}</div>`);
     case 'support':
@@ -186,7 +227,7 @@ export function buildScoreSkeleton(selected, markup) {
   if (markup) return rankingLayoutSkeleton(markup);
   const back = '<div class="ranking-skeleton-back skeleton-shape" aria-hidden="true"></div>';
   if (!selected) return back + pageSkeleton('ranking');
-  const picker = `<aside class="panel ranking-desktop-picker ranking-skeleton-picker" aria-hidden="true">${block('short')}${block('filter')}<div>${repeat(8, () => block('filter'))}</div>${repeat(10, () => block('line'))}</aside>`;
+  const picker = `<aside class="panel ranking-desktop-picker ranking-skeleton-picker" aria-hidden="true">${block('short')}${block('filter')}<div>${repeat(8, () => block('filter'))}</div>${repeat(14, () => block('line'))}</aside>`;
   const header = `<div class="ranking-toolbar ranking-character-header ranking-skeleton-header"><div class="skeleton-copy">${block('title')}${block('filter')}<div class="ranking-skeleton-stats">${repeat(3, () => block('filter'))}</div>${block('short')}</div></div>`;
   const columns = ['rank','player','weapon','constellation','artifact','rv','cv'];
   const sample = value => columns.map(c => `<${value} class="ranking-${c}-cell ${c === 'rv' ? 'ranking-score-cell ranking-rv-cell' : c === 'cv' ? 'ranking-score-cell ranking-cv-cell' : ''}">${block(c === 'player' ? 'short' : 'line')}</${value}>`).join('');

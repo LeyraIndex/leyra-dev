@@ -205,3 +205,35 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .ranking-loading-layout .skeleton-shape { animation:none; }
 
 .ranking-loading-row .ranking-player-cell > .identity { display:flex; }
+
+/* Achievements use the same structure as the data-backed views. */
+.skeleton-achievement-mini-icon { width: 20px; height: 20px; flex: 0 0 20px; }
+.achievement-overview h2 .skeleton-achievement-mini-icon { width: 28px; height: 28px; flex-basis: 28px; }
+.achievement-skeleton-text {
+  color: transparent;
+  background: linear-gradient(110deg, #2a2335 36%, #362e44 50%, #2a2335 64%) center / 250% 70% no-repeat;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  border-radius: 6px;
+  animation: skeleton-shimmer 1.65s 160ms ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) { .achievement-skeleton-text { animation: none; } }
+.achievement-progress > .skeleton-achievement-bar { height: 100%; background-color: #2a2335; }
+.achievement-filters > .skeleton-shape { height: 44px; border-radius: 8px; }
+.skeleton-achievement-status { width: 8.6rem; }
+.skeleton-achievement-options { width: 4.65rem; }
+.skeleton-achievement-actions { width: 5.2rem; }
+.skeleton-achievement-emblem {
+  width: var(--achievement-emblem-size, 112px);
+  height: var(--achievement-emblem-size, 112px); border-radius: 50%;
+}
+.skeleton-achievement-count { width: 4.2rem; }
+.skeleton-achievement-gems { width: 3.5rem; }
+.skeleton-achievement-meta { width: 3.3rem; }
+.achievement-skeleton-check .skeleton-shape { width: 18px; height: 18px; }
+@media (max-width: 650px) {
+  .skeleton-achievement-search { grid-column: 1 / -1; }
+  .skeleton-achievement-status { width: 100%; }
+}
+
+.achievement-skeleton-back { visibility: hidden; }

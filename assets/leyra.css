@@ -1290,3 +1290,10 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   #guest-settings { display: none; }
   .guest-settings-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.settings-locked { opacity: .5; }
+.settings-guest-note {
+  display: grid; gap: .55rem; margin-block-end: 1.05rem; padding: .8rem;
+  border: 1px solid var(--line); border-radius: .6rem; background: var(--raised);
+}
+.settings-guest-note p { color: var(--muted); margin: 0; }

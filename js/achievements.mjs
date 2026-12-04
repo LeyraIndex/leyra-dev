@@ -1,7 +1,7 @@
 import { publicUid } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
-import { accountSkeleton, achievementSkeleton } from './skeleton.mjs?v=20261203.skeleton1';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261204.achievement-geometry';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
 import { routeHref } from './routes.mjs?v=20261204.progress-routes';
 
@@ -36,8 +36,7 @@ function loadCatalogue(request) {
 }
 
 export async function showAchievements(root, categoryId, {api, userId, active, initialCompletion, preview = false}) {
-  root.innerHTML=`<section class="achievement-tracker"><header class="page-heading"><h1>Achievements</h1></header>
-    <div class="achievement-content">${achievementSkeleton(categoryId!==undefined)}</div></section>`;
+  root.innerHTML=achievementPageSkeleton(categoryId!==undefined, {guest:!userId, preview});
   const main=root.querySelector('.achievement-content');
   const localProfile='local';
   const guestKey='leyra-achievement-progress:guest';
@@ -65,7 +64,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     accounts=account?.owned??[];
     groups=data.groups;
     achievements=data.achievements;
-  }catch(error){if(active())main.textContent=error.message;return;}
+  }catch(error){if(active()){main.classList.remove('skeleton-shell');main.removeAttribute('aria-hidden');main.textContent=error.message;};return;}
   const linkedDefault=(accounts.find(item=>item.primary)??accounts[0])?.id;
   let hasSavedLocal=false;
   try{hasSavedLocal=Boolean(userId&&localStorage.getItem(storageKey));}catch{}
@@ -74,6 +73,8 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   const byGroup = new Map(groups.map(group=>[group.id,[]]));
   for(const item of achievements) byGroup.get(item.group)?.push(item);
   const group = groups.find(item=>item.id===categoryId);
+  main.classList.remove('skeleton-shell');
+  main.removeAttribute('aria-hidden');
   if(categoryId!==undefined&&!group){main.innerHTML='<p>Achievement category unavailable.</p><a class="button" href="#achievements">All Categories</a>';return;}
   const rows = group ? byGroup.get(group.id) : [];
   const allChains = new Map();
@@ -344,6 +345,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
   function paintBulk(visible=filtered()){
     if(!bulk)return;
     bulkToggle.hidden=false;
+    bulkToggle.disabled=false;
     bulk.innerHTML=`${action('category-complete','Complete category')}${action('category-reset','Reset category')}
       ${visible.length?`${action('filtered-complete',`Complete filtered (${visible.length})`)}${action('filtered-reset','Reset filtered')}`:''}
       <button type="button" class="button" data-ach-action="selection-mode" aria-pressed="${selecting}">Selection mode</button>
@@ -380,7 +382,11 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     if(busy)return;
     const token=++generation, profile=activeProfile();
     if(!background){
-      loaded=false;undo=undefined;selecting=false;chosen.clear();header.innerHTML=accountSkeleton();results.replaceChildren();if(bulk){bulk.replaceChildren();bulk.hidden=true;bulkToggle.hidden=true;bulkToggle.setAttribute('aria-expanded','false');}
+      loaded=false;undo=undefined;selecting=false;chosen.clear();
+      const skeleton = achievementSkeletonParts(Boolean(group));
+      header.innerHTML = `<div class="skeleton-shell" aria-hidden="true">${skeleton.summary}</div>`;
+      results.innerHTML = `<div class="skeleton-shell" aria-hidden="true">${skeleton.results}</div>`;
+      if(bulk){bulk.replaceChildren();bulk.hidden=true;bulkToggle.hidden=false;bulkToggle.disabled=true;bulkToggle.setAttribute('aria-expanded','false');}
       paintAlmostDone([]);
       message('');setBusy(false);results.setAttribute('aria-busy','true');
     }
@@ -391,7 +397,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       completed=new Set(data.completed);revision=data.revision;
       if(background){undo=undefined;message(profile===localProfile?'Progress updated from this browser.':'Progress updated from your account.');}
       loaded=true;setBusy(false);paint();
-    }catch(error){if(active()&&token===generation&&!background){header.replaceChildren();message(error.message);}}
+    }catch(error){if(active()&&token===generation&&!background){header.replaceChildren();results.replaceChildren();if(bulkToggle)bulkToggle.hidden=true;message(error.message);}}
     finally{if(active()&&token===generation&&!busy)results.setAttribute('aria-busy','false');}
   }
   async function save(change,{remember=false,focus}={}){

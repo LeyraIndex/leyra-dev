@@ -3,39 +3,9 @@ import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-disco
 import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.progress-routes';
 
 const categories = { appearance: 'Appearance', linked: 'Linked Accounts', privacy: 'Privacy', account: 'Account' };
-const checkbox = (field, label, active) => `<label class="account-checkbox"><input type="checkbox" name="${field}"${active ? ' checked' : ''}>${label}</label>`;
-const settingsForm = controls => `<form class="account-form" id="settings-form">${controls}
-  <button class="button primary" type="submit">Save Changes</button><p role="status"></p></form>`;
-
-export function guestSettingsPage(root, cardSettings, saveCardSettings, signIn, setDirty) {
-  root.innerHTML = `<div class="page-heading"><h1>Settings</h1><p>Preferences saved in this browser.</p></div>
-    <div class="guest-settings-layout">
-      <section class="panel details settings-content">
-        <h2>Build Card privacy</h2>
-        <p>Set the defaults for your Build Cards and PNG exports. Per-build edits still take priority.</p>
-        ${settingsForm(`
-          ${checkbox('showName','Show player name',cardSettings.showName)}
-          ${checkbox('showUid','Show UID',cardSettings.showUid)}`)}
-      </section>
-      <section class="panel details settings-content">
-        <h2>Leyra account</h2><p>Sign in to manage your profile, linked UIDs, or account privacy.</p>
-        <div class="actions">
-          <button class="button" type="button" data-guest-sign-in>Sign in with Discord</button>
-          <a class="button" href="#support">Support</a>
-        </div>
-      </section>
-    </div>`;
-  const form = root.querySelector('#settings-form');
-  form.addEventListener('change', () => setDirty(true));
-  form.onsubmit = event => {
-    event.preventDefault();
-    const settings = {showName:form.elements.showName.checked,showUid:form.elements.showUid.checked};
-    const stored = saveCardSettings(settings);
-    setDirty(false);
-    form.querySelector('[role=status]').textContent = stored ? 'Saved in this browser.' : 'Applied for this visit. Browser storage is unavailable.';
-  };
-  root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn());
-}
+const checkbox = (field, label, active, locked = false) => `<label class="account-checkbox${locked ? ' settings-locked' : ''}"><input type="checkbox" name="${field}"${active ? ' checked' : ''}${locked ? ' disabled' : ''}>${label}</label>`;
+const settingsForm = (controls, locked = false) => `<form class="account-form" id="settings-form">${controls}
+  <button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button><p role="status"></p></form>`;
 
 export function profileSettingsPage(root, profile, request, setDirty, loadCharacters) {
   const team=profile.featuredTeam;
@@ -71,21 +41,23 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
   connectFeaturedTeam(root.querySelector('#featured-team-form'), team, request, loadCharacters, track('team'));
 }
 
-export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty) {
+export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn} = {}) {
   key = Object.hasOwn(categories, key) ? key : 'appearance';
-  const identity = account.identity();
+  const identity = guest ? {} : account.identity();
   const content = {
-    appearance: () => settingsForm(checkbox('headerName','Show my Leyra display name in the navigation',identity.headerName)),
+    appearance: () => settingsForm(checkbox('headerName','Show my Leyra display name in the navigation',identity.headerName,guest),guest),
     linked: () => '<div id="account-management"></div>',
     privacy: () => settingsForm(`
-      <fieldset><legend>Profile visibility</legend>
+      <fieldset${guest ? ' class="settings-locked" disabled' : ''}><legend>Profile visibility</legend>
       ${checkbox('public','Make my Leyra profile public',profile.public)}
       ${checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts)}
       ${checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured)}</fieldset>
       <fieldset><legend>Build Card privacy</legend>
       ${checkbox('showName','Show player name on cards and PNG exports',cardSettings.showName)}
       ${checkbox('showUid','Show UID on cards and PNG exports',cardSettings.showUid)}</fieldset>`),
-    account: () => `<div class="settings-discord">${identity.avatar ? `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}
+    account: () => guest
+      ? '<div class="settings-discord settings-locked"><strong>No Discord account connected</strong></div><div id="account-management"></div>'
+      : `<div class="settings-discord">${identity.avatar ? `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}
       <div><strong>${escapeText(identity.name)}</strong><p>Connected Discord account</p></div></div>
       <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>
       <div id="account-management"></div>`,
@@ -95,20 +67,42 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       <nav class="panel settings-sidebar" aria-label="Settings">${Object.entries(categories).map(([id,label]) =>
         `<a href="#settings/${id}"${id === key ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
       <section class="panel details settings-content" aria-labelledby="settings-heading">
-        <h2 id="settings-heading">${categories[key]}</h2>${content[key]()}
+        <h2 id="settings-heading">${categories[key]}</h2>
+        ${guest ? `<div class="settings-guest-note">
+          <p>Sign in to unlock account settings. Build Card privacy works without an account.</p>
+          <div class="actions">
+            <button type="button" class="button" data-guest-sign-in>Sign in with Discord</button>
+            <a class="button" href="#support">Support</a>
+          </div>
+        </div>` : ''}
+        ${content[key]()}
       </section>
     </div>`;
+  if (guest) root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn?.());
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
     management.append(document.querySelector('#account-settings-panels').content.cloneNode(true));
     management.querySelector(`[data-account-panel="${key === 'linked' ? 'link' : 'account'}"]`).hidden = false;
+    if (guest) {
+      management.classList.add('settings-locked');
+      management.inert = true;
+      for (const control of management.querySelectorAll('button, input, select, textarea')) control.disabled = true;
+      return;
+    }
     const privacy = connectPrivacy(management, account);
     if (key === 'linked') void privacy.loadOwnership();
   } else {
     const form = root.querySelector('#settings-form');
-    form.addEventListener('change', () => setDirty(true));
+    if (!guest || key === 'privacy') form.addEventListener('change', () => setDirty(true));
     form.onsubmit = async event => {
       event.preventDefault();
+      if (guest) {
+        if (key !== 'privacy') return;
+        const stored = saveCardSettings({showName:form.elements.showName.checked,showUid:form.elements.showUid.checked});
+        setDirty(false);
+        form.querySelector('[role=status]').textContent = stored ? 'Saved in this browser.' : 'Applied for this visit. Browser storage is unavailable.';
+        return;
+      }
       const submit = event.submitter;
       submit.disabled = true;
       const status = form.querySelector('[role=status]');

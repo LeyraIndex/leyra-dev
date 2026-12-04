@@ -18,7 +18,7 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.progress-routes';
-import { guestSettingsPage, settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.progress-routes';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.shared-guest-settings';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.progress-routes';
 import * as views from './views.mjs?v=20261204.leyra-dev-preview-picker';
@@ -29,9 +29,9 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.achievement-geometry';
 
-import { showAchievements } from './achievements.mjs?v=20261204.progress-routes';
+import { showAchievements } from './achievements.mjs?v=20261204.achievement-geometry';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.progress-routes';
 
@@ -314,10 +314,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'admin') {
       await showAdmin(content, query ? `${rawId ?? ''}?${query}` : rawId, api, isCurrent);
     } else if (section === 'achievements') {
-      const cleanup = await showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
+      if(rawId)backTo='#achievements';
+      const loadingAchievements = showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
+      showBackLink(backTo);
+      const cleanup = await loadingAchievements;
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
-      if(rawId)backTo='#achievements';
     } else if (section === 'database') {
       content.innerHTML = `<header class="page-heading game-heading">
         <h1>Database</h1><p>Explore the Genshin Impact catalogue.</p>
@@ -471,7 +473,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
     if (section === 'build-score') showBackLink(backTo, true);
-    else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    else if (section && section !== 'home' && !((keepTierShell || section === 'achievements') && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     content.removeAttribute('aria-busy');
     if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
     const title = content.querySelector('h1')?.textContent;
@@ -621,11 +623,9 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
   await authReady;
   if (section !== 'users' && !await accessToken()) {
     if (isCurrent()) {
-      if (section === 'settings' && value === 'linked' && !extra && enabled('verification') && !availability.suspended) {
-        content.innerHTML = '<section class="panel details"><h1>Link Genshin Account</h1><p>Sign in with Discord to verify your Genshin UID.</p><button class="button primary" type="button" id="link-account-sign-in">Sign in with Discord</button></section>';
-        content.querySelector('#link-account-sign-in').addEventListener('click', () => void accountSettings?.reauthenticate());
-      } else if (section === 'settings' && !extra) {
-        guestSettingsPage(content, cardSettings, saveCardSettings, () => accountSettings?.reauthenticate(), setDirty);
+      if (section === 'settings' && !extra) {
+        settingsPage(content, value ?? 'privacy', {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
+          {guest:true,signIn:() => accountSettings?.reauthenticate()});
       } else {
         content.innerHTML = views.errorPage('Sign in with Discord to open your Leyra account.');
       }

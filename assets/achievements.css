@@ -177,11 +177,7 @@ label.achievement-stage { cursor: pointer; }
   --achievement-emblem-size: clamp(72px, 8vw, 112px);
   --achievement-tile-height: 224px;
 }
-#content[data-page="achievements"] .skeleton-tile-grid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
-}
-.achievement-grid .achievement-category,
-#content[data-page="achievements"] .skeleton-tile-grid .skeleton-preview {
+.achievement-grid .achievement-category {
   min-height: var(--achievement-tile-height, 224px);
   padding: clamp(.65rem, 1.15vw, 1.1rem);
 }
@@ -201,8 +197,7 @@ label.achievement-stage { cursor: pointer; }
 .achievement-grid .achievement-category .achievement-title strong {
   max-width: 100%; font-size: 1.03rem; line-height: 1.24; text-wrap: balance;
 }
-.achievement-grid .achievement-category .achievement-title img,
-#content[data-page="achievements"] .skeleton-tile-grid .skeleton-portrait {
+.achievement-grid .achievement-category .achievement-title img {
   width: var(--achievement-emblem-size, 112px);
   height: var(--achievement-emblem-size, 112px);
 }
@@ -217,13 +212,9 @@ label.achievement-stage { cursor: pointer; }
   width: min(100%, 160px); margin: .05rem auto;
 }
 .achievement-grid .achievement-category[data-complete=true] .achievement-title a { color: var(--achievement-accent); }
-#content[data-page="achievements"] .skeleton-tile-grid .skeleton-preview {
-  display: flex; flex-direction: column; justify-content: flex-start; align-items: center;
-}
 @media (max-width: 600px) {
   #content[data-page="achievements"] { --achievement-emblem-size: clamp(58px, 17vw, 80px); --achievement-tile-height: 160px; }
-  .achievement-grid,
-  #content[data-page="achievements"] .skeleton-tile-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .achievement-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
   .achievement-grid .achievement-category:has(.achievement-menu) { padding-block-start: 1.45rem; }
   .achievement-grid .achievement-category .achievement-menu-items { max-width: min(190px, 60vw); }
   .achievement-grid .achievement-category:nth-child(odd) .achievement-menu-items {
@@ -275,4 +266,38 @@ label.achievement-stage { cursor: pointer; }
   .achievement-category-layout .achievement-filters { grid-template-columns: minmax(0,1fr) repeat(2,auto); }
   .achievement-filters > input { grid-column: 1 / -1; }
   .achievement-filters .achievement-status-filter { width: 100%; }
+}
+
+/* Use the live tracker layout for the loading state, including its breakpoints. */
+.achievement-skeleton-storage { visibility: hidden; }
+.achievement-skeleton-category-title { height: 44px; display: flex; align-items: center; }
+.achievement-skeleton-category-links { display: none; }
+@media (min-width: 860px) {
+  .achievement-skeleton-category-links {
+    display: grid; gap: .2rem; padding: .2rem .2rem .55rem;
+    max-height: min(68dvh, calc(100dvh - var(--site-header-height, 64px) - 5rem));
+    overflow: hidden;
+  }
+  .achievement-skeleton-category-links > div {
+    display: flex; align-items: center; gap: .45rem; height: 44px; padding-inline: .45rem;
+  }
+}
+.achievement-skeleton-card-title { display: grid; justify-items: center; gap: .46rem; }
+.achievement-skeleton-card > p .skeleton-shape { margin-inline: auto; }
+.achievement-skeleton-card > p { min-height: 1.3em; }
+.achievement-skeleton-check { display: grid; place-items: center; width: 18px; flex: 0 0 18px; }
+.achievement-stage-copy .skeleton-shape { margin-block: .28rem; }
+.achievement-stage-copy > span > .skeleton-shape { width: min(90%, 28rem); }
+@media (max-width: 600px) {
+  .achievement-grid .achievement-skeleton-card { padding-block-start: 1.45rem; }
+  .achievement-list .achievement-stage:has(.achievement-skeleton-check) { grid-template-columns: auto minmax(0, 1fr); }
+  .achievement-skeleton-check { grid-row: span 2; }
+}
+
+@media (max-width: 430px) {
+  .achievement-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 430px) {
+  /* Reserve the same two lines whether the progress totals have 1 or 4 digits. */
+  .achievement-content:not(.achievement-category-layout) .achievement-overview .achievement-title p { min-height: 3em; }
 }
