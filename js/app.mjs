@@ -4,7 +4,7 @@ import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261202.325';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter } from './build-score.mjs?v=20261203.pager1';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-portrait-badge-off';
+import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-short-set-labels';
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
@@ -13,19 +13,19 @@ import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-disco
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261202.290';
-import { downloadCard } from './card.mjs?v=20261204.leyra-dev-loadout-down-cv-fixed';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-portrait-badge-off';
+import { downloadCard } from './card.mjs?v=20261204.leyra-dev-short-set-labels';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-short-set-labels';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261203.paths1';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.leyra-dev-discord1';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261203.discover6';
-import * as views from './views.mjs?v=20261204.leyra-dev-uid-profile-path';
+import * as views from './views.mjs?v=20261204.leyra-dev-short-set-labels';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.uid-favorite-toast1';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261203.discover8';
 
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.desktop-card-set-badges1';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-short-set-labels';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-endgame-skeleton';
 

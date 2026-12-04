@@ -259,7 +259,7 @@ function artifactSetIcons(artifacts, bonuses, matches) {
   const names = new Map(matches.filter(item => item.category === 'artifacts')
     .map(item => [setMatchKey(item.name), Number(item.id)]));
   const options = bonuses.map(text => {
-    const [, count, name] = /^(2|4)-piece\s*·\s*(.+)$/i.exec(text.trim()) ?? [];
+    const [, count, name] = /^(2|4)(?:-piece\s*·\s*|×\s+)(.+)$/i.exec(text.trim()) ?? [];
     return { text, count: Number(count), id: names.get(setMatchKey(name)) };
   });
   const result = new Map(), assigned = new Set();

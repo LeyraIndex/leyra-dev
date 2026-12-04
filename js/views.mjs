@@ -1,4 +1,4 @@
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-portrait-badge-off';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-short-set-labels';
 import { leaderboardsEnabled } from './features.mjs';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
 import { isPublicId, publicUid } from './data.mjs?v=20261202.209';

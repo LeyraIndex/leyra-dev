@@ -126,7 +126,7 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
         : '<p class="card-unavailable">Weapon unavailable</p>'}
       ${data.stats?.length ? statList(data.stats.filter(([label, value]) => label !== 'Healing Bonus' || !/^0(?:\.0+)?%?$/.test(String(value))), data.stats.length > 11 ? 'card-stats card-stats-dense' : 'card-stats') : '<p class="card-unavailable">Stats unavailable</p>'}
       <div class="card-loadout-summary">
-        ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(name)}</li>`).join('')}</ul>`
+        ${data.setBonuses?.length ? `<ul class="card-sets">${data.setBonuses.map(name => `<li>${icon('spark')}${cardText(String(name).replace(/^([24])-piece\s*·\s*/i, '$1× '))}</li>`).join('')}</ul>`
           : '<p class="card-unavailable">No set bonuses reported</p>'}
         ${showCv ? `<p class="card-loadout-cv">${totalCvValue} CV</p>` : ''}
       </div>
