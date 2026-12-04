@@ -6,26 +6,18 @@
 .leaderboard-like[aria-pressed="true"]{color:#f3cb78}
 .leaderboard-like[aria-pressed="true"] svg{fill:currentColor}
 .leaderboard-like[aria-disabled="true"]{opacity:.62;cursor:progress}
-[data-board-option]{position:relative}
-[data-board-option]>.leaderboard-like{position:absolute;inset:2px 2px auto auto;background:transparent;border-color:transparent}
-[data-board-option]>.leaderboard-like svg{box-sizing:content-box;padding:4px;border-radius:50%;background:var(--surface)}
-[data-board-option]:has(>a[aria-current="true"]) .picker-selected-mark{inset-inline:auto auto;left:5px}
 [data-leaderboard-picker]:not([data-picker-filtered]) [data-board-pinned]{display:none}
 [data-leaderboard-picker][data-picker-filtered] [data-leaderboard-favorites]{display:none}
 [data-leaderboard-favorites]{padding:0 2px 10px;margin-bottom:8px;border-bottom:1px solid var(--line)}
 [data-leaderboard-favorites] h3{margin:0 0 8px;color:var(--text);font-size:.87rem}
 .leaderboard-favorite-strip{display:flex;gap:7px;overflow-x:auto;padding:3px 2px;scrollbar-width:thin}
 .leaderboard-favorite-chip{display:flex;align-items:stretch;flex:none;border:1px solid var(--line);border-radius:10px;background:var(--raised);min-height:44px}
-.leaderboard-favorite-link{display:flex;align-items:center;gap:6px;padding:0 5px 0 7px;color:var(--text);text-decoration:none;font-size:.81rem}
+.leaderboard-favorite-link{display:flex;align-items:center;gap:6px;padding:0 9px;color:var(--text);text-decoration:none;font-size:.81rem}
 .leaderboard-favorite-link[aria-current="page"]{color:var(--element-color,var(--accent))}
 .leaderboard-favorite-link img{width:26px;height:26px;object-fit:contain}
-.leaderboard-favorite-chip .leaderboard-like{border-color:transparent;background:transparent}
 .leaderboard-favorite-status:not(.has-message){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .leaderboard-favorite-status.has-message{display:block;color:#ffb5a7;font-size:.8rem;margin:4px 8px}
 @media(min-width:1051px){
-  .ranking-desktop-picker [data-board-option]>.leaderboard-like{inset:0 2px 0 auto;margin:auto 0}
-  .ranking-desktop-picker[data-leaderboard-picker] [data-board-option]>.build-ranking-filter{padding-inline-end:46px}
-  .ranking-desktop-picker [data-board-option] .picker-selected-mark{display:none!important}
   .ranking-desktop-picker .leaderboard-favorite-strip{flex-direction:column;overflow:visible}
-  .ranking-desktop-picker .leaderboard-favorite-chip{justify-content:space-between}
+  .ranking-desktop-picker .leaderboard-favorite-link{width:100%}
 }

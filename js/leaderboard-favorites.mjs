@@ -41,7 +41,7 @@ function updateToggle(button, liked, pending) {
   button.title = liked ? 'Remove from favorites' : 'Add to favorites';
   button.setAttribute('aria-disabled', String(pending));
 }
-function card(id, selected, liked, pending) {
+function card(id, selected) {
   const board = boards[id];
   const item = node('div', 'leaderboard-favorite-chip ranking-element--' + board.element);
   const a = node('a', 'leaderboard-favorite-link');
@@ -57,7 +57,7 @@ function card(id, selected, liked, pending) {
     a.append(img);
   }
   a.append(node('span', '', board.label));
-  item.append(a, toggle(id, liked, pending));
+  item.append(a);
   return item;
 }
 
@@ -89,34 +89,31 @@ export function connectLeaderboardFavorites(root, getAccount, selected = '') {
   };
   function render() {
     if (signal.aborted) return;
-    const focused = document.activeElement?.closest('[data-board-like]');
-    const focusedId = focused?.dataset.boardLike;
-    const focusedPicker = focused?.closest('[data-leaderboard-picker]');
-    const focusedTray = focused?.closest('[data-leaderboard-favorites]');
     for (const {container, strip} of panels) {
       container.hidden = !ids.size;
-      strip.replaceChildren(...[...ids].reverse().map(id => card(id, selected, true, pending)));
+      const order = JSON.stringify([...ids]);
+      if (strip.dataset.order !== order) {
+        const focusedLink = document.activeElement?.closest('.leaderboard-favorite-link');
+        const restore = strip.contains(focusedLink) ? focusedLink.hash : '';
+        strip.replaceChildren(...[...ids].reverse().map(id => card(id, selected)));
+        strip.dataset.order = order;
+        if (restore) {
+          const link = [...strip.querySelectorAll('a')].find(item => item.hash === restore);
+          (link ?? container.closest('[data-leaderboard-picker]')?.querySelector('input[type="search"]'))?.focus({preventScroll:true});
+        }
+      }
     }
     for (const option of options) {
       const id = option.dataset.boardOption;
       if (!valid(id)) continue;
       if (ids.has(id)) option.setAttribute('data-board-pinned', '');
       else option.removeAttribute('data-board-pinned');
-      const button = option.querySelector('[data-board-like]');
-      if (button) updateToggle(button, ids.has(id), pending);
-      else option.append(toggle(id, ids.has(id), pending));
     }
     if (slot && valid(slot.dataset.boardLikeSlot)) {
       const id = slot.dataset.boardLikeSlot;
       const button = slot.querySelector('[data-board-like]');
       if (button) updateToggle(button, ids.has(id), pending);
       else slot.append(toggle(id, ids.has(id), pending));
-    }
-    if (focusedPicker && focusedId && (focusedTray || (ids.has(focusedId) && !focusedPicker.hasAttribute('data-picker-filtered')))) {
-      const area = ids.has(focusedId) ? focusedPicker.querySelector('[data-leaderboard-favorites]') : focusedPicker;
-      const substitute = [...area.querySelectorAll('[data-board-like]')].find(button => button.dataset.boardLike === focusedId)
-        ?? focusedPicker.querySelector('input[type="search"]');
-      substitute?.focus({preventScroll:true});
     }
   }
   async function refresh() {
@@ -192,7 +189,7 @@ export function connectLeaderboardFavorites(root, getAccount, selected = '') {
   }
   root.addEventListener('click', event => {
     const button = event.target.closest('[data-board-like]');
-    if (button && valid(button.dataset.boardLike)) {
+    if (button && slot?.contains(button) && valid(button.dataset.boardLike)) {
       const id = button.dataset.boardLike;
       void modify([[id, !ids.has(id)]]);
     } else if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
