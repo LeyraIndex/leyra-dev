@@ -209,7 +209,7 @@ export function profile(player, { canLinkAccount = false } = {}) {
       <div class="uid-banner ${player?.namecard ? 'has-namecard' : ''}">${player?.namecard ? image(player.namecard, 'uid-namecard-backdrop') + image(player.namecard, 'namecard') : ''}
       ${player ? '<div class="uid-banner-actions" data-profile-banner-actions></div>' : ''}
       <div class="uid-profile-header">
-      <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p>${publicUid(player?.uid)} · ${escapeText(regionLabel(player?.region))}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
+      <div class="uid-profile-identity">${image(player?.avatar, 'avatar')}<div><h1>${title}</h1><p class="uid-profile-meta"><span>${publicUid(player?.uid)}</span>${serverTag(player?.region)}</p>${signature ? `<p class="uid-profile-signature">${escapeText(signature)}</p>` : ''}</div></div>
       ${profileOwnership(player, canLinkAccount)}
       </div>
       <div class="uid-profile-stats">${[['Adventure Rank',player?.rank,'AR'],['World Level',player?.stats?.worldLevel,'WL'],['Achievements',player?.stats?.achievements,'Achievement'],['Max Friendship',player?.stats?.maxFriendship,'Friendship_Level']].map(([label,value,symbol])=>`<div><span class="uid-stat-icon" aria-hidden="true">${symbol === 'AR' || symbol === 'WL' ? symbol : `<img src="https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_${symbol}.webp" alt="" width="24" height="24">`}</span><strong>${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</strong><span>${label}</span></div>`).join('')}</div>
