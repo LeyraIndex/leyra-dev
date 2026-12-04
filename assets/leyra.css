@@ -1042,6 +1042,9 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
       top: 1.2cqw;
       left: calc(1.55cqw + 6px);
     }
+    #content .personal-card > .card-footer-brand > img {
+      filter: drop-shadow(0 1px 3px #09091295);
+    }
     #content .personal-card > .personal-card-foot {
       position: absolute;
       grid-area: 1 / 1 / 2 / 2;
