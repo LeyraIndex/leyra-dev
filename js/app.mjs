@@ -29,7 +29,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.leyra-dev-ranking-back-skeleton';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.collection-loading';
 
 import { showAchievements } from './achievements.mjs?v=20261204.leyra-dev-achievements-first-check';
 
@@ -263,7 +263,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       else cleanup?.();
       if(rawId)backTo='#achievements';
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.collection-rarities');
+      const { showCollection } = await import('./collection.mjs?v=20261204.collection-loading');
       if (!isCurrent()) return;
       await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
         loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});

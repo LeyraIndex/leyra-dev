@@ -13,7 +13,7 @@ export async function publishedCatalogue(category) {
   if (!categories.has(category)) throw new Error('Unsupported collection category.');
   const cached=cache.get(category);
   if (cached?.until>Date.now()) return cached.promise;
-  const entry={until:Date.now()+60_000,promise:(async()=>{
+  const entry={until:Date.now()+300_000,promise:(async()=>{
     const {release}=await request();
     if (!release) throw new Error('Game catalogue unavailable.');
     const rows=[];

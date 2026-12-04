@@ -42,6 +42,7 @@ export function pageSkeletonKind(section, detail, gamePage) {
     case 'achievements': return detail ? 'achievement-detail' : 'achievements';
     case 'leaderboards': return detail ? 'ranking' : 'catalogue';
     case 'build-score': return 'ranking';
+    case 'my-collection': return 'collection';
     case 'announcements': case 'changelog': return detail ? 'article' : 'announcements';
     case 'support': return 'support';
     case 'about': return 'article';
@@ -110,6 +111,33 @@ function uidProfileSkeleton() {
     </section>`);
 }
 
+export function collectionGridSkeleton(section = 'characters') {
+  if (section !== 'characters') return repeat(8, () =>
+    `<article class="panel collection-card skeleton-collection-weapon" aria-hidden="true">${block('avatar')}${block('short')}</article>`);
+  return repeat(18, () => `<article class="collection-character" aria-hidden="true">
+    <div class="collection-card-detail"><span class="collection-portrait skeleton-shape"></span><span class="skeleton-shape skeleton-collection-name"></span></div>
+  </article>`);
+}
+
+function collectionPageSkeleton(back) {
+  const shape = cls => `<span class="skeleton-shape skeleton-collection-${cls}"></span>`;
+  return shell('skeleton-collection-page', `${back}
+    <div class="collection-toolbar">
+      <div class="collection-heading"><div>${shape('title')}${shape('caption')}</div><div class="collection-heading-actions">${shape('button')}${shape('button')}</div></div>
+      <div class="collection-nav">${shape('tabs')}${shape('caption')}</div>
+      <div class="collection-controls">
+        <div class="collection-search-tools">${shape('search')}${shape('filter-button')}</div>
+        <div class="collection-character-facets">
+          <div class="collection-element-filters">${repeat(8, () => shape('facet'))}</div>
+          <div class="collection-rarity-filters">${repeat(3, () => shape('facet'))}</div>
+        </div>
+        ${shape('owned')}
+      </div>
+      <div class="collection-sync">${shape('caption')}</div>
+    </div>
+    <div class="collection-grid" data-collection-section="characters">${collectionGridSkeleton()}</div>`);
+}
+
 export function pageSkeleton(kind) {
   const back = block('back');
   switch (kind) {
@@ -126,6 +154,8 @@ export function pageSkeleton(kind) {
       return shell('', `${back}${heading()}${filters(2)}<div class="skeleton-list-grid">${rows(8)}</div>`);
     case 'build':
       return shell('', `${back}${heading()}<div class="panel skeleton-build">${block('art')}<div class="skeleton-copy">${lines()}${block()}${block('short')}</div></div>${tiles(5)}`);
+    case 'collection':
+      return collectionPageSkeleton(back);
     case 'ranking':
       return shell('', `${back}${heading()}${filters(3)}<div class="skeleton-list">${rows(8)}</div>`);
     case 'catalogue':

@@ -265,3 +265,45 @@
 .collection-character.collection-missing[data-character-rarity="4"] .collection-portrait {
   background: radial-gradient(ellipse at 50% 20%, #514060, #292338 87%);
 }
+
+.collection-toolbar img, .collection-grid img, .collection-dialog img {
+  -webkit-touch-callout: none; -webkit-user-drag: none; user-select: none;
+}
+
+[data-catalogue-status][data-loading="true"] {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.skeleton-collection-name { display: block; width: 62%; height: .8rem; justify-self: center; margin: .15rem 0 .1rem; }
+.skeleton-collection-page .skeleton-collection-title { display: block; width: 12rem; max-width: 46vw; height: 2.45rem; }
+.skeleton-collection-page .skeleton-collection-caption { display: block; width: 9rem; max-width: 40vw; height: .8rem; margin-top: .2rem; }
+.skeleton-collection-page .skeleton-collection-button { width: 44px; height: 44px; border-radius: .75rem; }
+.skeleton-collection-page .skeleton-collection-tabs { width: 9.5rem; height: 36px; }
+.skeleton-collection-page .skeleton-collection-search { width: min(32rem,60%); height: 39px; }
+.skeleton-collection-page .skeleton-collection-owned { width: 8.5rem; height: 36px; }
+.skeleton-collection-page .skeleton-collection-facet { width: 39px; height: 39px; border-radius: .5rem; }
+.skeleton-collection-page .collection-element-filters { margin: 0; }
+@media (max-width: 520px) {
+  .skeleton-collection-page .skeleton-collection-title { height: 1.7rem; }
+  .skeleton-collection-page .skeleton-collection-search { width: 100%; height: 44px; }
+  .skeleton-collection-page .skeleton-collection-owned { height: 40px; }
+}
+
+.collection-controls .collection-character-facets { margin: 0; min-width: 0; }
+.collection-controls .collection-search-tools { flex: 0 1 clamp(12rem, 27vw, 32rem); }
+.collection-controls > .collection-filters, .skeleton-collection-owned { margin-inline-start: auto; }
+.skeleton-collection-page .skeleton-collection-search { flex: 1 1 auto; min-width: 0; width: auto; }
+.skeleton-collection-page .skeleton-collection-filter-button { flex: 0 0 4.6rem; height: 39px; }
+.skeleton-collection-page .skeleton-collection-owned { flex: 0 0 8.5rem; }
+.collection-controls .collection-character-facets[hidden] { display: none; }
+@media (max-width: 1060px) {
+  .collection-controls { flex-wrap: wrap; }
+  .collection-controls .collection-search-tools { flex: 1 1 12rem; }
+}
+@media (max-width: 680px) {
+  .collection-controls .collection-search-tools { flex-basis: 100%; }
+  .collection-controls > .collection-filters, .skeleton-collection-owned { margin-inline-start: 0; }
+}
+@media (max-width: 520px) {
+  .skeleton-collection-page .skeleton-collection-filter-button { height: 44px; }
+}
+.collection-grid .collection-portrait.skeleton-shape { width: 100%; height: auto; }

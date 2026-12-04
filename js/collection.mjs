@@ -1,10 +1,37 @@
+import { collectionGridSkeleton } from './skeleton.mjs?v=20261204.collection-loading';
 import { readCollectionTraveler } from './collection-traveler-showcase.mjs?v=20261204.traveler-ranking-and-collection';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
-import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.traveler-ranking-and-collection';
+import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
   previewCollection, saveBrowserCollection, validateCollection } from './collection-data.mjs';
+
+// Preserve already loaded nodes between Collection renders and SPA navigation.
+const collectionIcons = new Map();
+const maxRetainedIcons = 96;
+function mountCollectionIcons(grid) {
+  const icons = [...grid.querySelectorAll('img[data-collection-icon]')];
+  for (const [index, placeholder] of icons.entries()) {
+    const src = placeholder.dataset.collectionIcon;
+    const key = src + '|' + placeholder.className + '|' + placeholder.getAttribute('width');
+    const previous = collectionIcons.get(key);
+    if (previous && !previous.isConnected) {
+      placeholder.replaceWith(previous);
+      collectionIcons.delete(key);
+      collectionIcons.set(key, previous);
+      continue;
+    }
+    placeholder.loading = index < 14 ? 'eager' : 'lazy';
+    placeholder.addEventListener('load', () => {
+      collectionIcons.delete(key);
+      collectionIcons.set(key, placeholder);
+      if (collectionIcons.size > maxRetainedIcons) collectionIcons.delete(collectionIcons.keys().next().value);
+    }, { once:true });
+    placeholder.src = src;
+  }
+  for (const item of collectionIcons.values()) if (!item.isConnected && item.parentNode) item.remove();
+}
 
 function groupBy(values, key) {
   const groups = new Map();
@@ -99,26 +126,26 @@ export async function showCollection(root, { user, currentUser, api, active, rea
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z" stroke-linejoin="round"/></svg> Filter<span data-filter-count></span>
         </button>
       </div>
+      <div class="collection-character-facets" data-character-facets>
+      <div class="collection-element-filters team-element-switch" role="group" aria-label="Filter by element">
+        <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
+        ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
+          data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
+          <img draggable="false" src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
+          <span aria-hidden="true">${element.slice(0,2)}</span>
+        </button>`).join('')}
+      </div>
+      <div class="collection-rarity-filters" role="group" aria-label="Filter by rarity">
+        <button type="button" class="team-element-option" data-collection-rarity="" aria-pressed="true" aria-label="All rarities">All</button>
+        <button type="button" class="team-element-option collection-rarity-5" data-collection-rarity="5" aria-pressed="false" aria-label="5 stars">5★</button>
+        <button type="button" class="team-element-option collection-rarity-4" data-collection-rarity="4" aria-pressed="false" aria-label="4 stars">4★</button>
+      </div>
+      </div>
       <div class="collection-filters" aria-label="Filter by ownership">
         <button type="button" data-filter="all" aria-pressed="true">All</button>
         <button type="button" data-filter="owned" aria-pressed="false">Owned</button>
         <button type="button" data-filter="missing" aria-pressed="false">Missing</button>
       </div>
-    </div>
-    <div class="collection-character-facets" data-character-facets>
-    <div class="collection-element-filters team-element-switch" role="group" aria-label="Filter by element">
-      <button type="button" class="team-element-option" data-collection-element="" aria-pressed="true" aria-label="All elements">All</button>
-      ${filterOptions.element.map(element => `<button type="button" class="team-element-option collection-element-button"
-        data-collection-element="${element}" title="${element}" aria-label="${element}" aria-pressed="false">
-        <img src="${element === 'Cryo' ? 'assets/icons/cryo-fallback.svg' : gameAsset('UI_Buff_Element_' + elementIcons[element])}" alt="" width="24" height="24">
-        <span aria-hidden="true">${element.slice(0,2)}</span>
-      </button>`).join('')}
-    </div>
-    <div class="collection-rarity-filters" role="group" aria-label="Filter by rarity">
-      <button type="button" class="team-element-option" data-collection-rarity="" aria-pressed="true" aria-label="All rarities">All</button>
-      <button type="button" class="team-element-option collection-rarity-5" data-collection-rarity="5" aria-pressed="false" aria-label="5 stars">5★</button>
-      <button type="button" class="team-element-option collection-rarity-4" data-collection-rarity="4" aria-pressed="false" aria-label="4 stars">4★</button>
-    </div>
     </div>
     <div id="collection-advanced-filters" class="collection-advanced-filters panel" hidden>
       <div class="collection-filter-fields" data-filter-fields></div>
@@ -140,9 +167,17 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   const grid = get('.collection-grid');
   const status = get('[data-status]');
   const catalogueStatus = get('[data-catalogue-status]');
+  const blockImageAction = event => {
+    if (event.target instanceof HTMLImageElement) event.preventDefault();
+  };
+  for (const surface of [page, grid, dialog]) {
+    surface.addEventListener('dragstart', blockImageAction);
+    surface.addEventListener('contextmenu', blockImageAction);
+  }
   const isCurrent = () => active() && currentUser() === user && page.isConnected;
   const load = () => user ? api('collection', { operation: 'read', owner: user, profile: selectedProfile }) : browserCollection();
   const catalogues = {};
+  const cataloguePending = new Set();
   let section = 'characters';
   const filters = { characters: 'all', weapons: 'all' };
   const advanced = { characters: {}, weapons: {} };
@@ -384,6 +419,17 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     root.querySelectorAll('[data-filter]').forEach(button =>
       button.setAttribute('aria-pressed', button.dataset.filter === filter));
     const catalogue = catalogues[section];
+    const waiting = !catalogue && cataloguePending.has(section);
+    if (grid.getAttribute('aria-busy') !== String(waiting)) grid.setAttribute('aria-busy',String(waiting));
+    if (waiting) {
+      get('[data-count]').textContent = '';
+      if (grid.dataset.loadingSkeleton !== section || !grid.firstElementChild) {
+        grid.dataset.loadingSkeleton = section;
+        grid.innerHTML = collectionGridSkeleton(section);
+      }
+      return;
+    }
+    delete grid.dataset.loadingSkeleton;
     const catalogueIds = catalogue && [...new Set(catalogue.map(item => section === 'characters' ? travelerIdentity(item.id) : item.id))];
     get('[data-count]').textContent = catalogueIds
       ? `${catalogueIds.filter(id => owned(items.get(id), copies.get(id) ?? [], builds.get(id) ?? [])).length} / ${catalogueIds.length} owned`
@@ -410,8 +456,8 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         const isTraveler = item.id === travelerId;
         const shown = isTraveler ? { level:travelerCollectionLevel(data.collection.characters) ?? observed?.level } : { ...observed, ...row };
         const portrait = isTraveler ? travelerPortraitFiles.map((file, i) =>
-          `<img class="collection-traveler-half collection-traveler-half--${i}" src="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
-          image ? `<img src="${image}" alt="" loading="lazy" width="128" height="128">` : '';
+          `<img draggable="false" class="collection-traveler-half collection-traveler-half--${i}" data-collection-icon="${gameAsset(file)}" alt="" loading="lazy" width="128" height="128">`).join('') :
+          image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="128" height="128">` : '';
         const progressionText = [shown.level == null ? '' : 'Lv. ' + shown.level,
           shown.constellation == null ? '' : 'C' + shown.constellation].filter(Boolean).join(' · ');
         const detailTag = editing || isOwned ? 'button' : 'div';
@@ -428,7 +474,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       }
       rows.push(`<article class="panel collection-card">
         <div class="collection-item">
-          ${image ? `<img src="${image}" alt="" loading="lazy" width="48" height="48">` : ''}
+          ${image ? `<img draggable="false" data-collection-icon="${image}" alt="" loading="lazy" width="48" height="48">` : ''}
           <div><h2>${e(item.name)}</h2><p>${weaponCopies.length} manual ${weaponCopies.length === 1 ? 'copy' : 'copies'}</p></div>
         </div>
         ${weaponCopies.map(([id, copy], i) => editing ? `<button type="button" class="button collection-copy"
@@ -441,14 +487,19 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       </article>`);
     }
     grid.innerHTML = rows.join('') || '<p>No matching entries.</p>';
+    mountCollectionIcons(grid);
   }
 
   async function loadCatalogue(category) {
     if (catalogues[category]) {
+      delete catalogueStatus.dataset.loading;
       catalogueStatus.textContent = '';
       return;
     }
+    cataloguePending.add(category);
+    catalogueStatus.dataset.loading = 'true';
     catalogueStatus.textContent = 'Loading game catalogue…';
+    if (category === section) render();
     try {
       catalogues[category] = (await publishedCatalogue(category)).map(item => ({
         ...item, id: (category === 'characters' ? 'c-' : '') + item.id,
@@ -457,7 +508,11 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     } catch (error) {
       if (isCurrent() && category === section) catalogueStatus.textContent = error.message;
     }
-    if (isCurrent() && category === section) render();
+    cataloguePending.delete(category);
+    if (isCurrent() && category === section) {
+      delete catalogueStatus.dataset.loading;
+      render();
+    }
   }
 
   function open(markup) {
