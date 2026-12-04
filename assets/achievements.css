@@ -253,3 +253,12 @@ label.achievement-stage { cursor: pointer; }
   .achievement-guest-stage { grid-template-columns: auto minmax(0, 1fr); }
   .achievement-guest-stage .achievement-guest-mark { grid-row: span 2; }
 }
+
+.achievement-grid .achievement-category .achievement-gems-progress {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: .32rem; line-height: 1.2; font-variant-numeric: tabular-nums;
+}
+.achievement-grid .achievement-category .achievement-gems-progress img {
+  display: block; flex: 0 0 16px; width: 16px; height: 16px;
+}
+.achievement-gems-progress .achievement-gems-total { color: var(--muted); }

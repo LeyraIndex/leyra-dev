@@ -254,7 +254,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
       ${canTrack?`<details class="achievement-menu" data-group="${entry.id}"><summary aria-label="Actions for ${e(entry.name)}">⋯</summary>
         <div class="achievement-menu-items">${action('category-complete','Complete category')}${action('category-reset','Reset category')}</div></details>`:''}</div>
       <p>${stats.completed} / ${stats.total} · ${completionPercent(stats)}%</p>${bar(stats,entry.name)}
-      <p>${gems(stats.earned)} / ${stats.available.toLocaleString('en-GB')}</p>
+      <p><span class="achievement-gems achievement-gems-progress" title="Earned / available Primogems">${img('UI_ItemIcon_201')}<span>${stats.earned.toLocaleString('en-GB')} <span class="achievement-gems-total">/ ${stats.available.toLocaleString('en-GB')}</span></span></span></p>
     </article>`).join('')}</div>`+(cards.length?'':'<p>No categories match these filters.</p>');
   }
   function list(visible){
