@@ -237,15 +237,16 @@ function scoringFocus(rows, selected) {
     if (!compact.has(stat)) compact.set(stat, { slots: [], substat: false });
     compact.get(stat).substat = true;
   }
+  const supportSetIcon = selected === ventiSupport ? `<li><button type="button" class="ranking-stat-button ranking-set-requirement" aria-label="Requires four pieces of Viridescent Venerer" aria-expanded="false" data-ranking-stat="Requires 4-piece Viridescent Venerer"><img width="21" height="21" src="${escapeHtml(gameAsset('UI_RelicIcon_15002_4'))}" alt="" data-fallback referrerpolicy="no-referrer"><small aria-hidden="true">4pc</small></button></li>` : '';
   const compactStats = `<div class="ranking-stat-group ranking-compact-stats" data-ranking-stat-row>
-    <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}</ul>
+    <ul>${[...compact].map(([stat, { slots, substat }]) => substatGlyph(stat, [slots.length ? 'Main: ' + slots.join(', ') : '', substat ? 'Substat' : ''].filter(Boolean).join(' · '))).join('')}${supportSetIcon}</ul>
     <span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span>
   </div>`;
   return `<div class="ranking-stat-focus" aria-label="Leaderboard stats"><div class="ranking-recommended">
   ${compactStats}
   <div class="ranking-desktop-stats">${recommendedMain}
   ${[...sets.values()].map(({ stats, label }) =>
-    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
+    `<div class="ranking-stat-focus-row" data-ranking-stat-row><strong>${escapeHtml(sets.size > 1 && label ? label : 'Substats')}</strong><div class="ranking-stat-group"><ul>${stats.map(([stat]) => substatGlyph(stat)).join('')}${supportSetIcon}</ul><span class="ranking-stat-tooltip" data-ranking-stat-tooltip aria-hidden="true" hidden></span></div></div>`
   ).join('')}
   </div></div>
   <details class="ranking-scoring-explainer ranking-notes">
