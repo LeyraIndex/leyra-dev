@@ -15,13 +15,22 @@
   <link id="leyra-quiet-sky" rel="stylesheet" href="assets/leyra-quiet-sky.css?v=20261205.leyra-podium">
   <link data-leyra-classic-sky media="not all" rel="stylesheet" href="assets/leyra-constellations.css?v=20261203.sky1">
   <link data-leyra-classic-sky media="not all" rel="stylesheet" href="assets/leyra-desktop-sky.css?v=20261204.leyra-dev-mobile-sky-scroll">
+  <script>
+    // The full-size startup placeholder is for Home, not direct links to other pages.
+    (() => {
+      const root = new URL(document.baseURI).pathname.replace(/\/$/, '');
+      const path = location.pathname.replace(/\/$/, '');
+      if ((path === root || path === root + '/index.html' || path === root + '/home') &&
+          /^#?(?:\/?home)?(?:\?.*)?$/.test(location.hash)) document.documentElement.dataset.homeBoot = '';
+    })();
+  </script>
   <script src="js/page-sky-style.js?v=20261205.quiet-route-skies"></script>
   <link rel="stylesheet" href="assets/build-card.css?v=20261204.leyra-dev-talents-right30">
   <link rel="stylesheet" href="assets/mobile.css?v=20261204.leyra-dev-bare-menu-close">
   <link rel="stylesheet" href="assets/account-link.css?v=20261204.uid-guide-copy1">
-  <link rel="stylesheet" href="assets/home.css?v=20261205.home-editorial">
+  <link rel="stylesheet" href="assets/home.css?v=20261205.home-skeleton">
   <link rel="stylesheet" href="assets/game-database.css?v=20261205.database-featured-art">
-  <link rel="stylesheet" href="assets/loading.css?v=20261204.achievement-geometry">
+  <link rel="stylesheet" href="assets/loading.css?v=20261205.home-skeleton">
   <link rel="stylesheet" href="assets/leaderboard-favorites.css?v=20261204.leyra-dev-preview-picker">
   <link rel="stylesheet" href="assets/player-favorites.css?v=20261204.uid-favorite-toast1">
   <link rel="stylesheet" href="assets/achievements.css?v=20261204.achievement-geometry">
@@ -35,7 +44,7 @@
   <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261205.clean-desktop-menu">
   <link rel="stylesheet" href="assets/progress-home.css?v=20261205.progress-hub">
   <link rel="stylesheet" href="assets/reference-hero.css?v=20261205.reference-hero">
-  <script type="module" src="js/app.mjs?v=20261205.leyra-podium"></script>
+  <script type="module" src="js/app.mjs?v=20261205.home-skeleton"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -104,8 +113,52 @@
   </dialog>
   <main class="shell" id="content" tabindex="-1">
     <h1 class="sr-only">Beyond your build.</h1>
-    <div class="skeleton-shell skeleton-boot" aria-hidden="true">
-      <div class="panel skeleton-story skeleton-copy"><span class="skeleton-shape skeleton-title"></span><span class="skeleton-shape skeleton-short"></span><span class="skeleton-shape skeleton-search"></span></div>
+    <div class="leyra-home skeleton-shell skeleton-home skeleton-boot" aria-hidden="true" inert>
+      <section class="home-hero">
+        <div class="home-skeleton-art"></div>
+        <div class="home-hero-copy">
+          <h1><span class="home-skeleton-text">Beyond your build.</span></h1>
+          <p class="home-hero-intro"><span class="home-skeleton-text">Discover, showcase and explore your Genshin Impact builds.</span></p>
+          <div class="hero-search">
+            <span class="home-skeleton-input skeleton-shape"></span><span class="button primary skeleton-shape home-skeleton-search">Search</span>
+          </div>
+        </div>
+      </section>
+      <section class="home-dispatch">
+        <header class="home-editorial-heading"><div><p class="home-eyebrow"><span class="home-skeleton-text">Explore Leyra</span></p><h2><span class="home-skeleton-text">Your next stop in Teyvat</span></h2></div></header>
+        <div class="home-entry-grid">
+          <div class="home-featured-entry"><div class="home-featured-copy">
+            <span class="home-eyebrow home-skeleton-text">Teyvat Calendar</span>
+            <h3><span class="home-skeleton-text">Events &amp; Banners</span></h3>
+            <p><span class="home-skeleton-text">See what’s running, when Event Wishes end, and what’s coming in the next patch.</span></p>
+            <span class="home-featured-cta home-skeleton-text">Open Events →</span>
+          </div></div>
+          <ul class="home-route-stack">
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Showcases</span></strong><span><span class="home-skeleton-text">Browse public player profiles and character builds.</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Tier List</span></strong><span><span class="home-skeleton-text">Explore character and team rankings by role.</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Leaderboards</span></strong><span><span class="home-skeleton-text">Compare artifact builds for individual characters.</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+          </ul>
+        </div>
+      </section>
+      <div class="home-directory-grid">
+        <section class="home-directory home-directory-database">
+          <header class="home-directory-head"><div><p class="home-eyebrow"><span class="home-skeleton-text">Game Reference</span></p><h2><span class="home-skeleton-text">Database</span></h2></div><span class="home-text-link home-skeleton-text">View all →</span></header>
+          <ul class="home-directory-items">
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Characters</span></strong><span><span class="home-skeleton-text">Talents, constellations and ascension</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Weapons</span></strong><span><span class="home-skeleton-text">Stats, passives and refinement</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Artifacts</span></strong><span><span class="home-skeleton-text">Set bonuses and piece details</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+          </ul>
+        </section>
+        <section class="home-directory home-directory-progress">
+          <header class="home-directory-head"><div><p class="home-eyebrow"><span class="home-skeleton-text">Your Toolkit</span></p><h2><span class="home-skeleton-text">Progress</span></h2></div><span class="home-text-link home-skeleton-text">View all →</span></header>
+          <ul class="home-directory-items">
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Achievement Tracker</span></strong><span><span class="home-skeleton-text">Mark achievements and track completion</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Wish Counter</span></strong><span><span class="home-skeleton-text">Import and review your wish history</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">Upgrade Calculator</span></strong><span><span class="home-skeleton-text">Plan levels, talents and materials</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+            <li><div class="home-row-link"><span class="home-tile-icon skeleton-shape"></span><span class="home-row-copy"><strong><span class="home-skeleton-text">My Collection</span></strong><span><span class="home-skeleton-text">Organize your characters and weapons</span></span></span><span class="home-skeleton-arrow skeleton-shape"></span></div></li>
+          </ul>
+        </section>
+      </div>
     </div>
     <noscript><p>Enable JavaScript to browse Leyra.</p></noscript>
   </main>

@@ -33,7 +33,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-bac
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-order';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-skeleton';
 
 import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
@@ -44,6 +44,10 @@ import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.ley
 import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
 
 const content = document.querySelector('#content');
+// Use the same markup before and after the app starts, including on return to Home.
+const homeBoot = content.querySelector(':scope > .skeleton-boot');
+const homeSkeleton = homeBoot?.cloneNode(true);
+homeSkeleton?.classList.remove('skeleton-boot');
 connectDesktopCardScale(content);
 connectWeaponTitleFit(content);
 // Stop native image/link dragging without swallowing intentional clicks or touch scrolling.
@@ -291,6 +295,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability ? '' :
+    page === 'home' ? homeSkeleton?.outerHTML ?? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
@@ -313,7 +318,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.querySelector(':scope > a.back')?.remove();
     attachSectionNav();
     if (pagePlaceholder) databaseView.innerHTML = pagePlaceholder;
-  } else if (!holdContent) content.innerHTML = placeholder;
+  } else if (!holdContent && !(page === 'home' && homeBoot?.isConnected && document.documentElement.hasAttribute('data-home-boot'))) {
+    content.innerHTML = placeholder;
+  }
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;

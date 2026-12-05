@@ -80,31 +80,18 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 }
 
 /* Route placeholders stay in the same shell and use the same breakpoints as the content. */
-@media (scripting: none) { .skeleton-boot { display: none; } }
+:root:not([data-home-boot]) .skeleton-boot { display: none; }
 .skeleton-list, .skeleton-tier-board { display: grid; gap: .55rem; }
 .skeleton-list-grid, .skeleton-tile-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: .65rem; }
 .skeleton-list-row { display: flex; align-items: center; gap: .7rem; min-height: 74px; }
 .skeleton-story { width: min(100%, 48rem); gap: .8rem; }
-.skeleton-boot .skeleton-story { min-height: 180px; }
 .skeleton-build { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: center; gap: 1rem; margin-bottom: .65rem; }
 .skeleton-settings-layout { display: grid; grid-template-columns: minmax(0,230px) minmax(0,1fr); gap: .8rem; }
 .skeleton-tier-row { display: grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap: .45rem; align-items: center; }
-.skeleton-home .home-hero-copy { width: min(100%, 680px); }
-.skeleton-home .home-hero .skeleton-title { width: 90%; height: clamp(2.4rem,5.2vw,5rem); margin-block: .25em; }
-.skeleton-home .home-hero .skeleton-search { margin-block-start: 1.25rem; }
-.skeleton-home .home-discover-card { min-height: 122px; align-content: center; grid-template-rows: none; grid-template-columns: minmax(0,1fr); }
-.skeleton-home .home-discover-account > .skeleton-short { width: min(100%, 145px); margin-bottom: .65rem; }
 @media (max-width: 680px) {
   .skeleton-list-grid, .skeleton-settings-layout, .skeleton-build { grid-template-columns: minmax(0,1fr); }
-  .skeleton-home .home-discover-card { min-height: 106px; }
   .skeleton-tier-row .skeleton-portrait { height: clamp(30px,8vw,56px); }
 }
-@media (max-width: 460px) {
-  .skeleton-home .home-hero .skeleton-search { height: 98px; }
-}
-
-.skeleton-home .home-discover-grid .home-discover-card { box-sizing: border-box; }
-.skeleton-home .home-hero .skeleton-line { width: min(90%, 30rem); }
 
 /* UID profiles keep the same shell and build geometry while loading. */
 .skeleton-uid-toolbar .skeleton-back { margin: 0; }
