@@ -1,3 +1,5 @@
+import { travelerBase, travelerCollectionLevel } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
+
 const favoriteKey = 'leyra.planner.favorite-characters.v1';
 export const plannerSearchKey = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase();
 const validCharacter = id => typeof id === 'string' && /^c-\d{1,10}(?:-\d{1,10})?$/.test(id);
@@ -72,4 +74,30 @@ export function plannerTravelerOptions(characters, id) {
     const element = row.name.match(/\(([^)]+)\)$/)?.[1];
     return order.includes(element) ? [{id:row.id, element}] : [];
   }).sort((a,b) => order.indexOf(a.element) - order.indexOf(b.element));
+}
+
+// Only marked records can seed the planner. Unmarked records may retain stats
+// from a previous import or after manually removing a character.
+export function markedPlannerCollection(collection) {
+  return Object.fromEntries(Object.entries(collection?.characters ?? {})
+    .filter(([id, row]) => validCharacter(id) && row?.owned === true));
+}
+
+export function collectionPlannerProgression(rows, id) {
+  const row = rows?.[id];
+  const base = travelerBase(id);
+  const level = base ? travelerCollectionLevel(rows ?? {}) : row?.level;
+  const talents = ['normal', 'skill', 'burst'].map(key => {
+    const rank = row?.talents?.[key];
+    return Number.isInteger(rank) && rank >= 1 && rank <= 10 ? rank : undefined;
+  });
+  return { level, talents };
+}
+
+export function plannerScopeStorage(scope, storage = localStorage) {
+  if (!scope) return storage;
+  return {
+    getItem: key => storage.getItem(key + ':' + scope),
+    setItem: (key, value) => storage.setItem(key + ':' + scope, value),
+  };
 }

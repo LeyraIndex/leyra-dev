@@ -380,9 +380,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261205.uid-collections');
         if (isCurrent()) {
-          const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent));
+          const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent),
+            {collectionOwner:()=>accountSettings?.currentUser()});
           attachSectionNav();
           await loaded;
         }
@@ -412,10 +413,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
+      const { showCollection } = await import('./collection.mjs?v=20261205.uid-collections');
       if (!isCurrent()) return;
-      const loaded = showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
-        loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});
+      const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
+        loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
       attachSectionNav();
       await loaded;
     } else if (section === 'announcements') {

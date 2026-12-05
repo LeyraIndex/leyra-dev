@@ -370,3 +370,23 @@
 .collection-weapon-facet .collection-rarity-3 { color: #a4d5fb; }
 .collection-weapon-facet .collection-rarity-2 { color: #9ce5c5; }
 .collection-weapon-facet .collection-rarity-1 { color: #c9cbd4; }
+
+.collection-sync:not([hidden]) {
+  display: grid; gap: .45rem; padding: .65rem .8rem;
+  border: 1px solid var(--line); border-radius: .75rem; background: var(--surface);
+}
+.collection-sync .collection-sync-actions { margin: 0; gap: .55rem; }
+.collection-account-picker {
+  display: flex; align-items: center; flex: 0 1 auto; gap: .55rem; min-width: 0;
+}
+.collection-account-picker > span, .collection-sync [data-link-uid] { flex: 0 0 auto; color: var(--accent); }
+.collection-account-picker select {
+  min-width: 0; width: min(100%, 21rem); min-height: 2.45rem; color: var(--text);
+  background: var(--raised); border: 1px solid var(--line); border-radius: .55rem;
+}
+.collection-sync [data-sync-status]:empty { display: none; }
+.collection-sync [data-sync]:disabled { opacity: .6; cursor: default; }
+@media (max-width: 520px) {
+  .collection-account-picker { flex: 1 1 100%; }
+  .collection-account-picker select { flex: 1 1 auto; width: 0; }
+}

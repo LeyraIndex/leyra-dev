@@ -1,11 +1,12 @@
 import { collectionGridSkeleton } from './skeleton.mjs?v=20261204.collection-weapon-tiles';
-import { readCollectionTraveler } from './collection-traveler-showcase.mjs?v=20261204.traveler-ranking-and-collection';
+import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts,
+  saveScopedCollection, setSelectedCollectionProfile, syncLinkedCollection } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { travelerBase, travelerBases, travelerCollectionLevel, travelerElement, travelerElements, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { gameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { publishedCatalogue } from './collection-catalogue.mjs?v=20261204.collection-loading';
 import { applyCollectionChanges, browserCollection, CollectionConflict, hasCollectionEntries, maxCollectionBytes,
-  previewCollection, saveBrowserCollection, validateCollection } from './collection-data.mjs';
+  previewCollection, validateCollection } from './collection-data.mjs';
 
 // Preserve already loaded nodes between Collection renders and SPA navigation.
 const collectionIcons = new Map();
@@ -107,10 +108,10 @@ function buildMarkup(build) {
     </details>`;
 }
 
-export async function showCollection(root, { user, currentUser, api, active, readLinkedAccounts, loadTraveler }) {
+export async function showCollection(root, { active, loadLinked, collectionOwner = () => null }) {
   root.innerHTML = `<section class="collection-toolbar" aria-label="Collection controls">
     <div class="collection-heading">
-      <div><h1>My Collection</h1><p class="collection-location">${user ? 'Private collection' : 'Preview · Saved in this browser'}</p></div>
+      <div><h1>My Collection</h1><p class="collection-location">Saved in this browser</p></div>
       <div class="collection-heading-actions">
       <button type="button" class="collection-edit-toggle" data-edit-mode aria-pressed="false" disabled>Edit</button>
       <details class="collection-options">
@@ -124,6 +125,17 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       </div>
       <input type="file" accept=".json,application/json" data-file hidden>
     </div>
+    <section class="collection-sync" aria-label="Genshin account and Showcase sync" hidden>
+      <div class="collection-sync-actions">
+        <label class="collection-account-picker" data-account-picker hidden>
+          <span>Genshin UID</span><select data-sync-account aria-label="Genshin UID for this collection"></select>
+        </label>
+        <button class="collection-filter-toggle" type="button" data-sync hidden disabled>Sync Showcase</button>
+        <a href="#settings/linked" data-link-uid hidden>Manage linked UIDs</a>
+      </div>
+      <p data-sync-help></p>
+      <p class="collection-feedback" role="status" data-sync-status></p>
+    </section>
     <div class="collection-nav">
       <div class="collection-tabs" role="group" aria-label="Collection sections">
         <button type="button" data-section="characters" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>Characters</button>
@@ -167,11 +179,6 @@ export async function showCollection(root, { user, currentUser, api, active, rea
       <div class="collection-filter-fields" data-filter-fields></div>
       <button class="collection-filter-reset" type="button" data-filter-reset>Reset filters</button>
     </div>
-    <section class="collection-sync" aria-label="Enka showcase sync">
-      ${user ? '<p>Enka syncs characters shown in your public in-game showcase, not your full roster.</p>' : '<p>Saved in this browser. Traveler can read the latest build from your linked public Showcase.</p>'}
-      ${user ? '<div class="collection-sync-actions"><select aria-label="Genshin account for this collection" data-sync-account hidden></select><button class="collection-filter-toggle" type="button" data-sync hidden disabled>Refresh from Enka</button><a href="/settings/linked" data-link-uid hidden>Manage linked UIDs</a></div>' : ''}
-      <p class="collection-feedback" role="status" data-sync-status></p>
-    </section>
     <p class="collection-feedback" role="status" data-status>Loading collection…</p>
   </section>
   <p class="collection-feedback" role="status" data-catalogue-status></p>
@@ -190,8 +197,10 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     surface.addEventListener('dragstart', blockImageAction);
     surface.addEventListener('contextmenu', blockImageAction);
   }
-  const isCurrent = () => active() && currentUser() === user && page.isConnected;
-  const load = () => user ? api('collection', { operation: 'read', owner: user, profile: selectedProfile }) : browserCollection();
+  let owner, ownerReady = false;
+  const isCurrent = () => active() && page.isConnected && (!ownerReady || collectionOwner() === owner);
+  const scope = () => collectionScope(owner, selectedProfile);
+  const load = () => loadScopedCollection(scope());
   const catalogues = {};
   const cataloguePending = new Set();
   let section = 'characters';
@@ -209,7 +218,6 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     if (event.detail && document.activeElement === button) button.blur();
     render();
   });
-  let linkedTraveler = [];
   const elementFilters = get('.collection-element-filters');
   elementFilters.addEventListener('error', event => {
     if (event.target instanceof HTMLImageElement) event.target.remove();
@@ -300,7 +308,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   let data;
   let saving = false;
   let editing = false;
-  let syncing = false;
+  let syncVersion = null;
   let linkedAccounts = [];
   let selectedProfile = '';
   let scopeVersion = 0;
@@ -309,6 +317,12 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   const syncButton = get('[data-sync]');
   const syncSelect = get('[data-sync-account]');
   const syncStatus = get('[data-sync-status]');
+  const syncHelp = get('[data-sync-help]');
+  const picker = get('[data-account-picker]');
+  const syncPanel = get('.collection-sync');
+  const manage = get('[data-link-uid]');
+  const isSyncing = () => syncVersion === scopeVersion;
+  const canSync = link => Boolean(link?.published && !link.banned && !link.removed);
   editToggle.addEventListener('click', () => {
     if (!data || saving || !isCurrent()) return;
     editing = !editing;
@@ -318,15 +332,15 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   });
   function updateActions() {
     const ready = Boolean(data);
-    const busy = saving || syncing;
+    const busy = saving || isSyncing();
     const entry = linkedAccounts.find(account => account.id === selectedProfile);
     editToggle.disabled = !ready || busy;
     for (const selector of ['[data-import]','[data-export]','[data-browser]']) get(selector).disabled = !ready || busy;
-    if (syncSelect) {
-      syncSelect.disabled = busy || !linkedAccounts.length;
-      syncButton.hidden = !entry?.published || Boolean(entry?.banned || entry?.removed);
-      syncButton.disabled = !ready || busy || syncButton.hidden;
-    }
+    syncSelect.disabled = saving || !linkedAccounts.length;
+    syncButton.hidden = !canSync(entry);
+    syncButton.disabled = !ready || busy || syncButton.hidden;
+    if (isSyncing()) syncButton.setAttribute('aria-busy', 'true');
+    else syncButton.removeAttribute('aria-busy');
   }
   async function loadScope(profile) {
     selectedProfile = profile;
@@ -338,85 +352,116 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     if (dialog.open) dialog.close();
     get('.collection-options').open = false;
     get('[data-browser]').hidden = true;
-    grid.replaceChildren();
+    if (!grid.dataset.loadingSkeleton) grid.replaceChildren();
     get('[data-count]').textContent = '';
     syncStatus.textContent = '';
     status.textContent = 'Loading collection…';
+    const entry = linkedAccounts.find(account => account.id === profile);
+    syncHelp.textContent = entry ? canSync(entry)
+      ? 'Only characters shown in this public Showcase are imported. Other characters can be marked manually.'
+      : 'This Showcase is not public. You can still edit this collection manually.'
+      : 'Collection changes are saved in this browser.';
     updateActions();
     const activeRead = () => isCurrent() && version === scopeVersion;
     try {
       const result = await load();
       if (!activeRead()) return;
-      if (user && result.profile !== profile) throw new Error('The collection did not match the selected UID.');
       data = result;
       status.textContent = '';
-      if (user) {
+      if (profile) {
         try {
           get('[data-browser]').hidden = !hasCollectionEntries(browserCollection().collection);
-        } catch { /* Account storage is independent of browser storage. */ }
+        } catch { /* Scoped storage is independent of the original browser collection. */ }
       }
       render();
     } catch (error) {
-      if (activeRead()) status.textContent = error.message;
+      if (activeRead()) {
+        status.textContent = error.message;
+        grid.removeAttribute('aria-busy');
+        grid.replaceChildren();
+        delete grid.dataset.loadingSkeleton;
+      }
     } finally {
       if (activeRead()) updateActions();
     }
+    if (activeRead() && data && canSync(entry)) await syncCollection(entry, version);
   }
+
   async function loadSyncAccounts() {
     try {
-      const result = await readLinkedAccounts?.();
+      const result = await loadLinked?.(readCollectionAccounts);
       if (!isCurrent()) return;
-      linkedAccounts = (result?.owned ?? []).filter(entry => /^p-[0-9a-f]{32}$/.test(entry.id));
-      linkedAccounts.sort((a, b) => Number(Boolean(b.primary)) - Number(Boolean(a.primary)));
-      get('[data-link-uid]').hidden = linkedAccounts.length > 0;
-      if (!linkedAccounts.length) {
-        status.textContent = 'Link and verify a Genshin UID to start a private collection.';
-        return;
+      owner = collectionOwner();
+      ownerReady = true;
+      linkedAccounts = owner && Array.isArray(result) ? result : [];
+      manage.hidden = !owner;
+      syncPanel.hidden = !owner;
+      if (linkedAccounts.length) {
+        picker.hidden = false;
+        syncSelect.innerHTML = '<option value="">Browser collection (no UID)</option>' + linkedAccounts.map((entry, i) => {
+          const name = entry.name || ('Genshin account ' + (i + 1));
+          const ending = String(entry.lastFour ?? entry.uidLastFour ?? '').match(/\d{4}$/)?.[0];
+          const uid = /^\d{9,10}$/.test(String(entry.uid ?? '')) ? 'UID ' + entry.uid : ending ? 'UID ••••' + ending : '';
+          return `<option value="${e(entry.id)}">${e([name, uid, entry.primary ? 'Primary' : ''].filter(Boolean).join(' · '))}</option>`;
+        }).join('');
+        syncSelect.value = getSelectedCollectionProfile(owner, linkedAccounts);
       }
-      syncSelect.hidden = false;
-      syncSelect.innerHTML = linkedAccounts.map((entry, i) => {
-        const name = entry.name || ('Genshin account ' + (i + 1));
-        const ending = String(entry.uid ?? entry.uidLastFour ?? entry.lastFour ?? '').match(/\d{4}$/)?.[0];
-        return `<option value="${e(entry.id)}">${e(name)}${ending ? ' · ••••' + ending : ''}${entry.primary ? ' · Primary' : ''}</option>`;
-      }).join('');
       await loadScope(syncSelect.value);
-    } catch (error) {
-      if (isCurrent()) status.textContent = error.message;
+    } catch {
+      if (!isCurrent()) return;
+      owner = collectionOwner();
+      ownerReady = true;
+      manage.hidden = !owner;
+      syncPanel.hidden = false;
+      await loadScope('');
+      if (isCurrent()) syncStatus.textContent = 'Linked UIDs could not be loaded. Your browser collection is still available.';
     }
   }
-  syncSelect?.addEventListener('change', () => {
-    if (!isCurrent() || saving || syncing || !linkedAccounts.some(entry => entry.id === syncSelect.value)) return;
-    void loadScope(syncSelect.value);
+
+  syncSelect.addEventListener('change', () => {
+    const next = syncSelect.value;
+    if (!isCurrent() || saving || (next && !linkedAccounts.some(entry => entry.id === next))) {
+      syncSelect.value = selectedProfile;
+      return;
+    }
+    setSelectedCollectionProfile(owner, next);
+    void loadScope(next);
   });
-  syncButton?.addEventListener('click', async () => {
-    const entry = linkedAccounts.find(account => account.id === selectedProfile);
-    if (!entry || !data || !isCurrent() || syncing || saving) return;
-    syncing = true;
+
+  async function syncCollection(entry, version) {
+    const activeRead = () => isCurrent() && version === scopeVersion;
+    if (!data || !activeRead() || isSyncing() || saving || !canSync(entry)) return;
+    const scopeForRequest = scope();
+    syncVersion = version;
     updateActions();
-    syncButton.setAttribute('aria-busy', 'true');
-    syncStatus.textContent = 'Refreshing showcase…';
+    syncStatus.textContent = 'Importing Showcase characters…';
     try {
-      const result = await api('refresh', { id: entry.id });
-      if (!isCurrent()) return;
-      if (result.collectionSync !== 'updated') {
-        syncStatus.textContent = 'The showcase refreshed, but My Collection did not sync.';
-        return;
-      }
-      const latest = await load();
-      if (!isCurrent()) return;
-      if (user && latest.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
-      data = latest;
+      const result = await loadLinked((request, activeLinked) =>
+        syncLinkedCollection(request, () => activeLinked() && activeRead(), entry, scopeForRequest));
+      if (!activeRead() || !result) return;
+      data = result;
       render();
-      syncStatus.textContent = 'Showcase synced.';
+      if (result.imported) {
+        syncStatus.textContent = result.failed
+          ? `${result.imported} Showcase characters checked. Some builds could not be loaded.`
+          : `${result.imported} Showcase ${result.imported === 1 ? 'character' : 'characters'} checked for this UID.`;
+      } else {
+        syncStatus.textContent = result.failed
+          ? 'Showcase builds could not be loaded. Your collection was kept.'
+          : 'No public characters in this Showcase yet. Your collection was kept.';
+      }
     } catch (error) {
-      if (isCurrent()) syncStatus.textContent = error.message;
+      if (activeRead()) syncStatus.textContent = error.message || 'The Showcase could not be imported. Your saved collection was kept.';
     } finally {
-      syncing = false;
-      if (isCurrent()) {
+      if (activeRead()) {
+        syncVersion = null;
         updateActions();
-        syncButton.removeAttribute('aria-busy');
       }
     }
+  }
+  syncButton.addEventListener('click', () => {
+    const entry = linkedAccounts.find(account => account.id === selectedProfile);
+    if (entry) void syncCollection(entry, scopeVersion);
   });
 
   function owned(item, copies, builds) {
@@ -427,7 +472,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
 
   function index() {
     const copies = groupBy(Object.entries(data.collection.weapons), ([, copy]) => copy.weaponId);
-    const observations = [...data.showcase, ...(section === 'characters' ? linkedTraveler : [])];
+    const observations = data.showcase ?? [];
     const builds = groupBy(observations.filter(build => section === 'characters' || build.weapon?.itemId),
       build => section === 'characters' ? travelerIdentity(build.characterId) : String(build.weapon.itemId));
     const fallbackIds = section === 'characters' ? Object.keys(data.collection.characters).map(travelerIdentity) : [...copies.keys()];
@@ -596,7 +641,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   }
 
   async function save(changes, anchor) {
-    if (!data || !isCurrent() || saving || syncing) return;
+    if (!data || !isCurrent() || saving || isSyncing()) return;
     saving = true;
     updateActions();
     const feedback = dialog.open ? dialog.querySelector('[data-dialog-status]') ?? status : status;
@@ -606,10 +651,8 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     feedback.textContent = 'Saving…';
     try {
       const collection = applyCollectionChanges(data.collection, changes);
-      const result = user ? await api('collection', { operation: 'save', owner: user,
-        profile: selectedProfile, revision: data.revision, collection }) : await saveBrowserCollection(data.revision, collection);
+      const result = await saveScopedCollection(scope(), data.revision, collection);
       if (!isCurrent()) return;
-      if (user && result.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
       data = result;
       if (dialog.open) dialog.close();
       status.textContent = 'Collection saved.';
@@ -622,7 +665,6 @@ export async function showCollection(root, { user, currentUser, api, active, rea
         try {
           const latest = await load();
           if (!isCurrent()) return;
-          if (user && latest.profile !== selectedProfile) throw new Error('The collection did not match the selected UID.');
           data = latest;
           render();
           const review = changes.map(change => ({ ...change, before: data.collection[change.section][change.id] }))
@@ -652,7 +694,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     const item = index().items.get(id);
     const isCharacter = category === 'characters';
     const isTraveler = isCharacter && id === travelerId;
-    const allObserved = isCharacter ? [...data.showcase, ...(isTraveler ? linkedTraveler : [])].filter(build =>
+    const allObserved = isCharacter ? (data.showcase ?? []).filter(build =>
       isTraveler ? travelerBase(build.characterId) : build.characterId === id) : [];
     const element = isTraveler ? travelerChoice ?? (selectedElements.size === 1 ? [...selectedElements][0] :
       allObserved[0]?.element ?? '') : '';
@@ -759,7 +801,7 @@ export async function showCollection(root, { user, currentUser, api, active, rea
   grid.addEventListener('change', event => {
     const check = event.target.closest('[data-check]');
     if (!check || check.dataset.check === travelerId || !data || !editing || !isCurrent()) return;
-    if (saving || syncing) { check.checked = !check.checked; return; }
+    if (saving || isSyncing()) { check.checked = !check.checked; return; }
     const id = check.dataset.check;
     const before = data.collection.characters[id];
     const changes = [{ section:'characters', id, before, after:{ ...before, owned:check.checked } }];
@@ -826,15 +868,11 @@ export async function showCollection(root, { user, currentUser, api, active, rea
     } catch (error) { status.textContent = error.message; }
   });
 
+  grid.dataset.collectionSection = section;
+  grid.dataset.loadingSkeleton = section;
+  grid.setAttribute('aria-busy','true');
+  grid.innerHTML = collectionGridSkeleton(section);
   void loadCatalogue(section);
   updateActions();
-  if (user) await loadSyncAccounts();
-  else {
-    await loadScope('');
-    if (loadTraveler) void loadTraveler(readCollectionTraveler).then(rows => {
-      if (!isCurrent() || !rows?.length) return;
-      linkedTraveler = rows;
-      render();
-    }).catch(() => {});
-  }
+  await loadSyncAccounts();
 }

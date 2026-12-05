@@ -55,3 +55,35 @@ test('Traveler variants share a picker identity but only expose their own elemen
   assert.deepEqual(plannerTravelerOptions(catalogue,'c-10000005-505').map(x=>x.element),['Anemo','Cryo']);
   assert.deepEqual(plannerTravelerOptions(catalogue,'c-10000007').map(x=>x.element),['Hydro']);
 });
+
+test('only marked Collection entries seed the Planner, with shared Traveler level and form-specific talents', async () => {
+  const { markedPlannerCollection, collectionPlannerProgression } = await import('../js/material-planner-characters.mjs');
+  const rows = markedPlannerCollection({characters:{
+    'c-10000021':{owned:true,level:69,talents:{normal:2,skill:8,burst:9}},
+    'c-10000042':{owned:false,level:90,talents:{burst:10}},
+    'c-10000005':{owned:true,level:80},
+    'c-10000005-505':{owned:true,level:77,talents:{normal:4,skill:13,burst:9}},
+    'c-10000007-703':{owned:false,level:90,talents:{skill:10}},
+  }});
+  assert.deepEqual(Object.keys(rows), ['c-10000021','c-10000005','c-10000005-505']);
+  assert.deepEqual(collectionPlannerProgression(rows,'c-10000021'), {level:69,talents:[2,8,9]});
+  assert.deepEqual(collectionPlannerProgression(rows,'c-10000042'), {level:undefined,talents:[undefined,undefined,undefined]});
+  assert.deepEqual(collectionPlannerProgression(rows,'c-10000005-505'), {level:80,talents:[4,undefined,9]});
+  assert.deepEqual(collectionPlannerProgression(rows,'c-10000005-503'), {level:80,talents:[undefined,undefined,undefined]});
+});
+
+test('scoped Planner plans persist independently without replacing legacy browser plans', async () => {
+  const { plannerScopeStorage } = await import('../js/material-planner-characters.mjs');
+  const { persistPlanner, restorePlanner } = await import('../js/material-plan.mjs');
+  const memory = new Map(), storage = {
+    getItem: key => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+  };
+  const id = 'c-10000021';
+  const save = (scope, from) => persistPlanner({selected:id,plans:new Map([[id,{from,to:90}]]),stock:new Map()},plannerScopeStorage(scope,storage));
+  save('',35);
+  save('owner/profile-a',50);
+  save('owner/profile-b',70);
+  const level = scope => restorePlanner(plannerScopeStorage(scope,storage)).plans.get(id)?.from;
+  assert.deepEqual(['','owner/profile-a','owner/profile-b','different-owner/profile-a'].map(level),[35,50,70,undefined]);
+});

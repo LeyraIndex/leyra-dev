@@ -1,7 +1,7 @@
-import { travelerBases, travelerCollectionLevel, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
+import { travelerBases, travelerElement as elementOf, travelerForm, travelerId, travelerIdentity, travelerPortraitFiles, travelerSearch } from './traveler-planning.mjs?v=20261204.planner-merged-traveler';
 import { calculateTalentPlan, mergePlannerMaterials, talentAscensionNote, talentSlots } from './material-planner-talents.mjs?v=20261204.planner-talents';
-import { matchPlannerShowcase, plannerCharacterBase, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, readPlannerShowcase, writePlannerFavorites } from './material-planner-characters.mjs?v=20261204.planner-traveler';
-import { browserCollection } from './collection-data.mjs';
+import { collectionPlannerProgression, markedPlannerCollection, plannerCharacterBase, plannerScopeStorage, plannerSearchKey, plannerTravelerOptions, readPlannerFavorites, writePlannerFavorites } from './material-planner-characters.mjs?v=20261205.uid-collections';
+import { collectionScope, getSelectedCollectionProfile, loadScopedCollection, readCollectionAccounts } from './collection-accounts.mjs?v=20261205.uid-collections';
 import { escapeText as e } from './views.mjs?v=20261202.110';
 import { availableStages, calculatePlan, estimateHerosWit, persistPlanner, planXpBooks, remaining, restorePlanner, xpBooks } from './material-plan.mjs?v=20261204.planner-merged-traveler';
 
@@ -26,7 +26,7 @@ function plannerArt(key, name) {
     fallback + imageArt(fixed) + '</span>';
 }
 
-export async function showMaterialPlanner(root, active, loadShowcase = async () => null) {
+export async function showMaterialPlanner(root, active, loadLinked = async () => null, { collectionOwner = () => null } = {}) {
   root.innerHTML = `<header class="page-heading game-heading planner-page-heading"><h1>Upgrade Calculator</h1><p>Pick a character and see exactly what to farm.</p></header>
     <div class="planner-layout">
       <form class="panel planner-inputs" aria-label="Character progression">
@@ -125,9 +125,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   const talentRequest = fetch(talentUrl, { signal: AbortSignal.timeout(8000) })
     .then(r => r.ok ? r.json() : null).catch(() => null);
   let talentData, materialFilter = 'all';
-  let state = { selected: '', plans: new Map(), stock: new Map() };
-  try { state = restorePlanner(); }
-  catch { storageStatus.textContent = 'Saved plans could not be read.'; }
+  const linkedRequest = Promise.resolve().then(() => loadLinked(readCollectionAccounts))
+    .then(links => ({ links })).catch(() => ({ failed: true }));
 
   let catalogue;
   try {
@@ -135,12 +134,35 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     if (!response.ok) throw new Error('Catalogue unavailable');
     catalogue = await response.json();
     if (!Array.isArray(catalogue?.characters)) throw new Error('Catalogue unavailable');
-    if (active()) catalogueStatus.textContent = '';
+    if (active()) catalogueStatus.textContent = 'Loading My Collection…';
   } catch {
     catalogue = null;
     if (active()) catalogueStatus.textContent = 'Character catalogue unavailable. Saved plans can still be edited.';
   }
   if (!active()) return;
+  const { links, failed } = await linkedRequest;
+  if (!active()) return;
+  if (catalogue) catalogueStatus.textContent = '';
+  const owner = collectionOwner();
+  let scope = '', scopeReady = false;
+  let ownedRows = {}, collectionUnavailable = false;
+  try {
+    if (owner && (failed || !Array.isArray(links))) throw new Error('Links unavailable');
+    const selectedProfile = owner ? getSelectedCollectionProfile(owner, links) : '';
+    scope = collectionScope(owner, selectedProfile);
+    scopeReady = true;
+    ownedRows = markedPlannerCollection(loadScopedCollection(scope).collection);
+  } catch { collectionUnavailable = true; }
+
+  // Keep the old browser-only plan available in the Browser Collection scope.
+  // Never reuse a linked UID’s automatically suggested stats on another UID.
+  let plannerStorage;
+  let state = { selected: '', plans: new Map(), stock: new Map() };
+  try {
+    if (!scopeReady) throw new Error('Scope unavailable');
+    plannerStorage = plannerScopeStorage(scope);
+    state = restorePlanner(plannerStorage);
+  } catch { storageStatus.textContent = 'Saved plans could not be read.'; }
 
   const characters = new Map((catalogue?.characters ?? []).map(row => [row.id, row]));
   for (const id of new Set([state.selected, ...state.plans.keys()])) {
@@ -168,7 +190,7 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
 
   let favorites = new Set();
   try { favorites = new Set([...readPlannerFavorites()].map(travelerIdentity)); } catch { /* Continue without stored favorites. */ }
-  let showcase = new Set(), showcaseStatus = 'loading', showcaseTask;
+  const owned = new Set(Object.keys(ownedRows).map(travelerIdentity));
   const favoriteNotice = form.querySelector('[data-favorite-status]');
   const favoriteButton = form.querySelector('[data-planner-favorite]');
 
@@ -202,7 +224,6 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
   function renderPicker() {
     const focusId = picker.contains(document.activeElement) ? document.activeElement?.dataset?.characterId : null;
     const query = plannerSearchKey(pickerSearch.value);
-    const owned = new Set([...showcase].map(travelerIdentity));
     const ordinary = [...characters.values()].filter(character =>
       travelerIdentity(character.id) === character.id && character.id !== travelerId &&
       plannerSearchKey(character.name).includes(query));
@@ -218,21 +239,13 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
       <span class="planner-portrait" aria-hidden="true">${character.id === travelerId ? travelerArt(true) : portraitArt(character.portrait, true)}</span>
       <span>${e(character.name)}</span>
     </button>`;
-    const guestNotice = `<div class="planner-link-note">
-      <span class="planner-link-note-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13.5a4 4 0 0 0 5.7 0l3.6-3.6a4 4 0 0 0-5.7-5.7l-2 2"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3.6 3.6a4 4 0 0 0 5.7 5.7l2-2"/></svg></span>
-      <div><strong>Link your Showcase</strong><p>Sign in and link a Showcase to see your characters here.</p></div>
-    </div>`;
     const group = (title, items, note = '') => items.length || note ? `<section class="planner-picker-group" aria-label="${title}">
-      <h3>${title}</h3>${note === 'guest' ? guestNotice : note ? `<p class="planner-empty" role="status">${note}</p>` : ''}
+      <h3>${title}</h3>${note ? `<p class="planner-empty" role="status">${note}</p>` : ''}
       ${items.length ? `<div class="planner-character-grid">${items.map(card).join('')}</div>` : ''}
     </section>` : '';
-    const statuses = {
-      loading: 'Checking linked showcases…',
-      guest: 'guest',
-      empty: 'No characters in your linked public Showcases yet.',
-      failed: 'Some linked Showcases couldn’t be loaded.'
-    };
-    pickerGrid.innerHTML = group('My Characters', mine, !query ? statuses[showcaseStatus] : '') +
+    const note = collectionUnavailable ? 'My Collection could not be loaded.' :
+      'Mark characters as owned in My Collection to see them here.';
+    pickerGrid.innerHTML = group('My Characters', mine, !query && !mine.length ? note : '') +
       group('Favorites', pinned) + group('All Characters', rest);
     pickerEmpty.hidden = matches.length > 0;
     if (focusId && picker.open) {
@@ -242,20 +255,11 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     }
   }
 
-  function loadMyCharacters() {
-    if (showcaseTask) return;
-    showcaseTask = Promise.resolve().then(() => loadShowcase(readPlannerShowcase)).then(value => {
-      if (!active()) return;
-      showcase = matchPlannerShowcase(characters, value?.profiles ?? []);
-      showcaseStatus = !value ? 'guest' : value.failed ? 'failed' : showcase.size ? 'ready' : 'empty';
-    }).catch(() => { if (active()) showcaseStatus = 'failed'; }).finally(() => {
-      if (active() && picker.open) renderPicker();
-    });
-  }
-
   function save() {
-    try { persistPlanner(state); }
-    catch { storageStatus.textContent = 'This browser could not save the plan.'; }
+    try {
+      if (!plannerStorage) throw new Error('Scope unavailable');
+      persistPlanner(state, plannerStorage);
+    } catch { storageStatus.textContent = 'This browser could not save the plan.'; }
   }
 
   function stages(field, level, value) {
@@ -424,15 +428,13 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     updateFavoriteButton();
     suggestion.textContent = '';
     if (selected && !plan) {
-      let level;
-      try {
-        const collection = browserCollection().collection.characters;
-        level = isTraveler ? travelerCollectionLevel(collection) : collection[selected]?.level;
-      }
-      catch { /* A missing or unreadable collection does not prevent planning. */ }
+      const { level, talents } = collectionPlannerProgression(ownedRows, selected);
       if (availableStages(level).length) suggestion.textContent = 'Level suggested from My Collection.';
       else if (level > 90) suggestion.textContent = 'The level in My Collection is outside this planner’s range.';
       plan = { from: availableStages(level).length ? level : level > 90 ? null : 1, to: 90 };
+      if (talents.some(rank => rank !== undefined)) {
+        plan.talents = talents.map(rank => ({ from: rank ?? 1, to: Math.max(6, rank ?? 1) }));
+      }
       state.plans.set(selected, plan);
     }
     fields.from.value = plan?.from ?? '';
@@ -471,7 +473,6 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     picker.showModal();
     picker.scrollTop = 0;
     pickerSearch.focus();
-    loadMyCharacters();
   });
   picker.querySelector('[data-close-picker]').addEventListener('click', () => picker.close());
   pickerSearch.addEventListener('input', renderPicker);
@@ -480,7 +481,8 @@ export async function showMaterialPlanner(root, active, loadShowcase = async () 
     if (!option) return;
     const id = option.dataset.characterId;
     if (id === travelerId) {
-      const ownedForm = [...showcase].find(form => travelerIdentity(form) === travelerId && characters.has(form));
+      const ownedForm = Object.keys(ownedRows).filter(form => travelerIdentity(form) === travelerId && characters.has(form))
+        .find(form => elementOf(form));
       const preferred = [state.travelerBase, plannerCharacterBase(ownedForm),
         ...travelerBases.filter(base => state.travelerForms[base]), ...travelerBases]
         .find(base => travelerBases.includes(base) && characters.has(base));
