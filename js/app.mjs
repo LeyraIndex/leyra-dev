@@ -33,11 +33,11 @@ import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-matching-skeletons';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-game-icons';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-big-icons';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-hub-game-art';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-big-icons';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-matching-skeleton';

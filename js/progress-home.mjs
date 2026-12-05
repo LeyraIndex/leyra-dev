@@ -14,14 +14,14 @@ const cards = [
     art:'assets/home/progress/heros-wit.webp' },
   { key:'collection', title:'My Collection', label:'Organize', glyph:'bookmark', to:'#my-collection',
     text:'Keep track of the characters and weapons you own.', tags:['Characters','Weapons'],
-    art:'assets/home/progress/inventory-backpack.webp' },
+    art:'assets/home/progress/collection-chest.webp' },
 ];
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
 const placeholder = key => `<span class="skeleton-shape skeleton-${key}"></span>`;
 
 export function progressSwitch(current, detail = false, loading = false) {
   const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
-  const tabs = [{key:'progress',title:'Progress',to:'#tools'}, ...cards.map(({key,to}) => ({key,title:titles[key],to}))];
+  const tabs = [{key:'progress',title:'Overview',to:'#tools'}, ...cards.map(({key,to}) => ({key,title:titles[key],to}))];
   return sectionSwitch('Progress',tabs,current,detail,loading);
 }
 
@@ -45,7 +45,7 @@ export function progressHome(loading = false) {
               <circle cx="82" cy="65" r="53" opacity=".19"/><circle cx="82" cy="65" r="61" stroke-dasharray="2 6" opacity=".32"/>
               <path d="M10 65h145m-73-62v124" opacity=".15"/>
             </svg>
-            ${loading ? '' : `<img class="progress-hub-game-icon" src="${art}" alt="" width="90" height="90" decoding="async" draggable="false">`}
+            ${loading ? '' : `<img class="progress-hub-game-icon" src="${art}" alt="" width="156" height="156" decoding="async" draggable="false">`}
           </div>
         </div>
         <div class="progress-hub-foot">${loading ? placeholder('short') : `Open ${title} ${arrow}`}</div>
