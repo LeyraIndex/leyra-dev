@@ -8,6 +8,8 @@ import { regions, regionLabel } from './regions.mjs';
 
 import { icon } from './icons.mjs?v=20261201.2';
 
+// Display order only. This catalogue does not grant or assign permissions.
+const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
   data:'Data Management',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
@@ -200,7 +202,12 @@ export async function showAdmin(root,route,api,active) {
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
     <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span><div><h2 id="admin-heading">${sections[section]}</h2>
     <p>${description}</p></div></header>${section==='roles'?
-      '<p class="admin-role-note">Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support. Members have no administrative access.</p>':''}
+      `<div class="admin-role-note">
+      <strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}<br>
+      Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
+      Supporter has no additional permissions and is not assignable yet.
+      Members have no administrative access.
+    </div>`:''}
     <div class="admin-filter"></div><div class="admin-results" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
   const sidebarToggle=root.querySelector('.admin-mobile-toggle');
   sidebarToggle.addEventListener('click',()=>sidebarToggle.setAttribute('aria-expanded',String(sidebarToggle.getAttribute('aria-expanded')!=='true')));
