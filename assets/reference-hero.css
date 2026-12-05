@@ -1,0 +1,21 @@
+/* The navy starfield from Events, shared by the two reference landings. */
+.reference-hero {
+  isolation:isolate; display:grid; align-content:center; position:relative; overflow:hidden;
+  padding:clamp(20px,4vw,48px); border:1px solid #85a9de42; border-radius:20px; color:#f6f7ff;
+  background:radial-gradient(ellipse at 86% 14%,#4052869e,transparent 58%),linear-gradient(120deg,#15182e,#181e3b);
+}
+.reference-hero::before {
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; opacity:.65;
+  background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#a7c7ff 0 1px,transparent 1.8px);
+  background-size:137px 121px,179px 157px; background-position:22px 18px,79px 87px;
+  mask-image:linear-gradient(90deg,transparent 22%,#000);
+}
+.reference-hero > .reference-hero-kicker {
+  display:flex; align-items:center; gap:.42rem; color:#b8d2ff; letter-spacing:.17em;
+  font-size:.72rem; font-weight:750; text-transform:uppercase;
+}
+.reference-hero h1 {
+  margin:5px 0 8px; color:inherit; font-size:clamp(1.85rem,4vw,3.8rem); line-height:1.04; letter-spacing:-.04em;
+}
+.reference-hero p { margin:0; color:#c6d1ed; line-height:1.45; }
+@media (max-width:600px) { .reference-hero { border-radius:15px; } }

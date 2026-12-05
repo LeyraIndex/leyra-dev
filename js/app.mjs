@@ -28,7 +28,8 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome } from './database-home.mjs?v=20261205.database-atlas';
+import { databaseHome } from './database-home.mjs?v=20261205.reference-hero';
+import { progressHome } from './progress-home.mjs?v=20261205.progress-hub';
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
@@ -250,6 +251,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
+    section==='tools' && !rawId ? progressHome(true) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -292,43 +294,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-account-namecard');
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
-        content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
-          <h1>Progress</h1><p>Manage your collection, plan upgrades, and track your wishes and achievements.</p>
-        </header>
-        <div class="tools-home-grid">
-          <a class="panel tools-home-card" href="#my-collection">
-            <span class="tools-home-card-icon">${icon('bookmark', 28)}</span>
-            <div class="tools-home-card-copy">
-              <h2>My Collection</h2>
-              <p>Keep track of your characters and weapons.</p>
-            </div>
-            <span class="tools-home-card-end" aria-hidden="true">→</span>
-          </a>
-          <a class="panel tools-home-card" href="#tools/calculator">
-            <span class="tools-home-card-icon">${icon('nav-book', 28)}</span>
-            <div class="tools-home-card-copy">
-              <h2>Upgrade Calculator</h2>
-              <p>Find the XP books, Mora, and materials you need for levels, ascensions, and talents.</p>
-            </div>
-            <span class="tools-home-card-end" aria-hidden="true">→</span>
-          </a>
-          <a class="panel tools-home-card" href="#tools/wish">
-            <span class="tools-home-card-icon">${icon('spark', 28)}</span>
-            <div class="tools-home-card-copy">
-              <h2>Wish Counter</h2>
-              <p>Import your history, check pity, and back up your pulls locally.</p>
-            </div>
-            <span class="tools-home-card-end" aria-hidden="true">→</span>
-          </a>
-          <a class="panel tools-home-card" href="#achievements">
-            <span class="tools-home-card-icon">${icon('nav-medal', 28)}</span>
-            <div class="tools-home-card-copy">
-              <h2>Achievement Tracker</h2>
-              <p>Mark achievements as completed and track your progress by category.</p>
-            </div>
-            <span class="tools-home-card-end" aria-hidden="true">→</span>
-          </a>
-        </div>`;
+        content.innerHTML = progressHome();
       } else {
         backTo = '#tools';
         content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Progress.</p></div>';

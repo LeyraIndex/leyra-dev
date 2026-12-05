@@ -12,8 +12,8 @@ const placeholder = size => `<span class="skeleton-shape skeleton-${size}"></spa
 
 export function databaseHome(loading = false) {
   return `<div class="database-atlas${loading ? ' database-atlas-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>
-    <header class="database-atlas-header">
-      <div class="database-atlas-eyebrow"><span aria-hidden="true">${icon('spark',16)}</span> Teyvat Reference</div>
+    <header class="reference-hero">
+      <div class="reference-hero-kicker"><span aria-hidden="true">${icon('spark',16)}</span> Teyvat Reference</div>
       <h1>Database</h1>
       <p>Look up the characters, weapons and artifact sets behind your builds.</p>
     </header>

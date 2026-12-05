@@ -208,23 +208,7 @@
 #content[data-page="database"] { width:min(var(--leyra-wide-page-max,1800px), calc(100% - 40px)); }
 @media (max-width:1050px) { #content[data-page="database"] { width:calc(100% - 28px); } }
 .database-atlas { display:grid; gap:clamp(16px,2.1vw,30px); --atlas-ink:#f7efff; --atlas-muted:#cdbedb; }
-.database-atlas-header {
-  position:relative; isolation:isolate; overflow:hidden; padding:clamp(21px,3.8vw,56px);
-  border:1px solid #62507a; border-radius:17px;
-  background:
-    radial-gradient(circle at 84% 29%,#b28ad182 0 2px,transparent 3px),
-    radial-gradient(circle at 89% 46%,#c9a9ef77 0 1px,transparent 2.5px),
-    radial-gradient(ellipse at 86% 30%,#44305f 0%,transparent 62%), linear-gradient(115deg,#23192e,#181424);
-}
-.database-atlas-header::before {
-  content:""; position:absolute; z-index:-1; inset:0 0 0 auto; width: min(60%,640px); opacity:.5;
-  background:repeating-radial-gradient(circle at 73% 80%,transparent 0 78px,#bc98e332 79px,transparent 80px 110px);
-  mask-image:linear-gradient(to left,#000,transparent);
-}
-.database-atlas-eyebrow,.database-atlas-kicker { display:inline-flex; align-items:center; gap:.42rem; text-transform:uppercase; font-weight:740; letter-spacing:.11em; font-size:.75rem; }
-.database-atlas-eyebrow { color:#e0c3ff; }
-.database-atlas-header h1 { margin:.35rem 0 .58rem; font-size:clamp(2.35rem,5vw,4.7rem); line-height:1; color:var(--atlas-ink); }
-.database-atlas-header p { color:var(--atlas-muted); margin:0; max-width:42ch; line-height:1.45; }
+.database-atlas-kicker { display:inline-flex; align-items:center; gap:.42rem; text-transform:uppercase; font-weight:740; letter-spacing:.11em; font-size:.75rem; }
 .database-atlas-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.35vw,22px); }
 .database-atlas-card {
   --catalogue-accent:#d5b3fa; --catalogue-glow:#4c285f; --catalogue-base:#21182c;
@@ -267,5 +251,4 @@
 @media (max-width:790px) {
   .database-atlas-grid { grid-template-columns:minmax(0,1fr); }
   .database-atlas-scene { min-height:148px; }
-  .database-atlas-header h1 { font-size:clamp(2rem,7vw,3rem); }
 }

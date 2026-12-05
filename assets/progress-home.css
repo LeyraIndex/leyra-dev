@@ -1,0 +1,33 @@
+/* Only the Progress overview uses the wide landing layout. */
+#content[data-page="tools"]:has(> .progress-hub) { width:min(var(--leyra-wide-page-max,1800px),calc(100% - 40px)); }
+@media (max-width:1050px) { #content[data-page="tools"]:has(> .progress-hub) { width:calc(100% - 28px); } }
+.progress-hub { --progress-ink:#f7efff; --progress-muted:#cec1db; display:grid; gap:clamp(16px,2.1vw,30px); }
+.progress-hub-kicker { display:inline-flex; align-items:center; gap:.42rem; color:var(--tool-accent,#dfc4ff);
+  font-size:.73rem; font-weight:740; letter-spacing:.11em; text-transform:uppercase; }
+.progress-hub-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(12px,1.35vw,22px); }
+.progress-hub-card { --tool-accent:#d9b7fa; --tool-base:#23192e; --tool-glow:#4b2d62;
+  display:grid; grid-template-rows:1fr auto; min-width:0; overflow:hidden; border-radius:15px;
+  border:1px solid color-mix(in srgb,var(--tool-accent) 32%,#2b2239);
+  background:radial-gradient(ellipse at 92% 38%,var(--tool-glow),transparent 64%),var(--tool-base);
+  color:var(--progress-ink); text-decoration:none; }
+.progress-hub-collection { --tool-accent:#a8e1d7; --tool-base:#19252e; --tool-glow:#244b4f; }
+.progress-hub-calculator { --tool-accent:#f0d7a3; --tool-base:#262024; --tool-glow:#534028; }
+.progress-hub-achievements { --tool-accent:#f1bdd4; --tool-base:#29202e; --tool-glow:#563245; }
+a.progress-hub-card:hover { border-color:var(--tool-accent); }
+a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outline-offset:3px; }
+.progress-hub-body { display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(60px,31%); gap:.45rem;
+  padding:clamp(.85rem,2.1vw,1.8rem); min-height:clamp(155px,13vw,205px); min-width:0; }
+.progress-hub-copy { min-width:0; }
+.progress-hub-copy h2 { font-size:clamp(1.3rem,2.1vw,2rem); margin:.35rem 0 .48rem; line-height:1.12; color:var(--progress-ink); overflow-wrap:anywhere; }
+.progress-hub-copy p { margin:0; color:var(--progress-muted); font-size:.88rem; line-height:1.4; max-width:36ch; }
+.progress-hub-tags { display:flex; flex-wrap:wrap; gap:.3rem; padding:0; margin:.75rem 0 0; list-style:none; }
+.progress-hub-tags li { font-size:.72rem; color:#eee0f4; padding:.2rem .43rem; background:#16102070; border:1px solid #eee4fb2c; border-radius:999px; }
+.progress-hub-art { display:grid; place-items:center; color:var(--tool-accent); min-width:0; opacity:.87; }
+.progress-hub-art svg { width:min(100%,165px); height:auto; filter:drop-shadow(0 6px 12px #10091472); }
+.progress-hub-foot { display:flex; justify-content:space-between; align-items:center; gap:.55rem; padding:.68rem clamp(.85rem,2.1vw,1.8rem);
+  border-top:1px solid #eee4ff20; background:#14101a81; color:var(--tool-accent); font-size:.86rem; font-weight:700; }
+.progress-hub-loading .progress-hub-copy h2 .skeleton-title { display:block; width:80%; height:1em; }
+.progress-hub-loading .progress-hub-copy p .skeleton-line { display:block; width:100%; height:1em; }
+.progress-hub-loading .progress-hub-tags li { min-width:3rem; }
+@media (max-width:740px) { .progress-hub-grid { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:390px) { .progress-hub-body { grid-template-columns:minmax(0,1fr) 25%; } }
