@@ -24,21 +24,9 @@ export function connectAccountMenu({ signOut, mobile }) {
   const menu = nav.querySelector('#account-menu');
   const logout = menu.querySelector('#account-sign-out');
   const guestToggle = document.querySelector('#desktop-guest-menu');
-  const desktopSignIn = menu.querySelector('#desktop-sign-in');
   const guestActions = menu.querySelector('.desktop-guest-actions');
   const userActions = menu.querySelector('.signed-in-actions');
   const identityLabel = menu.querySelector('.account-identity');
-  if (desktopSignIn) {
-    const syncLogin = () => { desktopSignIn.disabled = login.disabled; };
-    desktopSignIn.querySelector('[data-desktop-discord]').innerHTML = icon('discord', 18);
-    new MutationObserver(syncLogin).observe(login, {attributes:true,attributeFilter:['disabled']});
-    syncLogin();
-    desktopSignIn.addEventListener('click', () => {
-      if (user || login.disabled) return;
-      setOpen(false, true);
-      login.click();
-    });
-  }
   let user;
 
   function setOpen(open, restoreFocus = false) {
