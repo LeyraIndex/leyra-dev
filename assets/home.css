@@ -323,8 +323,8 @@
 
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
 @media (min-width:769px) {
-  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { transform:scale(1.145,1.12); transform-origin:0% 0%; }
-  .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { transform:scale(1.125); transform-origin:72% 100%; }
+  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { transform:scale(1.175,1.12); transform-origin:0% 0%; }
+  .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { transform:scale(1.075); transform-origin:72% 100%; }
 }
 
 /* Match Leyra's image handling without disabling navigation or text selection. */
