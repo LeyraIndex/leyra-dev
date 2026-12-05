@@ -28,11 +28,11 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-switch';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-favorites-search';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favorites-link';
+import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-align-favorites';
+import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-matching-skeletons';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.reduce-motion';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
@@ -317,7 +317,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
     section==='tools' && !rawId ? progressHome(true) :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton(params.get('demo') === '1') :
-    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,favoritesTab,loading:true}) :
+    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,favoritesTab,loading:true,
+      favoriteCount:!demoShowcases && favoritesTab ? readPlayerFavorites().length : 0,
+      recentCount:!demoShowcases && !favoritesTab ? recentShowcases().length : 0}) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -685,13 +687,14 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
     favorites.hidden = Boolean(query);
     result.hidden = !query;
     if (!query) result.replaceChildren();
+    else if (!demo && !result.childElementCount) result.innerHTML = views.showcaseResultSkeleton({ count:4 });
   };
   const help = directory.querySelector('#showcase-help');
   directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
     if (!help.open) help.showModal();
   });
   const update = connectDirectory({
-    form, result, isCurrent, loadOnConnect: !favoritesTab, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
+    form, result, isCurrent, loadOnConnect: !favoritesTab, renderSkeleton: demo ? null : () => views.showcaseResultSkeleton({ count:directoryQuery ? 4 : undefined }),
     onSubmit: () => {
       if (lookingUp) return true;
       clearTimeout(searchTimer);

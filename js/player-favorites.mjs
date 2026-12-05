@@ -21,7 +21,7 @@ function record(player) {
   };
 }
 
-function read() {
+export function readPlayerFavorites() {
   let raw;
   try { raw = JSON.parse(localStorage.getItem(storageKey) ?? '[]'); } catch { return []; }
   if (!Array.isArray(raw)) return [];
@@ -45,7 +45,7 @@ export function connectProfileFavorite(root, player) {
   if (!button || !item) return;
   {
     try {
-      const current = read();
+      const current = readPlayerFavorites();
       if (current.some(entry => entry.id === item.id && JSON.stringify(entry) !== JSON.stringify({...entry, ...item}))) {
         write(current.map(entry => entry.id === item.id ? {...entry, ...item} : entry));
       }
@@ -53,7 +53,7 @@ export function connectProfileFavorite(root, player) {
   }
   const feedback = root.querySelector('[data-favorite-feedback]');
   function paint() {
-    const saved = read().some(entry => entry.id === item.id);
+    const saved = readPlayerFavorites().some(entry => entry.id === item.id);
     button.setAttribute('aria-pressed', String(saved));
     button.title = saved ? 'Remove from favorites' : 'Add to favorites';
   }
@@ -68,7 +68,7 @@ export function connectProfileFavorite(root, player) {
     toastTimer = setTimeout(() => { delete feedback.dataset.visible; }, 2450);
   }
   button.addEventListener('click', () => {
-    const items = read();
+    const items = readPlayerFavorites();
     const saved = items.some(entry => entry.id === item.id);
     try {
       write(saved ? items.filter(entry => entry.id !== item.id) : [item, ...items]);
@@ -87,7 +87,7 @@ export function connectPlayerFavorites(root, renderCards) {
   const list = section.querySelector('[data-favorites-list]');
   const empty = section.querySelector('[data-favorites-empty]');
   function paint() {
-    const items = read();
+    const items = readPlayerFavorites();
     const focused = document.activeElement;
     const activeId = list.contains(focused) ? focused.closest('li')?.dataset.favoriteId : undefined;
     const activeIndex = activeId ? [...list.children].findIndex(row => row.dataset.favoriteId === activeId) : -1;

@@ -349,3 +349,31 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-sections-switch { --switch-sections: 2; }
 
 .showcase-favorites-header > [data-favorites-empty] { color: var(--muted); }
+
+/* Shared profile skeletons follow the same card grid, avatar and Endgame geometry. */
+.showcase-card-skeleton .skeleton-shape { display: block; max-width: 100%; }
+.showcase-card-skeleton .showcase-sk-text { position: relative; color: transparent; }
+.showcase-card-skeleton .region-tag { background: transparent; border-color: transparent; }
+.showcase-card-skeleton .showcase-sk-text > .skeleton-shape {
+  position: absolute; inset: 50% auto auto 0; transform: translateY(-50%);
+}
+.showcase-card-skeleton .showcase-sk-name { width: 78%; height: 14px; }
+.showcase-card-skeleton .showcase-sk-id { width: 70%; height: 9px; margin-top: 0; }
+.showcase-card-skeleton .showcase-sk-pill { width: 46px; height: 15px; }
+.showcase-card-skeleton .showcase-sk-ar-label { width: 15px; height: 9px; }
+.showcase-card-skeleton .showcase-sk-achievement-label { width: 74px; height: 9px; }
+.showcase-card-skeleton .showcase-sk-ar { width: 21px; height: 15px; }
+.showcase-card-skeleton .showcase-sk-achievement { width: 35px; height: 15px; }
+.showcase-card-skeleton .showcase-sk-medal { width: 20px; height: 20px; }
+.showcase-card-skeleton .showcase-sk-endgame-summary { position: relative; color: transparent; }
+.showcase-card-skeleton .showcase-sk-endgame-summary > .showcase-sk-mode {
+  position: absolute; inset: 50% auto auto 0; transform: translateY(-50%); width: 55px;
+}
+.showcase-card-skeleton .showcase-sk-endgame-icon { width: 24px; height: 24px; }
+.showcase-card-skeleton .showcase-sk-mode { width: min(100%, 38px); height: 10px; }
+.showcase-card-skeleton .showcase-sk-value { width: min(100%, 28px); height: 12px; margin: 3px auto 0; }
+@media (max-width: 430px) {
+  .showcase-card-skeleton .showcase-sk-endgame-icon { width: 18px; height: 18px; }
+  .showcase-card-skeleton .showcase-sk-mode { height: 9px; }
+  .showcase-card-skeleton .showcase-sk-value { height: 10px; }
+}

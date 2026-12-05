@@ -15,6 +15,9 @@ export const navigationGroups = {
   ],
 };
 
+// Unlike Database and Progress, Showcase has no flyout in the mobile drawer.
+const showcaseDesktopLinks = [['#players?tab=favorites', 'Favorites', 'heart']];
+
 export function connectDesktopNavigation(nav) {
   const breakpoint = matchMedia('(min-width: 891px)');
   const hover = matchMedia('(any-hover: hover)');
@@ -48,12 +51,14 @@ export function connectDesktopNavigation(nav) {
     setOpen(item, true);
   };
   function updateActive() {
-    const route = currentRoute().split('?')[0];
+    const [route, query] = currentRoute().split('?');
+    const params = new URLSearchParams(query);
     for (const { panel } of items) {
       for (const link of panel.querySelectorAll('a')) {
-        const key = linkRoute(link);
-        if (route === key) link.setAttribute('aria-current', 'page');
-        else if (route.startsWith(key + '/')) link.setAttribute('aria-current', 'location');
+        const [key, linkQuery] = linkRoute(link).split('?');
+        const match = [...new URLSearchParams(linkQuery)].every(([name, value]) => params.get(name) === value);
+        if (route === key && match) link.setAttribute('aria-current', 'page');
+        else if (!linkQuery && route.startsWith(key + '/')) link.setAttribute('aria-current', 'location');
         else link.removeAttribute('aria-current');
       }
     }
@@ -69,7 +74,7 @@ export function connectDesktopNavigation(nav) {
     if (!breakpoint.matches) return;
     for (const link of nav.querySelectorAll(':scope > a')) {
       const key = linkRoute(link).slice(1);
-      const entries = navigationGroups[key];
+      const entries = key === 'players' ? showcaseDesktopLinks : navigationGroups[key];
       if (!entries) continue;
       const group = document.createElement('div');
       group.className = 'nav-flyout';
