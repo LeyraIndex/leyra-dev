@@ -6,13 +6,9 @@ import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mj
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
 import { routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
 
-// Full-size in-game emblems for catalogue entries that shipped with mini-icons.
-const fullSizeAchievementIcons = new Set(["UI_AchievementIcon_A001_Part4","UI_AchievementIcon_A001_Part6","UI_AchievementIcon_A001_Part7","UI_AchievementIcon_A016_Part3","UI_AchievementIcon_A019_Part2","UI_AchievementIcon_A024","UI_AchievementIcon_B005","UI_AchievementIcon_B006_Part2","UI_AchievementIcon_B007","UI_AchievementIcon_B007_Part3","UI_AchievementIcon_D001_Part6","UI_AchievementIcon_E001","UI_AchievementIcon_O001"]);
-
 function img(file) {
   const local = /^(?:UI_AchievementIcon_[A-Za-z0-9_]+|UI_ItemIcon_201)$/.test(file ?? '');
-  const source = fullSizeAchievementIcons.has(file) ? `assets/achievement-icons-hd/${file}.png` :
-    local ? `https://leyraindex.vercel.app/assets/achievement-icons/${file}.png` : 'assets/leyra.svg';
+  const source = local ? `assets/achievement-icons/${file}.png` : 'assets/leyra.svg';
   return `<img src="${source}" alt="" width="24" height="24" loading="lazy" decoding="async" data-fallback>`;
 }
 const gems = count => `<span class="achievement-gems">${img('UI_ItemIcon_201')} ${count.toLocaleString('en-GB')}</span>`;

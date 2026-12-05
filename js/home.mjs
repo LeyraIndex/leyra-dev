@@ -31,8 +31,8 @@ const databaseLinks = [
   ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts'],
 ];
 const progressLinks = [
-  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements'],
-  ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish'],
+  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.png'],
+  ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish', 'iris', 'assets/event-art/hero-fate.webp'],
   ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator'],
   ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection'],
 ];
@@ -44,8 +44,8 @@ const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0
   <path d="m327 62 4 11 11 4-11 4-4 11-4-11-11-4 11-4ZM132 115l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor" opacity=".63"/>
   <g fill="currentColor" opacity=".71"><circle cx="181" cy="71" r="2"/><circle cx="314" cy="192" r="3"/><circle cx="139" cy="193" r="2"/><circle cx="264" cy="224" r="2"/><circle cx="365" cy="108" r="2"/></g>
 </svg>`;
-const homeRow = ([glyph,title,description,href,tone='iris']) => `<li><a class="home-row-link home-accent-${tone}" href="${href}">
-  <span class="home-tile-icon" aria-hidden="true">${icon(glyph, 20)}</span>
+const homeRow = ([glyph,title,description,href,tone='iris',art]) => `<li><a class="home-row-link home-accent-${tone}" href="${href}">
+  <span class="home-tile-icon" aria-hidden="true">${art ? `<img src="${art}" width="24" height="24" alt="" decoding="async" draggable="false" style="object-fit:contain">` : icon(glyph, 20)}</span>
   <span class="home-row-copy"><strong>${title}</strong><span>${description}</span></span><svg class="home-row-arrow" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>
 </a></li>`;
 const directoryPanel = (key, title, caption, href, links) => `<section class="home-directory home-directory-${key}" aria-labelledby="home-${key}-title">
