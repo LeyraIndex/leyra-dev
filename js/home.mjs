@@ -20,10 +20,10 @@ const databaseLinks = [
   ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts'],
 ];
 const progressLinks = [
-  ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection'],
-  ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator'],
-  ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish'],
   ['nav-medal', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements'],
+  ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish'],
+  ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator'],
+  ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection'],
 ];
 const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0 420 300" fill="none" aria-hidden="true">
   <g stroke="currentColor"><circle cx="238" cy="147" r="95" opacity=".25"/><circle cx="238" cy="147" r="121" stroke-dasharray="2 7" opacity=".39"/>

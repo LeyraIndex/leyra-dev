@@ -8,10 +8,10 @@ const groups = {
     ['#artifacts', 'Artifacts', 'builds'],
   ],
   tools: [
-    ['#my-collection', 'My Collection', 'bookmark'],
-    ['#tools/calculator', 'Upgrade Calculator', 'nav-book'],
-    ['#tools/wish', 'Wish Counter', 'spark'],
     ['#achievements', 'Achievement Tracker', 'nav-medal'],
+    ['#tools/wish', 'Wish Counter', 'spark'],
+    ['#tools/calculator', 'Upgrade Calculator', 'nav-book'],
+    ['#my-collection', 'My Collection', 'bookmark'],
   ],
 };
 

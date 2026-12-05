@@ -1,7 +1,7 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
+import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
 import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261204.traveler-ranking-and-collection';
 import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
@@ -21,16 +21,16 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.event-gallery';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.event-gallery';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.clean-desktop-menu';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.progress-order';
 import * as views from './views.mjs?v=20261205.event-credits';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-order';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-order';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
@@ -216,7 +216,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const [path, query] = currentRoute().slice(1).split('?');
   const params = new URLSearchParams(query);
   const [section, rawId, extra] = path.split('/');
-  document.body.dataset.sky = skyForRoute(section, rawId);
+  document.body.dataset.sky = skyForRoute(section, rawId, document.documentElement.dataset.skyStyle === 'classic');
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
   const gamePage = Object.hasOwn(gameCategories, page);
   const databasePage = section === 'database' || gamePage;
