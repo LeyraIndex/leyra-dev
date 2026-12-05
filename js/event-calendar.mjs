@@ -3,7 +3,7 @@ import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCach
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.wish-roster';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.event-tabs-first';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -102,7 +102,13 @@ export function showEventCalendar(root, isCurrent) {
     const saved = storage.getItem(key);
     if (Object.hasOwn(servers, saved)) { serverChoice = saved; server = saved; }
   } catch { /* The calendar works without storage. */ }
-  root.innerHTML = `<div class="calendar-page"><header class="calendar-hero">
+  root.innerHTML = `<div class="calendar-page">
+  <div class="calendar-switch" role="group" aria-label="Calendar view">
+    <button type="button" aria-pressed="true" data-calendar-view="current">Current events</button>
+    <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
+    <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
+  </div>
+  <header class="calendar-hero">
     <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
     <p>See what’s running, what’s next, and how long you have left.</p></div>
     <label class="calendar-server">Game server <select>
@@ -110,11 +116,6 @@ export function showEventCalendar(root, isCurrent) {
      ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${serverChoice === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
     </select></label>
   </header>
-  <div class="calendar-switch" role="group" aria-label="Calendar view">
-    <button type="button" aria-pressed="true" data-calendar-view="current">Current events</button>
-    <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
-    <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
-  </div>
   <div data-calendar-list></div><footer class="calendar-note">
     <p data-calendar-sync role="status">Checking for updates…</p>
   </footer></div>`;

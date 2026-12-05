@@ -94,7 +94,7 @@
 .calendar-event-media img.is-loaded { visibility:visible }
 .calendar-switch {
   display:flex; flex-wrap:wrap; gap:5px; width:fit-content; max-width:100%;
-  margin-top:17px; padding:4px; background:#14172a; border:1px solid #aebfe02c; border-radius:12px;
+  margin:0 0 clamp(10px,1.3vw,16px); padding:4px; background:#14172a; border:1px solid #aebfe02c; border-radius:12px;
 }
 .calendar-switch button {
   min-height:38px; padding:0 12px; border:1px solid transparent; border-radius:8px;

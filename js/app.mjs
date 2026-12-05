@@ -38,7 +38,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.wish-three';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.event-tabs-first';
 
 const content = document.querySelector('#content');
 connectDesktopCardScale(content);
@@ -275,7 +275,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-count-grid');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-tabs-first');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
