@@ -440,6 +440,13 @@
 }
 .wish-account-empty .wish-account-portrait { color:#b8a4d5; border-color:#ccb7ee38; box-shadow:none; }
 .wish-account-empty .wish-account-name { color:#d5c7e6; margin:0; }
+.wish-account-strip > .wish-account-empty:not(:first-child) {
+  border-color:#cdb4e94a;
+  background:linear-gradient(120deg,#20192a59,#28203340);
+}
+.wish-account-strip > .wish-account-empty:not(:first-child)::after { opacity:.18; }
+.wish-account-strip > .wish-account-empty:not(:first-child) .wish-account-portrait { background:#2e204366; color:#b8a4d5a6; }
+.wish-account-strip > .wish-account-empty:not(:first-child) .wish-account-name { color:#d5c7e6b3; }
 @media (min-width:891px) {
   .wish-account-toolbar .wish-account-identity { gap:clamp(.45rem,1cqw,.95rem); }
   .wish-account-toolbar .wish-account-portrait,
