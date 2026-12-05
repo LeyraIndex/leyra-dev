@@ -211,13 +211,14 @@
 .database-atlas-kicker { display:inline-flex; align-items:center; gap:.42rem; text-transform:uppercase; font-weight:740; letter-spacing:.11em; font-size:.75rem; }
 .database-atlas-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.35vw,22px); }
 .database-atlas-card {
-  --catalogue-accent:#d5b3fa; --catalogue-glow:#4c285f; --catalogue-base:#21182c;
+  --catalogue-accent:#e0cfff; --catalogue-glow:#6b4d9d; --catalogue-base:#1a172f;
   position:relative; isolation:isolate; overflow:hidden; min-width:0;
   display:grid; grid-template-rows:auto 1fr auto; text-decoration:none; color:var(--atlas-ink);
   border:1px solid color-mix(in srgb,var(--catalogue-accent) 33%,#261f34); border-radius:16px; background:var(--catalogue-base);
 }
-.database-atlas-characters { --catalogue-accent:#9edbed; --catalogue-glow:#244b64; --catalogue-base:#182331; }
-.database-atlas-weapons { --catalogue-accent:#efd19b; --catalogue-glow:#5b4328; --catalogue-base:#262024; }
+.database-atlas-characters { --catalogue-accent:#e0cfff; --catalogue-glow:#6b4d9d; --catalogue-base:#1a172f; }
+.database-atlas-weapons { --catalogue-accent:#ffe1a3; --catalogue-glow:#775132; --catalogue-base:#281d25; }
+.database-atlas-artifacts { --catalogue-accent:#b6f2e3; --catalogue-glow:#356d68; --catalogue-base:#152a32; }
 .database-atlas-card:hover { border-color:var(--catalogue-accent); }
 .database-atlas-card:focus-visible { outline:2px solid var(--catalogue-accent); outline-offset:3px; }
 .database-atlas-scene {
