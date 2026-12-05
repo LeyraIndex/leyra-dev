@@ -241,7 +241,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
-  const standaloneOverview = section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = section === 'events' || section === 'tier-list' || section === 'database' ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
@@ -274,7 +274,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-roster');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-weapons');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

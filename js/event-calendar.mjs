@@ -1,6 +1,6 @@
-import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-roster';
-import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-roster';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-roster';
+import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
+import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.wish-roster';
@@ -34,10 +34,10 @@ function eventMedia(entry) {
     ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
   </div>`;
 }
-function wishRosterHTML(characters) {
-  return `<ul class="calendar-wish-roster" aria-label="Featured characters">${characters.map(({id,name,rarity,icon})=>{
+export function wishRosterHTML(roster, weapons = false) {
+  return `<ul class="calendar-wish-roster" aria-label="${weapons ? 'Featured weapons' : 'Featured characters'}">${roster.map(({id,name,rarity,icon})=>{
     const tag = id ? 'a' : 'span';
-    const href = id ? ` href="#characters/c-${esc(id)}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
+    const href = id ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
     return `<li><${tag} class="calendar-wish-character" data-rarity="${rarity}" title="${esc(name)}${rarity ? ' · ' + rarity + '★' : ''}"${href}>
       <span class="calendar-wish-portrait" aria-hidden="true"><span class="calendar-wish-initial">${esc(name.slice(0,1))}</span>
         ${icon ? `<img src="${esc(icon)}" width="64" height="64" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
@@ -54,7 +54,7 @@ function card(entry, timing) {
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : ''}
-    ${entry.characters?.length ? wishRosterHTML(entry.characters) : entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
+    ${entry.characters?.length || entry.weapons?.length ? (entry.characters?.length ? wishRosterHTML(entry.characters) : '') + (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '') : entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
     <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendar, calendarTime, eventTiming, timeLeft } from '../js/event-calendar-data.mjs';
-import { calendarVisibleOnServer, mergeCalendar, parseCalendarFeed } from '../js/event-calendar-feed.mjs';
+import { calendarVisibleOnServer, mergeCalendar, parseCalendarFeed, wishWeaponRoster } from '../js/event-calendar-feed.mjs';
+import { wishRosterHTML } from '../js/event-calendar.mjs';
 
 const find = id => calendar.find(entry => entry.id === id);
 test('official Phase II checks the selected fixed server clock, not device/DST', () => {
@@ -160,4 +161,38 @@ test('wish rosters sort five-star characters first and retain safe Database iden
   assert.equal(roster.at(-1).id,'');
   assert.equal(roster.at(-1).icon,'');
   assert.deepEqual(calendar.find(x=>x.id==='zibai').characters.map(x=>x.rarity),[5,4,4,4]);
+});
+
+test('weapon Event Wishes render safe numeric Database links in rarity order', () => {
+  const fallbacks = find('epitome').weapons;
+  assert.deepEqual(fallbacks.map(w => w.id), ['11519','15516','12427','15427','11403','13407','14409']);
+  assert.deepEqual(fallbacks.map(w => w.rarity), [5,5,4,4,4,4,4]);
+  assert.equal(find('chronicled').weapons.length, 5);
+  assert.equal(find('chronicled').characters.length, 5);
+  const items = wishWeaponRoster([
+    fallbacks[6], { ...fallbacks[0], id:'10000126', icon:'https://example.com/weapon.png' }, fallbacks[1], null,
+  ]);
+  assert.deepEqual(items.map(w => [w.id,w.icon]), [['',''],[fallbacks[1].id,fallbacks[1].icon],[fallbacks[6].id,fallbacks[6].icon]]);
+  const menu = wishRosterHTML(fallbacks, true);
+  assert.match(menu,/aria-label="Featured weapons"/);
+  assert.match(menu,/href="#weapons\/11519"/);
+  assert.doesNotMatch(menu,/#characters\//);
+  assert.match(wishRosterHTML(find('zibai').characters), /href="#characters\/c-10000126"/);
+  assert.ok(menu.indexOf('href="#weapons/11519"') < menu.indexOf('href="#weapons/14409"'));
+});
+
+test('feed-only weapon wishes retain their verified roster and confirmed banners keep their fallback', () => {
+  const fallback = find('epitome');
+  const end = calendarTime(fallback.end,'asia') / 1000;
+  const start = end - 86400;
+  const [matching,future] = parseCalendarFeed({
+    events: [], banners: [{ id:244, name:'Weapon Event Wish', start_time:start, end_time:end,
+      weapons:[fallback.weapons[6]] }, { id:999, name:'Weapon Event Wish', start_time:end+100, end_time:end+86400,
+      weapons:[fallback.weapons[6],fallback.weapons[0]] }],
+  });
+  assert.equal(matching.weapons.length, 1);
+  assert.deepEqual(future.weapons.map(w => w.id), ['11519','14409']);
+  const merged = mergeCalendar([matching, future]);
+  assert.deepEqual(merged.find(w => w.id === 'epitome').weapons, fallback.weapons);
+  assert.equal(merged.find(w => w.feedId === 999).weapons.length, 2);
 });

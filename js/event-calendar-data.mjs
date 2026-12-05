@@ -25,15 +25,30 @@ const wishPortraits = {
   10000101: { id:'10000101', name:"Kinich", rarity:5, icon:portraitRoot + '67c7f6c8/ec67809641b4f1d2d2e87bc0e1e88b93.png' },
 };
 const wishRoster = (...ids) => ids.map(id=>wishPortraits[id]);
+const wishWeaponIcons = {
+  11519: { id: "11519", name: "Lightbearing Moonshard", rarity: 5, icon: portraitRoot + "6966dc8c/fa2ac4d5a0238fb674c44670652fc284.png" },
+  15516: { id: "15516", name: "Golden Frostbound Oath", rarity: 5, icon: portraitRoot + "69d58c7d/f2f6618938b4163623b68daf1b165fe0.png" },
+  12427: { id: "12427", name: "Portable Power Saw", rarity: 4, icon: portraitRoot + "67c7f6c8/f849ee063b4aafdf78deae9ef0cbf39f.png" },
+  15427: { id: "15427", name: "Range Gauge", rarity: 4, icon: portraitRoot + "67c7f6c8/52be43b8c0cdd1fa06c1a756777a6e93.png" },
+  11403: { id: "11403", name: "Sacrificial Sword", rarity: 4, icon: portraitRoot + "67c7f6c8/8d40dcb0e8e25ad6c5940095fa6984ab.png" },
+  13407: { id: "13407", name: "Favonius Lance", rarity: 4, icon: portraitRoot + "67c7f6c8/7db45b7a84bb80468aaf0f5f430e9bdc.png" },
+  14409: { id: "14409", name: "Eye of Perception", rarity: 4, icon: portraitRoot + "67c7f6c8/811ff594eebe6cc05f12e02662803239.png" },
+  14519: { id: "14519", name: "Vivid Notions", rarity: 5, icon: portraitRoot + "67e3357c/db3c23247fa556442b7d1fdd5e4a4fb6.png" },
+  15514: { id: "15514", name: "Astral Vulture's Crimson Plumage", rarity: 5, icon: portraitRoot + "67c7f6c8/afac47d999995ce3577c7034ff277c44.png" },
+  11516: { id: "11516", name: "Peak Patrol Song", rarity: 5, icon: portraitRoot + "67c7f6c8/192f70211e4456786ebb3cb0c9222e43.png" },
+  14516: { id: "14516", name: "Surf's Up", rarity: 5, icon: portraitRoot + "67c7f6c8/ad90ce11f6af2cf1db44380af745e4ec.png" },
+  12513: { id: "12513", name: "Fang of the Mountain King", rarity: 5, icon: portraitRoot + "67c7f6c8/a9184535c8743e8da52fa2debd54f7d8.png" },
+};
+const weaponRoster = (...ids) => ids.map(id=>wishWeaponIcons[id]);
 const phaseTwo = { version: '7.2', phase: 'Phase II', source: wishNotice, start: '2026-11-24T18:00', end: '2026-12-15T14:59' };
 export const calendar = [
   { ...phaseTwo, id: 'zibai', cover: artRoot + '2026/11/10/e2c619b94dd87549d0d47868b71b60ef_6572500111887862760_transformed.png', feedId: 242, characters: wishRoster(10000126, 10000127, 10000121, 10000027), kind: 'banner', tag: 'Character wish', title: 'Zibai',
     subtitle: 'Harmonious Abundance', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'gold', mark: '✦' },
   { ...phaseTwo, id: 'linnea', cover: artRoot + '2026/11/10/265a5b94d4bb4c579478a2af5074649c_574905966576030019_transformed.png', feedId: 243, characters: wishRoster(10000130, 10000127, 10000121, 10000027), kind: 'banner', tag: 'Character wish', title: 'Linnea',
     subtitle: 'Ya-hoho! Compendium', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'mint', mark: '✦' },
-  { ...phaseTwo, id: 'epitome', cover: artRoot + '2026/11/10/15fb09b86109a9517beb9183e89e1906_4296343326285390127_transformed.png', feedId: 244, kind: 'banner', tag: 'Weapon wish', title: 'Epitome Invocation',
+  { ...phaseTwo, id: 'epitome', cover: artRoot + '2026/11/10/15fb09b86109a9517beb9183e89e1906_4296343326285390127_transformed.png', feedId: 244, weapons: weaponRoster(11519, 15516, 12427, 15427, 11403, 13407, 14409), kind: 'banner', tag: 'Weapon wish', title: 'Epitome Invocation',
     featured: ['Lightbearing Moonshard', 'Golden Frostbound Oath'], tone: 'blue', mark: '◇' },
-  { ...phaseTwo, id: 'chronicled', cover: artRoot + '2026/11/10/cd78c33a1e5fc32fec8f2879ed0e582b_8764352741366149233_transformed.png', feedId: 245, characters: wishRoster(10000111, 10000104, 10000103, 10000102, 10000101), kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
+  { ...phaseTwo, id: 'chronicled', cover: artRoot + '2026/11/10/cd78c33a1e5fc32fec8f2879ed0e582b_8764352741366149233_transformed.png', feedId: 245, weapons: weaponRoster(14519, 15514, 11516, 14516, 12513), characters: wishRoster(10000111, 10000104, 10000103, 10000102, 10000101), kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
     featured: ['Varesa', 'Chasca', 'Xilonen', 'Mualani', 'Kinich'], tone: 'rose', mark: '✧' },
   { id: 'frames', cover: artRoot + '2026/11/10/bd067e18ac1d6203eba38a07fc477863_6235007342202945544_transformed.png', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
     start: '2026-11-27T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47558481', tone: 'mint' },
