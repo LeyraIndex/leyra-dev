@@ -31,3 +31,12 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 .progress-hub-loading .progress-hub-tags li { min-width:3rem; }
 @media (max-width:740px) { .progress-hub-grid { grid-template-columns:minmax(0,1fr); } }
 @media (max-width:390px) { .progress-hub-body { grid-template-columns:minmax(0,1fr) 25%; } }
+
+/* Artwork sits inside the original emblem without changing the card layout. */
+.progress-hub-art { position:relative; }
+.progress-hub-game-icon {
+  position:absolute; inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  display:block; width:min(64%,90px); height:auto; max-height:72%; object-fit:contain;
+  pointer-events:none; user-select:none;
+  filter:drop-shadow(0 6px 12px #10091472);
+}
