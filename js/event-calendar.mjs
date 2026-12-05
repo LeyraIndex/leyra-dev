@@ -1,5 +1,5 @@
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-width';
-import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.tcg-event-art';
+import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.events-regions';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.archive-cards';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.archive-cards';
 const key = 'leyra.events.server';
@@ -29,6 +29,7 @@ function eventMedia(entry) {
   return `<div class="calendar-event-media" aria-hidden="true">
     <span>✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
       loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+    ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
   </div>`;
 }
 function card(entry, timing) {
@@ -78,6 +79,7 @@ export function showEventCalendar(root, isCurrent) {
     if (event.target.matches?.('.calendar-event-media img')) event.target.classList.add('is-loaded');
   }, true);
   let view = 'current';
+  let archiveVersion = '';
   let news = readPatchNews(storage);
   let newsRequest;
   let nextNewsRefresh = news ? news.savedAt + patchNewsTtl : 0;
@@ -98,17 +100,27 @@ export function showEventCalendar(root, isCurrent) {
       .map(({entry})=>entry.version).sort(compareVersions).at(-1) ?? '7.2';
     if (view === 'archive') {
       const archive = buildArchives(version,now,server,stamp=>shortDate.format(stamp));
+      const group = archive.find(item=>item.version === archiveVersion) ?? archive[0];
+      archiveVersion = group?.version ?? '';
+      const patchCover = {
+        '7.0':'https://upload-os-bbs.hoyolab.com/upload/2026/08/11/0/bce0963941ee2f288f37d8153053d04c_6055301608089306545.jpeg',
+        '7.1':'https://upload-os-bbs.hoyolab.com/upload/2026/09/22/0/769afb257533e1e3fc075b3262ba0623_8479938435863502783.jpeg',
+        '7.2':'https://upload-os-bbs.hoyolab.com/upload/2026/11/03/0/4fb6643771f39afd98e992be24db7c2a_1890517915922016676.jpeg',
+      }[archiveVersion];
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-archive-title">
         <h2 id="calendar-archive-title">Event archive</h2>
         <p class="calendar-intro">Selected events from the previous two patches.</p>
-        ${archive.map(group => `<section class="calendar-archive-patch" aria-labelledby="archive-version-${esc(group.version)}">
+        ${group ? `<div class="calendar-archive-versions" role="group" aria-label="Archived version">
+          ${archive.map(item=>`<button type="button" aria-pressed="${item === group}" data-archive-version="${esc(item.version)}">${esc(item.version)}</button>`).join('')}
+        </div><section class="calendar-archive-patch" aria-labelledby="archive-version-${esc(group.version)}">
           <div class="calendar-archive-heading"><span class="calendar-kicker">VERSION ${esc(group.version)}</span>
             <h3 id="archive-version-${esc(group.version)}">${esc(group.title)}</h3></div>
           ${group.entries.length ? `<div class="calendar-grid">${group.entries.map(([title,dates,url,subtitle,cover], index) =>
-            card({ kind:'event', tag:'Ended', title, dates, source:url, subtitle, cover,
+            card({ kind:'event', tag:'Ended', title, dates, source:url, subtitle,
+              cover:cover || patchCover, patchArt:!cover && Boolean(patchCover),
               tone:['gold','mint','blue','rose'][index%4] },{ state:'archived' })).join('')}</div>` :
             '<p class="calendar-empty">No archived events for this patch yet.</p>'}
-        </section>`).join('') || '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</section>`;
+        </section>` : '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</section>`;
       return;
     }
     if (view === 'news') {
@@ -125,7 +137,7 @@ export function showEventCalendar(root, isCurrent) {
       return;
     }
     list.innerHTML = sections.map((section, i) => {
-      const shown = entries.filter(({entry, timing}) => timing.state === section.state && (!section.kind || section.kind === entry.kind))
+      const shown = entries.filter(({entry, timing}) => calendarVisibleOnServer(entry, server) && timing.state === section.state && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <h2 id="calendar-section-${i}">${section.title}</h2>
@@ -139,6 +151,13 @@ export function showEventCalendar(root, isCurrent) {
     server = value;
     try { storage?.setItem(key, server); } catch { /* Storage is optional. */ }
     paint(Date.now());
+  });
+  list.addEventListener('click', event => {
+    const button = event.target.closest('button[data-archive-version]');
+    if (!button || view !== 'archive' || archiveVersion === button.dataset.archiveVersion) return;
+    archiveVersion = button.dataset.archiveVersion;
+    paint(Date.now());
+    list.querySelector('[data-archive-version][aria-pressed="true"]')?.focus({preventScroll:true});
   });
   page.querySelector('.calendar-switch').addEventListener('click', event => {
     const button = event.target.closest('button[data-calendar-view]');

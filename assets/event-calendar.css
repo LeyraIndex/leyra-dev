@@ -123,3 +123,20 @@
 }
 .calendar-archive-heading h3 { margin:0; font-size:clamp(1rem,2.1vw,1.3rem); color:inherit }
 .calendar-archived-date strong { font-size:.84rem; color:#e4ebff }
+
+.calendar-archive-versions {
+  display:flex; flex-wrap:wrap; gap:5px; width:fit-content; max-width:100%;
+  margin:12px 0 0; padding:4px; background:#14172a; border:1px solid #aebfe02c; border-radius:12px;
+}
+.calendar-archive-versions button {
+  min-height:38px; min-width:56px; padding:0 12px; border:1px solid transparent; border-radius:8px;
+  color:#c6d1ed; background:none; font:inherit; font-size:.84rem; font-weight:650; cursor:pointer;
+}
+.calendar-archive-versions button[aria-pressed="true"] { color:#f4f6ff; border-color:#a9c5ff57; background:#344375 }
+.calendar-archive-versions button:focus-visible { outline:2px solid #adc9ff; outline-offset:2px }
+.calendar-archive-versions + .calendar-archive-patch { margin-top:14px }
+.calendar-event-media .calendar-media-note {
+  display:none; position:absolute; bottom:6px; left:7px; color:#f3f5ff; background:#12192eee;
+  border-radius:5px; opacity:1; font-size:.64rem; padding:4px 6px; line-height:1;
+}
+.calendar-event-media img.is-loaded + .calendar-media-note { display:block }

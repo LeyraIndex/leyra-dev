@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { calendar, calendarTime, eventTiming, timeLeft } from '../js/event-calendar-data.mjs';
-import { mergeCalendar, parseCalendarFeed } from '../js/event-calendar-feed.mjs';
+import { calendarVisibleOnServer, mergeCalendar, parseCalendarFeed } from '../js/event-calendar-feed.mjs';
 
 const find = id => calendar.find(entry => entry.id === id);
 test('official Phase II checks the selected fixed server clock, not device/DST', () => {
@@ -103,6 +103,13 @@ test('banner trials are not standalone events in bundled data or future feed res
 test('The Forge Realm artwork is shown when the feed provides no image', () => {
   const events=[{id:470,name:"The Forge Realm's Temper: Endless Swarm",start_time:1793746800,end_time:1797375600,image_url:null}];
   const [entry]=parseCalendarFeed({banners:[],events});
-  assert.equal(entry.cover,'https://sdk.hoyoverse.com/upload/ann/2024/11/05/cf324597e5d687e26d86f297e59c9ebd_2179973999643752178.jpg');
+  assert.equal(entry.cover,new URL('../assets/event-art/forge-realm.jpg',import.meta.url).href);
   assert.equal(entry.asiaOnly,true);
+});
+
+test('unverified Asia times appear only for Asia; global and confirmed entries stay visible', () => {
+  for (const server of ['europe','america','tw','asia']) {
+    assert.equal(calendarVisibleOnServer({asiaOnly:true},server),server==='asia');
+    assert.equal(calendarVisibleOnServer({id:'long-night'},server),true);
+  }
 });
