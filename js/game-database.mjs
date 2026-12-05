@@ -4,6 +4,8 @@ import { gameAsset, isGameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
 import { icon } from './icons.mjs?v=20261201.2';
 
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261205.database-category-heroes';
+
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};
 export const categoryIcons={characters:'users',weapons:'sword',artifacts:'builds'};
@@ -112,11 +114,15 @@ function tile(category,item){
     ${meta?`<small>${e(meta)}</small>`:''}${category==='weapons'&&item.baseAtk!=null?`<small>${n(item.baseAtk)} Base ATK</small>`:''}
     ${item.bonus?`<small class="game-bonus">${e(item.bonus)}</small>`:''}</span></a>`;
 }
-export function gameDirectory(root,category,params,active){
-  root.innerHTML=`<div class="page-heading game-heading"><h1>${categories[category]}</h1></div>
+const directoryMarkup = category => `${databaseCategoryHero(category)}
     <section class="game-directory" aria-label="${categories[category]} database"><form class="game-filters">${fieldsFor(category)}</form>
       <p class="game-status" role="status"></p><div class="game-grid" aria-busy="true">${gameTiles()}</div>
       <button type="button" class="button game-more" hidden>Load more</button></section>`;
+export function gameDirectorySkeleton(category) {
+  return `<div class="skeleton-shell game-directory-loading" aria-hidden="true" inert>${directoryMarkup(category)}</div>`;
+}
+export function gameDirectory(root,category,params,active){
+  root.innerHTML=directoryMarkup(category);
   const form=root.querySelector('.game-filters'),grid=root.querySelector('.game-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
   for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}

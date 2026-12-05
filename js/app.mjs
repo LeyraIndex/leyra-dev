@@ -31,7 +31,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch } from './database-home.mjs?v=20261205.section-switches';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.event-wish-details';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-category-heroes';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -267,11 +267,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
-  const standaloneOverview = playerDirectory || section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
+    gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
     section==='tools' && !rawId ? progressHome(true) :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton(params.get('demo') === '1') :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
