@@ -26,7 +26,7 @@ import * as views from './views.mjs?v=20261205.event-credits';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.alpha-030';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.alpha-031';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';

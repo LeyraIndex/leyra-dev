@@ -125,7 +125,7 @@ export const achievementsRelease = {
   },
 };
 
-export const release = {
+export const teyvatHomepageRelease = {
   version:'0.3.0 Alpha',
   date:'2026-12-05',
   title:'The Teyvat Homepage Update',
@@ -133,5 +133,15 @@ export const release = {
   changes:{
     Homepage:['Seven regional panoramas with individually framed desktop views and compact mobile playback controls.'],
     'Events & Banners':['Featured wish characters use official artwork where available, rotating every five seconds with a soft crossfade.'],
+  },
+};
+
+export const release = {
+  version:'0.3.1 Alpha',
+  date:'2026-12-05',
+  title:'Homepage Loading Polish',
+  summary:'A cleaner homepage loading preview and refined desktop framing for Mondstadt and Inazuma.',
+  changes:{
+    Homepage:['Separate title and description placeholders keep the loading view readable at every screen size.','Mondstadt and Inazuma have updated desktop framing.'],
   },
 };
