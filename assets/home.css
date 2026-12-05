@@ -401,3 +401,24 @@
   .home-wish-crossfade .home-wish-portraits img:not(.is-current) { transition-delay:.12s; }
   .home-wish-portraits img.is-current { z-index:1; }
 }
+
+/* Scale the Progress artwork and copy without resizing their cards. */
+.home-directory-progress .home-tile-icon > img {
+  width: 1.875rem;
+  height: 1.875rem;
+}
+.home-directory-progress .home-row-copy {
+  container-type: inline-size;
+}
+.home-directory-progress .home-row-copy > strong {
+  transform: scaleY(1.16);
+  transform-origin: left center;
+}
+.home-directory-progress .home-row-copy > span {
+  transform: scaleY(1.12);
+  transform-origin: left center;
+}
+@container (min-width: 17rem) {
+  .home-directory-progress .home-row-copy > strong { transform: scale(1.12, 1.16); }
+  .home-directory-progress .home-row-copy > span { transform: scale(1.06, 1.12); }
+}

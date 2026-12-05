@@ -33,8 +33,8 @@ const databaseLinks = [
 const progressLinks = [
   ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.png'],
   ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish', 'iris', 'assets/event-art/hero-fate.webp'],
-  ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator'],
-  ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection'],
+  ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator', 'iris', 'assets/home/progress/heros-wit.webp'],
+  ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection', 'iris', 'assets/home/progress/inventory-backpack.webp'],
 ];
 const homeOrbit = `<svg class="home-orbit" width="420" height="300" viewBox="0 0 420 300" fill="none" aria-hidden="true">
   <g stroke="currentColor"><circle cx="238" cy="147" r="95" opacity=".25"/><circle cx="238" cy="147" r="121" stroke-dasharray="2 7" opacity=".39"/>

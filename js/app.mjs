@@ -33,7 +33,7 @@ import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-matching-skeletons';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.local-achievement-icons';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-game-icons';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
