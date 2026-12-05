@@ -8,7 +8,7 @@ import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, p
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs';
-import { demoWishes } from './wish-demo.mjs';
+import { demoWishes } from './wish-demo.mjs?v=20261205.wish-raiden-preview';
 import { collectWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-activity-ranges';
 import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';

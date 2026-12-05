@@ -2,7 +2,7 @@ import { bannerOrder } from './wish-data.mjs';
 
 // Synthetic local-only preview. Complete spans refer only to this generated history.
 const examples = {
-  '301': ['Aquila Favonia', 'Gaming', 'Slingshot'],
+  '301': ['Raiden Shogun', 'Gaming', 'Slingshot'],
   '302': ['Staff of Homa', 'Favonius Lance', 'Magic Guide'],
   '200': ['Jean', 'Xingqiu', 'Cool Steel'],
   '500': ['Klee', 'Sucrose', 'Thrilling Tales of Dragon Slayers'],
