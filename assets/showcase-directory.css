@@ -282,3 +282,17 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-favorite-link > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 900px) { .showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 24px) / 4); } }
 @media (max-width: 620px) { .showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 8px) / 2); } }
+
+/* Favorite tiles follow the portrait and name, rather than a fixed grid width. */
+.showcase-shelf:has(> .showcase-favorites-row) {
+  inline-size: fit-content; max-inline-size: 100%; box-sizing: border-box; justify-self: start;
+}
+.showcase-favorites-row:not([hidden]) {
+  display: flex; flex-wrap: nowrap; max-inline-size: 100%;
+}
+.showcase-favorites-row > li {
+  display: flex; flex: 0 0 auto; inline-size: max-content; max-inline-size: 100%;
+}
+.showcase-favorites-row :is(.showcase-shelf-example,.showcase-favorite-link) > span:last-child {
+  min-inline-size: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
