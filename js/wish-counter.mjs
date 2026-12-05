@@ -355,7 +355,6 @@ export function showWishCounter(root, active) {
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
-        ${key === '302' ? `<span class="wish-banner-watermark" aria-hidden="true">${icon(bannerIcons[key], 112)}</span>` : ''}
         <span class="wish-banner-name">${bannerTileIcon(key)} ${banners[key]}
           <svg class="wish-banner-open-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
