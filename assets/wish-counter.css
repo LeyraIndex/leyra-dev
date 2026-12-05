@@ -214,14 +214,13 @@
     linear-gradient(151deg,transparent 71%,var(--wish-hue) 71.2%,transparent 71.6%);
   opacity: .25;
 }
-.wish-banners > :nth-child(1) { --wish-token: url('./currency-icons/wishes/intertwined-fate.webp'); }
+.wish-banners > :is(:nth-child(1), :nth-child(4)) { --wish-token: url('./currency-icons/wishes/intertwined-fate.webp'); }
 .wish-banners > :nth-child(3) { --wish-token: url('./currency-icons/wishes/acquaint-fate.webp'); }
 .wish-banner-watermark {
   position: absolute; inset: 50% 7% auto auto; translate: 0 -35%;
   z-index: -1; color: var(--wish-hue); opacity: .16; rotate: -9deg; pointer-events: none;
 }
 .wish-banner-watermark svg { display: block; width: clamp(4.5rem,10vw,8rem); height: auto; stroke-width: 1; }
-.wish-banners .wish-banner[data-banner="500"] .wish-banner-watermark { rotate: 12deg; }
 .wish-banners .wish-banner::after {
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
   background:linear-gradient(90deg,#1813227a,transparent 83%);
@@ -549,13 +548,13 @@
 }
 
 /* Large Fate art fades into the tile without sitting over the numbers. */
-.wish-banners > :is(:nth-child(1), :nth-child(3)).wish-banner::after {
+.wish-banners > :is(:nth-child(1), :nth-child(3), :nth-child(4)).wish-banner::after {
   background:var(--wish-token) no-repeat right -1.35rem center / clamp(9rem, 19vw, 17rem) auto;
   opacity:.30;
   mask-image:linear-gradient(90deg, transparent 26%, #0009 56%, #000 83%);
 }
 @media (max-width:520px) {
-  .wish-banners > :is(:nth-child(1), :nth-child(3)).wish-banner::after {
+  .wish-banners > :is(:nth-child(1), :nth-child(3), :nth-child(4)).wish-banner::after {
     background-position:right -1.8rem center;
     mask-image:linear-gradient(90deg, transparent 18%, #000a 60%, #000 92%);
   }
