@@ -1,3 +1,4 @@
+import { parseWishCsv } from './wish-csv.mjs?v=20261205.wish-file-import';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
 import { api } from './api.mjs';
@@ -90,7 +91,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         ${demo ? '<a class="button primary" href="#tools/wish">Back to my wishes</a>' : '<a class="button" href="#tools/wish?demo=1">Try sample data</a>'}
         <button class="button" type="button" data-export-wishes ${demo ? 'hidden' : 'disabled'}>Export JSON</button>
         <button class="button primary" type="button" data-import-wishes ${demo ? 'hidden' : 'disabled'}>Import wishes</button>
-        <input type="file" accept=".json,application/json" hidden data-wish-file>
+        <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
       </div>
     </header>
     <p role="status" data-wish-status></p>
@@ -207,7 +208,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       <div class="wish-banners" aria-label="Banner overview"></div>
       <section class="panel wish-history" data-wish-history></section>` :
       `<section class="panel wish-empty"><h2>Import your wish history</h2>
-      <p>Bring over your in-game Wish History from Windows, or restore a Leyra, Paimon.moe, or UIGF JSON file. You can review each UID before saving.</p></section>`;
+      <p>Choose a JSON backup or a CSV wish export. Review each UID before saving.</p></section>`;
     if (!accounts.length) return;
     renderAccount();
     renderBanner(focus);
@@ -442,27 +443,25 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   importButton.onclick = () => {
     if (demo || dialog.open || !active()) return;
     dialog.innerHTML = `<h2 id="wish-import-title">Import wishes</h2>
-      <section class="wish-import-route" aria-label="Import from Genshin">
-        <h3>From Genshin Impact <span class="wish-uid-chip">Windows</span></h3>
-        <ol>
-          <li>In Genshin, open <strong>Wish → History</strong> and wait for it to load.</li>
-          <li>In <a href="https://snaphutaorp.org/en/features/wish-export" target="_blank" rel="noopener noreferrer">Snap Hutao Remastered</a>, a third-party Windows tool, open <strong>Wish History</strong> and choose <strong>Refresh → Web Cache Refresh</strong> for regular Wishes, not Odes.</li>
-          <li>In its <strong>Settings → Wish History → Migration</strong>, export your UID as <strong>UIGF v4 JSON</strong> without using cloud sync. Choose the saved file below.</li>
-        </ol>
-        <button class="button primary" type="button" data-pick-wishes autofocus>Choose UIGF file</button>
-        <p>Only wishes still available to the exporter can be fetched. Keep your older Leyra records and JSON backups.</p>
+      <p class="wish-import-privacy">Leyra reads only the file you choose. It does not open Genshin, read its files or cache, or ask for a HoYoverse login or private history link.</p>
+      <section class="wish-import-route" aria-label="JSON backup">
+        <h3>JSON backup</h3>
+        <p>Choose a Leyra backup, a Paimon.moe Settings export or a UIGF v4 Genshin file.</p>
+        <button class="button primary" type="button" data-pick-wishes="json" autofocus>Choose JSON file</button>
       </section>
-      <section class="wish-import-route" aria-label="Import an existing file">
-        <h3>Already have a JSON file?</h3>
-        <p>Choose a Leyra backup, a Paimon.moe Settings export or a UIGF v4 file. This also works on mobile.</p>
-        <button class="button" type="button" data-pick-wishes>Choose JSON file</button>
+      <section class="wish-import-route" aria-label="CSV wish records">
+        <h3>CSV wish records</h3>
+        <p>Use an existing table with your UID, per-wish IDs, banner types and timestamps. Export it as UTF-8 CSV without rounding long Wish IDs.</p>
+        <p>Use the <a href="docs/wish-counter/leyra-wish-template.csv" download>CSV template</a> for the column names. A history file can contain every banner and any dates.</p>
+        <button class="button" type="button" data-pick-wishes="csv">Choose CSV file</button>
       </section>
-      <p class="wish-import-privacy">Leyra never asks for a HoYoverse login or a Wish History link. The file is read and saved in this browser.</p>
+      <p class="wish-import-privacy">Your history stays in this browser. Leyra cannot fetch new wishes from the game.</p>
       <div class="wish-actions"><button class="button" type="button" data-cancel>Close</button></div>`;
     dialog.oncancel = null;
     dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
     for (const button of dialog.querySelectorAll('[data-pick-wishes]')) {
       button.onclick = () => {
+        fileInput.accept = button.dataset.pickWishes === 'csv' ? '.csv,text/csv' : '.json,application/json';
         dialog.close();
         fileInput.click();
       };
@@ -475,9 +474,11 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     if (!file) return;
     const request = ++importRequest;
     try {
-      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON file up to 40 MiB.');
-      const raw = JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
-      const paimon = readPaimonExport(raw, wishItems);
+      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON or CSV file up to 40 MiB.');
+      const contents = (await file.text()).replace(/^\uFEFF/, '');
+      const csv = /\.csv$/i.test(file.name);
+      const raw = csv ? parseWishCsv(contents) : JSON.parse(contents);
+      const paimon = csv ? null : readPaimonExport(raw, wishItems);
       const incoming = paimon ? null : parseWishFile(raw);
       if (!active() || request !== importRequest) return;
       if (!paimon && !incoming.accounts.some(account => account.pulls.length)) throw new Error('This file contains no Genshin wishes.');
