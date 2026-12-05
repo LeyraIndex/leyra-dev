@@ -9,6 +9,10 @@ export function connectMobileNavigation({ nav }) {
   const title = drawer.querySelector('h2');
   const body = drawer.querySelector('.mobile-drawer-content');
   const menuButton = document.querySelector('.mobile-toggle');
+  const closeButton = drawer.querySelector('[data-close-drawer]');
+  // Cached pages may still put the button inside the heading. The header overlay
+  // has to be outside the scrolling panel to stay tappable.
+  if (closeButton.parentElement !== drawer) drawer.prepend(closeButton);
   let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   let closeTimer;
@@ -25,6 +29,7 @@ export function connectMobileNavigation({ nav }) {
     drawer.close();
     body.replaceChildren();
     delete drawer.dataset.placement;
+    trigger?.removeAttribute('data-mobile-close-aligned');
     document.documentElement.removeAttribute('data-mobile-drawer');
     document.documentElement.style.removeProperty('--mobile-scroll-offset');
     window.scrollTo(0,scroll);
@@ -51,8 +56,11 @@ export function connectMobileNavigation({ nav }) {
     if (!trigger || !drawer.open || drawer.dataset.placement !== 'header') return;
     const glyph = trigger.querySelector('.desktop-menu-icon') ?? trigger.querySelector('svg');
     const rect = (glyph ?? trigger).getBoundingClientRect();
-    drawer.style.setProperty('--mobile-close-x', `${rect.left + rect.width / 2}px`);
-    drawer.style.setProperty('--mobile-close-y', `${rect.top + rect.height / 2}px`);
+    const sheet = drawer.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    drawer.style.setProperty('--mobile-close-x', `${rect.left + rect.width / 2 - sheet.left}px`);
+    drawer.style.setProperty('--mobile-close-y', `${rect.top + rect.height / 2 - sheet.top}px`);
+    trigger.setAttribute('data-mobile-close-aligned', '');
   }
 
   function open(label, control, placement = 'bottom') {
@@ -62,12 +70,13 @@ export function connectMobileNavigation({ nav }) {
     history.pushState({ ...history.state, leyraMobileDrawer:true },'');
     drawer.dataset.placement = placement;
     drawer.showModal();
-    title.focus({ preventScroll:true });
     trigger=control;
     trigger.setAttribute('aria-expanded','true');
     document.documentElement.style.setProperty('--mobile-scroll-offset',`-${scroll}px`);
     document.documentElement.setAttribute('data-mobile-drawer','');
+    title.focus({ preventScroll:true });
     alignCloseButton();
+    requestAnimationFrame(alignCloseButton);
     return true;
   }
 
@@ -137,11 +146,15 @@ export function connectMobileNavigation({ nav }) {
       const entries = document.createElement('ul');
       entries.className = 'mobile-nav-entries';
       const overview = key === '#tools' ? 'Progress Home' : 'Database Home';
-      for (const [path, name] of [[key, overview], ...group]) {
+      const overviewIcon = key === '#tools' ? 'nav-progress' : 'nav-book';
+      for (const [path, name, glyph] of [[key, overview, overviewIcon], ...group]) {
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = routeHref(path);
-        link.textContent = name;
+        const label = document.createElement('span');
+        label.textContent = name;
+        link.innerHTML = icon(glyph, 16);
+        link.append(label);
         if (route === path || (path !== key && route.startsWith(path + '/'))) link.setAttribute('aria-current','page');
         decorate(link);
         item.append(link);
@@ -158,11 +171,13 @@ export function connectMobileNavigation({ nav }) {
     if (open('Explore Leyra',menuButton,'header')) buildMenu();
   });
 
-  drawer.querySelector('[data-close-drawer]').addEventListener('click',()=>dismiss());
+  closeButton.addEventListener('click',()=>dismiss());
   drawer.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   drawer.addEventListener('click',event=>{ if(event.target===drawer)dismiss(); });
   breakpoint.addEventListener('change',event=>{if(!event.matches)dismiss();});
   window.addEventListener('resize',alignCloseButton);
+  window.visualViewport?.addEventListener('resize',alignCloseButton);
+  window.visualViewport?.addEventListener('scroll',alignCloseButton);
   window.addEventListener('popstate',()=>{
     if(history.state?.leyraMobileDrawer){
       history.replaceState({ leyraRoute:currentRoute(), leyraPrevious:history.state.leyraPrevious },'');
