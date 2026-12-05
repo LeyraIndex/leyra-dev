@@ -100,50 +100,6 @@
     border-color: transparent;
     box-shadow: none;
   }
-  .mobile-drawer :is(.mobile-page-links, .mobile-nav-entries) { display: grid; padding: 0; gap: 4px; }
-  .mobile-drawer .mobile-nav-entries { padding-block-start: 4px; }
-  .mobile-page-links :is(a, .mobile-nav-trigger) {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 48px;
-    padding: 8px 12px;
-    border-radius: 8px;
-    font-size: .95rem;
-    color: var(--muted);
-    text-decoration: none;
-  }
-  .mobile-page-links :is(a, .mobile-nav-trigger):hover { background: var(--raised); color: var(--text); }
-  .mobile-nav-trigger {
-    width: 100%;
-    border: 0;
-    background: transparent;
-    font-family: inherit;
-    font-weight: 650;
-    cursor: pointer;
-  }
-  .mobile-page-links a[aria-current],
-  .mobile-nav-trigger[aria-expanded="true"],
-  .mobile-nav-accordion:has([aria-current]) .mobile-nav-trigger { background: var(--raised); color: var(--accent); }
-  .mobile-nav-panel { overflow: hidden; }
-  .mobile-nav-entries {
-    opacity: 0;
-    transform: translateY(-6px);
-    transition: opacity 250ms ease-in-out, transform 250ms ease-in-out;
-  }
-  .mobile-nav-trigger[aria-expanded="true"] + .mobile-nav-panel .mobile-nav-entries { opacity: 1; transform: none; }
-  .mobile-page-links .mobile-nav-entries a { padding-inline-start: 2rem; }
-  .mobile-nav-entries a::before {
-    content: '';
-    flex: 0 0 .3rem;
-    height: .3rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .mobile-nav-entries a:focus-visible { outline-offset: -2px; }
-  @media (prefers-reduced-motion: reduce) {
-    .mobile-nav-entries { transition: none; }
-  }
   .mobile-drawer-share { margin-top: .65rem; min-height: 44px; width: 100%; }
   .mobile-drawer #account-menu { position: static; width: 100%; max-width: none; padding: 0; border: 0; box-shadow: none; }
   .mobile-drawer .account-list button { min-height: 48px; padding-inline: 8px; font-size: .95rem; }
@@ -427,7 +383,10 @@
     grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px;
   }
   .mobile-drawer .mobile-page-links { order:0; align-items:start; }
-  .mobile-drawer .mobile-page-links > :is(.mobile-nav-home,.mobile-nav-accordion) { grid-column:1 / -1; }
+  .mobile-drawer .mobile-page-links > .mobile-nav-home { grid-column:1 / -1; }
+  .mobile-nav-category { min-width:0; align-self:stretch; border-radius:9px; background:#221a2d; }
+  .mobile-drawer .mobile-nav-entries { list-style:none; margin:0; padding:0; }
+  #mobile-drawer .mobile-nav-category .mobile-nav-category-heading { color:#e7d5fc; }
   .mobile-menu-account { padding-block-start:8px; border-block-start:1px solid #4f3d63; }
   .mobile-menu-account h3 {
     margin:0 10px 4px; color:#cbb6e8; font-size:.69rem; letter-spacing:.09em; text-transform:uppercase;
@@ -452,19 +411,16 @@
   .mobile-drawer :is(.mobile-page-links,.mobile-guest-actions,#account-menu) :is(a,button):hover,
   .mobile-drawer .mobile-drawer-share:hover { background:#30253e; }
   .mobile-drawer :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
-  .mobile-drawer :is(a[aria-current],.mobile-nav-trigger[aria-expanded="true"]) { background:#39294c; color:#f1ddff; }
-  .mobile-drawer .mobile-nav-accordion :is(.mobile-nav-trigger[aria-expanded="false"]) { background:#251d34; }
+  #mobile-drawer .mobile-page-links a[aria-current] { background:#39294c; color:#f1ddff; }
   .mobile-drawer #account-menu :is(#account-sign-out,#account-sign-out svg) { color:#f3a6b1; }
   .mobile-drawer .mobile-guest-actions button:disabled { opacity:.55; }
   .mobile-drawer .mobile-drawer-share { margin:0; cursor:pointer; }
-  .mobile-drawer .mobile-nav-entries { gap:2px; }
-  .mobile-drawer .mobile-nav-entries a { padding-inline-start:24px; }
-  .mobile-drawer .mobile-nav-entries a::before { content:none; }
-  .mobile-drawer .mobile-nav-trigger::after {
-    content:''; margin-inline-start:auto; margin-inline-end:4px; width:7px; height:7px;
-    border:solid currentColor; border-width:0 1.5px 1.5px 0; rotate:45deg;
+  #mobile-drawer .mobile-nav-entries a { font-size:.78rem; min-height:44px; gap:7px; color:#d5c8e3; }
+  .mobile-drawer .mobile-nav-entries a::before {
+    content:''; width:4px; height:4px; border-radius:50%; flex:none; background:#b994ef;
   }
-  .mobile-drawer .mobile-nav-trigger[aria-expanded="true"]::after { rotate:225deg; }
+
+
 }
 @media (max-width:890px) and (prefers-reduced-motion:no-preference) {
   .mobile-drawer[data-placement="header"] .mobile-drawer-panel { animation:mobile-menu-reveal .19s ease-out both; }

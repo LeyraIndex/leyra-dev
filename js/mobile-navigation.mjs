@@ -3,48 +3,6 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { navigationGroups } from './desktop-navigation.mjs?v=20261205.mobile-polish';
 
-function mobileAccordion(details, index) {
-  const section = document.createElement('div');
-  section.className = 'mobile-nav-accordion';
-  const trigger = document.createElement('button');
-  trigger.type = 'button';
-  trigger.className = 'mobile-nav-trigger';
-  const summary = details.querySelector('summary');
-  if (!summary.querySelector('svg')) trigger.innerHTML = icon('nav-book', 18);
-  trigger.append(...summary.childNodes);
-
-  const panel = document.createElement('div');
-  panel.className = 'mobile-nav-panel';
-  panel.id = `mobile-nav-panel-${index}`;
-  trigger.setAttribute('aria-controls', panel.id);
-  const entries = document.createElement('div');
-  entries.className = 'mobile-nav-entries';
-  entries.append(...details.querySelectorAll('a'));
-  panel.append(entries);
-  section.append(trigger, panel);
-
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  let motion;
-  function setExpanded(expanded, animate = false) {
-    const start = animate ? panel.getBoundingClientRect().height : 0;
-    motion?.cancel();
-    trigger.setAttribute('aria-expanded', String(expanded));
-    panel.inert = !expanded;
-    panel.style.height = expanded ? 'auto' : '0px';
-    if (!animate || reducedMotion.matches) return;
-    const end = expanded ? entries.offsetHeight : 0;
-    const animation = panel.animate(
-      [{ height: `${start}px` }, { height: `${end}px` }],
-      { duration: 250, easing: 'ease-in-out' },
-    );
-    motion = animation;
-    animation.onfinish = () => { if (motion === animation) motion = undefined; };
-  }
-  setExpanded(Boolean(entries.querySelector('[aria-current]')));
-  trigger.addEventListener('click', () => setExpanded(trigger.getAttribute('aria-expanded') !== 'true', true));
-  return section;
-}
-
 export function connectMobileNavigation({ nav }) {
   const breakpoint = matchMedia('(max-width: 890px)');
   const drawer = document.querySelector('#mobile-drawer');
@@ -145,7 +103,7 @@ export function connectMobileNavigation({ nav }) {
     links.className='mobile-page-links mobile-menu-group';
     links.setAttribute('aria-label','Main navigation');
     const route = currentRoute().split('?')[0];
-    for (const [index, original] of [...nav.children].entries()) {
+    for (const original of nav.children) {
       if (original.tagName !== 'A') continue;
       const key = linkRoute(original);
       const group = navigationGroups[key.slice(1)];
@@ -156,23 +114,24 @@ export function connectMobileNavigation({ nav }) {
         links.append(clone);
         continue;
       }
-      const details = document.createElement('details');
-      const summary = document.createElement('summary');
-      summary.append(...clone.childNodes);
-      details.append(summary);
-      const overview = clone.cloneNode(false);
-      overview.innerHTML = icon(key === '#tools' ? 'nav-progress' : 'nav-book',18) + '<span>Overview</span>';
-      details.append(overview);
-      for (const [path, name, glyph] of group) {
+      const section = document.createElement('div');
+      section.className = 'mobile-nav-category';
+      clone.classList.add('mobile-nav-category-heading');
+      decorate(clone);
+      const entries = document.createElement('ul');
+      entries.className = 'mobile-nav-entries';
+      for (const [path, name] of group) {
+        const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = routeHref(path);
-        link.innerHTML = icon(glyph, 18) + '<span>' + name + '</span>';
+        link.textContent = name;
         if (route === path || route.startsWith(path + '/')) link.setAttribute('aria-current','page');
-        details.append(link);
+        decorate(link);
+        item.append(link);
+        entries.append(item);
       }
-      const accordion = mobileAccordion(details, index);
-      for (const link of accordion.querySelectorAll('a')) decorate(link);
-      links.append(accordion);
+      section.append(clone, entries);
+      links.append(section);
     }
     body.append(links);
     const share=document.createElement('button');
