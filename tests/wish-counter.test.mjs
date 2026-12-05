@@ -117,3 +117,19 @@ test('10,000 Paimon pulls can be replayed and overlapping newer rows append exac
   assert.equal(preview[0].duplicates,100);
   assert.equal(preview[0].added,1);
 });
+
+test('unconfirmed imports report separate estimates but never invent a missing rarity', () => {
+  const pulls = [wish(1, '301', 5), wish(2, '301', 4), wish(3, '400'), wish(4, '302', 5), wish(5, '200')];
+  const saved = account(mergeWishFile(empty, data(pulls)).document);
+  const char = bannerSummary(saved, '301');
+  assert.deepEqual([char.pity, char.sinceFour, char.recordedSinceFive, char.recordedSinceFour], [null, null, 2, 1]);
+  assert.equal(bannerSummary(saved, '302').recordedSinceFive, 0);
+  assert.equal(bannerSummary(saved, '302').recordedSinceFour, null);
+  assert.equal(bannerSummary(saved, '200').recordedSinceFive, null);
+  const uncertain = account(mergeWishFile(empty, data([...pulls, wish(6, '301', null), wish(7, '301', 4)])).document);
+  const summary = bannerSummary(uncertain, '301');
+  assert.equal(summary.recordedSinceFive, null);
+  assert.equal(summary.recordedSinceFour, 0);
+  const exact = bannerSummary(account(mergeWishFile(empty, data(pulls), confirm('301')).document), '301');
+  assert.deepEqual([exact.pity, exact.sinceFour], [2, 1]);
+});

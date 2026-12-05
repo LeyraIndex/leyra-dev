@@ -165,8 +165,14 @@ export function bannerSummary(account, banner) {
   for (const [first, last] of spans) {
     if (last >= latest || (start <= latest && last >= start)) start = Math.min(start, first);
   }
-  const since = index => index >= start && index >= 0 && pulls.slice(index + 1).every(row => row.rank !== null)
-    ? latest - index : null;
+  const lastUnknown = pulls.findLastIndex(row => row.rank == null);
+  const recordedSince = index => index >= 0 && index > lastUnknown ? latest - index : null;
   const lastFour = pulls.findLastIndex(row => row.rank === 4);
-  return { pulls, lastFive: pulls[lastFive] ?? null, pity: since(lastFive), sinceFour: since(lastFour) };
+  return {
+    pulls, lastFive: pulls[lastFive] ?? null,
+    pity: lastFive >= start ? recordedSince(lastFive) : null,
+    sinceFour: lastFour >= start ? recordedSince(lastFour) : null,
+    recordedSinceFive: recordedSince(lastFive),
+    recordedSinceFour: recordedSince(lastFour),
+  };
 }

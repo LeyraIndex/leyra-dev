@@ -1,6 +1,6 @@
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-recorded-stats';
 import { loadWishes, saveWishes } from './wish-storage.mjs';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs';
 import { wishItems } from './wish-items.mjs';
@@ -19,6 +19,7 @@ const pageSize = 25;
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
+const wishCount = (exact, recorded) => exact ?? (recorded === null ? '—' : '≈' + recorded);
 
 function activityMarkup(pulls) {
   const months = new Map();
@@ -91,7 +92,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
           ${accounts.map((account,index) => `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>
             ${demo ? 'Demo profile ' + (index + 1) : 'UID ' + account.uid}</option>`).join('')}
         </select>
-        <p>Counts reflect the history available in this browser.</p>
+        <p>≈ means estimated from imported wishes.</p>
         ${demo ? '' : '<button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>' + icon('trash', 16) + ' Delete history</button>'}
       </div>
       <div class="wish-banners" aria-label="Banner overview"></div>
@@ -111,18 +112,21 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}</span>
         <span class="wish-metrics">
           <span><small>Recorded pulls</small><strong>${row.pulls.length.toLocaleString('en-GB')}</strong></span>
-          <span><small>5★ pity</small><strong class="wish-metric-gold">${row.pity ?? '—'}</strong></span>
-          <span><small>Since last 4★</small><strong class="wish-metric-purple">${row.sinceFour ?? '—'}</strong></span>
+          <span><small>5★ pity</small><strong class="wish-metric-gold">${wishCount(row.pity, row.recordedSinceFive)}</strong></span>
+          <span><small>Since last 4★</small><strong class="wish-metric-purple">${wishCount(row.sinceFour, row.recordedSinceFour)}</strong></span>
         </span>
         <span class="wish-last"><small>Latest 5★</small><strong>${e(displayName(row.lastFive))}</strong></span>
       </button>`;
     }).join('') + activityMarkup(account.pulls);
-    const { pulls, pity } = summaries.get(banner);
+    const { pulls, pity, sinceFour, recordedSinceFive, recordedSinceFour } = summaries.get(banner);
+    const estimated = (pity === null && recordedSinceFive !== null) ||
+      (sinceFour === null && recordedSinceFour !== null);
     const list = pulls.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const pageCount = Math.max(1, Math.ceil(pulls.length / pageSize));
     dashboard.querySelector('[data-wish-history]').innerHTML = `<div class="wish-history-heading">
       <div><h2>${banners[banner]} history</h2>
-        ${pity === null && pulls.length ? '<p>5★ pity needs continuous history from a recorded 5★ through the latest wish, with known rarities.</p>' : ''}
+        ${estimated ? '<p>≈ counts imported pulls only. Missing pulls can change the true count.</p>' : ''}
+        ${pulls.length && (recordedSinceFive === null || recordedSinceFour === null) ? '<p>— means there is no recorded 5★ or 4★ to count from, or a more recent wish has unknown rarity.</p>' : ''}
       </div>
       ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
         <button class="button" type="button" data-page-step="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
