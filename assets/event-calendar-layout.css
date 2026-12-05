@@ -203,15 +203,20 @@
 .calendar-wish-card .calendar-event-media { aspect-ratio:1080 / 533 }
 .calendar-wish-card .calendar-event-media img { object-fit:contain; object-position:center }
 .calendar-wish-roster {
-  --wish-portrait-size:clamp(54px,5vw,68px);
+  --wish-portrait-size:clamp(58px,5.25vw,76px);
+  --wish-featured-size:clamp(76px,6.7vw,98px);
   --wish-portrait-gap:8px;
-  display:flex; flex-wrap:wrap; gap:var(--wish-portrait-gap);
+  display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--wish-portrait-gap);
   margin:12px 0 0; padding:0; list-style:none;
 }
 .calendar-wish-roster > li,
 .calendar-wish-roster-loading > .calendar-wish-portrait {
   min-width:0;
-  flex:0 0 min(var(--wish-portrait-size),calc((100% - 3 * var(--wish-portrait-gap)) / 4));
+  flex:0 0 min(var(--wish-portrait-size),calc((100% - 3 * var(--wish-portrait-gap)) * .22));
+}
+.calendar-wish-roster > li:has(> .calendar-wish-character[data-rarity="5"]),
+.calendar-wish-roster-loading > .calendar-wish-portrait:first-child {
+  flex-basis:min(var(--wish-featured-size),calc((100% - 3 * var(--wish-portrait-gap)) * .34));
 }
 .calendar-wish-character {
   --wish-rarity:#baa5ef; display:grid; justify-items:center; gap:5px;
