@@ -53,7 +53,7 @@ function card(entry, timing) {
     ${entry.artwork && !entry.cover ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
-    ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : ''}
+    ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : entry.tag === 'Weapon wish' && entry.weapons?.length ? '<p>Featured weapons</p>' : ''}
     ${entry.characters?.length || entry.weapons?.length ? (entry.characters?.length ? wishRosterHTML(entry.characters) : '') + (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '') : entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
     <div class="calendar-card-foot">${timerHTML(entry, timing)}

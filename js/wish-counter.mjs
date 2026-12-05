@@ -24,15 +24,15 @@ const maxIdentityAge = 7 * 86400_000;
 function publicIdentity(profile) {
   const avatar = isGameAsset(profile?.avatar) ? profile.avatar.replace(/UI_AvatarIcon_Side_Xiao\.png$/, 'UI_AvatarIcon_Xiao.png') : '';
   return { name: typeof profile?.name === 'string' ? profile.name.trim().slice(0, 80) : '',
-    avatar };
+    avatar, namecard: isGameAsset(profile?.namecard) ? profile.namecard : '' };
 }
 function cachedIdentity(uid) {
   try {
     const cached = JSON.parse(localStorage.getItem(identityKey(uid)));
     const age = Date.now() - cached?.at;
-    if (Number.isFinite(age) && age >= 0 && age < maxIdentityAge) {
+    if (Number.isFinite(age) && age >= 0 && age < maxIdentityAge && Object.hasOwn(cached, 'namecard')) {
       const identity = publicIdentity(cached);
-      if (identity.name || identity.avatar) return identity;
+      if (identity.name || identity.avatar || identity.namecard) return identity;
     }
   } catch { /* Optional display metadata must never block local wishes. */ }
   return null;
@@ -107,17 +107,16 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     const id = identityFor(selected);
     const name = demo ? 'Demo profile ' + (accountIndex + 1) : id?.name || 'Genshin account';
     const region = demo ? null : uidRegion(selected);
-    host.innerHTML = `<div class="wish-account-card">
+    host.innerHTML = `${id?.namecard ? `<img class="wish-account-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
         <div class="wish-account-identity">
-          <span class="wish-account-portrait" aria-hidden="true">${icon('users', 28)}${id?.avatar ?
+          <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}${id?.avatar ?
             `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
           <div class="wish-account-copy"><span class="wish-account-kicker">${demo ? 'Sample data' : 'Wish history'}</span>
             <h2>${e(name)}</h2>
             <div class="wish-identity-meta">${demo ? '' : `<span class="wish-uid-chip">UID ${selected}</span>${region ?
               `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}`}</div>
           </div>
-        </div>
-      </div>`;
+        </div>`;
     for (const img of host.querySelectorAll('img')) {
       img.addEventListener('error', () => img.remove(), { once: true });
     }
@@ -135,7 +134,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       const profile = await resolveIndexedUid((action, options) => api(action, options, ''), uid);
       if (!active() || pendingIdentities.get(uid) !== requested) return;
       const identity = publicIdentity(profile);
-      if (!identity.avatar && !identity.name) return;
+      if (!identity.avatar && !identity.name && !identity.namecard) return;
       identities.set(uid, identity);
       try { localStorage.setItem(identityKey(uid), JSON.stringify({ ...identity, at: Date.now() })); } catch {}
     } catch { /* Leave the UID and region available if the directory cannot be reached. */
@@ -172,9 +171,11 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     exportButton.disabled = demo || !accounts.length;
     dashboard.innerHTML = accounts.length ? `
       <section class="wish-account-section" aria-label="Active wish account">
-        <div data-wish-identity></div>
-        <div class="wish-account-row">
-          ${accounts.length > 1 ? `<label class="game-filter wish-account-switch" for="wish-account"><span>Switch account</span>
+        <div class="wish-account-card">
+          <div data-wish-identity></div>
+          ${accounts.length > 1 ? `<label class="game-filter wish-account-switch" for="wish-account"><span class="wish-switch-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg>
+            Switch account</span>
             <select id="wish-account" data-wish-account aria-label="Switch account">
               ${accounts.map((account,index) => {
                 const known = identityFor(account.uid)?.name;
@@ -182,6 +183,8 @@ export function showWishCounter(root, active, {demo = false} = {}) {
                 return `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>${e(label)}</option>`;
               }).join('')}
             </select></label>` : ''}
+        </div>
+        <div class="wish-account-row">
           <p>≈ means estimated from imported wishes.</p>
           ${demo ? '' : '<button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>' + icon('trash', 16) + ' Delete history</button>'}
         </div>

@@ -103,18 +103,24 @@
 .wish-account-card {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  min-height: 7rem; gap: .55rem 1.5rem; padding: clamp(.85rem, 2vw, 1.35rem);
+  min-height: 7rem; gap: .55rem 1.5rem; padding: .6rem clamp(.55rem, 1vw, .8rem);
   border: 1px solid var(--line); border-radius: 1rem; color: #faf6ff;
   background: radial-gradient(ellipse at 82% 10%, #634c8f, transparent 70%), linear-gradient(120deg, #20172d, #302642);
 }
 .wish-account-card::after {
   content: ""; z-index: -1; position: absolute; inset: 0;
-  background: linear-gradient(90deg, #160f26ed 0%, #160f269e 52%, #160f2666 100%);
+  background: linear-gradient(90deg, #160f266e 0%, #160f267d 40%, #160f2666 100%);
+}
+.wish-account-namecard {
+  position: absolute; z-index: -2; inset: 0 auto 0 0;
+  width: 70%; height: 100%; object-fit: cover; object-position: left center;
+  mask-image: linear-gradient(to right, #000 0%, #000 40%, transparent 100%);
+  pointer-events: none;
 }
 .wish-account-identity { display: flex; align-items: center; gap: clamp(.7rem, 1.6vw, 1.15rem); min-width: 0; }
 .wish-account-portrait {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden;
-  width: clamp(3.2rem, 7vw, 5rem); aspect-ratio: 1; border-radius: 1rem;
+  width: clamp(3.65rem, 7vw, 6rem); aspect-ratio: 1; border-radius: 1rem;
   color: #e7d8ff; background: #2e2043; border: 1px solid #e8d9ff65; box-shadow: 0 .25rem 1.1rem #0a031e70;
 }
 .wish-account-portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
@@ -124,9 +130,15 @@
 .wish-identity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .wish-uid-chip { border: 1px solid #ded0f75c; border-radius: 999px; padding: .2rem .55rem; background: #170f26bc; font-size: .78rem; font-variant-numeric: tabular-nums; }
 .wish-account-section .wish-account-row { margin: .6rem 0 0; padding: .55rem 0; gap: .65rem 1rem; }
-.wish-account-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .55rem; min-width: 0; max-width: 100%; }
-.wish-account-switch select { max-width: min(100%, 22rem); min-width: 0; text-overflow: ellipsis; }
+.wish-account-card [data-wish-identity] { flex: 1 1 0; min-width: 0; }
+.wish-account-switch {
+  display: grid; gap: .3rem; min-width: 0; flex: 0 1 min(22rem, 42%); margin-inline-start: auto;
+}
+.wish-switch-label { display: inline-flex; align-items: center; gap: .36rem; font-size: .79rem; font-weight: 650; color: #e4d7f7; }
+.wish-switch-label svg { color: #cfb3f4; flex: 0 0 auto; }
+.wish-account-switch select { width: 100%; max-width: 100%; min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 520px) {
-  .wish-account-switch { flex-basis: 100%; }
-  .wish-account-switch select { width: auto; }
+  .wish-account-card [data-wish-identity], .wish-account-switch { flex-basis: 100%; }
+  .wish-account-switch { margin-inline-start: 0; }
+  .wish-account-namecard { width: 100%; mask-image: linear-gradient(115deg, #000 0%, #000 23%, transparent 92%); }
 }
