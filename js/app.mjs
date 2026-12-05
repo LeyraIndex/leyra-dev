@@ -1348,11 +1348,6 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', database:'nav-book', tools:'nav-progress', events:'nav-calendar', players:'nav-portrait', 'build-score':'nav-podium', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
-for (const link of nav.querySelectorAll(':scope > a')) {
-  const glyph = headerIcons[linkRoute(link).slice(1)];
-  if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));
-}
 const mobile=connectMobileNavigation({nav});
 connectDesktopNavigation(nav);
 const authReady = connectAccount(mobile);

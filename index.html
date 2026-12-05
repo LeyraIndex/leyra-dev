@@ -54,11 +54,11 @@
   <link rel="stylesheet" href="assets/wish-counter.css?v=20261205.wish-stable-width">
   <link rel="stylesheet" href="assets/settings.css?v=20261205.settings-switch">
   <link rel="stylesheet" href="assets/event-calendar-layout.css?v=20261205.leyra-switch-colors">
-  <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261205.compact-showcase-favorites">
+  <link rel="stylesheet" href="assets/desktop-navigation.css?v=20261205.stable-reload-header">
   <link rel="stylesheet" href="assets/progress-home.css?v=20261205.progress-hub">
   <link rel="stylesheet" href="assets/reference-hero.css?v=20261205.reference-hero">
   <link rel="stylesheet" href="assets/reduced-motion.css?v=20261205.reduce-motion">
-  <script type="module" src="js/app.mjs?v=20261205.settings-skeleton-hydrate"></script>
+  <script type="module" src="js/app.mjs?v=20261205.stable-reload-header"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -66,13 +66,13 @@
     <div class="shell header-layout">
       <a class="brand" href="#home"><img src="assets/leyra.svg" alt="" width="34" height="34">Leyra<span class="brand-dot">.</span></a>
       <nav id="navigation" aria-label="Main navigation">
-        <a href="#home">Home</a>
-        <a href="#events">Events</a>
-        <a href="#tier-list">Tier List</a>
-        <a href="#players">Showcase</a>
-        <a href="#build-score">Leaderboards</a>
-        <a href="#tools">Progress</a>
-        <a href="#database">Database</a>
+        <a href="#home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10Z"/></svg>Home</a>
+        <a href="#events"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h.01m3.99 0h.01m3.99 0h.01"/></svg>Events</a>
+        <a href="#tier-list"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/></svg>Tier List</a>
+        <a href="#players"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/></svg>Showcase</a>
+        <a href="#build-score"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20.5v-6a1 1 0 0 1 1-1h5m0 7v-9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9m0-4h5a1 1 0 0 1 1 1v3H3z"/><path d="M12 2.3c.4 2.1 1.65 3.4 3.75 3.75C13.65 6.4 12.4 7.65 12 9.75c-.4-2.1-1.65-3.35-3.75-3.7C10.35 5.7 11.6 4.4 12 2.3z"/></svg>Leaderboards</a>
+        <a href="#tools"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke-opacity=".28"/><path d="M12 3a9 9 0 1 1-9 9m5 0 2.7 2.7L16 9.5"/></svg>Progress</a>
+        <a href="#database"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5C9.5 4 6.5 3.8 3 4.8v14c3.5-1 6.5-.8 9 .7 2.5-1.5 5.5-1.7 9-.7v-14c-3.5-1-6.5-.8-9 .7Zm0 0v14M6 8.3c1-.07 2 .02 3 .3m6 0c1-.28 2-.37 3-.3"/></svg>Database</a>
       </nav>
       <div class="header-actions">
         <button id="share-site" class="button" type="button" aria-label="Share Leyra">
@@ -83,7 +83,7 @@
           <svg data-settings-glyph width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.74 5.06L10.61 4.83L10.39 2.84L13.61 2.84L13.39 4.83L14.26 5.06L16.88 6.58L17.51 7.21L19.12 6.02L20.74 8.82L18.90 9.62L19.14 10.48L19.14 13.52L18.90 14.38L20.74 15.18L19.12 17.98L17.51 16.79L16.88 17.42L14.26 18.94L13.39 19.17L13.61 21.16L10.39 21.16L10.61 19.17L9.74 18.94L7.12 17.42L6.49 16.79L4.88 17.98L3.26 15.18L5.10 14.38L4.86 13.52L4.86 10.48L5.10 9.62L3.26 8.82L4.88 6.02L6.49 7.21L7.12 6.58Z"/><circle cx="12" cy="12" r="3"/></svg>
         </a>
         <div class="account-nav" id="account-nav">
-          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"></span><span class="account-name">Sign in with Discord</span><span class="desktop-login-label">Sign in</span></button>
+          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M19.7 5.2a18 18 0 0 0-4.1-1.3l-.5 1a15 15 0 0 0-6.2 0l-.5-1a18 18 0 0 0-4.1 1.3C1.7 9 1 12.7 1.4 16.4a17 17 0 0 0 5 2.5l1.1-1.8-1.6-.8.4-.3a14 14 0 0 0 11.4 0l.4.3-1.6.8 1.1 1.8a17 17 0 0 0 5-2.5c.5-4.2-.8-7.9-2.9-11.2ZM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2Z"/></svg></span><span class="account-name">Sign in with Discord</span><span class="desktop-login-label">Sign in</span></button>
           <button id="desktop-guest-menu" class="button desktop-menu-extra" type="button" aria-label="Menu" aria-controls="account-menu" aria-expanded="false"><svg class="desktop-menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
           <div class="account-controls" hidden>
             <button id="account-toggle" class="button account-toggle" type="button" aria-label="Account options" aria-controls="account-menu" aria-expanded="false"><span class="account-avatar" data-account-avatar aria-hidden="true"></span>
