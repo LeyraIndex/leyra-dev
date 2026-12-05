@@ -550,7 +550,7 @@
 
 .wish-history-emblem .wish-banner-fate { width:1.55rem; height:1.55rem; }
 
-.wish-breakdown-scroll { max-block-size:6.45rem; overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--wish-break-accent) 46%,#211828) transparent; border-radius:.45rem; }
+.wish-breakdown-scroll { max-block-size:calc(14.39rem + 14px); overflow-y:auto; overflow-x:hidden; scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--wish-break-accent) 46%,#211828) transparent; border-radius:.45rem; }
 .wish-breakdown-scroll[tabindex] { scrollbar-gutter:stable; }
 .wish-breakdown-scroll:focus-visible { outline:2px solid var(--wish-break-accent); outline-offset:2px; }
 .wish-breakdown-scroll .wish-breakdown-drops li { content-visibility:auto; contain-intrinsic-block-size:auto 1.45rem; }
