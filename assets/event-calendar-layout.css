@@ -468,16 +468,23 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 
 .calendar-endgame-card { grid-template-rows:auto 1fr auto; }
 .calendar-endgame-media {
-  position:relative; isolation:isolate; overflow:hidden; aspect-ratio:3;
-  background:radial-gradient(ellipse at 60% 10%,color-mix(in srgb,var(--event-accent) 26%,transparent),transparent),#151b30;
-  border-bottom:1px solid color-mix(in srgb,var(--event-accent) 24%,transparent);
+  position:relative; isolation:isolate; overflow:hidden; height:clamp(110px,11vw,154px);
+  background:radial-gradient(ellipse at 60% 10%,color-mix(in srgb,var(--event-accent) 24%,transparent),transparent),#171c31;
 }
 .calendar-endgame-media img,.calendar-endgame-media .calendar-skeleton-image {
   position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover;
 }
+.calendar-endgame-card[data-endgame="theater"] .calendar-endgame-media img { object-position:50% 63%; }
+.calendar-endgame-card[data-endgame="stygian"] .calendar-endgame-media img { object-position:50% 53%; }
 .calendar-endgame-media::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(0deg,#10152748,transparent 36%);
+  background:linear-gradient(to bottom,transparent 58%,#171c31 100%);
 }
-.calendar-endgame-card[data-endgame="stygian"] .calendar-endgame-media { background:#1b1d2b; }
-.calendar-endgame-media img.calendar-endgame-banner { object-fit:contain; }
+.calendar-endgame-card .calendar-endgame-copy { min-height:84px; background:#171c31; padding-block:.68rem; }
+.calendar-endgame-card .calendar-endgame-copy .calendar-endgame-art { opacity:.54; }
+.calendar-endgame-card .calendar-endgame-copy::after { opacity:0; }
+.calendar-endgame-card .calendar-card-foot { border-color:#afc2ed21; }
+@media (max-width:760px) {
+  .calendar-endgame-media { height:clamp(98px,32vw,134px); }
+  .calendar-endgame-card .calendar-endgame-copy { min-height:77px; }
+}

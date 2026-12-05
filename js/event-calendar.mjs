@@ -7,7 +7,7 @@ import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCach
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-original-art';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-clean-webp';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -85,14 +85,21 @@ function card(entry, timing) {
   </article>`;
 }
 
+const endgameCovers = {
+  abyss: ['spiral-abyss',640,360],
+  theater: ['imaginarium-theater',960,540],
+  stygian: ['stygian-onslaught',960,540],
+};
+function endgameCover(id) {
+  const [file,width,height] = endgameCovers[id];
+  return `<img src="assets/event-art/${file}.webp" width="${width}" height="${height}" alt="" draggable="false" decoding="async">`;
+}
 function endgameHTML(modes) {
   return `<section class="calendar-section" aria-labelledby="calendar-endgame-title">
     <h2 id="calendar-endgame-title">Endgame</h2>
     <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
       `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
-        <div class="calendar-endgame-media" aria-hidden="true">
-          ${id === 'stygian' ? '<img class="calendar-endgame-banner" src="assets/event-art/endgame-stygian-banner.webp" width="587" height="234" alt="" draggable="false" decoding="async">' : `<img src="assets/event-art/endgame-${id}-game.webp" width="840" height="280" alt="" draggable="false" decoding="async">`}
-        </div>
+        <div class="calendar-endgame-media" aria-hidden="true">${endgameCover(id)}</div>
         <div class="calendar-endgame-copy">
           <img class="calendar-endgame-art" src="assets/event-art/endgame-${id}.svg" width="216" height="128" alt="" draggable="false" decoding="async">
           <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
