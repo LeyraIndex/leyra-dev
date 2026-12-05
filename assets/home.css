@@ -295,9 +295,8 @@
 }
 .home-wish-portraits img.is-current { opacity:1; }
 .home-wish-crossfade .home-wish-portraits img {
-  transition:opacity .52s ease-in-out,transform .52s cubic-bezier(.25,.7,.25,1);
+  transition:opacity 1.15s ease-in-out;
 }
-.home-wish-portraits img:not(.is-current) { transform:translateX(5px) scale(.985); }
 .home-wish-pause {
   position:absolute; inset:auto .6rem .6rem auto; width:30px; height:30px; display:grid; place-items:center;
   border:1px solid #d5b6ff55; border-radius:50%; color:#f8eaff; background:#221634; font:inherit; font-size:.75rem;
