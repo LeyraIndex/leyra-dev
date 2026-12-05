@@ -74,7 +74,7 @@ export function connectMobileNavigation({ nav }) {
     const accountSection = document.createElement('section');
     accountSection.className = 'mobile-menu-account';
     accountSection.setAttribute('aria-labelledby','mobile-menu-account-label');
-    accountSection.innerHTML = '<h3 id="mobile-menu-account-label">Account &amp; site</h3>';
+    accountSection.innerHTML = '<h3 id="mobile-menu-account-label">Account</h3>';
     if (menu) {
       accountMenu=menu;
       accountParent=menu.parentNode;
@@ -93,6 +93,7 @@ export function connectMobileNavigation({ nav }) {
       const login = document.querySelector('#discord-account');
       const signIn = document.createElement('button');
       signIn.type = 'button';
+      signIn.className = 'mobile-menu-sign-in';
       signIn.disabled = login.disabled;
       signIn.setAttribute('aria-label','Sign in with Discord');
       signIn.innerHTML = icon('discord', 18) + '<span>Sign in</span>';
@@ -110,7 +111,7 @@ export function connectMobileNavigation({ nav }) {
       const group = navigationGroups[key.slice(1)];
       const clone = original.cloneNode(true);
       if (!group) {
-        if (key === '#home') clone.classList.add('mobile-nav-home');
+        if (key === '#build-score') clone.classList.add('mobile-nav-wide');
         decorate(clone);
         links.append(clone);
         continue;
@@ -138,17 +139,11 @@ export function connectMobileNavigation({ nav }) {
       links.append(section);
     }
     body.append(links);
-    const share=document.createElement('button');
-    share.className='mobile-drawer-share';
-    share.type='button';
-    share.innerHTML=icon('share',18) + '<span>Share Leyra</span>';
-    share.onclick=()=>dismiss(()=>document.querySelector('#share-site').click());
-    (accountSection.querySelector('.mobile-guest-actions') ?? accountSection).append(share);
     body.append(accountSection);
   }
 
   menuButton.addEventListener('click',() => {
-    if (open('Menu',menuButton,'header')) buildMenu();
+    if (open('Explore Leyra',menuButton,'header')) buildMenu();
   });
 
   drawer.querySelector('[data-close-drawer]').addEventListener('click',()=>dismiss());
@@ -174,7 +169,7 @@ export function connectMobileNavigation({ nav }) {
     hasAccount:()=>Boolean(accountMenu),
     dismiss,
     openAccount(menu,control) {
-      if (open('Menu',control,'header')) buildMenu(menu);
+      if (open('Explore Leyra',control,'header')) buildMenu(menu);
     },
   };
 }
