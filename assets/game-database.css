@@ -319,3 +319,10 @@
   .database-atlas-hero-art :is(.atlas-medal--weapon,.atlas-medal--artifact,.atlas-hero-paths) { display:none; }
   .database-atlas-hero-art .atlas-hero-stars { opacity:.45; }
 }
+
+/* These are the three rotating catalogue cards, not the Database header illustration. */
+@media (min-width:791px) {
+  .database-atlas-scene { min-height:clamp(182px,18.75vw,304px); }
+  .database-atlas-scene img { width:min(90%,340px); height:98%; }
+  .database-atlas-characters .database-atlas-scene img { width:auto; height:93%; max-width:86%; }
+}

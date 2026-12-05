@@ -1,4 +1,4 @@
-import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
+import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
 import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
@@ -6,7 +6,7 @@ import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readC
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.reward-event-art';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-mode-emblems';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -23,7 +23,7 @@ const timerHTML = (entry, { state, target, deadline = target, label }) => {
   if (target === null) return `<p class="calendar-window">${esc(entry.window)}<small>See the official notice for details.</small></p>`;
   return `<div class="calendar-deadline"><span>${label ?? (state === 'live' ? 'Ends in' : 'Starts in')}</span>
       <span class="calendar-countdown" data-calendar-target="${target}">${timerParts(target)}</span>
-      <time datetime="${new Date(deadline).toISOString()}">${esc(localDate.format(deadline))} · your time</time></div>`;
+      <time datetime="${new Date(deadline).toISOString()}">${esc(localDate.format(deadline))}</time></div>`;
 };
 function timerParts(target, now = Date.now()) {
   const values = timeLeft(target, now);
@@ -97,7 +97,7 @@ function endgameCover(id) {
 function endgameHTML(modes) {
   return `<section class="calendar-section" aria-labelledby="calendar-endgame-title">
     <h2 id="calendar-endgame-title">Endgame</h2>
-    <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,summary,notice,fallback,entry,timing}) =>
+    <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,summary,fallback,entry,timing}) =>
       `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
         <div class="calendar-endgame-top">
         <div class="calendar-endgame-media" aria-hidden="true">${endgameCover(id)}</div>
@@ -108,7 +108,6 @@ function endgameHTML(modes) {
         </div>
         <div class="calendar-card-foot">
           ${timing ? timerHTML(entry ?? {},timing) : `<div class="calendar-deadline"><span>${fallback.label}</span></div>`}
-          <a class="calendar-source" href="${esc(entry?.source || notice)}" target="_blank" rel="noopener noreferrer">${entry?.asiaOnly ? "Genshin notices" : entry || id === 'stygian' ? "Official notice" : "Mode guide"} <span aria-hidden="true">↗</span></a>
         </div>
       </article>`).join('')}</div>
   </section>`;

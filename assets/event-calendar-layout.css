@@ -36,8 +36,9 @@
 .calendar-hero-art {
   position:absolute; z-index:-1; pointer-events:none; top:50%; right:14%;
   width:clamp(310px,39vw,580px); height:auto; transform:translateY(-50%);
-  color:#bed1ff; opacity:.83; filter:drop-shadow(0 0 17px #9caeff4d);
+  color:#bed1ff; opacity:.95; filter:drop-shadow(0 0 16px #9caeff42);
 }
+.calendar-hero-collectible { filter:drop-shadow(0 0 5px #cbd6ff75); }
 .calendar-hero:has(.calendar-hero-art) {
   background:radial-gradient(ellipse at 68% 28%,#4e4c887b,transparent 58%),
     radial-gradient(ellipse at 92% 70%,#25497966,transparent 52%),linear-gradient(120deg,#15182e,#181e3b);
@@ -46,7 +47,8 @@
   .calendar-hero-art { opacity:.58; right:12%; mask-image:linear-gradient(90deg,transparent 8%,#000 46%); }
 }
 @media (max-width:700px) {
-  .calendar-hero-art { right:-105px; top:40%; opacity:.38; mask-image:linear-gradient(90deg,transparent 3%,#000 56%); }
+  .calendar-hero-art { right:-120px; top:38%; opacity:.39; mask-image:linear-gradient(90deg,transparent 3%,#000 52%); }
+  .calendar-hero-satellite { opacity:.62; }
 }
 .calendar-hero h1 { margin:5px 0 8px; color:inherit; font-size:clamp(1.85rem,4vw,3.8rem); line-height:1.04; letter-spacing:-.04em }
 .calendar-hero p { margin:0; color:#c6d1ed }
@@ -481,9 +483,15 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 
 /* Match the supplied transparent emblems in the existing icon slot. */
 .calendar-endgame-icon > img {
-  display:block; width:48px; height:48px; max-width:none; position:absolute; inset:50% auto auto 50%;
+  display:block; width:64px; height:64px; max-width:none; position:absolute; inset:50% auto auto 50%;
   transform:translate(-50%,-50%); object-fit:contain; pointer-events:none; user-select:none;
 }
 
-.calendar-endgame-icon:not(.skeleton-shape) { position:relative; background:none; border:0; }
-@media (max-width:760px) { .calendar-endgame-icon > img { width:46px; height:46px; } }
+.calendar-endgame-icon:not(.skeleton-shape) { position:relative; flex-basis:58px; height:58px; background:none; border:0; }
+.calendar-endgame-card .calendar-endgame-copy .calendar-endgame-icon.skeleton-shape { flex-basis:58px; height:58px; }
+@media (max-width:760px) {
+  .calendar-endgame-icon:not(.skeleton-shape),.calendar-endgame-card .calendar-endgame-copy .calendar-endgame-icon.skeleton-shape {
+    flex-basis:51px; height:51px;
+  }
+  .calendar-endgame-icon > img { width:56px; height:56px; }
+}

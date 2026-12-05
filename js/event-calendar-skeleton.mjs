@@ -1,4 +1,4 @@
-import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
+import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.teyvat-relic-hero';
 const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
 const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
 const repeat = (size, fn) => Array.from({length:size},fn).join('');
