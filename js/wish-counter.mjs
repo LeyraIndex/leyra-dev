@@ -48,6 +48,7 @@ const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" 
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
+const bannerLabel = key => key === '200' ? 'Standard Wish' : banners[key];
 const bannerFates = {
   '301': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
   '302': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
@@ -106,10 +107,10 @@ function breakdownMarkup(breakdowns) {
           ['Characters',row.characters,'sub'], ['Weapons',row.weapons,'sub'], ['3★',row.three,'blue'],
         ];
         return `<article class="panel wish-breakdown-card" data-analysis-banner="${key}">
-          <header><h3>${bannerTileIcon(key)} ${banners[key]}</h3>
+          <header><h3>${bannerTileIcon(key)} ${bannerLabel(key)}</h3>
             <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
           </header>
-          <table aria-label="${banners[key]} rarity breakdown"><thead><tr>
+          <table aria-label="${bannerLabel(key)} rarity breakdown"><thead><tr>
             <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. gap</th>
           </tr></thead><tbody>${metrics.map(([label,entry,tone])=>`<tr data-analysis-tone="${tone}">
             <th scope="row">${label}</th><td>${countFormat.format(entry.count)}</td>
@@ -355,7 +356,7 @@ export function showWishCounter(root, active) {
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
-        <span class="wish-banner-name">${bannerTileIcon(key)} ${banners[key]}
+        <span class="wish-banner-name">${bannerTileIcon(key)} ${bannerLabel(key)}
           <svg class="wish-banner-open-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </span>
@@ -393,7 +394,7 @@ export function showWishCounter(root, active) {
       <div class="wish-history-heading">
         <span class="wish-history-emblem" aria-hidden="true">${banner === '302' ? bannerTileIcon(banner) : icon(bannerIcons[banner],22)}</span>
         <div class="wish-history-title-block">
-          <h2 id="wish-history-title">${banners[banner]} pulls</h2>
+          <h2 id="wish-history-title">${banners[banner]} Wish</h2>
           <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
         </div>
         <button class="button wish-history-close" type="button" data-close-banner-history autofocus aria-label="Close" title="Close">
@@ -604,7 +605,7 @@ export function showWishCounter(root, active) {
           <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
           ${available.length ? `<details><summary>Confirm continuous banner history</summary>
             <p>Select only banners where this file contains every wish between its first and last record.</p>
-            ${available.map(key => `<label class="wish-coverage"><input type="checkbox" name="complete" value="${row.uid}:${key}"> ${banners[key]}</label>`).join('')}
+            ${available.map(key => `<label class="wish-coverage"><input type="checkbox" name="complete" value="${row.uid}:${key}"> ${bannerLabel(key)}</label>`).join('')}
           </details>` : ''}</li>`;
       }).join('')}</ul>
       ${needsTargetConfirmation ? `<label class="wish-coverage"><input type="checkbox" name="confirm-targets" required>
