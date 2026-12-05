@@ -10,15 +10,30 @@ export const servers = {
 // HoYoverse CDN banners from the linked in-game notices.
 const artRoot = "https://sdk.hoyoverse.com/upload/ann/";
 const wishNotice = 'https://genshin.hoyoverse.com/en/news/detail/167370';
+// Official character portraits for the verified phase, available even if the feed is down.
+const portraitRoot = 'https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/item_icon/';
+const wishPortraits = {
+  10000126: { id:'10000126', name:"Zibai", rarity:5, icon:portraitRoot + '6966dc8c/b7ea76f3f77eec4997dad6576c183939.png' },
+  10000127: { id:'10000127', name:"Illuga", rarity:4, icon:portraitRoot + '6966dc8c/64666707baedabc3e6a7d80738d24730.png' },
+  10000121: { id:'10000121', name:"Aino", rarity:4, icon:portraitRoot + '68c0b17a/cfec735e9e867016be94f500e9dae122.png' },
+  10000027: { id:'10000027', name:"Ningguang", rarity:4, icon:portraitRoot + '699e3449/3ae1f1d40773cd13d361e329a7efd887.png' },
+  10000130: { id:'10000130', name:"Linnea", rarity:5, icon:portraitRoot + '69d58c7d/d1c44e49e1fcfdf9474ba6c2d2c9369d.png' },
+  10000111: { id:'10000111', name:"Varesa", rarity:5, icon:portraitRoot + '67e3357c/34596fcb08c5c4b4e91379507e75dba7.png' },
+  10000104: { id:'10000104', name:"Chasca", rarity:5, icon:portraitRoot + '67c7f6c8/c009627a0c0289646a10d41779001b9d.png' },
+  10000103: { id:'10000103', name:"Xilonen", rarity:5, icon:portraitRoot + '67c7f6c8/7c047dce3a1be70baa30f28111222e38.png' },
+  10000102: { id:'10000102', name:"Mualani", rarity:5, icon:portraitRoot + '67c7f6c8/1fa9d9e4780785e7ab6c2ac10e556527.png' },
+  10000101: { id:'10000101', name:"Kinich", rarity:5, icon:portraitRoot + '67c7f6c8/ec67809641b4f1d2d2e87bc0e1e88b93.png' },
+};
+const wishRoster = (...ids) => ids.map(id=>wishPortraits[id]);
 const phaseTwo = { version: '7.2', phase: 'Phase II', source: wishNotice, start: '2026-11-24T18:00', end: '2026-12-15T14:59' };
 export const calendar = [
-  { ...phaseTwo, id: 'zibai', cover: artRoot + '2026/11/10/e2c619b94dd87549d0d47868b71b60ef_6572500111887862760_transformed.png', feedId: 242, kind: 'banner', tag: 'Character wish', title: 'Zibai',
+  { ...phaseTwo, id: 'zibai', cover: artRoot + '2026/11/10/e2c619b94dd87549d0d47868b71b60ef_6572500111887862760_transformed.png', feedId: 242, characters: wishRoster(10000126, 10000127, 10000121, 10000027), kind: 'banner', tag: 'Character wish', title: 'Zibai',
     subtitle: 'Harmonious Abundance', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'gold', mark: '✦' },
-  { ...phaseTwo, id: 'linnea', cover: artRoot + '2026/11/10/265a5b94d4bb4c579478a2af5074649c_574905966576030019_transformed.png', feedId: 243, kind: 'banner', tag: 'Character wish', title: 'Linnea',
+  { ...phaseTwo, id: 'linnea', cover: artRoot + '2026/11/10/265a5b94d4bb4c579478a2af5074649c_574905966576030019_transformed.png', feedId: 243, characters: wishRoster(10000130, 10000127, 10000121, 10000027), kind: 'banner', tag: 'Character wish', title: 'Linnea',
     subtitle: 'Ya-hoho! Compendium', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'mint', mark: '✦' },
   { ...phaseTwo, id: 'epitome', cover: artRoot + '2026/11/10/15fb09b86109a9517beb9183e89e1906_4296343326285390127_transformed.png', feedId: 244, kind: 'banner', tag: 'Weapon wish', title: 'Epitome Invocation',
     featured: ['Lightbearing Moonshard', 'Golden Frostbound Oath'], tone: 'blue', mark: '◇' },
-  { ...phaseTwo, id: 'chronicled', cover: artRoot + '2026/11/10/cd78c33a1e5fc32fec8f2879ed0e582b_8764352741366149233_transformed.png', feedId: 245, kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
+  { ...phaseTwo, id: 'chronicled', cover: artRoot + '2026/11/10/cd78c33a1e5fc32fec8f2879ed0e582b_8764352741366149233_transformed.png', feedId: 245, characters: wishRoster(10000111, 10000104, 10000103, 10000102, 10000101), kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
     featured: ['Varesa', 'Chasca', 'Xilonen', 'Mualani', 'Kinich'], tone: 'rose', mark: '✧' },
   { id: 'frames', cover: artRoot + '2026/11/10/bd067e18ac1d6203eba38a07fc477863_6235007342202945544_transformed.png', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
     start: '2026-11-27T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47558481', tone: 'mint' },

@@ -147,3 +147,17 @@ test('all four verified Phase II Event Wishes have distinct official banner art'
   assert.equal(new Set(wishes.map(wish=>wish.cover)).size,4);
   assert.ok(wishes.every(wish=>wish.cover.startsWith('https://sdk.hoyoverse.com/upload/ann/')));
 });
+
+test('wish rosters sort five-star characters first and retain safe Database identifiers', async () => {
+  const { wishCharacterRoster }=await import('../js/event-calendar-feed.mjs');
+  const icon='https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/item_icon/f01/zibai.png';
+  const roster=wishCharacterRoster([{name:'Illuga',id:10000127,rarity:4},
+    {name:'Zibai',id:10000126,rarity:5,icon},{name:'Aino',id:10000121,rarity:4},
+    {name:'Unknown',id:'javascript:alert(1)',rarity:'999',icon:'https://example.com/image.png'}]);
+  assert.deepEqual(roster.map(x=>x.name),['Zibai','Illuga','Aino','Unknown']);
+  assert.equal(roster[0].id,'10000126');
+  assert.equal(roster[0].icon,icon);
+  assert.equal(roster.at(-1).id,'');
+  assert.equal(roster.at(-1).icon,'');
+  assert.deepEqual(calendar.find(x=>x.id==='zibai').characters.map(x=>x.rarity),[5,4,4,4]);
+});

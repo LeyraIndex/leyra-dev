@@ -1,4 +1,4 @@
-import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.news-art';
+import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.wish-roster';
 export const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 export const refreshMs = 30 * 60 * 1000;
 const maxAge = 48 * 60 * 60 * 1000;
@@ -29,6 +29,17 @@ function iconURL(value) {
   } catch { return ''; }
 }
 
+export function wishCharacterRoster(rows) {
+  if (!Array.isArray(rows)) return [];
+  return rows.slice(0,16).flatMap(row => {
+    const name = plain(row?.name,55);
+    if (!name) return [];
+    const key = String(row.id ?? '');
+    const id = /^100\d{5}$/.test(key) ? key : '';
+    const rarity = [4,5].includes(Number(row.rarity)) ? Number(row.rarity) : 0;
+    return [{ name, id, rarity, icon:iconURL(row.icon) }];
+  }).sort((a,b) => b.rarity - a.rarity);
+}
 export function parseCalendarFeed(payload) {
   if (!Array.isArray(payload?.banners) || !Array.isArray(payload?.events)) throw new Error('Invalid calendar response');
   const results = [];
@@ -43,10 +54,13 @@ export function parseCalendarFeed(payload) {
       const character = kind === 'banner' && /^character event wish/i.test(name);
       const participants = [...(Array.isArray(row.characters) ? row.characters.slice(0, 16) : []),
         ...(Array.isArray(row.weapons) ? row.weapons.slice(0, 16) : [])].filter(p => plain(p?.name));
-      const title = character && participants[0] ? plain(participants[0].name) : name;
-      const artwork = (character || kind === 'banner' && /^weapon/i.test(name)) ? iconURL(participants[0]?.icon) : '';
+      const roster = kind === 'banner' ? wishCharacterRoster(row.characters) : [];
+      const lead = roster[0] ?? participants[0];
+      const title = character && lead ? plain(lead.name) : name;
+      const artwork = (character || kind === 'banner' && /^weapon/i.test(name)) ? iconURL(lead?.icon) : '';
       results.push({ id: kind + '-feed-' + row.id, feedId: row.id, kind, title, version, name,
         tag: character ? 'Character wish' : kind === 'banner' ? (/^weapon/.test(name.toLowerCase()) ? 'Weapon wish' : 'Chronicled Wish') : 'In-game',
+        characters: roster,
         featured: participants.slice(character ? 1 : 0, character ? 7 : 6).map(p => plain(p.name)),
         start: new Date(row.start_time*1000).toISOString(),
         end: new Date((row.end_time+1)*1000).toISOString(),
@@ -75,7 +89,8 @@ export function mergeCalendar(remote) {
     ...remote.filter(item => !calendar.some(entry => matches(entry, item))),
   ].map(item => {
     const match = item.feedId && remote.find(feed => matches(item, feed));
-    return match ? { ...item, artwork: item.artwork || match.artwork, cover: item.cover || match.cover } : item;
+    return match ? { ...item, artwork: item.artwork || match.artwork, cover: item.cover || match.cover,
+      characters: item.characters?.length ? item.characters : match.characters } : item;
   });
 }
 export function readCalendarCache(storage, now = Date.now()) {

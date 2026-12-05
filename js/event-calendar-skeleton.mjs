@@ -3,7 +3,7 @@ const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-
 const repeat = (size, fn) => Array.from({length:size},fn).join('');
 function wishPlaceholder() {
   return `<article class="calendar-card calendar-event-card calendar-wish-card"><div class="calendar-event-media">${shape('calendar-skeleton-image')}</div>
-    <div class="calendar-card-copy calendar-skeleton-copy">${copy()}</div>
+    <div class="calendar-card-copy calendar-skeleton-copy">${copy()}<div class="calendar-wish-roster calendar-wish-roster-loading">${repeat(4,()=>shape('calendar-wish-portrait'))}</div></div>
     <div class="calendar-card-foot">${shape('calendar-skeleton-meta')}</div></article>`;
 }
 export function eventCalendarSkeleton() {
@@ -14,7 +14,7 @@ export function eventCalendarSkeleton() {
       <p>See what’s running, what’s next, and how long you have left.</p></div>
       <label class="calendar-server">Game server <select disabled><option>Automatic · Europe</option></select></label>
     </header><div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
-    <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid">${repeat(4,wishPlaceholder)}</div></section>
+    <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid calendar-wish-grid">${repeat(4,wishPlaceholder)}</div></section>
   </div></div>`;
 }
 function newsPlaceholder(featured=false) {
@@ -24,7 +24,7 @@ function newsPlaceholder(featured=false) {
   </article>`;
 }
 export function patchNewsSkeleton() {
-  return `<div class="skeleton-shell calendar-news-loading" aria-hidden="true" inert>
+  return `<div class="skeleton-shell calendar-news-loading calendar-news-columns" aria-hidden="true" inert>
     ${['Current patch','Upcoming patch'].map(title=>`<section class="calendar-news-group">
       <header class="calendar-news-group-title"><h3>${title}</h3>${shape('calendar-skeleton-tag')}</header>
       ${newsPlaceholder(true)}<div class="calendar-news-grid">${repeat(2,()=>newsPlaceholder())}</div>
