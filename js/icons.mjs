@@ -3,6 +3,7 @@ const paths = {
   'nav-progress': '<circle cx="12" cy="12" r="9" stroke-opacity=".28"/><path d="M12 3a9 9 0 1 1-9 9m5 0 2.7 2.7L16 9.5"/>',
   'nav-medal': '<path d="m8 3 2 7m4 0 2-7H8m-1 0H4l4 8m8 0 4-8h-3"/><circle cx="12" cy="15.5" r="5.5"/><path d="m10 15.5 1.4 1.4 2.7-2.8"/>',
   'nav-portrait': '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/>',
+  'nav-podium': '<path d="M3 20.5v-6a1 1 0 0 1 1-1h5m0 7v-9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9m0-4h5a1 1 0 0 1 1 1v3H3z"/><path d="M12 2.3c.4 2.1 1.65 3.4 3.75 3.75C13.65 6.4 12.4 7.65 12 9.75c-.4-2.1-1.65-3.35-3.75-3.7C10.35 5.7 11.6 4.4 12 2.3z"/>',
   'nav-tiers': '<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/>',
   'nav-book': '<path d="M12 5.5C9.5 4 6.5 3.8 3 4.8v14c3.5-1 6.5-.8 9 .7 2.5-1.5 5.5-1.7 9-.7v-14c-3.5-1-6.5-.8-9 .7Zm0 0v14M6 8.3c1-.07 2 .02 3 .3m6 0c1-.28 2-.37 3-.3"/>',
   pencil: '<path d="m15 5 4 4M4 20l5-1L20 8a2.1 2.1 0 0 0-3-3L6 16l-2 4z"/>',

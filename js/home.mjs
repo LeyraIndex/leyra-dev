@@ -1,6 +1,6 @@
 import { release } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.leyra-podium';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const splashes = ['Shougun', 'Kazuha', 'Furina', 'Ayaka', 'Nahida', 'Mavuika', 'Skirk', 'Columbina'];
@@ -12,7 +12,7 @@ const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZo
 const exploreLinks = [
   ['nav-portrait', 'Showcases', 'Browse public player profiles and character builds.', '#players', 'mint'],
   ['nav-tiers', 'Tier List', 'Explore character and team rankings by role.', '#tier-list', 'rose'],
-  ['ranking', 'Leaderboards', 'Compare artifact builds for individual characters.', '#build-score', 'gold'],
+  ['nav-podium', 'Leaderboards', 'Compare artifact builds for individual characters.', '#build-score', 'gold'],
 ];
 const databaseLinks = [
   ['users', 'Characters', 'Talents, constellations and ascension', '#characters'],

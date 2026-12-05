@@ -1,7 +1,7 @@
 import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261205.event-gallery';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.leyra-podium';
 
-const icons = { home:'star',players:'nav-portrait','build-score':'trophy',characters:'builds','tier-list':'nav-tiers',achievements:'nav-medal','my-collection':'bookmark',changelog:'clock',about:'globe' };
+const icons = { home:'star',players:'nav-portrait','build-score':'nav-podium',characters:'builds','tier-list':'nav-tiers',achievements:'nav-medal','my-collection':'bookmark',changelog:'clock',about:'globe' };
 
 function mobileAccordion(details, index) {
   const section = document.createElement('div');
