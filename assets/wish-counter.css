@@ -550,3 +550,5 @@
 .wish-breakdown-skeleton-card .skeleton-shape { max-width:100%; }
 .wish-breakdown-skeleton-card > :first-child { margin-bottom:.2rem; }
 .wish-breakdown-skeleton-card > :nth-child(7) { margin-top:.25rem; }
+
+.wish-history-emblem .wish-banner-fate { width:1.55rem; height:1.55rem; }

@@ -392,7 +392,7 @@ export function showWishCounter(root, active) {
     historyDialog.dataset.bannerPool = banner;
     historyDialog.innerHTML = `<header class="wish-history-top">
       <div class="wish-history-heading">
-        <span class="wish-history-emblem" aria-hidden="true">${banner === '302' ? bannerTileIcon(banner) : icon(bannerIcons[banner],22)}</span>
+        <span class="wish-history-emblem" aria-hidden="true">${bannerTileIcon(banner)}</span>
         <div class="wish-history-title-block">
           <h2 id="wish-history-title">${banners[banner]} Wish</h2>
           <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
