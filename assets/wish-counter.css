@@ -42,7 +42,12 @@
   .wish-pulls time { grid-column: 2; }
 }
 
-#content[data-page="tools"]:has(.wish-heading) { width: min(1440px, calc(100% - 32px)); }
+#content[data-page="tools"]:is([data-tool="wish"], :has(.wish-heading)) {
+  width: min(var(--leyra-wide-page-max,1800px), calc(100% - 40px));
+}
+@media (max-width:1050px) {
+  #content[data-page="tools"]:is([data-tool="wish"], :has(.wish-heading)) { width:calc(100% - 28px); }
+}
 .wish-actions [hidden] { display: none; }
 .wish-banners { gap: .85rem; }
 .wish-banner {
@@ -89,7 +94,6 @@
   .wish-banner { padding: .72rem; }
 }
 @media (max-width: 365px) {
-  #content[data-page="tools"]:has(.wish-heading) { width: calc(100% - 24px); }
   .wish-banners { gap: .5rem; }
   .wish-metrics > span { padding-inline: .33rem; }
 }

@@ -2,17 +2,17 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 
 const categories = {
   characters: {
-    title:'Characters', subtitle:'Explore elements, talents and constellations for the characters of Teyvat.',
+    title:'Characters', subtitle:'Explore character elements, talents and constellations.', art:'traveler',
     glyph:'nav-portrait', left:'spark', right:'globe', theme:'The Roster',
     trace:'<path d="M37 106 86 55l106 84 78-97m-233 64 66 44 89-11m0 0 62 22"/><circle cx="86" cy="55" r="3"/><circle cx="103" cy="150" r="2"/><circle cx="270" cy="42" r="3"/><circle cx="254" cy="161" r="2"/>',
   },
   weapons: {
-    title:'Weapons', subtitle:'Compare weapon types, base stats and refinement effects.',
+    title:'Weapons', subtitle:'Compare weapon stats, types and refinement effects.', art:'aquila-favonia',
     glyph:'sword', left:'shield', right:'spark', theme:'The Arsenal',
     trace:'<path d="M31 123 119 35m-75 126L192 13M148 172 271 49M207 177l69-69m-205 29 22 22m132-116 26 26"/><circle cx="119" cy="35" r="2"/><circle cx="276" cy="108" r="2"/>',
   },
   artifacts: {
-    title:'Artifacts', subtitle:'Browse artifact sets and find out what their set bonuses do.',
+    title:'Artifacts', subtitle:'Browse artifact sets and see how their bonuses work.', art:'harmonic-whimsy',
     glyph:'builds', left:'spark', right:'nav-medal', theme:'The Collection',
     trace:'<path d="m160 13 113 79-113 79L47 92Zm0 20 85 59-85 59-85-59Zm-113 59h226M160 13v158"/><circle cx="160" cy="13" r="2"/><circle cx="273" cy="92" r="3"/><circle cx="160" cy="171" r="2"/>',
   },
@@ -28,9 +28,13 @@ function installCategoryStyles() {
 .database-category-hero {
   --catalog-ink:#e0cfff; --catalog-glow:#6b4d9d; --catalog-base:#1a172f;
   isolation:isolate; position:relative; overflow:hidden;
-  display:grid; grid-template-columns:minmax(0,1fr) clamp(230px,34vw,480px); align-items:center;
-  min-height:clamp(155px,13vw,214px); padding:clamp(1.05rem,3vw,2.7rem);
-  margin:0 0 1rem; border-radius:1.15rem; color:#f8f6ff;
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(200px,29vw,480px); align-items:center;
+  --catalog-gutter:clamp(20px,4vw,48px);
+  --catalog-title:clamp(1.85rem,4vw,3.8rem);
+  /* Desktop footprint of the Events heading: kicker, title, caption and padding. */
+  min-height:calc(2 * var(--catalog-gutter) + 56.28px + 1.04 * var(--catalog-title));
+  padding:var(--catalog-gutter);
+  margin:0 0 1rem; border-radius:20px; color:#f8f6ff;
   border:1px solid color-mix(in srgb,var(--catalog-ink) 28%,transparent);
   background:radial-gradient(ellipse at 86% 16%,color-mix(in srgb,var(--catalog-glow) 76%,transparent),transparent 66%),
     linear-gradient(116deg,var(--catalog-base),#19182c 72%,var(--catalog-base));
@@ -49,9 +53,9 @@ function installCategoryStyles() {
   font-size:.72rem; font-weight:750; text-transform:uppercase; letter-spacing:.135em;
 }
 .database-category-kicker svg { flex:none }
-.database-category-copy h1 { margin:.38rem 0 .45rem; color:inherit; font-size:clamp(1.8rem,4vw,3.8rem); line-height:1.06; letter-spacing:-.04em }
-.database-category-copy p { margin:0; color:#dfdbea; font-size:clamp(.83rem,1.25vw,1rem); line-height:1.5; max-width:44ch }
-.database-category-art { position:relative; width:min(100%,390px); height:clamp(110px,10.5vw,150px); justify-self:center; color:var(--catalog-ink) }
+.database-category-copy h1 { margin:5px 0 8px; color:inherit; font-size:var(--catalog-title); line-height:1.04; letter-spacing:-.04em }
+.database-category-copy p { margin:0; color:#dfdbea; font-size:1rem; line-height:1.5; max-width:60ch }
+.database-category-art { position:relative; width:min(100%,390px); height:clamp(72px,8vw,112px); justify-self:center; color:var(--catalog-ink) }
 .database-category-orbits { position:absolute; inset:0; width:100%; height:100%; opacity:.38 }
 .database-category-emblem,.database-category-badge {
   position:absolute; display:grid; place-items:center; border-radius:50%;
@@ -59,20 +63,26 @@ function installCategoryStyles() {
   background:color-mix(in srgb,var(--catalog-base) 82%,transparent);
 }
 .database-category-emblem {
-  width:clamp(66px,7vw,107px); aspect-ratio:1; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:clamp(61px,6.6vw,102px); aspect-ratio:1; left:50%; top:50%; transform:translate(-50%,-50%);
   box-shadow:0 0 2.2rem color-mix(in srgb,var(--catalog-ink) 21%,transparent),inset 0 0 1.4rem color-mix(in srgb,var(--catalog-glow) 60%,transparent);
 }
-.database-category-emblem svg { width:58%; height:58%; filter:drop-shadow(0 0 .55rem color-mix(in srgb,var(--catalog-ink) 48%,transparent)) }
+.database-category-emblem img {
+  width:82%; height:82%; object-fit:contain; filter:drop-shadow(0 0 .5rem color-mix(in srgb,var(--catalog-ink) 48%,transparent));
+  user-select:none;
+}
+.database-category-hero--characters .database-category-emblem img { border-radius:50%; }
 .database-category-badge { width:2.35rem; aspect-ratio:1; transform:translate(-50%,-50%); opacity:.82 }
 .database-category-badge--left { left:23%; top:68% }
 .database-category-badge--right { left:75%; top:27% }
 @media (max-width:640px) {
-  .database-category-hero { grid-template-columns:minmax(0,1fr) clamp(52px,17vw,100px); gap:.45rem; min-height:138px; border-radius:.95rem }
+  .database-category-hero { grid-template-columns:minmax(0,1fr) clamp(52px,17vw,100px); gap:.45rem; min-height:138px; border-radius:15px; padding:clamp(16px,4vw,22px) }
   .database-category-orbits { inset:50% auto auto 50%; width:180%; height:auto; transform:translate(-50%,-50%) }
   .database-category-emblem { width:clamp(46px,13vw,74px) }
   .database-category-badge { display:none }
   .database-category-kicker { font-size:.64rem; letter-spacing:.105em }
+  .database-category-copy p { font-size:.85rem }
 }
+@media (min-width:891px) { .database-category-hero { margin-inline:20px } }
 /* During a Pages rollout, the previous shell could still add a directory Back button. */
 #content:has(> .database-category-hero) > a.back { display:none }
 @media (min-width:1051px) {
@@ -87,7 +97,7 @@ function installCategoryStyles() {
 
 export function databaseCategoryHero(key) {
   installCategoryStyles();
-  const { title, subtitle, glyph, left, right, theme, trace } = categories[key];
+  const { title, subtitle, art, glyph, left, right, theme, trace } = categories[key];
   return `<header class="database-category-hero database-category-hero--${key}">
     <div class="database-category-copy">
       <span class="database-category-kicker">${icon(glyph,16)} Database <span aria-hidden="true">·</span> ${theme}</span>
@@ -99,7 +109,7 @@ export function databaseCategoryHero(key) {
         <g stroke="currentColor">${trace}<circle cx="160" cy="92" r="63" stroke-dasharray="2 6"/><circle cx="160" cy="92" r="76" opacity=".5"/></g>
       </svg>
       <span class="database-category-badge database-category-badge--left">${icon(left,23)}</span>
-      <span class="database-category-emblem">${icon(glyph,64)}</span>
+      <span class="database-category-emblem"><img src="assets/database-category/${art}.webp" width="82" height="82" alt="" draggable="false" decoding="async"></span>
       <span class="database-category-badge database-category-badge--right">${icon(right,21)}</span>
     </div>
   </header>`;

@@ -31,7 +31,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch } from './database-home.mjs?v=20261205.section-switches';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.category-hero-recovery';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.category-hero-genshin';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -234,6 +234,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (tab.right > rail.right - 4) switcher.scrollLeft += tab.right - rail.right + 4;
     }
   };
+  // Set the Wish Counter's shell before either the placeholder or the dashboard is rendered.
+  if (progressSection === 'wish' && !extra) content.dataset.tool = 'wish';
+  else delete content.dataset.tool;
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
