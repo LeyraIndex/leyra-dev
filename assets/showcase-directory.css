@@ -126,7 +126,7 @@
 .showcase-shelf :is(summary,h2) svg { width: 15px; height: 15px; color: var(--accent); }
 .showcase-shelf p { margin: 0 0 3px; color: var(--muted); font-size: .78rem; }
 .showcase-shelf-list:not([hidden]) {
-  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,calc((100% - 24px) / 4));
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 4);
   overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity;
   gap: 8px; margin: 4px 0 1px; padding: 0 0 3px; list-style: none;
 }
@@ -134,7 +134,7 @@
 .showcase-shelf-list > li { scroll-snap-align: start; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); }
 .showcase-shelf-list a { display: block; min-height: 44px; align-content: center; padding: 6px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .84rem; }
 .showcase-shelf-list a:hover { color: var(--accent); }
-@media (max-width: 750px) { .showcase-shelf-list:not([hidden]) { grid-auto-columns: minmax(0,calc((100% - 8px) / 2)); } }
+@media (max-width: 750px) { .showcase-shelf-list:not([hidden]) { grid-auto-columns: calc((100% - 8px) / 2); } }
 /* Identity and key stats share one line; leave Endgame beneath both. */
 .showcase-card-main { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 9px; align-items: center; }
 .showcase-card-heading { grid-template-columns: var(--directory-avatar, 64px) minmax(0,1fr); min-height: var(--directory-avatar, 64px); }
