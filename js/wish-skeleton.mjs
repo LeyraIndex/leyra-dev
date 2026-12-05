@@ -1,13 +1,13 @@
 const bar = (width, height) => `<span class="skeleton-shape" style="width:${width};height:${height}"></span>`;
 const repeat = (count, f) => Array.from({ length:count }, (_, i) => f(i)).join('');
 
+export function wishAccountSkeleton() {
+  return `<div class="wish-account-card skeleton-shell wish-account-placeholder" aria-hidden="true"><div class="wish-account-identity">${bar('clamp(3.65rem, 7vw, 6rem)','clamp(3.65rem, 7vw, 6rem)')}
+    <div class="wish-skeleton-copy">${bar('6rem','.75rem')}${bar('min(13rem, 45vw)','1.8rem')}${bar('8rem','1.35rem')}</div></div></div>`;
+}
+
 export function wishDashboardSkeleton() {
   return `<div class="skeleton-shell wish-skeleton" aria-hidden="true">
-    <section class="wish-account-section">
-      <div class="wish-account-card"><div class="wish-account-identity">${bar('clamp(3.65rem, 7vw, 6rem)','clamp(3.65rem, 7vw, 6rem)')}
-        <div class="wish-skeleton-copy">${bar('6rem','.75rem')}${bar('min(13rem, 45vw)','1.8rem')}${bar('8rem','1.35rem')}</div></div></div>
-      <div class="wish-account-row">${bar('8.5rem','2.3rem')}</div>
-    </section>
     <div class="wish-banners">${repeat(4, () => `<div class="panel wish-banner">
       ${bar('83%','1.35rem')}<div class="wish-metrics">${repeat(3, () => `<span>${bar('70%','.68rem')}${bar('1.45rem','1.4rem')}</span>`)}</div>
       <span class="wish-last">${bar('42%','.76rem')}<span class="wish-last-item">${bar('2rem','2rem')}${bar('55%','.8rem')}</span></span>
@@ -23,6 +23,10 @@ export function wishDashboardSkeleton() {
 export function wishPageSkeleton() {
   return `<header class="page-heading game-heading wish-heading" aria-hidden="true"><div><h1>Wish Counter</h1>
       <p>Your Genshin wish history stays in this browser.</p></div>
-      <div class="wish-actions skeleton-shell">${repeat(2, () => bar('7.2rem','2.3rem'))}</div></header>
+    </header>
+    <section class="wish-account-section wish-account-toolbar" aria-hidden="true">
+      <div class="wish-account-strip">${wishAccountSkeleton()}</div>
+      <div class="wish-actions wish-account-actions skeleton-shell">${repeat(3, () => bar('7.2rem','2.3rem'))}</div>
+    </section>
     ${wishDashboardSkeleton()}`;
 }

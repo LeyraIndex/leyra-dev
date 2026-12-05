@@ -328,3 +328,40 @@
 @media (max-width:520px) {
   .wish-history-dialog .wish-pagination { justify-content:space-between; }
 }
+
+/* Account cards are UID switches; file actions stay fixed to the right of them. */
+.wish-account-toolbar {
+  display:flex; flex-wrap:wrap; align-items:center; gap:.65rem 1rem;
+  container-type:inline-size;
+}
+.wish-account-strip {
+  display:flex; flex:1 1 20rem; min-width:0; gap:.85rem;
+  overflow-x:auto; overscroll-behavior-inline:contain; scrollbar-width:thin;
+  scroll-snap-type:x proximity;
+}
+.wish-account-toolbar .wish-account-card {
+  display:block; flex:0 0 max(20rem,calc((100cqw - 2.55rem)/4));
+  inline-size:auto; max-inline-size:100%; min-width:0; scroll-snap-align:start;
+}
+.wish-account-toolbar .wish-account-namecard { width:100%; }
+.wish-account-option { font:inherit; text-align:start; cursor:pointer; }
+.wish-account-option[aria-pressed="true"] { border-color:#c5a5f2; box-shadow:inset 0 0 0 1px #c5a5f24d; }
+.wish-account-option:focus-visible { outline:2px solid #e3cbff; outline-offset:-3px; }
+.wish-account-option:hover:not([aria-pressed="true"]) { border-color:#a88bcf; }
+.wish-account-toolbar .wish-account-copy { display:block; }
+.wish-account-name {
+  display:block; margin:.15rem 0 .42rem;
+  font-size:clamp(1.3rem,3vw,2rem); line-height:1.16; overflow-wrap:anywhere;
+}
+.wish-account-actions { justify-content:flex-end; margin-inline-start:auto; }
+.wish-account-actions .wish-delete-trigger { margin-inline-start:0; }
+.wish-account-actions .button:not(.primary):not(.wish-danger) {
+  background:#21182eeb; border-color:#c3a9ed58; color:#f1e7ff;
+}
+.wish-account-actions .button:not(.primary):not(.wish-danger):hover:not(:disabled) { background:#38264b; }
+.wish-account-placeholder .wish-account-identity .skeleton-shape { flex:none; }
+@media (max-width:890px) {
+  .wish-account-strip { flex-basis:100%; }
+  .wish-account-toolbar .wish-account-card { flex-basis:100%; }
+  .wish-account-actions { width:100%; }
+}

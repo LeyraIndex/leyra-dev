@@ -10,7 +10,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
-import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-banner-history';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-account-toolbar';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -88,12 +88,16 @@ export function showWishCounter(root, active) {
   const emptyAccount = { pulls: [], coverage: [] };
   root.innerHTML = `<header class="page-heading game-heading wish-heading">
       <div><h1>Wish Counter</h1><p>Your Genshin wish history stays in this browser.</p></div>
-      <div class="wish-actions">
-        <button class="button" type="button" data-export-wishes disabled>Export JSON</button>
+    </header>
+    <section class="wish-account-section wish-account-toolbar" aria-label="Wish accounts and file actions">
+      <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
+      <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
         <button class="button primary" type="button" data-import-wishes disabled>Import wishes</button>
+        <button class="button" type="button" data-export-wishes disabled>Export JSON</button>
+        <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes disabled>${icon('trash', 16)} Delete history</button>
         <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
       </div>
-    </header>
+    </section>
     <p role="status" data-wish-status></p>
     <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton()}</div>
     <dialog class="wish-dialog" data-wish-import-dialog aria-labelledby="wish-import-title"></dialog>
@@ -105,6 +109,9 @@ export function showWishCounter(root, active) {
   const fileInput = root.querySelector('[data-wish-file]');
   const importButton = root.querySelector('[data-import-wishes]');
   const exportButton = root.querySelector('[data-export-wishes]');
+  const deleteButton = root.querySelector('[data-delete-wishes]');
+  const accountHost = root.querySelector('[data-wish-account-host]');
+  let accountsObserver;
   let saved;
   let selected, banner, page = 0, historyTrigger;
   let summaries = new Map();
@@ -118,55 +125,95 @@ export function showWishCounter(root, active) {
     return identities.get(uid);
   };
 
-  function renderAccount() {
-    const host = dashboard.querySelector('[data-wish-identity]');
-    if (!host) return;
-    const id = identityFor(selected);
-    const name = selected ? (id?.name || 'Genshin account') : 'No account imported';
-    const region = selected ? uidRegion(selected) : null;
-    host.innerHTML = `${id?.namecard ? `<img class="wish-account-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
-        <div class="wish-account-identity">
-          <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}${id?.avatar ?
-            `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
-          <div class="wish-account-copy"><span class="wish-account-kicker">Wish history</span>
-            <h2>${e(name)}</h2>
-            <div class="wish-identity-meta">${!selected ? '<span class="wish-uid-chip">Import wishes to get started</span>' : `<span class="wish-uid-chip">UID ${selected}</span>${region ?
-              `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}`}</div>
-          </div>
-        </div>`;
-    for (const img of host.querySelectorAll('img')) {
-      img.addEventListener('error', () => img.remove(), { once: true });
-    }
-    void loadIdentity();
+  function accountIdentityMarkup(uid) {
+    const id = identityFor(uid);
+    const name = uid ? (id?.name || 'Genshin account') : 'No account imported';
+    const region = uid ? uidRegion(uid) : null;
+    return `${id?.namecard ? `<img class="wish-account-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
+      <span class="wish-account-identity">
+        <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}${id?.avatar ?
+          `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
+        <span class="wish-account-copy"><span class="wish-account-kicker">Wish history</span>
+          <strong class="wish-account-name">${e(name)}</strong>
+          <span class="wish-identity-meta">${uid ? `<span class="wish-uid-chip">UID ${uid}</span>${region ?
+            `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}` :
+            '<span class="wish-uid-chip">Import wishes to get started</span>'}</span>
+        </span>
+      </span>`;
   }
 
-  async function loadIdentity() {
-    const uid = selected;
+  function paintAccountIdentity(card, uid) {
+    card.innerHTML = accountIdentityMarkup(uid);
+    for (const img of card.querySelectorAll('img')) {
+      img.addEventListener('error', () => img.remove(), { once:true });
+    }
+  }
+
+  function showSelectedAccount(reveal = false) {
+    for (const card of accountHost.querySelectorAll('[data-wish-uid]')) {
+      const current = card.dataset.wishUid === selected;
+      card.setAttribute('aria-pressed', String(current));
+      if (current && reveal) {
+        const frame = accountHost.getBoundingClientRect();
+        const item = card.getBoundingClientRect();
+        if (item.left < frame.left) accountHost.scrollLeft += item.left - frame.left;
+        else if (item.right > frame.right) accountHost.scrollLeft += item.right - frame.right;
+      }
+    }
+  }
+
+  function renderAccounts(accounts) {
+    accountsObserver?.disconnect();
+    accountHost.removeAttribute('aria-busy');
+    accountHost.toggleAttribute('data-multiple-accounts', accounts.length > 1);
+    accountHost.replaceChildren();
+    if (!accounts.length) {
+      const card = document.createElement('div');
+      card.className = 'wish-account-card';
+      paintAccountIdentity(card, null);
+      accountHost.append(card);
+      return;
+    }
+    const cards = accounts.map(({uid}) => {
+      const card = document.createElement('button');
+      card.className = 'wish-account-card wish-account-option';
+      card.type = 'button';
+      card.dataset.wishUid = uid;
+      paintAccountIdentity(card, uid);
+      return card;
+    });
+    accountHost.append(...cards);
+    showSelectedAccount(true);
+    if (typeof IntersectionObserver === 'function') {
+      accountsObserver = new IntersectionObserver((entries, observer) => {
+        if (!active()) { observer.disconnect(); return; }
+        for (const entry of entries) if (entry.isIntersecting) {
+          observer.unobserve(entry.target);
+          void loadIdentity(entry.target.dataset.wishUid);
+        }
+      }, { root:accountHost, threshold:.5 });
+      cards.forEach(card => accountsObserver.observe(card));
+    }
+    void loadIdentity(selected);
+  }
+
+  async function loadIdentity(uid) {
     if (!uid || !uidRegion(uid) || attemptedIdentities.has(uid) || identityFor(uid)) return;
     attemptedIdentities.add(uid);
     const requested = Symbol('showcase');
     pendingIdentities.set(uid, requested);
     try {
-      // Only the active account uses the anonymous public directory. Pulls never leave the browser.
+      // Only visible account cards query public profile metadata. Pulls never leave the browser.
       const profile = await resolveIndexedUid((action, options) => api(action, options, ''), uid);
       if (!active() || pendingIdentities.get(uid) !== requested) return;
       const identity = publicIdentity(profile);
       if (!identity.avatar && !identity.name && !identity.namecard) return;
       identities.set(uid, identity);
       try { localStorage.setItem(identityKey(uid), JSON.stringify({ ...identity, at: Date.now() })); } catch {}
-    } catch { /* Leave the UID and region available if the directory cannot be reached. */
-    } finally {
-      if (pendingIdentities.get(uid) === requested) {
-        pendingIdentities.delete(uid);
-        if (active()) {
-          const identity = identities.get(uid);
-          const picker = dashboard.querySelector('[data-wish-account]');
-          const option = picker && Array.from(picker.options).find(row => row.value === uid);
-          if (option && identity?.name) option.textContent = identity.name + ' · UID ' + uid;
-          if (selected === uid) renderAccount();
-        }
-      }
-    }
+      const card = [...accountHost.querySelectorAll('[data-wish-uid]')].find(item => item.dataset.wishUid === uid);
+      if (card) paintAccountIdentity(card, uid);
+    } catch { /* Leave the UID and region available if the directory cannot be reached. */ }
+    finally { if (pendingIdentities.get(uid) === requested) pendingIdentities.delete(uid); }
   }
 
   async function refreshStorage() {
@@ -188,27 +235,9 @@ export function showWishCounter(root, active) {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
     exportButton.disabled = !accounts.length;
-    dashboard.innerHTML = `
-      <section class="wish-account-section" aria-label="Active wish account">
-        <div class="wish-account-card">
-          <div data-wish-identity></div>
-          ${accounts.length > 1 ? `<label class="game-filter wish-account-switch" for="wish-account"><span class="wish-switch-label">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg>
-            Switch account</span>
-            <select id="wish-account" data-wish-account aria-label="Switch account">
-              ${accounts.map(account => {
-                const known = identityFor(account.uid)?.name;
-                const label = (known ? known + ' · ' : '') + 'UID ' + account.uid;
-                return `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>${e(label)}</option>`;
-              }).join('')}
-            </select></label>` : ''}
-        </div>
-        <div class="wish-account-row">
-          <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes ${accounts.length ? '' : 'disabled'}>${icon('trash', 16)} Delete history</button>
-        </div>
-      </section>
-      <div class="wish-banners" aria-label="Banner overview"></div>`;
-    renderAccount();
+    deleteButton.disabled = !accounts.length;
+    renderAccounts(accounts);
+    dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div>';
     renderOverview();
   }
 
@@ -282,17 +311,18 @@ export function showWishCounter(root, active) {
       current.querySelector('.wish-chart-scroll').scrollLeft = 0;
       return;
     }
-    if (!event.target.matches('[data-wish-account]')) return;
-    selected = event.target.value;
+  });
+  accountHost.addEventListener('click', event => {
+    const card = event.target.closest('[data-wish-uid]');
+    if (!card || card.dataset.wishUid === selected || historyDialog.open || dialog.open) return;
+    selected = card.dataset.wishUid;
     page = 0;
-    renderAccount();
+    showSelectedAccount(true);
+    void loadIdentity(selected);
     renderOverview();
   });
+  deleteButton.onclick = () => void confirmDelete();
   dashboard.addEventListener('click', event => {
-    if (event.target.closest('[data-delete-wishes]')) {
-      void confirmDelete();
-      return;
-    }
     const bannerButton = event.target.closest('[data-banner]');
     if (!bannerButton || historyDialog.open || dialog.open || !summaries.has(bannerButton.dataset.banner)) return;
     banner = bannerButton.dataset.banner;
@@ -367,7 +397,7 @@ export function showWishCounter(root, active) {
         dialog.close();
         status.textContent = 'Wish history deleted for UID ' + uid + '.';
         render();
-        (dashboard.querySelector('[data-wish-account]') ?? importButton).focus();
+        (accountHost.querySelector('[aria-pressed="true"]') ?? importButton).focus();
       } catch {
         if (active()) form.querySelector('[data-preview-status]').textContent =
           'Nothing was deleted. Close this dialog and reopen it to review the latest saved data.';
