@@ -29,7 +29,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-profile-flow';
+import * as views from './views.mjs?v=20261205.showcase-favorites-search';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-align-favorites';
@@ -686,14 +686,6 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
     result.hidden = !query;
     if (!query) result.replaceChildren();
   };
-  const flowToggle = directory.querySelector('[data-showcase-flow-toggle]');
-  const toggleFlow = () => {
-    flowToggle.textContent = directory.toggleAttribute('data-flow-static') ? 'Play profiles' : 'Pause profiles';
-  };
-  const flowObserver = flowToggle && typeof IntersectionObserver === 'function'
-    ? new IntersectionObserver(([entry]) => result.toggleAttribute('data-flow-offscreen', !entry.isIntersecting)) : null;
-  flowObserver?.observe(result);
-  flowToggle?.addEventListener('click', toggleFlow);
   const help = directory.querySelector('#showcase-help');
   directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
     if (!help.open) help.showModal();
@@ -724,12 +716,11 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
       return demo ? showcaseDemoRows(directoryQuery) : api('players', { query: directoryQuery, sort: 'achievements', offset: 0 });
     },
     render: result => {
-      const animate = !favoritesTab;
-      if (demo) return views.playerResults(result, true, Boolean(directoryQuery), {animate});
+      if (demo) return views.playerResults(result, true, Boolean(directoryQuery));
       const knownCards = new Map(recentShowcases().map(player => [player.id, player.namecard]));
       return views.playerResults({ ...result, rows: result.rows.map(player => ({
         ...player, namecard: player.namecard ?? knownCards.get(player.id),
-      })) }, false, Boolean(directoryQuery), {animate});
+      })) }, false, Boolean(directoryQuery));
     },
   });
   const input = event => {
@@ -772,8 +763,6 @@ function connectPlayers(isCurrent, demo, favoritesTab = false) {
   field.addEventListener('compositionend', input);
   return () => {
     clearTimeout(searchTimer);
-    flowObserver?.disconnect();
-    flowToggle?.removeEventListener('click', toggleFlow);
     field.removeEventListener('input', input);
     field.removeEventListener('compositionend', input);
   };
