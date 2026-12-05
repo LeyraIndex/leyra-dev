@@ -213,13 +213,21 @@
     radial-gradient(circle at 95% 67%, #fff8f1 0 .9px, transparent 1.8px);
   opacity: .25;
 }
-.wish-banners > .wish-banner { --wish-sigil: url('./wish-fate-outline.svg'); }
-.wish-banners > :nth-child(3) { --wish-sigil: url('./wish-acquaint-outline.svg'); }
+/* Reuse the artwork and the edge fade from the Progress Wish Counter tile. */
+.wish-banners > .wish-banner { --wish-backdrop: url('./event-art/hero-fate.webp'); }
+.wish-banners > :nth-child(3) { --wish-backdrop: url('./currency-icons/wishes/acquaint-fate.webp'); }
 .wish-banners .wish-banner::after {
-  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; border-radius:inherit;
-  background-color:var(--wish-hue);
-  mask:var(--wish-sigil) no-repeat right -1rem bottom -1.6rem / clamp(7rem,13.4vw,14rem) auto;
-  opacity:.22;
+  content:""; position:absolute; inset:0 0 0 35%; z-index:-1; pointer-events:none; border-radius:inherit;
+  background:var(--wish-backdrop) no-repeat right -1rem center / clamp(8rem, 14vw, 15rem) auto;
+  opacity:.25;
+  mask-image:linear-gradient(90deg, transparent 0%, #0008 30%, #000 68%);
+}
+.wish-banners > :nth-child(3)::after {
+  background-size:clamp(7.5rem, 12.5vw, 12rem) auto;
+  background-position:right -.55rem center;
+}
+@media (max-width:740px) {
+  .wish-banners .wish-banner::after { inset-inline-start:25%; opacity:.19; }
 }
 .wish-banners .wish-banner[aria-pressed="true"] {
   border-color: var(--wish-hue);
