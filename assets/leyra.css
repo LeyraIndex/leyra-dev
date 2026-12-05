@@ -1298,19 +1298,18 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 }
 .settings-guest-note p { color: var(--muted); margin: 0; }
 
-#account-menu .desktop-menu-links {
-  display: grid; gap: .15rem; padding-bottom: .48rem; margin-bottom: .48rem;
-  border-bottom: 1px solid var(--line);
-}
-#account-menu :is(.desktop-menu-links,.desktop-guest-actions) a {
+#account-menu .desktop-guest-actions a {
   display: flex; align-items: center; gap: .65rem; padding: .55rem .5rem;
   border-radius: .48rem; color: var(--text); font-size: .83rem; font-weight: 650;
 }
-#account-menu :is(.desktop-menu-links,.desktop-guest-actions) a:hover,
-#account-menu .desktop-menu-links a[aria-current] { background: var(--raised); color: var(--accent); }
-#account-menu :is(.desktop-menu-links,.desktop-guest-actions) svg { color: var(--accent); flex: none; }
+#account-menu .desktop-guest-actions a:hover { background: var(--raised); color: var(--accent); }
+#account-menu .desktop-guest-actions svg { color: var(--accent); flex: none; }
+.desktop-login-label { display: none; }
 @media (min-width: 891px) {
-  #guest-settings, #discord-account, #account-toggle .account-caret { display: none; }
+  #guest-settings, #account-toggle .account-caret, #discord-account .account-name { display: none; }
+  .site-header .account-nav { display: flex; align-items: center; gap: .42rem; }
+  .site-header #discord-account { white-space: nowrap; }
+  .site-header .desktop-login-label { display: inline; }
   .site-header #account-toggle { gap: .4rem; padding-inline: 3px .52rem; }
   .site-header #account-toggle .desktop-menu-icon { color: var(--muted); }
   #desktop-guest-menu { width: 40px; padding: 0; justify-content: center; }

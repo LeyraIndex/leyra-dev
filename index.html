@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#100e16">
   <title>Leyra · Beyond your build.</title>
   <link rel="icon" href="assets/leyra.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/leyra.css?v=20261204.desktop-account-menu">
+  <link rel="stylesheet" href="assets/leyra.css?v=20261205.desktop-menu-clean2">
   <link rel="stylesheet" href="assets/ranking-notes.css?v=20261204.traveler-soft-icon">
   <link rel="stylesheet" href="assets/leyra-constellations.css?v=20261203.sky1">
   <link rel="stylesheet" href="assets/leyra-desktop-sky.css?v=20261204.leyra-dev-mobile-sky-scroll">
@@ -28,7 +28,7 @@
   <link rel="stylesheet" href="assets/collection.css?v=20261204.collection-weapon-icons2">
   <link rel="stylesheet" href="assets/material-planner.css?v=20261204.progress-routes">
   <link rel="stylesheet" href="assets/wish-counter.css?v=20261204.leyra-wish-preview">
-  <script type="module" src="js/app.mjs?v=20261204.desktop-account-menu"></script>
+  <script type="module" src="js/app.mjs?v=20261205.desktop-menu-clean2"></script>
 </head>
 <body data-sky="home">
   <a class="skip" href="#content">Skip to content</a>
@@ -48,8 +48,8 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m9 3 6 0 1 3 3 1 2 4-2 2v3l-4 3-3-1-3 1-4-3v-3l-2-2 2-4 3-1z"/></svg>
         </a>
         <div class="account-nav" id="account-nav">
+          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"></span><span class="account-name">Sign in with Discord</span><span class="desktop-login-label">Sign in</span></button>
           <button id="desktop-guest-menu" class="button desktop-menu-extra" type="button" aria-label="Menu" aria-controls="account-menu" aria-expanded="false"><svg class="desktop-menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-          <button id="discord-account" class="button discord" type="button" aria-label="Sign in with Discord" disabled><span class="account-art" data-icon="discord" aria-hidden="true"></span><span class="account-name">Sign in with Discord</span></button>
           <div class="account-controls" hidden>
             <button id="account-toggle" class="button account-toggle" type="button" aria-label="Account options" aria-controls="account-menu" aria-expanded="false"><span class="account-avatar" data-account-avatar aria-hidden="true"></span>
               <span id="header-account-name" class="account-name" hidden></span>
@@ -57,8 +57,7 @@
               <svg class="desktop-menu-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
             </button>
           </div>
-          <section id="account-menu" aria-label="Account and navigation menu" hidden>
-            <nav class="desktop-menu-links desktop-menu-extra" aria-label="Page links"></nav>
+          <section id="account-menu" aria-label="Account menu" hidden>
             <ul class="account-list desktop-guest-actions desktop-menu-extra">
               <li><a href="#settings/privacy">Settings</a></li>
               <li><a href="#support">Support</a></li>

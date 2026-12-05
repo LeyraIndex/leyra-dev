@@ -24,7 +24,6 @@ export function connectAccountMenu({ signOut, mobile }) {
   const menu = nav.querySelector('#account-menu');
   const logout = menu.querySelector('#account-sign-out');
   const guestToggle = document.querySelector('#desktop-guest-menu');
-  const desktopLinks = menu.querySelector('.desktop-menu-links');
   const desktopSignIn = menu.querySelector('#desktop-sign-in');
   const guestActions = menu.querySelector('.desktop-guest-actions');
   const userActions = menu.querySelector('.signed-in-actions');
@@ -43,10 +42,6 @@ export function connectAccountMenu({ signOut, mobile }) {
   let user;
 
   function setOpen(open, restoreFocus = false) {
-    if (open && desktopLinks && !mobile.isMobile()) {
-      const links = [...document.querySelectorAll('#navigation > a')].map(link => link.cloneNode(true));
-      desktopLinks.replaceChildren(...links);
-    }
     menu.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open && Boolean(user)));
     guestToggle?.setAttribute('aria-expanded', String(open && !user));
