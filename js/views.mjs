@@ -58,13 +58,12 @@ function playerGrid(players, demo) {
         ${avatar}
         <div class="showcase-card-profile"><strong>${escapeText(player.name)}</strong>${demo ? '' : verifiedBadge(player.verified)}
           <small class="mono">${demo ? escapeText(player.demoId) : 'UID ' + publicUid(player.uid)}</small>
+          <div class="showcase-card-server">${serverTag(player.region)}</div>
         </div>
       </div>`;
       const body = `<div class="showcase-card-main">${heading}
         <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl></div>
-        <div class="showcase-card-meta">${serverTag(player.region)}
-        ${demo ? '<span class="showcase-demo-badge">Demo</span>' : '<span class="showcase-card-arrow" aria-hidden="true">↗</span>'}</div>`;
+        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl></div>`;
       const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
       const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
         `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
@@ -76,9 +75,8 @@ function playerGrid(players, demo) {
 
 export function showcaseResultSkeleton() {
   const parts = `<div class="showcase-card-main"><div class="showcase-card-heading"><span class="avatar skeleton-shape"></span><div class="showcase-card-profile">
-    <span class="skeleton-shape showcase-sk-name"></span><span class="skeleton-shape showcase-sk-id"></span>
-    </div></div><div class="showcase-card-stats"><span class="skeleton-shape showcase-sk-stat"></span><span class="skeleton-shape showcase-sk-stat"></span></div></div>
-    <div class="showcase-card-meta"><span class="skeleton-shape showcase-sk-pill"></span></div>`;
+    <span class="skeleton-shape showcase-sk-name"></span><span class="skeleton-shape showcase-sk-id"></span><span class="skeleton-shape showcase-sk-pill"></span>
+    </div></div><div class="showcase-card-stats"><span class="skeleton-shape showcase-sk-stat"></span><span class="skeleton-shape showcase-sk-stat"></span></div></div>`;
   return `<div class="showcase-directory-grid" aria-hidden="true">${Array.from({length: 12}, () =>
     `<div class="showcase-player-card">${parts}</div>`).join('')}</div>`;
 }

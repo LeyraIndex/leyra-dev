@@ -68,17 +68,15 @@
 .showcase-card-profile strong { font-size: .98rem; overflow-wrap: anywhere; color: var(--text); }
 .showcase-card-profile .uid-verified { display: inline-flex; vertical-align: middle; margin-inline-start: .25rem; }
 .showcase-card-profile small { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; }
-.showcase-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 25px; margin: 8px 0; }
 .showcase-demo-badge { padding: 2px 6px; font-size: .64rem; font-weight: 650; color: #e1cff6; border: 1px solid #b58cde55; border-radius: 6px; white-space: nowrap; }
-.showcase-card-arrow { color: var(--card-accent); }
 .showcase-card-stats { display: grid; grid-template-columns: 1fr 1.3fr; min-height: 44px; column-gap: 8px; margin: 0; padding-top: 7px; border-top: 1px solid var(--line); }
 .showcase-card-stats dt { color: var(--muted); font-size: .72rem; }
 .showcase-card-stats dd { margin: 2px 0 0; font-size: .84rem; font-weight: 650; }
 .showcase-stat-value { display: flex; align-items: center; gap: 4px; }
-.showcase-stat-value img { width: 18px; height: 18px; object-fit: contain; flex: none; }
+.showcase-stat-value img { width: 20px; height: 20px; object-fit: contain; flex: none; }
 .showcase-sk-name { width: 78%; height: 14px; }
 .showcase-sk-id { width: 50%; height: 9px; margin-top: 7px; }
-.showcase-sk-pill { width: 64px; height: 18px; }
+.showcase-sk-pill { width: 58px; height: 14px; margin-top: 5px; }
 .showcase-sk-stat { width: 56%; height: 22px; align-self: center; }
 @media (max-width: 1080px) { .showcase-directory-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
 @media (max-width: 750px) {
@@ -144,8 +142,8 @@
   grid-template-columns: max-content max-content; gap: clamp(7px, 1vw, 15px); align-items: center;
   min-height: 0; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--line);
 }
-.showcase-card-main .showcase-card-stats dt { font-size: .67rem; white-space: nowrap; }
-.showcase-card-main .showcase-card-stats dd { font-size: .91rem; }
+.showcase-card-main .showcase-card-stats dt { font-size: .76rem; white-space: nowrap; }
+.showcase-card-main .showcase-card-stats dd { font-size: 1.07rem; }
 .showcase-card-main .showcase-sk-stat { width: 35px; min-width: 20px; }
 @media (min-width: 751px) and (max-width: 1230px) {
   .showcase-card-heading { --directory-avatar: 61px; gap: 5px; }
@@ -161,3 +159,10 @@
 .showcase-shelf-example { display: flex; min-width: 0; min-height: 44px; align-items: center; gap: 8px; padding: 5px 9px; font-size: .84rem; }
 .showcase-shelf-example img { border-radius: 6px; background: var(--dim-accent); object-fit: cover; flex: none; }
 .showcase-shelf-example span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+.showcase-card-server { margin-top: 4px; font-size: .72rem; }
+.showcase-card-server .region-tag { max-width: 100%; padding: 2px 6px; font-size: .66rem; white-space: normal; }
+@media (max-width: 380px) {
+  .showcase-card-main .showcase-card-stats dt { font-size: .71rem; }
+  .showcase-card-main .showcase-card-stats dd { font-size: .99rem; }
+}
