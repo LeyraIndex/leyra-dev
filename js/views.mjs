@@ -67,13 +67,13 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
         <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl></div>`;
       const namecard = showcaseNamecard(player.namecard);
       const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
-      const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
+      const cls = `class="showcase-player-card${recent ? ' showcase-history-card' : ''}" data-region="${knownRegion}"`;
       const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
         `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
           <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
       const recentKey = demo ? player.demoId : player.id;
       const remove = recent ? `<button class="showcase-recent-remove" type="button" data-recent-remove="${escapeText(recentKey)}" aria-label="Remove ${escapeText(player.name)} from recently viewed" title="Remove from recently viewed">×</button>` : '';
-      return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}</article>${remove}</li>`;
+      return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}${remove}</article></li>`;
     }).join('');
 }
 

@@ -258,3 +258,13 @@
 }
 .showcase-directory-search .input-wrap:focus-within { outline: none; }
 .showcase-search-controls:focus-within { outline: 2px solid #b993f1; outline-offset: 2px; }
+
+/* Place remove on the card, independent of the profile link below it. */
+.showcase-recent-card-list > li { grid-template-rows: 1fr; }
+.showcase-history-card .showcase-recent-remove {
+  position: absolute; z-index: 1; inset: 3px 4px auto auto;
+  display: grid; place-items: center; padding: 0; width: 28px; height: 28px;
+  color: #ece0f9; background: #171123c4; border: 1px solid #c8acfa42; border-radius: 8px;
+}
+.showcase-history-card .showcase-recent-remove:hover { color: #fff; background: #3c2c54; }
+.showcase-history-card .showcase-card-stats { position: relative; top: 5px; }
