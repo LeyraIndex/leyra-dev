@@ -139,10 +139,6 @@ export function connectMobileNavigation({ nav }) {
       const summary = document.createElement('summary');
       summary.className = 'mobile-nav-category-heading';
       summary.append(...clone.childNodes);
-      const note = document.createElement('span');
-      note.className = 'mobile-nav-disclosure';
-      note.setAttribute('aria-hidden','true');
-      summary.append(note);
       const entries = document.createElement('ul');
       entries.className = 'mobile-nav-entries';
       const overview = key === '#tools' ? 'Progress Home' : 'Database Home';
