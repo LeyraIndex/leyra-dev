@@ -1,3 +1,17 @@
+/* Standalone Events keeps the same outer shell as its former Progress route. */
+#content[data-page="events"] { width:min(1120px, calc(100% - 32px)) }
+@media (max-width: 480px) {
+  #content[data-page="events"] { width:calc(100% - 24px) }
+}
+@media (min-width: 891px) {
+  #content[data-page="events"] {
+    width:min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
+  }
+}
+@media (min-width: 891px) and (max-width: 1050px) {
+  #content[data-page="events"] { width:calc(100% - 28px) }
+}
+
 .calendar-page {
   width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
   margin: 0 auto clamp(35px, 7vw, 88px);

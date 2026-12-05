@@ -20,7 +20,6 @@ export const calendar = [
     featured: ['Lightbearing Moonshard', 'Golden Frostbound Oath'], tone: 'blue', mark: '◇' },
   { ...phaseTwo, id: 'chronicled', feedId: 245, kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
     featured: ['Varesa', 'Chasca', 'Xilonen', 'Mualani', 'Kinich'], tone: 'rose', mark: '✧' },
-  { ...phaseTwo, id: 'test-run', kind: 'event', tag: 'In-game', title: 'Test Run', subtitle: 'Try the featured characters', tone: 'blue' },
   { id: 'frames', cover: artRoot + '2026/11/10/bd067e18ac1d6203eba38a07fc477863_6235007342202945544_transformed.png', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
     start: '2026-11-27T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47558481', tone: 'mint' },
   { id: 'heated', cover: artRoot + '2024/08/15/84e7290fb24b81ac89b7e1809c4b26ed_1559196153906586455.jpg', feedId: 469, kind: 'event', tag: 'In-game', title: 'Sprinting Stratagems', subtitle: 'Genius Invokation TCG',

@@ -92,3 +92,10 @@ test('patch news shows official current and upcoming posts without duplicate lin
   assert.equal(groups[1].entries.filter(row=>row.name.includes('Trailer')).length,1);
   assert.equal(groupNews(rows,'7.3',now)[1].version,undefined);
 });
+
+test('banner trials are not standalone events in bundled data or future feed responses', () => {
+  assert.ok(!calendar.some(item => item.id === 'test-run'));
+  const titles = ['Test Run', '“Test Run” Character Trial Event','Character Trial: Zibai','A regular event'];
+  const events = titles.map((name,id)=>({id,name,start_time:1797380000,end_time:1797500000}));
+  assert.deepEqual(parseCalendarFeed({banners:[],events}).map(entry=>entry.title),['A regular event']);
+});

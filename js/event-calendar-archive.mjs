@@ -1,4 +1,4 @@
-import { calendar, eventTiming } from './event-calendar-data.mjs?v=20261205.event-gallery';
+import { calendar, eventTiming } from './event-calendar-data.mjs?v=20261205.event-width';
 const phase70 = 'https://genshin.hoyoverse.com/en/news/detail/165904';
 const phase71 = 'https://genshin.hoyoverse.com/en/news/detail/166666';
 const article = id => 'https://www.hoyolab.com/article/' + id;

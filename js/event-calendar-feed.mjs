@@ -1,4 +1,4 @@
-import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.event-gallery';
+import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.event-width';
 export const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 export const refreshMs = 30 * 60 * 1000;
 const maxAge = 48 * 60 * 60 * 1000;
@@ -35,7 +35,8 @@ export function parseCalendarFeed(payload) {
       if (!row || !Number.isSafeInteger(row.id) || !isStamp(row.start_time) || !isStamp(row.end_time) ||
         row.end_time <= row.start_time || row.end_time - row.start_time > 100 * 86400) continue;
       const name = plain(row.name);
-      if (!name || (kind === 'banner' && !/wish/i.test(name))) continue;
+      const trial = /^[“"‘']?(?:test run|character trials?)[”"’']?(?:\s*(?:$|[:–—-])|\s+(?:character trial|event)\b)/i.test(name);
+      if (!name || (kind === 'event' && trial) || (kind === 'banner' && !/wish/i.test(name))) continue;
       const version = /^\d{1,2}\.\d{1,2}$/.test(row.version ?? '') ? row.version : '';
       const character = kind === 'banner' && /^character event wish/i.test(name);
       const participants = [...(Array.isArray(row.characters) ? row.characters.slice(0, 16) : []),

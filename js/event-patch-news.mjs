@@ -1,4 +1,4 @@
-import { compareVersions } from './event-calendar-archive.mjs?v=20261205.event-history';
+import { compareVersions } from './event-calendar-archive.mjs?v=20261205.event-width';
 const sources = ['info','notices'].map(type => `https://api.ennead.cc/mihoyo/genshin/news/${type}?lang=en-us`);
 const newsKey = 'leyra.events.patch-news.v1';
 export const patchNewsTtl = 30 * 60 * 1000;
