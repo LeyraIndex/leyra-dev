@@ -37,7 +37,7 @@ import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, bui
 
 import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.meta-index-footer';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.mavuika-after-vesna';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 

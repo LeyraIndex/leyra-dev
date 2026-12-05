@@ -855,10 +855,10 @@ export const characters=[...existing.map(c=>{const key=c.name+'|'+c.role;const s
 export const withinTierOrder={
   "Main DPS": {
     "SS": [
-      "Mavuika",
       "Sandrone",
       "Mitya",
       "Vesna",
+      "Mavuika",
       "Wriothesley",
       "Zibai",
       "Nefer",

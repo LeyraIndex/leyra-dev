@@ -1,5 +1,5 @@
 import { characterRarity } from './tier-rarity.mjs?v=20261204.tier-rarity';
-import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261203.roster1';
+import { characters, roles, tiers, compareWithinTier } from './tier-data.mjs?v=20261205.mavuika-after-vesna';
 import { gameAsset, catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261203.336';
 import { teamTierList, connectTierElementFilter, setTierElementFilter, tierElementFilter, tierListHeading, tierListSwitch, tierMetaIndex } from './team-tier-list.mjs?v=20261205.meta-index-footer';
