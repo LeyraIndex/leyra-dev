@@ -95,9 +95,10 @@ export function connectAccountMenu({ signOut, mobile }) {
     if (!user) return;
     menu.querySelector('#account-menu-name').textContent = identity.name;
     const name = nav.querySelector('#header-account-name');
-    const headerName = displayName?.trim() || identity.name;
-    name.hidden = user.user_metadata?.leyra_show_header_name === false;
+    const headerName = displayName?.trim() || (mobile.isMobile() ? identity.name : '');
+    name.hidden = !headerName || user.user_metadata?.leyra_show_header_name === false;
     name.textContent = name.hidden ? '' : headerName;
+    name.title = name.hidden ? '' : headerName;
     toggle.setAttribute('aria-label', name.hidden ? 'Account options' : `Account options for ${headerName}`);
     for (const avatar of nav.querySelectorAll('[data-account-avatar]')) renderAvatar(avatar, identity.avatar);
   };

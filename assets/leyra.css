@@ -1305,7 +1305,8 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
   .site-header #discord-account { white-space: nowrap; }
   .site-header .desktop-login-label { display: inline; }
   .site-header #account-toggle { gap: .4rem; padding-inline: 3px .52rem; }
-  .site-header #account-toggle .desktop-menu-icon { color: var(--muted); }
+  .site-header #account-toggle .desktop-menu-icon { color: var(--muted); flex: none; }
+  .site-header #account-toggle #header-account-name { max-width: clamp(76px, calc(100vw - 807px), 145px); font-size: .83rem; font-weight: 680; }
   #desktop-guest-menu { width: 40px; padding: 0; justify-content: center; }
   #account-menu {
     width: min(220px, calc(100vw - 32px)); padding: 6px; border-radius: 12px;

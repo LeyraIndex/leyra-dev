@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.desktop-menu-icons';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.desktop-leyra-name';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -1152,7 +1152,12 @@ normalizeLegacyRoute();
 let headerOwner;
 void authReady.then(async () => {
   headerOwner=accountSettings.currentUser();
-  if (!headerOwner || currentRoute().split(/[/?]/, 1)[0] === '#tools') return;
+  if (!headerOwner) return;
+  if (currentRoute().split(/[/?]/, 1)[0] === '#tools') {
+    // Wish Counter stays browser-only even on direct entry. Other desktop Progress pages can read the Leyra account name.
+    if (!mobile.isMobile() && !/^#tools\/wish(?:\?|$)/.test(currentRoute())) await userRequest('me');
+    return;
+  }
   if (currentRoute() && currentRoute() !== '#home') await ownProfile();
   else await userRequest('me');
 }).catch(() => { /* The account pages retry initialization on demand. */ });
