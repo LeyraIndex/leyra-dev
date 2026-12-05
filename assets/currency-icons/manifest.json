@@ -1,0 +1,215 @@
+{
+  "game": "Genshin Impact",
+  "icons": [
+    {
+      "id": 201,
+      "name": "Primogem",
+      "category": "core",
+      "file": "core/primogem.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_201",
+      "source": "https://enka.network/ui/UI_ItemIcon_201.png"
+    },
+    {
+      "id": 202,
+      "name": "Mora",
+      "category": "core",
+      "file": "core/mora.webp",
+      "width": 192,
+      "height": 192,
+      "gameIcon": "UI_ItemIcon_202",
+      "source": "https://enka.network/ui/UI_ItemIcon_202.png"
+    },
+    {
+      "id": 203,
+      "name": "Genesis Crystal",
+      "category": "core",
+      "file": "core/genesis-crystal.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_203",
+      "source": "https://enka.network/ui/UI_ItemIcon_203.png"
+    },
+    {
+      "id": 223,
+      "name": "Intertwined Fate",
+      "category": "wishes",
+      "file": "wishes/intertwined-fate.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_223",
+      "source": "https://enka.network/ui/UI_ItemIcon_223.png"
+    },
+    {
+      "id": 224,
+      "name": "Acquaint Fate",
+      "category": "wishes",
+      "file": "wishes/acquaint-fate.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_224",
+      "source": "https://enka.network/ui/UI_ItemIcon_224.png"
+    },
+    {
+      "id": 221,
+      "name": "Masterless Starglitter",
+      "category": "shop",
+      "file": "shop/masterless-starglitter.webp",
+      "width": 192,
+      "height": 192,
+      "gameIcon": "UI_ItemIcon_221",
+      "source": "https://enka.network/ui/UI_ItemIcon_221.png"
+    },
+    {
+      "id": 222,
+      "name": "Masterless Stardust",
+      "category": "shop",
+      "file": "shop/masterless-stardust.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_222",
+      "source": "https://enka.network/ui/UI_ItemIcon_222.png"
+    },
+    {
+      "id": 204,
+      "name": "Realm Currency",
+      "category": "modes",
+      "file": "modes/realm-currency.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_204",
+      "source": "https://enka.network/ui/UI_ItemIcon_204.png"
+    },
+    {
+      "id": 107021,
+      "name": "Lucky Coin",
+      "category": "modes",
+      "file": "modes/lucky-coin.webp",
+      "width": 192,
+      "height": 190,
+      "gameIcon": "UI_GcgIcon_CardCurrency",
+      "source": "https://raw.githubusercontent.com/PathOfGenshin/resources/main/resources/gi/Sprite/UI_GcgIcon_CardCurrency.png"
+    },
+    {
+      "id": 301,
+      "name": "Pyro Sigil",
+      "category": "sigils",
+      "file": "sigils/pyro-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_301",
+      "source": "https://enka.network/ui/UI_ItemIcon_301.png"
+    },
+    {
+      "id": 302,
+      "name": "Hydro Sigil",
+      "category": "sigils",
+      "file": "sigils/hydro-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_302",
+      "source": "https://enka.network/ui/UI_ItemIcon_302.png"
+    },
+    {
+      "id": 303,
+      "name": "Dendro Sigil",
+      "category": "sigils",
+      "file": "sigils/dendro-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_303",
+      "source": "https://enka.network/ui/UI_ItemIcon_303.png"
+    },
+    {
+      "id": 304,
+      "name": "Electro Sigil",
+      "category": "sigils",
+      "file": "sigils/electro-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_304",
+      "source": "https://enka.network/ui/UI_ItemIcon_304.png"
+    },
+    {
+      "id": 305,
+      "name": "Anemo Sigil",
+      "category": "sigils",
+      "file": "sigils/anemo-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_305",
+      "source": "https://enka.network/ui/UI_ItemIcon_305.png"
+    },
+    {
+      "id": 306,
+      "name": "Cryo Sigil",
+      "category": "sigils",
+      "file": "sigils/cryo-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_306",
+      "source": "https://enka.network/ui/UI_ItemIcon_306.png"
+    },
+    {
+      "id": 307,
+      "name": "Geo Sigil",
+      "category": "sigils",
+      "file": "sigils/geo-sigil.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_307",
+      "source": "https://enka.network/ui/UI_ItemIcon_307.png"
+    },
+    {
+      "id": 308,
+      "name": "Luna Sigil",
+      "category": "sigils",
+      "file": "sigils/luna-sigil.webp",
+      "width": 192,
+      "height": 192,
+      "gameIcon": "UI_ItemIcon_308",
+      "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_308.png"
+    },
+    {
+      "id": 106,
+      "name": "Original Resin",
+      "category": "resin",
+      "file": "resin/original-resin.webp",
+      "width": 192,
+      "height": 192,
+      "gameIcon": "UI_ItemIcon_106",
+      "source": "https://gi.yatta.moe/assets/UI/UI_ItemIcon_106.png"
+    },
+    {
+      "id": 107009,
+      "name": "Fragile Resin",
+      "category": "resin",
+      "file": "resin/fragile-resin.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_210",
+      "source": "https://enka.network/ui/UI_ItemIcon_210.png"
+    },
+    {
+      "id": 107012,
+      "name": "Transient Resin",
+      "category": "resin",
+      "file": "resin/transient-resin.webp",
+      "width": 192,
+      "height": 192,
+      "gameIcon": "UI_ItemIcon_107012",
+      "source": "https://enka.network/ui/UI_ItemIcon_107012.png"
+    },
+    {
+      "id": 220007,
+      "name": "Condensed Resin",
+      "category": "resin",
+      "file": "resin/condensed-resin.webp",
+      "width": 64,
+      "height": 64,
+      "gameIcon": "UI_ItemIcon_211",
+      "source": "https://enka.network/ui/UI_ItemIcon_211.png"
+    }
+  ]
+}
