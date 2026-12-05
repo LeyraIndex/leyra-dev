@@ -2,7 +2,7 @@ import { servers } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarEntriesForServer, calendarVisibleOnServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 
-const interval = 3000;
+const interval = 5000;
 // Official Genshin character-site artwork. Other banners retain their feed portrait.
 const localArt = new Map([
   ['10000126','zibai'],
