@@ -59,7 +59,7 @@ homeSkeleton?.classList.remove('skeleton-boot');
 connectDesktopCardScale(content);
 connectWeaponTitleFit(content);
 // Stop native image/link dragging without swallowing intentional clicks or touch scrolling.
-const gameIconPage = () => content.matches('[data-page="build-score"], [data-page="tier-list"], [data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"]');
+const gameIconPage = () => content.matches('[data-page="players-directory"], [data-page="build-score"], [data-page="tier-list"], [data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"]');
 const homeArt = '.home-landscape img, .home-wish-portraits img';
 content.addEventListener('dragstart', event => {
   const target = event.target;

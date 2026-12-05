@@ -340,3 +340,8 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 }
 .showcase-search-row > .showcase-search-help-trigger:hover,
 .showcase-search-row > .showcase-search-help-trigger:focus-visible { background: #9064bd33; border-color: #bca3ee55; }
+
+/* Match the existing game-art guard without disabling links, text, or swipe. */
+#content[data-page="players-directory"] img:not(.png-preview-image) {
+  -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
+}
