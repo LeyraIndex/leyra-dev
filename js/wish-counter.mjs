@@ -10,7 +10,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
-import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-empty-dashboard';
+import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-banner-history';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -96,15 +96,18 @@ export function showWishCounter(root, active) {
     </header>
     <p role="status" data-wish-status></p>
     <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton()}</div>
-    <dialog class="wish-dialog" aria-labelledby="wish-import-title"></dialog>`;
+    <dialog class="wish-dialog" data-wish-import-dialog aria-labelledby="wish-import-title"></dialog>
+    <dialog class="wish-dialog wish-history-dialog" id="wish-banner-history" aria-labelledby="wish-history-title"></dialog>`;
   const dashboard = root.querySelector('[data-wish-dashboard]');
-  const dialog = root.querySelector('.wish-dialog');
+  const dialog = root.querySelector('[data-wish-import-dialog]');
+  const historyDialog = root.querySelector('#wish-banner-history');
   const status = root.querySelector('[data-wish-status]');
   const fileInput = root.querySelector('[data-wish-file]');
   const importButton = root.querySelector('[data-import-wishes]');
   const exportButton = root.querySelector('[data-export-wishes]');
   let saved;
-  let selected, banner = '301', page = 0;
+  let selected, banner, page = 0, historyTrigger;
+  let summaries = new Map();
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
@@ -181,7 +184,7 @@ export function showWishCounter(root, active) {
     }
   }
 
-  function render(focus) {
+  function render() {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
     exportButton.disabled = !accounts.length;
@@ -204,23 +207,25 @@ export function showWishCounter(root, active) {
           <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes ${accounts.length ? '' : 'disabled'}>${icon('trash', 16)} Delete history</button>
         </div>
       </section>
-      <div class="wish-banners" aria-label="Banner overview"></div>
-      <section class="panel wish-history" data-wish-history></section>`;
+      <div class="wish-banners" aria-label="Banner overview"></div>`;
     renderAccount();
-    renderBanner(focus);
+    renderOverview();
   }
 
-  function renderBanner(focus) {
+  function renderOverview() {
     const account = saved.document.accounts.find(account => account.uid === selected) ?? emptyAccount;
     if (chartAccount !== account) {
       chartAccount = account;
       activity = collectWishActivity(account.pulls) ?? emptyWishActivity();
     }
-    const summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
+    summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
-      return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-pressed="${key === banner}">
-        <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}</span>
+      return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
+        <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}
+          <svg class="wish-banner-open-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+        </span>
         <span class="wish-metrics">
           <span><small>Recorded pulls</small><strong>${row.pulls.length.toLocaleString('en-GB')}</strong></span>
           <span><small>${row.fiveStatus.kind === 'recorded' ? 'Since recorded 5★' : '5★ pity'}${estimateLabel(row.fiveStatus)}</small><strong class="wish-metric-gold">${wishCount(row.fiveStatus, row.importedPity, !row.pulls.length)}</strong></span>
@@ -229,28 +234,40 @@ export function showWishCounter(root, active) {
         <span class="wish-last"><small>Latest 5★</small><span class="wish-last-item">${itemIcon(row.lastFive)}<strong>${e(displayName(row.lastFive))}</strong></span></span>
       </button>`;
     }).join('') + activityMarkup(activity, rangesByUid.get(selected));
-    const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summaries.get(banner);
+  }
+
+  function renderHistory(step) {
+    const summary = summaries.get(banner);
+    if (!summary) return;
+    const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summary;
     const statuses = [fiveStatus.kind, fourStatus.kind];
     const list = pulls.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const pageCount = Math.max(1, Math.ceil(pulls.length / pageSize));
-    dashboard.querySelector('[data-wish-history]').innerHTML = `<div class="wish-history-heading">
-      <div><h2>${banners[banner]} history</h2>
+    historyDialog.innerHTML = `<div class="wish-history-heading">
+      <div><h2 id="wish-history-title">${banners[banner]} pulls</h2>
+        <p>${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
         ${statuses.includes('estimate') ? '<p>Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.</p>' : ''}
         ${statuses.includes('recorded') ? '<p>Counts since a recorded drop use only the wishes in your import; uninterrupted history was not confirmed.</p>' : ''}
         ${importedPity !== null || importedFour !== null ? '<p>Imported pity values are from your Paimon.moe backup.</p>' : ''}
         ${pulls.length && statuses.includes('unavailable') ? '<p>— means there is not enough reliable history to show this count.</p>' : ''}
       </div>
-      ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
+      <button class="button wish-history-close" type="button" data-close-banner-history autofocus>Close</button>
+    </div>
+    ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
         <button class="button" type="button" data-page-step="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
-        <span>${page + 1} / ${pageCount}</span>
+        <span aria-live="polite">${page + 1} / ${pageCount}</span>
         <button class="button" type="button" data-page-step="1" ${page + 1 === pageCount ? 'disabled' : ''}>Next</button>
       </div>` : ''}
-    </div>
     ${list.length ? `<ul class="wish-pulls">${list.map(wish => `<li>
       <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
       <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span><time>${e(wish.time)}</time>
     </li>`).join('')}</ul>` : '<p>No wishes for this banner.</p>'}`;
-    if (focus) dashboard.querySelector(focus)?.focus();
+    if (step) {
+      (historyDialog.querySelector(`[data-page-step="${step}"]:not(:disabled)`) ??
+        historyDialog.querySelector('[data-page-step]:not(:disabled)') ??
+        historyDialog.querySelector('[data-close-banner-history]'))?.focus({ preventScroll:true });
+      historyDialog.scrollTop = 0;
+    }
   }
 
   dashboard.addEventListener('change', event => {
@@ -269,7 +286,7 @@ export function showWishCounter(root, active) {
     selected = event.target.value;
     page = 0;
     renderAccount();
-    renderBanner();
+    renderOverview();
   });
   dashboard.addEventListener('click', event => {
     if (event.target.closest('[data-delete-wishes]')) {
@@ -277,15 +294,27 @@ export function showWishCounter(root, active) {
       return;
     }
     const bannerButton = event.target.closest('[data-banner]');
-    const pageButton = event.target.closest('[data-page-step]');
-    if (bannerButton) {
-      banner = bannerButton.dataset.banner;
-      page = 0;
-      renderBanner(`[data-banner="${banner}"]`);
-    } else if (pageButton) {
-      page += Number(pageButton.dataset.pageStep);
-      renderBanner('[data-page-step]:not([disabled])');
+    if (!bannerButton || historyDialog.open || dialog.open || !summaries.has(bannerButton.dataset.banner)) return;
+    banner = bannerButton.dataset.banner;
+    historyTrigger = bannerButton;
+    page = 0;
+    renderHistory();
+    historyDialog.showModal();
+  });
+  historyDialog.addEventListener('click', event => {
+    if (event.target.closest('[data-close-banner-history]')) {
+      historyDialog.close();
+      return;
     }
+    const button = event.target.closest('[data-page-step]:not(:disabled)');
+    if (!button || !historyDialog.open) return;
+    const step = Number(button.dataset.pageStep);
+    page += step;
+    renderHistory(step);
+  });
+  historyDialog.addEventListener('close', () => {
+    if (active() && historyTrigger?.isConnected) historyTrigger.focus({ preventScroll:true });
+    historyTrigger = null;
   });
 
   async function confirmDelete() {

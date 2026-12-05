@@ -314,3 +314,17 @@
   }
   .wish-account-card .wish-account-namecard { width:100%; }
 }
+
+/* Banner history opens on demand; the overview ends with activity. */
+.wish-banner-open-icon { flex:none; margin-inline-start:auto; }
+.wish-history-dialog {
+  width:min(50rem,calc(100% - 1.25rem));
+  overscroll-behavior:contain;
+}
+.wish-history-dialog .wish-history-heading { align-items:flex-start; margin-block-end:.65rem; }
+.wish-history-dialog .wish-history-heading h2 { margin:0; }
+.wish-history-dialog .wish-pagination { justify-content:flex-end; margin-block:0 .55rem; }
+.wish-history-close { flex:none; }
+@media (max-width:520px) {
+  .wish-history-dialog .wish-pagination { justify-content:space-between; }
+}

@@ -17,8 +17,6 @@ export function wishDashboardSkeleton() {
       <div class="wish-chart-scroll"><ol class="wish-chart" style="--wish-buckets:7">${repeat(7, i => `<li>${bar('1.2rem','.75rem')}
         <span class="wish-chart-track">${bar('100%',(26 + (i*37)%70)+'%')}</span>${bar('75%','.7rem')}</li>`)}</ol></div></section>
     </div>
-    <div class="panel wish-history"><div class="wish-skeleton-copy">${bar('11rem','1.4rem')}
-      ${repeat(4, () => bar('100%','2.2rem'))}</div></div>
   </div>`;
 }
 
