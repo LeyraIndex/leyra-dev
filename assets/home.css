@@ -320,3 +320,10 @@
   .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { transform:scale(1.09); transform-origin:43% 0%; }
   .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { transform:scale(1.065); transform-origin:72% 100%; }
 }
+
+/* Match Leyra's image handling without disabling navigation or text selection. */
+.leyra-home :is(.home-landscape img,.home-wish-portraits img) {
+  -webkit-user-select:none; user-select:none;
+  -webkit-user-drag:none; -webkit-touch-callout:none;
+}
+.home-wish-portraits img.is-current { pointer-events:auto; }

@@ -26,7 +26,7 @@ import * as views from './views.mjs?v=20261205.event-credits';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-wishes-portrait';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-wishes-image-guard';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
@@ -52,14 +52,16 @@ connectDesktopCardScale(content);
 connectWeaponTitleFit(content);
 // Stop native image/link dragging without swallowing intentional clicks or touch scrolling.
 const gameIconPage = () => content.matches('[data-page="build-score"], [data-page="tier-list"], [data-page="characters"], [data-page="weapons"], [data-page="artifacts"], [data-page="tools"], [data-page="achievements"]');
+const homeArt = '.home-landscape img, .home-wish-portraits img';
 content.addEventListener('dragstart', event => {
   const target = event.target;
   if (!(target instanceof Element)) return;
-  if (target.closest('.character-selector .portrait-choice, .build-card-frame img') ||
+  if (target.matches(homeArt) || target.closest('.character-selector .portrait-choice, .build-card-frame img') ||
       (gameIconPage() && target.matches('img, a:has(img)'))) event.preventDefault();
 });
 content.addEventListener('contextmenu', event => {
-  if (gameIconPage() && event.target instanceof HTMLImageElement && !event.target.matches('.png-preview-image')) event.preventDefault();
+  if (event.target instanceof HTMLImageElement && (event.target.matches(homeArt) ||
+      (gameIconPage() && !event.target.matches('.png-preview-image')))) event.preventDefault();
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');

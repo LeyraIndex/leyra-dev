@@ -66,7 +66,7 @@ export function home({ enabled }) {
   return `<div class="leyra-home">
     <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
       <div class="home-landscape" aria-hidden="true">
-        <img src="${landscapeSrc(landscapes[0],artwork)}" width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" alt="" fetchpriority="high" decoding="async">
+        <img src="${landscapeSrc(landscapes[0],artwork)}" width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" draggable="false" alt="" fetchpriority="high" decoding="async">
       </div>
       <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
         <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
@@ -87,7 +87,7 @@ export function home({ enabled }) {
       <header class="home-editorial-heading"><div><p class="home-eyebrow">Explore Leyra</p><h2 id="home-explore-title">Your next stop in Teyvat</h2></div></header>
       <div class="home-entry-grid">
         <div class="home-featured-tile">
-        <a class="home-featured-entry" href="#events">
+        <a class="home-featured-entry" href="#events" draggable="false">
           ${homeOrbit}<div class="home-wish-art" aria-hidden="true" hidden>
             <div class="home-wish-portraits"></div>
             <div class="home-wish-caption"><span>Event Wish</span><strong class="home-wish-label"></strong></div>
@@ -175,6 +175,7 @@ function connectHeroArtwork(hero) {
     const next = new Image();
     next.dataset.landscape = scene.id;
     next.alt = '';
+    next.draggable = false;
     next.decoding = 'async';
     next.src = landscapeSrc(scene,hero.dataset.artwork);
     try {
