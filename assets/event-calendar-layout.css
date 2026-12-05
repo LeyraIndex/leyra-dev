@@ -198,9 +198,6 @@
 .calendar-wish-card .calendar-event-media { aspect-ratio:1080 / 533 }
 
 .calendar-wish-grid { grid-template-columns:minmax(0,1fr); gap:clamp(12px,1.35vw,22px) }
-@media (min-width:891px) {
-  .calendar-wish-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
-}
 .calendar-wish-card .calendar-card-copy { padding:clamp(16px,2vw,26px) }
 .calendar-wish-card h3 { font-size:clamp(1.13rem,2vw,1.52rem) }
 .calendar-wish-card .calendar-event-media { aspect-ratio:1080 / 533 }
@@ -235,6 +232,14 @@ a.calendar-wish-character:hover { color:var(--wish-rarity) }
 a.calendar-wish-character:hover .calendar-wish-portrait { border-color:currentColor }
 a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-offset:3px }
 .calendar-wish-roster-loading .calendar-wish-portrait { flex:none; height:auto }
+@media (min-width:891px) {
+  .calendar-wish-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.15vw,19px) }
+  .calendar-wish-card .calendar-card-copy { padding:clamp(13px,1.3vw,20px) }
+  .calendar-wish-card h3 { font-size:clamp(1.05rem,1.42vw,1.35rem) }
+  .calendar-wish-roster { gap:6px; margin-top:10px }
+  .calendar-wish-roster li { flex-basis:clamp(44px,4.35vw,56px) }
+  .calendar-wish-portrait { width:clamp(44px,4.35vw,56px) }
+}
 @media (max-width:480px) {
   .calendar-wish-roster { gap:5px }
   .calendar-wish-roster li { flex-basis:48px }

@@ -37,7 +37,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.wish-roster';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.wish-three';
 
 const content = document.querySelector('#content');
 connectDesktopCardScale(content);

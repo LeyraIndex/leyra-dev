@@ -14,7 +14,7 @@ export function eventCalendarSkeleton() {
       <p>See what’s running, what’s next, and how long you have left.</p></div>
       <label class="calendar-server">Game server <select disabled><option>Automatic · Europe</option></select></label>
     </header><div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
-    <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid calendar-wish-grid">${repeat(4,wishPlaceholder)}</div></section>
+    <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid calendar-wish-grid">${repeat(3,wishPlaceholder)}</div></section>
   </div></div>`;
 }
 function newsPlaceholder(featured=false) {
