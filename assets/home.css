@@ -242,3 +242,12 @@
   .home-directory-items .home-row-link { min-height:52px; }
 }
 @media (prefers-reduced-motion: reduce) { .home-row-link { transition:none; } }
+
+/* HoYoverse panoramas use individual focal points, especially when cropped on phones. */
+.home-hero[data-artwork="official"] .home-landscape img { object-position:var(--landscape-focus,55%) 55%; }
+.home-hero[data-artwork="official"] [data-landscape="liyue"] { --landscape-focus:61%; }
+.home-hero[data-artwork="official"] [data-landscape="inazuma"] { --landscape-focus:43%; }
+
+@media (min-width:769px) {
+  .home-hero[data-artwork="official"] .home-landscape { mask-image:linear-gradient(90deg, transparent, #000 16%); }
+}

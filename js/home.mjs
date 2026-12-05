@@ -9,7 +9,8 @@ const landscapes = [
   { id:'inazuma', name:'Inazuma' },
 ];
 const landscapeInterval = 6000;
-const landscapeSrc = scene => `assets/home/leyra-${scene.id}.svg`;
+const landscapeSrc = (scene, style) => style === 'illustrated'
+  ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
 const exploreLinks = [
   ['nav-portrait', 'Showcases', 'Browse public player profiles and character builds.', '#players', 'mint'],
@@ -52,10 +53,12 @@ const accountFeatures = [
 ];
 
 export function home({ enabled }) {
+  const artwork = new URLSearchParams(location.search).get('hero') === 'illustrated' ? 'illustrated' : 'official';
+  const [imageWidth, imageHeight] = artwork === 'official' ? [1440,810] : [1200,620];
   return `<div class="leyra-home">
-    <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt">
+    <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
       <div class="home-landscape" aria-hidden="true">
-        <img src="${landscapeSrc(landscapes[0])}" width="1200" height="620" alt="" fetchpriority="high" decoding="async">
+        <img src="${landscapeSrc(landscapes[0],artwork)}" width="${imageWidth}" height="${imageHeight}" data-landscape="mondstadt" alt="" fetchpriority="high" decoding="async">
       </div>
       <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
         <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
@@ -154,10 +157,11 @@ function connectHeroArtwork(hero) {
     const token = ++request;
     if (picked === index) { schedule(); return; }
     const scene = landscapes[index];
-    const next = new Image(1200,620);
+    const next = new Image();
+    next.dataset.landscape = scene.id;
     next.alt = '';
     next.decoding = 'async';
-    next.src = landscapeSrc(scene);
+    next.src = landscapeSrc(scene,hero.dataset.artwork);
     try {
       await next.decode();
       if (!connected || request !== token || (!manual && (paused || document.hidden))) return;
