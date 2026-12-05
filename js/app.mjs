@@ -18,7 +18,7 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.progress-routes';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261204.shared-guest-settings';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-layout';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261203.skeleton1';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.progress-routes';
 import * as views from './views.mjs?v=20261205.username-characters';
@@ -29,7 +29,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261204.achievement-geometry';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-layout';
 
 import { showAchievements } from './achievements.mjs?v=20261204.achievement-geometry';
 
@@ -197,7 +197,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const gamePage = Object.hasOwn(gameCategories, page);
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools'].includes(section) ? section : '');
+    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
   let backTo = gamePage ? '#database' : ['achievements','my-collection'].includes(section) ? '#tools' : '#home';
   if (section === 'build-score') {
@@ -209,7 +209,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     backTo = `#${section}`;
   }
   const isCurrent = () => version === routeVersion;
-  const navPage = gamePage ? 'database' : ['my-collection','achievements'].includes(page) ? 'tools' : page;
+  const navPage = section === 'settings' ? 'settings' : gamePage ? 'database' : ['my-collection','achievements'].includes(page) ? 'tools' : page;
   for (const link of nav.querySelectorAll('a')) {
     if (linkRoute(link) === `#${navPage}`) link.setAttribute('aria-current', page === navPage ? 'page' : 'location');
     else link.removeAttribute('aria-current');
@@ -232,7 +232,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
-    pageSkeleton(pageSkeletonKind(section, rawId !== undefined, gamePage));
+    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage));
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
   if (!holdContent) content.innerHTML = placeholder;

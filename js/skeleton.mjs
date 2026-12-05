@@ -202,6 +202,11 @@ export function pageSkeleton(kind) {
     case 'achievement-detail':
       return '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' +
         achievementPageSkeleton(kind === 'achievement-detail');
+    case 'settings-layout':
+      return shell('settings-loading', `${back}${heading()}
+        <div class="settings-layout settings-redesign"><div class="panel settings-sidebar">${repeat(4, () => block('filter'))}</div>
+        <div class="settings-workspace"><header class="settings-section-heading"><span class="settings-section-icon">${block('avatar')}</span><div class="skeleton-copy">${lines()}</div></header>
+        <div class="settings-group-grid has-columns">${story()}${story()}</div></div></div>`);
     case 'settings':
       return shell('', `${back}${heading()}<div class="skeleton-settings-layout"><div class="panel skeleton-story skeleton-copy">${lines()}${block('short')}</div>${story()}</div>`);
     case 'support':

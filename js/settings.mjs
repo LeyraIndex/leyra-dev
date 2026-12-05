@@ -2,11 +2,27 @@ import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
 import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.progress-routes';
 
-const categories = { appearance: 'Appearance', linked: 'Linked Accounts', privacy: 'Privacy', account: 'Account' };
-const checkbox = (field, label, active, locked = false) => `<label class="account-checkbox${locked ? ' settings-locked' : ''}"><input type="checkbox" name="${field}"${active ? ' checked' : ''}${locked ? ' disabled' : ''}>${label}</label>`;
-const settingsForm = (controls, locked = false) => `<form class="account-form" id="settings-form">${controls}
-  <button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button><p role="status"></p></form>`;
+import { icon } from './icons.mjs?v=20261201.2';
 
+const categories = {
+  appearance: { label:'Appearance', glyph:'spark', description:'Choose what your account button shows in the navigation.' },
+  linked: { label:'Linked Accounts', glyph:'users', description:'Manage the Genshin UIDs linked to your Leyra account.' },
+  privacy: { label:'Privacy', glyph:'shield', description:'Choose what other players can see and what appears on your Build Cards.' },
+  account: { label:'Account', glyph:'nav-portrait', description:'View your Discord connection and manage your Leyra account.' },
+};
+const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
+  <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
+  <input class="settings-switch-input" type="checkbox" name="${field}"${active ? ' checked' : ''}>
+  <span class="settings-switch" aria-hidden="true"></span></label>`;
+const settingsGroup = (title, description, glyph, rows, locked = false) =>
+  `<fieldset class="settings-card${locked ? ' is-locked' : ''}"${locked ? ' disabled' : ''}>
+    <legend class="sr-only">${title}</legend><div class="settings-card-heading">
+      <span class="settings-card-icon">${icon(glyph,18)}</span><div><h3>${title}</h3><p>${description}</p></div>
+      ${locked ? '<span class="settings-state">Sign-in required</span>' : ''}
+    </div><div class="settings-switch-list">${rows.join('')}</div></fieldset>`;
+const settingsForm = (groups, locked = false, grouped = false) => `<form class="account-form settings-form" id="settings-form">
+  <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${groups.join('')}</div>
+  <div class="settings-save-row"><p role="status"></p><button class="button primary" type="submit"${locked ? ' disabled' : ''}>Save Changes</button></div></form>`;
 export function profileSettingsPage(root, profile, request, setDirty, loadCharacters) {
   const team=profile.featuredTeam;
   root.innerHTML = `<div class="page-heading"><h1>Profile Settings</h1></div>
@@ -44,36 +60,41 @@ export function profileSettingsPage(root, profile, request, setDirty, loadCharac
 export function settingsPage(root, key, profile, account, request, cardSettings, saveCardSettings, setDirty, {guest = false, signIn} = {}) {
   key = Object.hasOwn(categories, key) ? key : 'appearance';
   const identity = guest ? {} : account.identity();
+  const tab = categories[key];
   const content = {
-    appearance: () => settingsForm(checkbox('headerName','Show my Leyra display name in the navigation',identity.headerName,guest),guest),
-    linked: () => '<div id="account-management"></div>',
-    privacy: () => settingsForm(`
-      <fieldset${guest ? ' class="settings-locked" disabled' : ''}><legend>Profile visibility</legend>
-      ${checkbox('public','Make my Leyra profile public',profile.public)}
-      ${checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts)}
-      ${checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured)}</fieldset>
-      <fieldset><legend>Build Card privacy</legend>
-      ${checkbox('showName','Show player name on cards and PNG exports',cardSettings.showName)}
-      ${checkbox('showUid','Show UID on cards and PNG exports',cardSettings.showUid)}</fieldset>`),
-    account: () => guest
-      ? '<div class="settings-discord settings-locked"><strong>No Discord account connected</strong></div><div id="account-management"></div>'
+    appearance: () => settingsForm([settingsGroup('Navigation', 'Make the header work the way you like.', 'spark', [
+      checkbox('headerName','Show my Leyra display name',identity.headerName,'Display your Leyra name next to your profile picture.'),
+    ],guest)],guest),
+    linked: () => '<div class="settings-card settings-management-card"><div id="account-management"></div></div>',
+    privacy: () => settingsForm([
+      settingsGroup('Build Card privacy','These preferences are saved in this browser.','builds',[
+        checkbox('showName','Show player name',cardSettings.showName,'Include the name on Build Cards and PNG exports.'),
+        checkbox('showUid','Show UID',cardSettings.showUid,'Include the UID on Build Cards and PNG exports.'),
+      ]),
+      settingsGroup('Profile visibility','Control what other players can see.','shield',[
+        checkbox('public','Make my Leyra profile public',profile.public),
+        checkbox('showAccounts','Show verified Genshin accounts and profile links',profile.showAccounts),
+        checkbox('showFeatured','Show Featured Builds that visitors can access',profile.showFeatured),
+      ],guest),
+    ],false,true),
+    account: () => `<div class="settings-card settings-management-card">${guest
+      ? '<div class="settings-discord settings-locked"><strong>No Discord account connected</strong></div>'
       : `<div class="settings-discord">${identity.avatar ? `<img class="avatar" src="${escapeText(identity.avatar)}" alt="" referrerpolicy="no-referrer">` : ''}
       <div><strong>${escapeText(identity.name)}</strong><p>Connected Discord account</p></div></div>
-      <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>
-      <div id="account-management"></div>`,
+      <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>`}
+      <div id="account-management"></div></div>`,
   };
-  root.innerHTML = `<div class="page-heading"><h1>Settings</h1></div>
-    <div class="settings-layout">
-      <nav class="panel settings-sidebar" aria-label="Settings">${Object.entries(categories).map(([id,label]) =>
-        `<a href="#settings/${id}"${id === key ? ' aria-current="page"' : ''}>${label}</a>`).join('')}</nav>
-      <section class="panel details settings-content" aria-labelledby="settings-heading">
-        <h2 id="settings-heading">${categories[key]}</h2>
+  root.innerHTML = `<div class="page-heading settings-page-heading"><h1>Settings</h1></div>
+    <div class="settings-layout settings-redesign">
+      <nav class="panel settings-sidebar" aria-label="Settings">${Object.entries(categories).map(([id,item]) =>
+        `<a href="#settings/${id}"${id === key ? ' aria-current="page"' : ''}>${icon(item.glyph,18)}<span>${item.label}</span></a>`).join('')}</nav>
+      <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
+        <header class="settings-section-heading"><span class="settings-section-icon">${icon(tab.glyph,22)}</span>
+          <div><h2 id="settings-heading">${tab.label}</h2><p>${tab.description}</p></div></header>
         ${guest ? `<div class="settings-guest-note">
-          <p>Sign in to unlock account settings. Build Card privacy works without an account.</p>
-          <div class="actions">
-            <button type="button" class="button" data-guest-sign-in>Sign in with Discord</button>
-            <a class="button" href="#support">Support</a>
-          </div>
+          <div><strong>You’re browsing as a guest</strong><p>${key === 'privacy' ? 'You can still change Build Card privacy on this device.' : 'Sign in to manage your account settings.'}</p></div>
+          <div class="actions"><button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
+            <a class="button" href="#support">Support</a></div>
         </div>` : ''}
         ${content[key]()}
       </section>
