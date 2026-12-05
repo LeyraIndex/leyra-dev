@@ -182,6 +182,28 @@ export function mergeWishFile(existing, incoming, complete = new Set()) {
   return { document: { ...empty(), accounts: [...accounts.values()] }, preview };
 }
 
+// Compare banner-local game clock fields, not page time or browser locale.
+function beforeSixMonthWindow(anchor, latest) {
+  const localClock = value => new Date(value.slice(0, 19).replace(' ', 'T') + 'Z');
+  const end = localClock(latest), previous = localClock(anchor);
+  const day = end.getUTCDate();
+  const boundary = new Date(end);
+  boundary.setUTCDate(1);
+  boundary.setUTCMonth(boundary.getUTCMonth() - 6);
+  const monthEnd = new Date(boundary);
+  monthEnd.setUTCMonth(monthEnd.getUTCMonth() + 1, 0);
+  boundary.setUTCDate(Math.min(day, monthEnd.getUTCDate()));
+  return previous < boundary;
+}
+function counterStatus({ exact, recorded, anchor, latest, hardPity = Infinity }) {
+  if (exact !== null) return { kind: 'exact', count: exact };
+  if (recorded === null || !anchor || !latest) return { kind: 'unavailable', count: null };
+  if (!recorded || !beforeSixMonthWindow(anchor.time, latest.time)) {
+    return { kind: 'recorded', count: recorded };
+  }
+  return recorded < hardPity ? { kind: 'estimate', count: recorded } : { kind: 'unavailable', count: null };
+}
+
 export function bannerSummary(account, banner) {
   const pulls = account.pulls.filter(row => row.banner === banner);
   const index = new Map(pulls.map((row, i) => [row.id, i]));
@@ -197,13 +219,18 @@ export function bannerSummary(account, banner) {
   const lastUnknown = pulls.findLastIndex(row => row.rank == null);
   const recordedSince = index => index >= 0 && index > lastUnknown ? latest - index : null;
   const lastFour = pulls.findLastIndex(row => row.rank === 4);
+  const recordedSinceFive = recordedSince(lastFive);
+  const recordedSinceFour = recordedSince(lastFour);
+  const pity = lastFive >= start ? recordedSinceFive : null;
+  const sinceFour = lastFour >= start ? recordedSinceFour : null;
+  const importedPity = account.paimonCounters?.[banner]?.legendary ?? null;
+  const importedFour = account.paimonCounters?.[banner]?.rare ?? null;
   return {
     pulls, lastFive: pulls[lastFive] ?? null,
-    pity: lastFive >= start ? recordedSince(lastFive) : null,
-    sinceFour: lastFour >= start ? recordedSince(lastFour) : null,
-    recordedSinceFive: recordedSince(lastFive),
-    recordedSinceFour: recordedSince(lastFour),
-    importedPity: account.paimonCounters?.[banner]?.legendary ?? null,
-    importedFour: account.paimonCounters?.[banner]?.rare ?? null,
+    pity, sinceFour, recordedSinceFive, recordedSinceFour, importedPity, importedFour,
+    fiveStatus: counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
+      anchor: pulls[lastFive], latest: pulls[latest], hardPity: banner === '302' ? 80 : 90 }),
+    fourStatus: counterStatus({ exact: importedFour ?? sinceFour, recorded: recordedSinceFour,
+      anchor: pulls[lastFour], latest: pulls[latest] }),
   };
 }

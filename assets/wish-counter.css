@@ -142,3 +142,10 @@
   .wish-account-switch { margin-inline-start: 0; }
   .wish-account-namecard { width: 100%; mask-image: linear-gradient(115deg, #000 0%, #000 23%, transparent 92%); }
 }
+
+.wish-metrics > span > small { min-width:0; }
+.wish-estimate {
+  display:block; width:fit-content; margin-top:.12rem; padding:.04rem .3rem;
+  color:#e7d0ac; background:#30263b; border:1px solid #dfb27255; border-radius:.33rem;
+  font-size:.62rem; font-weight:650;
+}

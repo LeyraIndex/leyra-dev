@@ -291,7 +291,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           reader => readLinkedPreview(reader, isCurrent));
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-account-namecard');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-six-month-estimates');
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = progressHome();

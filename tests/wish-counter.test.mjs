@@ -158,3 +158,50 @@ test('Paimon stored pity survives duplicate reimport and backup, but not a chang
   assert.equal(bannerSummary(changed,'301').recordedSinceFive,2);
   assert.equal(bannerSummary(changed,'200').importedPity,0);
 });
+
+const withTime = (n, banner, rank, time) => ({ ...wish(n, banner, rank), time });
+const importedAccount = (pulls, complete = new Set()) => account(mergeWishFile(empty, data(pulls), complete).document);
+
+test('six calendar months are banner-local, month-end clamped, and strict at the cutoff', () => {
+  const snapshot = importedAccount([
+    withTime(1, '301', 5, '2026-02-28 10:00:00'), withTime(2, '301', 4, '2026-02-28 09:59:59'),
+    withTime(3, '301', 3, '2026-08-31 10:00:00'), withTime(4, '302', 5, '2025-01-01 10:00:00'),
+    withTime(5, '302', 3, '2025-02-01 10:00:00'), withTime(6, '200', 4, '2025-01-01 10:00:00'),
+  ]);
+  assert.deepEqual(bannerSummary(snapshot, '301').fiveStatus, {kind:'recorded',count:2});
+  assert.deepEqual(bannerSummary(snapshot, '301').fourStatus, {kind:'estimate',count:1});
+  assert.deepEqual(bannerSummary(snapshot, '302').fiveStatus, {kind:'recorded',count:1});
+  assert.deepEqual(bannerSummary(snapshot, '200').fourStatus, {kind:'recorded',count:0});
+  assert.deepEqual(bannerSummary(snapshot, '200').fiveStatus, {kind:'unavailable',count:null});
+});
+
+test('unknown tail, no reset, or old unconfirmed counts reaching hard pity cannot be estimated', () => {
+  const reset = (banner, count) => [withTime(1, banner, 5, '2025-01-01 10:00:00'),
+    ...Array.from({ length: count }, (_, n) => withTime(2+n, banner, 3, '2026-01-01 10:00:00'))];
+  const five = (banner, count) => bannerSummary(importedAccount(reset(banner, count)), banner).fiveStatus;
+  assert.deepEqual(five('302',79), {kind:'estimate',count:79});
+  assert.deepEqual(five('302',80), {kind:'unavailable',count:null});
+  assert.deepEqual(five('301',89), {kind:'estimate',count:89});
+  assert.deepEqual(five('301',90), {kind:'unavailable',count:null});
+  const unknown = importedAccount([withTime(1, '301', 5, '2025-01-01 10:00:00'),
+    withTime(2, '301', null, '2026-01-01 10:00:00')]);
+  assert.deepEqual(bannerSummary(unknown,'301').fiveStatus, {kind:'unavailable',count:null});
+});
+
+test('confirmed ranges and valid Paimon snapshot counters retain exact status', () => {
+  const pulls = [withTime(1, '301', 5, '2025-01-01 10:00:00'),
+    withTime(2, '301', 4, '2025-01-01 10:00:00'), withTime(3, '301', 3, '2026-01-01 10:00:00')];
+  const exact = bannerSummary(importedAccount(pulls, confirm('301')), '301');
+  assert.deepEqual(exact.fiveStatus, {kind:'exact',count:2});
+  assert.deepEqual(exact.fourStatus, {kind:'exact',count:1});
+  const paimon = snapshot => assignPaimonUids(readPaimonExport({ 'wish-uid':uid,
+    'wish-counter-character-event':snapshot },wishItems),[]);
+  const before = paimon({legendary:0, rare:4, pulls:[{...legacy('mona','character'),time:'2025-01-01 10:00:00'}]});
+  const saved = bannerSummary(account(before),'301');
+  assert.deepEqual(saved.fiveStatus,{kind:'exact',count:0});
+  assert.deepEqual(saved.fourStatus,{kind:'exact',count:4});
+  const after = mergeWishFile(before,paimon({pulls:[legacy('debate_club')]})).document;
+  const stale = bannerSummary(account(after),'301');
+  assert.deepEqual(stale.fiveStatus,{kind:'estimate',count:1});
+  assert.deepEqual(stale.fourStatus,{kind:'unavailable',count:null});
+});
