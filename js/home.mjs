@@ -2,6 +2,8 @@ import { release } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
+import { connectHomeWishes } from './home-wishes.mjs?v=20261205.home-wishes';
+
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
   { id:'mondstadt', name:'Mondstadt' },
@@ -84,11 +86,17 @@ export function home({ enabled }) {
     <section class="home-dispatch" aria-labelledby="home-explore-title">
       <header class="home-editorial-heading"><div><p class="home-eyebrow">Explore Leyra</p><h2 id="home-explore-title">Your next stop in Teyvat</h2></div></header>
       <div class="home-entry-grid">
+        <div class="home-featured-tile">
         <a class="home-featured-entry" href="#events">
-          ${homeOrbit}<div class="home-featured-copy"><span class="home-eyebrow">Teyvat Calendar</span>
+          ${homeOrbit}<div class="home-wish-art" aria-hidden="true" hidden>
+            <div class="home-wish-portraits"></div>
+            <div class="home-wish-caption"><span>Event Wish</span><strong class="home-wish-label"></strong></div>
+          </div><span class="home-wish-accessible sr-only"></span><div class="home-featured-copy"><span class="home-eyebrow">Teyvat Calendar</span>
             <h3>Events &amp; Banners</h3><p>See what’s running, when Event Wishes end, and what’s coming in the next patch.</p>
             <span class="home-featured-cta">Open Events <span aria-hidden="true">→</span></span></div>
         </a>
+        <button type="button" class="home-wish-pause" hidden aria-label="Pause banner rotation"><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4v8m6-8v8"/></svg></button>
+        </div>
         <ul class="home-route-stack" role="list">${exploreLinks.map(homeRow).join('')}</ul>
       </div>
     </section>
@@ -219,8 +227,9 @@ function connectHeroArtwork(hero) {
 
 export function connectHomepage(root, {api, active}) {
   const disconnectArtwork = connectHeroArtwork(root.querySelector('.home-hero'));
+  const disconnectWishes = connectHomeWishes(root.querySelector('.home-featured-tile'));
   api('announcements').then(({rows})=>{
     if(active() && rows.length) root.querySelector('#home-news').innerHTML = announcementCard(rows[0]);
   }).catch(()=>{});
-  return disconnectArtwork;
+  return () => { disconnectArtwork(); disconnectWishes(); };
 }

@@ -1,0 +1,140 @@
+import { servers } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+import { calendarEntriesForServer, calendarVisibleOnServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
+import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
+
+const interval = 2000;
+
+export function currentWishLeads(remote, server, now) {
+  const seen = new Set();
+  return calendarEntriesForServer(remote, server, now).flatMap(({entry,timing}) => {
+    if (timing.state !== 'live' || entry.kind !== 'banner' ||
+        entry.tag !== 'Character wish' || !calendarVisibleOnServer(entry,server)) return [];
+    const lead = entry.characters?.find(character => character.rarity === 5 && character.icon);
+    const key = lead?.id || lead?.name;
+    if (!key || seen.has(key)) return [];
+    seen.add(key);
+    return [lead];
+  }).slice(0,2);
+}
+
+export function connectHomeWishes(tile) {
+  let storage, savedServer;
+  try {
+    storage = window.localStorage;
+    savedServer = storage.getItem('leyra.events.server');
+  } catch {}
+  const server = Object.hasOwn(servers,savedServer) ? savedServer : browserCalendarServer();
+  const art = tile.querySelector('.home-wish-art');
+  const label = tile.querySelector('.home-wish-label');
+  const toggle = tile.querySelector('.home-wish-pause');
+  const assistive = tile.querySelector('.home-wish-accessible');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const signal = new AbortController();
+  const decoded = new Map();
+  let feed = readCalendarCache(storage);
+  let live = [], key = null, selection = 0, renderId = 0;
+  let rotation, refresh, request;
+  let paused = motion.matches, visible = !('IntersectionObserver' in window);
+
+  function pauseState() {
+    toggle.querySelector('path').setAttribute('d', paused ? 'm5 3.8 7 4.2-7 4.2Z' : 'M5 4v8m6-8v8');
+    toggle.title = paused ? 'Play banner rotation' : 'Pause banner rotation';
+    toggle.setAttribute('aria-label',toggle.title);
+  }
+  function schedule() {
+    clearInterval(rotation);
+    if (!paused && visible && !document.hidden && live.length === 2) {
+      rotation = setInterval(() => display(1-selection,true), interval);
+    }
+  }
+  function display(index, animate = false) {
+    selection = index;
+    [...art.querySelectorAll('img')].forEach((image,i) => {
+      image.classList.toggle('is-current',i===index);
+    });
+    art.classList.toggle('home-wish-crossfade',animate && !motion.matches);
+    label.textContent = live[index]?.name ?? '';
+  }
+  async function render() {
+    const leads = currentWishLeads(feed?.entries ?? [],server,Date.now());
+    const nextKey = JSON.stringify(leads.map(({name,icon}) => [name,icon]));
+    if (nextKey === key) return;
+    key = nextKey;
+    const token = ++renderId;
+    live = [];
+    schedule();
+    art.hidden = toggle.hidden = true;
+    assistive.textContent = '';
+    if (!leads.length || !visible) {
+      if (!visible) key = null;
+      return;
+    }
+    const ready = await Promise.all(leads.map(async lead => {
+      if (!decoded.has(lead.icon)) {
+        const image = new Image(256,256);
+        image.alt = '';
+        image.draggable = false;
+        image.decoding = 'async';
+        image.referrerPolicy = 'no-referrer';
+        image.src = lead.icon;
+        decoded.set(lead.icon,image.decode().then(() => image).catch(() => {
+          decoded.delete(lead.icon);
+          return null;
+        }));
+      }
+      return {lead,image:await decoded.get(lead.icon)};
+    }));
+    if (signal.signal.aborted || token !== renderId) return;
+    const available = ready.filter(item => item.image);
+    if (available.length < leads.length) key = null;
+    if (!available.length) return;
+    live = available.map(item=>item.lead);
+    art.querySelector('.home-wish-portraits').replaceChildren(...available.map(item=>item.image));
+    assistive.textContent = 'Current featured characters: ' + live.map(item=>item.name).join(', ') + '.';
+    art.hidden = false;
+    toggle.hidden = live.length < 2;
+    display(0);
+    pauseState();
+    schedule();
+  }
+  let nextFetch = feed ? feed.cachedAt + refreshMs : 0;
+  function refreshCalendar() {
+    if (!visible || document.hidden) return;
+    void render();
+    if (request || Date.now() < nextFetch) return;
+    nextFetch = Date.now() + refreshMs;
+    request = fetchCalendar(storage,signal.signal).then(result => {
+      if (signal.signal.aborted) return;
+      feed = result;
+      void render();
+    }).catch(()=>{}).finally(()=>{ request = null; });
+  }
+  const observer = visible ? null : new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    schedule();
+    refreshCalendar();
+  });
+  observer?.observe(tile);
+  toggle.addEventListener('click',() => {
+    paused = !paused;
+    pauseState();
+    schedule();
+  },{signal:signal.signal});
+  motion.addEventListener('change',() => {
+    paused = motion.matches;
+    pauseState();
+    schedule();
+  },{signal:signal.signal});
+  document.addEventListener('visibilitychange',() => {
+    schedule();
+    refreshCalendar();
+  },{signal:signal.signal});
+  refreshCalendar();
+  refresh = setInterval(refreshCalendar,60_000);
+  return () => {
+    signal.abort();
+    observer?.disconnect();
+    clearInterval(rotation);
+    clearInterval(refresh);
+  };
+}
