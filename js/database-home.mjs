@@ -3,27 +3,27 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
 
 const entries = [
-  { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'https://leyra.org/assets/home/Furina.webp' },
-  { key:'weapons', title:'Weapons', glyph:'sword', label:'The arsenal', description:'Compare weapon stats, passives and refinement effects.', tags:['Weapon types','Rarity','Refinement'], image:'https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/item_icon/6966dc8c/fa2ac4d5a0238fb674c44670652fc284.png' },
-  { key:'artifacts', title:'Artifacts', glyph:'builds', label:'The sets', description:'Find artifact pieces and see what each set bonus does.', tags:['Set bonuses','Pieces','Rarity'], image:'https://enka.network/ui/UI_RelicIcon_15035_4.png' },
+  { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'assets/database-rotation/furina.webp' },
+  { key:'weapons', title:'Weapons', glyph:'sword', label:'The arsenal', description:'Compare weapon stats, passives and refinement effects.', tags:['Weapon types','Rarity','Refinement'], image:'assets/database-rotation/moonshard.webp' },
+  { key:'artifacts', title:'Artifacts', glyph:'builds', label:'The sets', description:'Find artifact pieces and see what each set bonus does.', tags:['Set bonuses','Pieces','Rarity'], image:'assets/database-rotation/whimsy.webp' },
 ];
 
 // The characters and weapons are 5★. The set images represent their 5★ drops.
 const alternates = {
   characters: [
-    'https://leyra.org/assets/home/Shougun.webp',
-    'https://leyra.org/assets/home/Nahida.webp',
-    'https://leyra.org/assets/home/Ayaka.webp',
+    'assets/database-rotation/raiden.webp',
+    'assets/database-rotation/nahida.webp',
+    'assets/database-rotation/ayaka.webp',
   ],
   weapons: [
-    'https://enka.network/ui/UI_EquipIcon_Pole_Homa.png',
-    'https://enka.network/ui/UI_EquipIcon_Sword_Narukami.png',
+    'assets/database-rotation/homa.webp',
+    'assets/database-rotation/mistsplitter.webp',
     'assets/database-category/aquila-favonia.webp',
   ],
   artifacts: [
-    'https://enka.network/ui/UI_RelicIcon_15001_4.png',
-    'https://enka.network/ui/UI_RelicIcon_15020_4.png',
-    'https://enka.network/ui/UI_RelicIcon_15022_4.png',
+    'assets/database-rotation/gladiator.webp',
+    'assets/database-rotation/emblem.webp',
+    'assets/database-rotation/clam.webp',
   ],
 };
 const rotationInterval = 6200;
@@ -72,8 +72,8 @@ export function connectDatabaseArt(root, active) {
     scene:root.querySelector('[data-atlas-scene="' + key + '"]'), sources:[image, ...alternates[key]],
     index:0, pending:false,
   })).filter(({ scene }) => scene);
-  let timer, paused = false, disposed = false;
-  const running = () => !disposed && active() && !paused && !reduce.matches && !document.hidden;
+  let timer, paused = reduce.matches, disposed = false;
+  const running = () => !disposed && active() && !paused && !document.hidden;
 
   async function rotate(card) {
     if (!running() || card.pending || !card.scene.isConnected) return;
@@ -91,7 +91,7 @@ export function connectDatabaseArt(root, active) {
       const previous = card.scene.querySelector('img');
       card.index = index;
       card.scene.append(next);
-      if (typeof next.animate === 'function') {
+      if (!reduce.matches && typeof next.animate === 'function') {
         const fade = next.animate([{ opacity:0 }, { opacity:1 }], { duration:420, easing:'ease-out' });
         await fade.finished.catch(() => {});
       }
@@ -105,20 +105,28 @@ export function connectDatabaseArt(root, active) {
   function schedule() {
     clearInterval(timer);
     timer = undefined;
-    button.hidden = reduce.matches;
+    button.hidden = false;
     button.textContent = paused ? 'Play artwork' : 'Pause artwork';
     if (running()) timer = setInterval(() => cards.forEach(card => void rotate(card)), rotationInterval);
   }
-  const toggle = () => { paused = !paused; schedule(); };
+  const toggle = () => {
+    paused = !paused;
+    schedule();
+    if (running()) cards.forEach(card => void rotate(card));
+  };
+  const motionChanged = () => {
+    if (reduce.matches) paused = true;
+    schedule();
+  };
   button.addEventListener('click', toggle);
-  reduce.addEventListener('change',schedule);
+  reduce.addEventListener('change',motionChanged);
   document.addEventListener('visibilitychange',schedule);
   schedule();
   return () => {
     disposed = true;
     clearInterval(timer);
     button.removeEventListener('click',toggle);
-    reduce.removeEventListener('change',schedule);
+    reduce.removeEventListener('change',motionChanged);
     document.removeEventListener('visibilitychange',schedule);
   };
 }

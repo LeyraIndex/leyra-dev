@@ -283,9 +283,6 @@
 }
 .database-atlas-loading .database-atlas-foot::after { left:1rem; top:1em; width:6rem; }
 [data-atlas-control-placeholder] { visibility:hidden; }
-@media (prefers-reduced-motion:reduce) {
-  [data-atlas-control-placeholder] .button { display:none; }
-}
 
 /* Reserve the same row height before and after results load. Long labels
    keep their full text in the accessibility tree and on the item page. */
