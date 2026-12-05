@@ -391,14 +391,15 @@
   .mobile-drawer-content { display:grid; gap:14px; }
   .mobile-drawer .mobile-menu-group { display:grid; padding:0; }
   .mobile-drawer .mobile-guest-actions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
-  .mobile-drawer .mobile-page-links { order:0; grid-template-columns:minmax(0,1fr); align-items:start; gap:4px; }
+  .mobile-drawer .mobile-page-links { order:0; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:5px 6px; }
+  .mobile-drawer .mobile-page-links > :is(a:first-child,.mobile-nav-category) { grid-column:1 / -1; }
   .mobile-nav-category {
     min-width:0; align-self:start; border-radius:10px; background:#251b32; border:1px solid #483658;
   }
   .mobile-nav-category[open] { background:#21182c; border-color:#795c98; }
   .mobile-drawer .mobile-nav-entries { list-style:none; margin:0; padding:0; }
   #mobile-drawer .mobile-nav-category-heading {
-    display:flex; align-items:center; gap:8px; min-height:44px; padding:7px 9px;
+    display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:7px 9px;
     list-style:none; color:#ebddfa; font-size:.83rem; font-weight:690; border-radius:9px; cursor:pointer;
   }
   #mobile-drawer .mobile-nav-category-heading::-webkit-details-marker { display:none; }
@@ -428,12 +429,12 @@
   }
   .mobile-drawer :is(.mobile-page-links,.mobile-guest-actions,#account-menu) :is(a,button):hover { background:#30253e; }
   #mobile-drawer .mobile-page-links > a {
-    padding-inline:11px; background:#241b2f; border:1px solid #3c2d4a; border-radius:10px;
+    justify-content:center; text-align:center; padding-inline:8px; background:#241b2f; border:1px solid #3c2d4a; border-radius:10px;
   }
   #mobile-drawer .mobile-page-links > a:hover { background:#30233d; border-color:#614978; }
   #mobile-drawer .mobile-page-links > a[aria-current] { border-color:#8d6eb2; }
   #mobile-drawer .mobile-menu-account :is(.mobile-guest-actions > a, [data-account-view="settings"], [data-account-view="support"]) {
-    padding-inline:11px; background:#2b2039; border:1px solid #634a80;
+    justify-content:center; text-align:center; padding-inline:11px; background:#2b2039; border:1px solid #634a80;
     border-radius:9px; color:#f2e7fb;
   }
   #mobile-drawer .mobile-menu-account :is(.mobile-guest-actions > a, [data-account-view="settings"], [data-account-view="support"]):is(:hover,:active) {
