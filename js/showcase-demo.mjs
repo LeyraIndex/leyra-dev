@@ -39,6 +39,8 @@ const fixture = profiles.map((name, i) => {
   });
 });
 
+export const showcaseDemoPool = () => [...fixture];
+
 export function showcaseDemoRows(query = '', offset = 0) {
   const needle = query.trim().toLowerCase();
   const selectedServer = Object.keys(hints).find(region => hints[region].toLowerCase() === needle);

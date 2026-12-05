@@ -1,7 +1,8 @@
+import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-full-recent';
-import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-live-search';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-discover';
+import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -27,7 +28,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-full-recent';
+import * as views from './views.mjs?v=20261205.showcase-discover';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';
@@ -48,6 +49,7 @@ import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.ley
 
 import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.teyvat-relic-hero';
 
+const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
 // Use the same markup before and after the app starts, including on return to Home.
 const homeBoot = content.querySelector(':scope > .skeleton-boot');
@@ -521,10 +523,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (page === 'players') {
       content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
       const stopFavorites = connectPlayerFavorites(content);
-      const stopRecent = connectRecentShowcases(content, views.showcaseCards);
-      const stopDragging = connectShowcaseShelfDrag(content.querySelector('[data-showcase-recent-scroll]'));
+      const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, demoShowcases, {recent:true}),
+        {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
+      const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
       const stopPlayers = connectPlayers(isCurrent, demoShowcases);
-      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging?.(); stopPlayers?.(); };
+      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
@@ -681,23 +684,28 @@ function connectPlayers(isCurrent, demo) {
       message.textContent = hint;
       return false;
     },
-    fetchRows: offset => demo ? showcaseDemoRows(directoryQuery, offset) : api('players', { query: directoryQuery, sort: 'achievements', offset }),
-    render: (result, offset) => {
-      if (demo) return views.playerResults(result, offset, true);
+    fetchRows: () => {
+      if (!directoryQuery) return demo ? discovery.demo(showcaseDemoPool()) :
+        discovery.live(page => api('players', { query: '', ...page }));
+      return demo ? showcaseDemoRows(directoryQuery) : api('players', { query: directoryQuery, sort: 'achievements', offset: 0 });
+    },
+    render: result => {
+      if (demo) return views.playerResults(result, true, Boolean(directoryQuery));
       const knownCards = new Map(recentShowcases().map(player => [player.id, player.namecard]));
       return views.playerResults({ ...result, rows: result.rows.map(player => ({
         ...player, namecard: player.namecard ?? knownCards.get(player.id),
-      })) }, offset);
+      })) }, false, Boolean(directoryQuery));
     },
   });
   const input = event => {
     if (event.isComposing || lookingUp) return;
     const query = field.value.trim();
+    button.hidden = demo || !uidRegion(query);
     if (query === queuedQuery) return;
     clearTimeout(searchTimer);
     queuedQuery = null;
     if (!demo && looksLikeUid(query)) {
-      message.textContent = 'Press Search to look up this UID.';
+      message.textContent = '';
       return; // A full UID only opens or imports a profile after an explicit submit.
     }
     message.textContent = hint;
