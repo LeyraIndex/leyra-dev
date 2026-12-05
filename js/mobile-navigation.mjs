@@ -47,6 +47,14 @@ export function connectMobileNavigation({ nav }) {
     closeTimer = setTimeout(complete,reducedMotion.matches ? 0 : 160);
   }
 
+  function alignCloseButton() {
+    if (!trigger || !drawer.open || drawer.dataset.placement !== 'header') return;
+    const glyph = trigger.querySelector('.desktop-menu-icon') ?? trigger.querySelector('svg');
+    const rect = (glyph ?? trigger).getBoundingClientRect();
+    drawer.style.setProperty('--mobile-close-x', `${rect.left + rect.width / 2}px`);
+    drawer.style.setProperty('--mobile-close-y', `${rect.top + rect.height / 2}px`);
+  }
+
   function open(label, control, placement = 'bottom') {
     if (!breakpoint.matches || drawer.open || history.state?.leyraMobileDrawer) return false;
     title.textContent = label;
@@ -59,6 +67,7 @@ export function connectMobileNavigation({ nav }) {
     trigger.setAttribute('aria-expanded','true');
     document.documentElement.style.setProperty('--mobile-scroll-offset',`-${scroll}px`);
     document.documentElement.setAttribute('data-mobile-drawer','');
+    alignCloseButton();
     return true;
   }
 
@@ -121,6 +130,10 @@ export function connectMobileNavigation({ nav }) {
       const summary = document.createElement('summary');
       summary.className = 'mobile-nav-category-heading';
       summary.append(...clone.childNodes);
+      const note = document.createElement('span');
+      note.className = 'mobile-nav-disclosure';
+      note.setAttribute('aria-hidden','true');
+      summary.append(note);
       const entries = document.createElement('ul');
       entries.className = 'mobile-nav-entries';
       const overview = key === '#tools' ? 'Progress Home' : 'Database Home';
@@ -149,6 +162,7 @@ export function connectMobileNavigation({ nav }) {
   drawer.addEventListener('cancel',event=>{event.preventDefault();dismiss();});
   drawer.addEventListener('click',event=>{ if(event.target===drawer)dismiss(); });
   breakpoint.addEventListener('change',event=>{if(!event.matches)dismiss();});
+  window.addEventListener('resize',alignCloseButton);
   window.addEventListener('popstate',()=>{
     if(history.state?.leyraMobileDrawer){
       history.replaceState({ leyraRoute:currentRoute(), leyraPrevious:history.state.leyraPrevious },'');
