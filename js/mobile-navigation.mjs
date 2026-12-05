@@ -86,6 +86,7 @@ export function connectMobileNavigation({ nav }) {
       guest.className = 'mobile-guest-actions mobile-menu-group';
       for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
         const link = item.cloneNode(true);
+        if (linkRoute(item) === '#settings/privacy') link.href = routeHref('#settings/appearance');
         decorate(link);
         guest.append(link);
       }
@@ -114,23 +115,26 @@ export function connectMobileNavigation({ nav }) {
         links.append(clone);
         continue;
       }
-      const section = document.createElement('div');
+      const section = document.createElement('details');
       section.className = 'mobile-nav-category';
-      clone.classList.add('mobile-nav-category-heading');
-      decorate(clone);
+      section.open = route === key || group.some(([path]) => route === path || route.startsWith(path + '/'));
+      const summary = document.createElement('summary');
+      summary.className = 'mobile-nav-category-heading';
+      summary.append(...clone.childNodes);
       const entries = document.createElement('ul');
       entries.className = 'mobile-nav-entries';
-      for (const [path, name] of group) {
+      const overview = key === '#tools' ? 'Progress Home' : 'Database Home';
+      for (const [path, name] of [[key, overview], ...group]) {
         const item = document.createElement('li');
         const link = document.createElement('a');
         link.href = routeHref(path);
         link.textContent = name;
-        if (route === path || route.startsWith(path + '/')) link.setAttribute('aria-current','page');
+        if (route === path || (path !== key && route.startsWith(path + '/'))) link.setAttribute('aria-current','page');
         decorate(link);
         item.append(link);
         entries.append(item);
       }
-      section.append(clone, entries);
+      section.append(summary, entries);
       links.append(section);
     }
     body.append(links);

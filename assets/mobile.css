@@ -386,7 +386,14 @@
   .mobile-drawer .mobile-page-links > .mobile-nav-home { grid-column:1 / -1; }
   .mobile-nav-category { min-width:0; align-self:stretch; border-radius:9px; background:#221a2d; }
   .mobile-drawer .mobile-nav-entries { list-style:none; margin:0; padding:0; }
-  #mobile-drawer .mobile-nav-category .mobile-nav-category-heading { color:#e7d5fc; }
+  #mobile-drawer .mobile-nav-category-heading {
+    display:flex; align-items:center; gap:8px; min-height:44px; padding:7px 9px;
+    list-style:none; color:#e7d5fc; font-size:.83rem; font-weight:650; border-radius:9px; cursor:pointer;
+  }
+  #mobile-drawer .mobile-nav-category-heading::-webkit-details-marker { display:none; }
+  #mobile-drawer .mobile-nav-category-heading > svg { width:18px; height:18px; flex:none; color:#c6a9ff; }
+  #mobile-drawer .mobile-nav-category[open] > summary,
+  #mobile-drawer .mobile-nav-category-heading:hover { background:#39294c; }
   .mobile-menu-account { padding-block-start:8px; border-block-start:1px solid #4f3d63; }
   .mobile-menu-account h3 {
     margin:0 10px 4px; color:#cbb6e8; font-size:.69rem; letter-spacing:.09em; text-transform:uppercase;
@@ -410,7 +417,7 @@
   .mobile-drawer .mobile-drawer-share svg { width:18px; height:18px; flex:none; color:#c6a9ff; }
   .mobile-drawer :is(.mobile-page-links,.mobile-guest-actions,#account-menu) :is(a,button):hover,
   .mobile-drawer .mobile-drawer-share:hover { background:#30253e; }
-  .mobile-drawer :is(a,button):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+  .mobile-drawer :is(a,button,summary):focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
   #mobile-drawer .mobile-page-links a[aria-current] { background:#39294c; color:#f1ddff; }
   .mobile-drawer #account-menu :is(#account-sign-out,#account-sign-out svg) { color:#f3a6b1; }
   .mobile-drawer .mobile-guest-actions button:disabled { opacity:.55; }
@@ -425,6 +432,7 @@
 @media (max-width:890px) and (prefers-reduced-motion:no-preference) {
   .mobile-drawer[data-placement="header"] .mobile-drawer-panel { animation:mobile-menu-reveal .19s ease-out both; }
   .mobile-drawer[data-placement="header"].closing .mobile-drawer-panel { animation:mobile-menu-reveal .16s ease-in reverse both; }
+  .mobile-nav-category[open] > .mobile-nav-entries { animation:mobile-menu-reveal .16s ease-out both; }
 }
 @keyframes mobile-menu-reveal {
   from { opacity:0; transform:translateY(-7px) scale(.99); transform-origin:top right; }
