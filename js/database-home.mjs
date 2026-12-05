@@ -14,16 +14,24 @@ const alternates = {
     'assets/database-rotation/raiden.webp',
     'assets/database-rotation/nahida.webp',
     'assets/database-rotation/ayaka.webp',
+    'assets/database-rotation/kazuha.webp',
+    'assets/database-rotation/mavuika.webp',
+    'assets/database-rotation/skirk.webp',
+    'assets/database-rotation/columbina.webp',
   ],
   weapons: [
     'assets/database-rotation/homa.webp',
     'assets/database-rotation/mistsplitter.webp',
     'assets/database-category/aquila-favonia.webp',
+    'assets/database-rotation/aqua.webp',
+    'assets/database-rotation/engulfing.webp',
   ],
   artifacts: [
     'assets/database-rotation/gladiator.webp',
     'assets/database-rotation/emblem.webp',
     'assets/database-rotation/clam.webp',
+    'assets/database-rotation/golden-troupe.webp',
+    'assets/database-rotation/marechaussee.webp',
   ],
 };
 const rotationInterval = 6200;
@@ -92,8 +100,19 @@ export function connectDatabaseArt(root, active) {
       card.index = index;
       card.scene.append(next);
       if (!reduce.matches && typeof next.animate === 'function') {
-        const fade = next.animate([{ opacity:0 }, { opacity:1 }], { duration:420, easing:'ease-out' });
-        await fade.finished.catch(() => {});
+        const transition = { duration:560, easing:'cubic-bezier(.22,.7,.25,1)', fill:'both' };
+        const reveal = next.animate([
+          { opacity:0, transform:'translateX(10px) scale(1.025)' },
+          { opacity:1, transform:'translateX(0) scale(1)' },
+        ],transition);
+        const leave = previous?.animate([
+          { opacity:1, transform:'translateX(0) scale(1)' },
+          { opacity:0, transform:'translateX(-7px) scale(.99)' },
+        ],transition);
+        await Promise.allSettled([reveal.finished, leave?.finished]);
+        previous?.remove();
+        reveal.cancel(); // Keep the new image's original CSS positioning.
+        return;
       }
       previous?.remove();
     } catch {
