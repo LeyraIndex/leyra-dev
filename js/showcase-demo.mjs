@@ -41,7 +41,10 @@ const fixture = profiles.map((name, i) => {
 
 export function showcaseDemoRows(query = '', offset = 0) {
   const needle = query.trim().toLowerCase();
-  const matches = fixture.filter(row => [row.name, row.demoId, hints[row.region]].some(value => value.toLowerCase().includes(needle)));
+  const selectedServer = Object.keys(hints).find(region => hints[region].toLowerCase() === needle);
+  const demoIdQuery = /^demo(?:-\d{0,3})?$/.test(needle);
+  const matches = fixture.filter(row => row.name.toLowerCase().includes(needle) ||
+    row.region === selectedServer || (demoIdQuery && row.demoId.toLowerCase().startsWith(needle)));
   return { rows: matches.slice(offset, offset + 20), total: matches.length, hasMore: offset + 20 < matches.length };
 }
 

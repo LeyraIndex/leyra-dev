@@ -175,3 +175,31 @@
   content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
   background: linear-gradient(90deg, #171320aa, #17132041 62%, #171320ad), linear-gradient(0deg,#18132259,transparent 58%);
 }
+.showcase-directory-search {
+  width: min(100%, 940px); box-sizing: border-box; justify-self: center;
+  border-color: #bca3ee40;
+  background: linear-gradient(125deg,#2c213d90,var(--surface) 48%);
+}
+.showcase-search-heading { margin: 0 0 9px; font-size: clamp(1.05rem,2vw,1.3rem); color: var(--text); }
+[data-showcase-recent-scroll] { scrollbar-width: none; user-select: none; }
+[data-showcase-recent-scroll]::-webkit-scrollbar { display: none; }
+[data-showcase-recent-scroll][data-dragging] { scroll-snap-type: none; cursor: grabbing; }
+@media (pointer: fine) {
+  [data-showcase-recent-scroll]:has(> li:nth-child(5)) { cursor: grab; }
+  [data-showcase-recent-scroll][data-dragging], [data-showcase-recent-scroll][data-dragging] a { cursor: grabbing; }
+}
+[data-showcase-recent-scroll] :is(.showcase-shelf-example,.showcase-recent-tile) {
+  display: flex; align-items: center; gap: 10px; min-height: 72px; min-width: 0; padding: 8px 10px; font-size: .95rem; font-weight: 650;
+}
+[data-showcase-recent-scroll] :is(.showcase-recent-portrait,.showcase-shelf-example img) {
+  width: 52px; height: 52px; border-radius: 9px; flex: none;
+  background: var(--dim-accent); object-fit: cover; user-select: none; -webkit-user-drag: none;
+}
+[data-showcase-recent-scroll] span.showcase-recent-portrait { display: grid; place-items: center; color: var(--accent); }
+[data-showcase-recent-scroll] :is(.showcase-recent-tile,.showcase-shelf-example) > span:last-child {
+  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+@media (max-width: 430px) {
+  [data-showcase-recent-scroll] :is(.showcase-recent-portrait,.showcase-shelf-example img) { width: 40px; height: 40px; }
+  [data-showcase-recent-scroll] :is(.showcase-shelf-example,.showcase-recent-tile) { min-height: 58px; gap: 6px; padding-inline: 7px; font-size: .81rem; }
+}

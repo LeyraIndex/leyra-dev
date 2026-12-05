@@ -1,5 +1,5 @@
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-namecards';
+import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-live-search';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
@@ -94,8 +94,8 @@ export function errorPage(message) {
 
 function previewShowcaseShelves() {
   const { favorites, recent } = showcaseDemoShelves();
-  const tiles = (rows, label) => `<ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="${label}">${rows.map(row => `<li>
-    <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="28" height="28" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
+  const tiles = (rows, label, recentRow = false) => `<ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="${label}"${recentRow ? ' data-showcase-recent-scroll tabindex="0"' : ''}>${rows.map(row => `<li>
+    <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="${recentRow ? 52 : 28}" height="${recentRow ? 52 : 28}" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
   </li>`).join('')}</ul>`;
   const badge = '<span class="showcase-demo-badge">Demo</span>';
   return `<div class="showcase-shelves" data-demo-shelves>
@@ -103,7 +103,7 @@ function previewShowcaseShelves() {
       ${tiles(favorites, 'Demo favorite profiles')}</details>
     <section class="panel showcase-shelf" aria-labelledby="showcase-demo-recent-heading">
       <h2 id="showcase-demo-recent-heading">${icon('clock')} Recently viewed ${badge}</h2>
-      ${tiles(recent, 'Demo recently viewed profiles')}</section>
+      ${tiles(recent, 'Demo recently viewed profiles', true)}</section>
   </div>`;
 }
 
@@ -119,7 +119,8 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
-    <form class="showcase-directory-search" id="player-filters">
+    <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
+      <h2 class="showcase-search-heading" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
       <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
     </form>
@@ -132,7 +133,7 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <section class="panel showcase-shelf" data-showcase-recent aria-labelledby="showcase-recent-heading">
         <h2 id="showcase-recent-heading">${icon('clock')} Recently viewed</h2>
         <p data-recent-empty>Open a real player profile to see it here.</p>
-        <ul class="showcase-shelf-list" role="list" aria-label="Recently viewed profiles" hidden></ul>
+        <ul class="showcase-shelf-list" role="list" aria-label="Recently viewed profiles" data-showcase-recent-scroll tabindex="0" hidden></ul>
       </section>
       <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
     </div>`}
@@ -151,7 +152,7 @@ function pagination(total, offset) {
 
 export function playerResults({ rows, hasMore, total }, offset, demo = false) {
   return (rows.length ? playerGrid(rows, demo) :
-    empty('users', 'No matching profiles', demo ? 'Try another demo name, ID, or server.' : 'Try another player name or search a full Genshin UID.')) +
+    empty('users', 'No matching profiles', demo ? 'No matching demo. To look up a real player by UID, switch to Real profiles.' : 'Try entering the player’s full Genshin UID and press Search.')) +
     (offset || (hasMore ?? total > offset + rows.length) ? `<div class="pager">
       <button class="button" data-offset="${Math.max(0,offset-20)}" ${offset ? '' : 'disabled'}>Previous</button>
       <button class="button" data-offset="${offset+20}" ${(hasMore ?? total > offset + rows.length) ? '' : 'disabled'}>Next</button></div>` : '');

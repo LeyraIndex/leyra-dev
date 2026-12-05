@@ -3,11 +3,13 @@ import { routeHref } from './routes.mjs?v=20261205.event-gallery';
 
 const key = 'leyra:showcase-recent:v1';
 export const recentShowcaseLimit = 8;
+const safeAvatar = value => typeof value === 'string' && /^https:\/\/enka\.network\/ui\/UI_[a-z0-9_]+\.(?:png|jpe?g)$/i.test(value) ? value : null;
 function record(player) {
   if (!/^p-[a-f0-9]{32}$/i.test(player?.id ?? '')) return null;
   const name = typeof player.name === 'string' ? player.name.trim().slice(0, 100) : '';
   const namecard = showcaseNamecard(player.namecard);
-  return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}) };
+  const avatar = safeAvatar(player.avatar);
+  return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}), ...(avatar ? { avatar } : {}) };
 }
 
 export function recentShowcases(storage) {
@@ -41,7 +43,22 @@ export function connectRecentShowcases(root) {
       const link = document.createElement('a');
       link.href = routeHref('players/' + encodeURIComponent(item.id));
       link.title = item.name;
-      link.textContent = item.name;
+      link.className = 'showcase-recent-tile';
+      const portrait = document.createElement(item.avatar ? 'img' : 'span');
+      portrait.className = 'showcase-recent-portrait';
+      if (item.avatar) {
+        portrait.src = item.avatar;
+        portrait.alt = '';
+        portrait.loading = 'lazy';
+        portrait.referrerPolicy = 'no-referrer';
+        portrait.draggable = false;
+      } else {
+        portrait.textContent = Array.from(item.name.trim()).slice(0, 2).join('').toUpperCase();
+        portrait.setAttribute('aria-hidden', 'true');
+      }
+      const label = document.createElement('span');
+      label.textContent = item.name;
+      link.append(portrait, label);
       row.append(link);
       return row;
     }));

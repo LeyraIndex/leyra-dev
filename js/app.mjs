@@ -1,6 +1,7 @@
+import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-namecards';
-import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-namecards';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-live-search';
+import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-live-search';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -26,7 +27,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-namecards';
+import * as views from './views.mjs?v=20261205.showcase-live-search';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';
@@ -521,8 +522,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
       const stopFavorites = connectPlayerFavorites(content);
       const stopRecent = connectRecentShowcases(content);
-      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); };
-      connectPlayers(isCurrent, demoShowcases);
+      const stopDragging = connectShowcaseShelfDrag(content.querySelector('[data-showcase-recent-scroll]'));
+      const stopPlayers = connectPlayers(isCurrent, demoShowcases);
+      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging?.(); stopPlayers?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
@@ -570,11 +572,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
 function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, skeletonKind = 'rows', renderSkeleton = () => listSkeleton(skeletonKind) }) {
   let request = 0;
   let offset = 0;
-  const update = async (reset = true) => {
+  const update = async (reset = true, showSkeleton = true) => {
     if (reset) offset = 0;
     const token = ++request;
     result.setAttribute('aria-busy','true');
-    if (renderSkeleton) result.innerHTML = renderSkeleton();
+    if (showSkeleton && renderSkeleton) result.innerHTML = renderSkeleton();
     try {
       const rows = await fetchRows(offset);
       if (isCurrent() && token === request) result.innerHTML = render(rows, offset);
@@ -594,6 +596,7 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
     offset = Number(button.dataset.offset);
     void update(false);
   });
+  update.invalidate = () => { request++; result.removeAttribute('aria-busy'); };
   void update();
   return update;
 }
@@ -603,12 +606,20 @@ function connectPlayers(isCurrent, demo) {
   const message = form.querySelector('#player-search-status');
   const button = form.querySelector('button[type="submit"]');
   const hint = message.textContent;
+  const field = form.elements.search;
+  let searchTimer;
+  let queuedQuery = null;
   let directoryQuery = form.elements.search.value.trim();
   let lookingUp = false;
 
   async function searchUid(uid) {
     if (lookingUp) return;
-    if (!enabled('imports')) {
+    const isDevLookup = isShowcaseDemoHost(location);
+    if (!uidRegion(uid)) {
+      message.textContent = 'Enter a valid Genshin UID.';
+      return;
+    }
+    if (!isDevLookup && !enabled('imports')) {
       message.textContent = 'UID lookup is temporarily unavailable. You can still search by player name or the last four UID digits.';
       return;
     }
@@ -619,8 +630,10 @@ function connectPlayers(isCurrent, demo) {
     try {
       // The existing import endpoint returns an indexed profile first and only
       // contacts Enka for a missing profile. Its rate limits and opt-outs remain in force.
-      const result = await api('import', { uid });
-      if (isCurrent()) navigate(`players/${result.id}`);
+      const result = isDevLookup ? await resolveIndexedUid(api, uid) : await api('import', { uid });
+      if (!isCurrent()) return;
+      if (result?.id) navigate(`players/${result.id}`);
+      else message.textContent = 'This UID is not in the public directory yet. Dev only opens profiles already indexed.';
     } catch (error) {
       if (isCurrent()) message.textContent = error.message;
     } finally {
@@ -652,11 +665,13 @@ function connectPlayers(isCurrent, demo) {
     }
   }, true);
 
-  connectDirectory({
+  const update = connectDirectory({
     form, result, isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
     onSubmit: () => {
       if (lookingUp) return true;
-      const query = form.elements.search.value.trim();
+      clearTimeout(searchTimer);
+      queuedQuery = null;
+      const query = field.value.trim();
       if (!demo && looksLikeUid(query)) {
         void searchUid(query);
         return true;
@@ -674,6 +689,38 @@ function connectPlayers(isCurrent, demo) {
       })) }, offset);
     },
   });
+  const input = event => {
+    if (event.isComposing || lookingUp) return;
+    const query = field.value.trim();
+    if (query === queuedQuery) return;
+    clearTimeout(searchTimer);
+    queuedQuery = null;
+    if (!demo && looksLikeUid(query)) {
+      message.textContent = 'Press Search to look up this UID.';
+      return; // A full UID only opens or imports a profile after an explicit submit.
+    }
+    message.textContent = hint;
+    if (demo) {
+      directoryQuery = query;
+      void update(true, false);
+      return;
+    }
+    update.invalidate();
+    queuedQuery = query;
+    searchTimer = setTimeout(() => {
+      queuedQuery = null;
+      if (!isCurrent()) return;
+      directoryQuery = query;
+      void update(true, false);
+    }, 300);
+  };
+  field.addEventListener('input', input);
+  field.addEventListener('compositionend', input);
+  return () => {
+    clearTimeout(searchTimer);
+    field.removeEventListener('input', input);
+    field.removeEventListener('compositionend', input);
+  };
 }
 
 function connectImport(form, isCurrent, message = form.querySelector('[role="status"]')) {

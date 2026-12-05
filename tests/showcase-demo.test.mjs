@@ -26,6 +26,7 @@ test('The local search matches name, demo ID and server but never a live UID', (
   assert.equal(showcaseDemoRows('demo-035').rows[0].demoId, 'DEMO-035');
   assert(showcaseDemoRows('europe').rows.length > 0);
   assert(showcaseDemoRows('europe').rows.every(row => row.region === 'europe'));
+  assert(showcaseDemoRows('a').rows.every(row => row.name.toLowerCase().includes('a')));
   assert.equal(showcaseDemoRows('742000001').total, 0);
 });
 
