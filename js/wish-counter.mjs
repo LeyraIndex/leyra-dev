@@ -10,7 +10,7 @@ import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, p
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
-import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
+import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-ledger';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 

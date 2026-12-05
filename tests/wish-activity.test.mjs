@@ -10,7 +10,9 @@ const ranges = age => collectWishActivity([pull(age), pull(0)]).ranges.map(({ la
 test('offers up to the first range that covers the oldest pull', () => {
   assert.deepEqual(ranges(0), ['1 week']);
   assert.deepEqual(ranges(6), ['1 week']);
-  assert.deepEqual(ranges(7), ['1 week','1 month','3 months']);
+  assert.deepEqual(ranges(7), ['1 week','1 month']);
+  assert.deepEqual(ranges(27), ['1 week','1 month']);
+  assert.deepEqual(ranges(28), ['1 week','1 month','3 months']);
   assert.deepEqual(ranges(30), ['1 week','1 month','3 months']);
   assert.equal(ranges(31).at(-1), '3 months');
   assert.equal(ranges(157).at(-1), '6 months');
@@ -27,7 +29,7 @@ test('half-year or fallback defaults, weekly and long charts cover only the sele
   assert.equal(wishActivityPeriod(activity).range.id, '6m');
   assert.equal(wishActivityPeriod(activity, '7d').buckets.length, 7);
   assert.equal(wishActivityPeriod(activity, '7d').total, 3);
-  assert.equal(wishActivityPeriod(activity, '1m').total, 2);
+  assert.equal(wishActivityPeriod(activity, '1m').total, 4);
   assert.equal(wishActivityPeriod(activity, '12m').total, 5);
   assert.equal(wishActivityPeriod(activity, '24m').total, 6);
   assert.equal(wishActivityPeriod(collectWishActivity([pull(0), pull(350)]), '24m').range.id, '6m');
@@ -35,7 +37,7 @@ test('half-year or fallback defaults, weekly and long charts cover only the sele
 });
 test('calendar ranges clamp month ends and preserve adjacent bucket boundaries', () => {
   const activity = collectWishActivity(['2024-02-29','2025-02-28','2025-03-31'].map(time => ({time})));
-  assert.equal(activity.ranges.find(x => x.id === '1m').start, Date.UTC(2025, 2, 1));
+  assert.equal(activity.ranges.find(x => x.id === '1m').start, Date.UTC(2025, 2, 4));
   assert.equal(wishActivityPeriod(activity, '1m').total, 1);
   const old = collectWishActivity([pull(2500), pull(0)]);
   const { buckets, total } = wishActivityPeriod(old, old.ranges.at(-1).id);
@@ -61,7 +63,7 @@ test('six-month layout has exactly six calendar bars with full English month nam
   assert.equal(six.total,3);
   assert.match(six.buckets[0].dates,/2026/);
   assert.deepEqual(wishActivityPeriod(account,'3m').buckets.map(b=>b.label),['October','November','December']);
-  assert.deepEqual(wishActivityPeriod(account,'1m').buckets.map(b=>b.label),['December']);
+  assert.equal(wishActivityPeriod(account,'1m').buckets.length,4);
   assert.equal(wishActivityPeriod(account,'12m').total,5);
 });
 test('chart has seven zero bars before any history is available, without adding pulls',()=>{
@@ -73,4 +75,16 @@ test('chart has seven zero bars before any history is available, without adding 
   assert.equal(chart.buckets.length,7);
   assert(chart.buckets.every(b=>b.total===0));
   assert.equal(chart.buckets.at(-1).to,latest);
+});
+
+test('one month shows four consecutive dated weeks with no overlap, including zero weeks', () => {
+  const account=collectWishActivity([pull(0),pull(6),pull(7),pull(13),pull(21),pull(27),pull(28)]);
+  const {buckets,total}=wishActivityPeriod(account,'1m');
+  assert.deepEqual(buckets.map(b=>b.label),['8–14 Nov','15–21 Nov','22–28 Nov','29 Nov–5 Dec']);
+  assert.deepEqual(buckets.map(b=>b.total),[2,0,2,2]);
+  assert.equal(total,6);
+  assert.equal(buckets[0].from,latest-27*day);
+  assert.equal(buckets.at(-1).to,latest);
+  buckets.slice(1).forEach(({from},i)=>assert.equal(from,buckets[i].to+day));
+  assert(buckets.every(({from,to})=>to-from===6*day));
 });
