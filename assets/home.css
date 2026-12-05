@@ -269,7 +269,7 @@
   .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { object-position:var(--landscape-focus) 0%; }
   .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { object-position:var(--landscape-focus,55%) 100%; }
   .home-hero[data-artwork="official"] img[data-landscape="liyue"] { object-position:var(--landscape-focus) 42%; }
-  .home-hero[data-artwork="official"] img[data-landscape="sumeru"] { object-position:var(--landscape-focus) 26%; }
+  .home-hero[data-artwork="official"] img[data-landscape="sumeru"] { object-position:var(--landscape-focus) 12%; }
   .home-hero[data-artwork="official"] img[data-landscape="snezhnaya"] { object-position:var(--landscape-focus) 44%; }
 }
 
