@@ -246,9 +246,6 @@
 .database-atlas-tags li { padding:.23rem .43rem; color:#e3d6ec; background:#150f2166; border:1px solid #e6d6fb27; border-radius:999px; font-size:.73rem; }
 .database-atlas-foot { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.7rem clamp(.85rem,1.55vw,1.45rem);
   background:#130f1b6e; border-top:1px solid #eee2ff1f; font-size:.86rem; font-weight:710; color:var(--catalogue-accent); }
-.database-atlas-loading .database-atlas-copy h2 .skeleton-title { display:block; width:65%; height:1em; }
-.database-atlas-loading .database-atlas-copy p .skeleton-line { display:block; width:90%; height:1em; }
-.database-atlas-loading .database-atlas-tags li { min-width:3rem; }
 @media (max-width:790px) {
   .database-atlas-grid { grid-template-columns:minmax(0,1fr); }
   .database-atlas-scene { min-height:148px; }
@@ -257,3 +254,54 @@
 .database-atlas-motion { display:flex; justify-content:flex-end; margin-top:.75rem; }
 .database-atlas-motion .button { font-size:.76rem; min-height:32px; padding:.28rem .7rem; color:var(--muted); }
 .database-atlas-motion [hidden] { display:none; }
+
+[data-database-view] { min-width:0; }
+[data-database-view] > .skeleton-shell { opacity:1; animation:none; }
+[data-database-view] .game-grid { grid-template-columns:repeat(auto-fill,minmax(min(223px,100%),1fr)); }
+@media (max-width:600px) {
+  [data-database-view] .game-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+.game-tile-loading .game-icon { height:62px; width:62px; flex-basis:62px; background-color:var(--raised); }
+.game-tile-loading .game-tile-copy { flex:1 1 0; gap:.3rem; width:100%; min-width:0; }
+@media (max-width:600px) {
+  .game-tile-loading .game-icon { width:52px; height:52px; flex-basis:52px; }
+  .game-tile-loading .game-tile-copy { flex:0 0 auto; }
+}
+.game-tile-title-line { width:82%; height:.9rem; }
+.game-tile-rarity-line { width:42%; height:.65rem; }
+.game-tile-meta-line { width:64%; height:.7rem; }
+.database-atlas-loading .database-atlas-scene-icon { opacity:.15; }
+.database-atlas-loading .database-atlas-scene::after {
+  content:""; position:absolute; width:min(38%,136px); aspect-ratio:1; border-radius:50%;
+  border:1px solid color-mix(in srgb,var(--catalogue-accent) 24%,transparent);
+  background:color-mix(in srgb,var(--catalogue-glow) 28%,transparent);
+}
+.database-atlas-loading :is(.database-atlas-copy h2,.database-atlas-copy p,.database-atlas-copy li,.database-atlas-kicker,.database-atlas-foot) { position:relative; color:transparent; }
+.database-atlas-loading :is(.database-atlas-copy h2,.database-atlas-copy p,.database-atlas-kicker,.database-atlas-foot)::after {
+  content:""; position:absolute; left:0; top:.28em; width:min(72%,18rem); height:.65em;
+  border-radius:5px; background:color-mix(in srgb,var(--catalogue-accent) 16%,transparent);
+}
+.database-atlas-loading .database-atlas-foot::after { left:1rem; top:1em; width:6rem; }
+[data-atlas-control-placeholder] { visibility:hidden; }
+@media (prefers-reduced-motion:reduce) {
+  [data-atlas-control-placeholder] .button { display:none; }
+}
+
+/* Reserve the same row height before and after results load. Long labels
+   keep their full text in the accessibility tree and on the item page. */
+[data-database-view] .game-tile { min-height:112px; }
+#content[data-page="weapons"] [data-database-view] .game-tile { min-height:120px; }
+#content[data-page="artifacts"] [data-database-view] .game-tile { min-height:134px; }
+[data-database-view] .game-tile-copy { min-width:0; width:100%; gap:2px; }
+[data-database-view] .game-tile-copy strong {
+  display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; line-height:1.26;
+}
+[data-database-view] .game-tile-copy small {
+  min-width:0; line-height:1.23; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+[data-database-view] .game-tile-copy .game-bonus { white-space:normal; }
+@media (max-width:600px) {
+  [data-database-view] .game-tile { min-height:166px; }
+  #content[data-page="weapons"] [data-database-view] .game-tile { min-height:182px; }
+  #content[data-page="artifacts"] [data-database-view] .game-tile { min-height:196px; }
+}

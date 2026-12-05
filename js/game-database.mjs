@@ -1,5 +1,4 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
-import { gameTiles } from './skeleton.mjs?v=20261202.119';
 import { gameAsset, isGameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
 import { icon } from './icons.mjs?v=20261201.2';
@@ -46,6 +45,25 @@ async function gameData(params){
   if(!state?.release)throw new Error('The game database is awaiting its first publication.');
   return request({...params,revision:state.release});
 }
+const directoryCache = new Map();
+async function directoryData(params) {
+  // Keep the published release and query in the key; never reuse an obsolete version.
+  const state = await getRelease();
+  if (!state?.release) throw new Error('The game database is awaiting its first publication.');
+  const query = { ...params, revision:state.release };
+  const key = JSON.stringify(query);
+  let entry = directoryCache.get(key);
+  if (entry?.until > Date.now()) return entry.promise;
+  directoryCache.delete(key);
+  if (directoryCache.size >= 24) directoryCache.delete(directoryCache.keys().next().value);
+  entry = { until:Date.now() + 60_000, promise:request(query) };
+  directoryCache.set(key,entry);
+  void entry.promise.then(result => {
+    if (!Array.isArray(result?.rows) && directoryCache.get(key) === entry) directoryCache.delete(key);
+  }, () => { if (directoryCache.get(key) === entry) directoryCache.delete(key); });
+  return entry.promise;
+}
+
 export async function publishedCharacterOptions() {
   const state=await getRelease();
   if(!state?.release)throw new Error('The character database is unavailable.');
@@ -110,19 +128,28 @@ function fieldsFor(category){
 function tile(category,item){
   const meta=[item.element,item.weapon,item.region,category==='weapons'?item.secondary:null].filter(Boolean).join(' · ');
   return `<a class="game-tile" data-rarity="${Number(item.rarity)||0}" href="${url(category,item.id)}">
-    ${image(item.icon)}<span class="game-tile-copy"><strong>${e(item.name)}</strong><small class="game-rarity">${e(rarity(item))}</small>
-    ${meta?`<small>${e(meta)}</small>`:''}${category==='weapons'&&item.baseAtk!=null?`<small>${n(item.baseAtk)} Base ATK</small>`:''}
-    ${item.bonus?`<small class="game-bonus">${e(item.bonus)}</small>`:''}</span></a>`;
+    ${image(item.icon)}<span class="game-tile-copy"><strong title="${e(item.name)}">${e(item.name)}</strong><small class="game-rarity">${e(rarity(item))}</small>
+    ${meta?`<small title="${e(meta)}">${e(meta)}</small>`:''}${category==='weapons'&&item.baseAtk!=null?`<small>${n(item.baseAtk)} Base ATK</small>`:''}
+    ${item.bonus?`<small class="game-bonus" title="${e(item.bonus)}">${e(item.bonus)}</small>`:''}</span></a>`;
+}
+function directoryTiles(category) {
+  return Array.from({length:24}, () => `<div class="game-tile game-tile-loading" aria-hidden="true">
+    <span class="game-icon skeleton-shape"></span><span class="game-tile-copy">
+    <span class="skeleton-shape game-tile-title-line"></span><span class="skeleton-shape game-tile-rarity-line"></span>
+    <span class="skeleton-shape game-tile-meta-line"></span>
+    ${category === 'weapons' ? '<span class="skeleton-shape game-tile-rarity-line"></span>' : ''}</span></div>`).join('');
 }
 const directoryMarkup = category => `${databaseCategoryHero(category)}
     <section class="game-directory" aria-label="${categories[category]} database"><form class="game-filters">${fieldsFor(category)}</form>
-      <p class="game-status" role="status"></p><div class="game-grid" aria-busy="true">${gameTiles()}</div>
+      <p class="game-status" role="status"></p><div class="game-grid" aria-busy="true">${directoryTiles(category)}</div>
       <button type="button" class="button game-more" hidden>Load more</button></section>`;
 export function gameDirectorySkeleton(category) {
-  return `<div class="skeleton-shell game-directory-loading" aria-hidden="true" inert>${directoryMarkup(category)}</div>`;
+  return `<div class="game-directory-loading" data-game-loading="${category}" aria-hidden="true" inert>${directoryMarkup(category)}</div>`;
 }
 export function gameDirectory(root,category,params,active){
-  root.innerHTML=directoryMarkup(category);
+  const loading = root.querySelector(':scope > [data-game-loading]');
+  if (loading?.dataset.gameLoading === category) loading.replaceWith(...loading.childNodes);
+  else root.innerHTML=directoryMarkup(category);
   const form=root.querySelector('.game-filters'),grid=root.querySelector('.game-grid'),status=root.querySelector('.game-status'),more=root.querySelector('.game-more');
   if(category==='characters'&&elementOrder.includes(params.get('element')))form.querySelector('input[name=element][value="'+params.get('element')+'"]').checked=true;
   for(const img of form.querySelectorAll('.game-filter-icon')){const recover=()=>{if(img.dataset.altSrc){const next=img.dataset.altSrc;delete img.dataset.altSrc;img.src=next;}else img.remove();};img.addEventListener('error',recover);if(img.complete&&!img.naturalWidth)recover();}
@@ -145,14 +172,14 @@ export function gameDirectory(root,category,params,active){
     more.hidden=true;
     grid.setAttribute('aria-busy','true');
     status.textContent='';
-    if (!grid.children.length) grid.innerHTML=gameTiles();
+    if (!grid.children.length) grid.innerHTML=directoryTiles(category);
     try {
       const data=new FormData(form);
       const base=Object.fromEntries(data);
       const groups=['element','weapon','rarity'].map(key=>[key,data.getAll(key)]);
       let queries=[base];
       for(const [key,vals] of groups)if(vals.length>1)queries=queries.flatMap(q=>vals.map(value=>({...q,[key]:value})));
-      const results=await Promise.all(queries.map(q=>gameData({category,offset,...q})));
+      const results=await Promise.all(queries.map(q=>directoryData({category,offset,...q})));
       const result={...results[0],rows:[...new Map(results.flatMap(r=>r.rows).map(x=>[x.id,x])).values()],hasMore:results.some(r=>r.hasMore)};
       if(!active()||attempt!==serial)return;
       if(result.facets){facets(form.elements.region,result.facets.regions);facets(form.elements.secondary,result.facets.secondary);}
@@ -163,7 +190,7 @@ export function gameDirectory(root,category,params,active){
       more.hidden=!result.hasMore;
     }catch(error){
       if(active()&&attempt===serial){
-        grid.querySelectorAll('.skeleton-shell').forEach(tile=>tile.remove());
+        grid.querySelectorAll('.game-tile-loading').forEach(tile=>tile.remove());
         status.textContent=error.message;
         if(append){offset-=24;more.hidden=false;}
       }

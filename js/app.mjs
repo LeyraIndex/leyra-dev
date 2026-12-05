@@ -28,10 +28,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-art-rotation';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-smooth-tabs';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-reference-dimensions';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-smooth-tabs';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -114,6 +114,8 @@ function saveBuildCardEdit(build, field, value) {
 setApiSessionProvider(accessToken);
 let availability = { flags: {} };
 let availabilityCheckedAt = 0;
+let availabilityCheckedUser;
+let databaseAvailabilityRequest;
 const previewUnavailable = new Set(['support', 'reports']);
 const enabled = feature => !previewUnavailable.has(feature) && availability.flags[feature] !== false;
 let dirtyPage = false;
@@ -223,12 +225,19 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     ['wish','wish-counter'].includes(rawId) ? 'wish' : rawId;
   const sectionNav = (loading = false) => databasePage ? databaseSwitch(page, Boolean(rawId), loading) :
     progressSection ? progressSwitch(progressSection, section === 'achievements' && Boolean(rawId), loading) : '';
+  let databaseView;
   const attachSectionNav = () => {
     if (!databasePage && !progressSection) return;
     let switcher = content.querySelector(':scope > .section-switch');
     if (!switcher) {
       content.insertAdjacentHTML('afterbegin', sectionNav());
       switcher = content.firstElementChild;
+    }
+    if (databasePage) {
+      for (const link of switcher.querySelectorAll('a[href]')) {
+        if (linkRoute(link) === '#' + page) link.setAttribute('aria-current', rawId ? 'location' : 'page');
+        else link.removeAttribute('aria-current');
+      }
     }
     const selected = switcher.querySelector('[aria-current]');
     if (selected && switcher.scrollWidth > switcher.clientWidth) {
@@ -270,13 +279,18 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     renderedHash?.split('?')[0] === '#build-score' && renderedUser === currentUser &&
     Boolean(content.querySelector('.build-ranking-results')) && Boolean(params.get('character'));
   const reuseRankingAvailability = switchRanking && Date.now() - availabilityCheckedAt < 60_000;
+  const previousDatabaseView = databasePage && content.querySelector(':scope > [data-database-view]');
+  const reuseDatabaseAvailability = previousDatabaseView && availabilityCheckedUser === currentUser &&
+    Date.now() - availabilityCheckedAt < 60_000;
+  const preserveDatabaseTabFocus = previousDatabaseView &&
+    content.querySelector(':scope > .database-switch')?.contains(document.activeElement);
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
-  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
+  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking;
   const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
+  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability ? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
@@ -290,22 +304,45 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
-  if (!holdContent) content.innerHTML = placeholder;
-  const loadingTimer = holdContent && !samePage && placeholder ? setTimeout(()=>{
+  if (databasePage) {
+    databaseView = previousDatabaseView || document.createElement('div');
+    if (!previousDatabaseView) {
+      databaseView.dataset.databaseView = '';
+      content.replaceChildren(databaseView);
+    }
+    content.querySelector(':scope > a.back')?.remove();
+    attachSectionNav();
+    if (pagePlaceholder) databaseView.innerHTML = pagePlaceholder;
+  } else if (!holdContent) content.innerHTML = placeholder;
+  const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepTierShell && !switchRanking) {
+  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability) {
+    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability) {
       await authReady;
-      const state = await api('availability').catch(() => null);
+      if (!isCurrent()) return;
+      const viewer = accountSettings?.currentUser();
+      let check;
+      if (databasePage && databaseAvailabilityRequest && databaseAvailabilityRequest.viewer === viewer) {
+        check = databaseAvailabilityRequest.promise;
+      } else {
+        check = api('availability').catch(() => null);
+        if (databasePage) {
+          const pending = { viewer, promise:check };
+          databaseAvailabilityRequest = pending;
+          void check.then(() => { if (databaseAvailabilityRequest === pending) databaseAvailabilityRequest = undefined; });
+        }
+      }
+      const state = await check;
       if (!isCurrent()) return;
       if (state?.flags) {
         availability = state;
         availabilityCheckedAt = Date.now();
+        availabilityCheckedUser = viewer;
       }
     }
     const adminEntry = document.querySelector('#admin-menu-entry');
@@ -334,7 +371,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         content.innerHTML = '<div class="empty-state"><h1>Tool not found</h1><p>Choose an available tool from Progress.</p></div>';
       }
     } else if (availability.maintenance && availability.role !== 'Owner' && !essential && section !== 'admin') {
-      content.innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
+      (databaseView ?? content).innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
     } else if (section === 'admin') {
       await showAdmin(content, query ? `${rawId ?? ''}?${query}` : rawId, api, isCurrent);
@@ -346,8 +383,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
     } else if (section === 'database') {
-      content.innerHTML = databaseHome();
-      disconnectDatabaseArt = connectDatabaseArt(content, isCurrent);
+      databaseView.innerHTML = databaseHome();
+      disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
       const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
       if (!isCurrent()) return;
@@ -465,9 +502,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       disconnectFavorites = connectPlayerFavorites(content);
       connectPlayers(isCurrent);
     } else if (Object.hasOwn(gameCategories,page)) {
-      if (rawId === undefined) gameDirectory(content, page, params, isCurrent);
-      else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) await gameDetail(content,page,rawId,isCurrent);
-      else content.innerHTML = views.errorPage('This game database item is unavailable.');
+      if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
+      else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
+        if (!pagePlaceholder) databaseView.innerHTML = pageSkeleton('game-detail', {withBack:false});
+        await gameDetail(databaseView,page,rawId,isCurrent);
+      } else databaseView.innerHTML = views.errorPage('This game database item is unavailable.');
     } else if (page === 'leaderboards') {
       const characters = await catalogue();
       if (!isCurrent()) return;
@@ -483,7 +522,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (section === 'about' && params.has('privacy')) content.querySelector('#privacy-information')?.scrollIntoView();
     }
   } catch (error) {
-    if (isCurrent()) content.innerHTML = views.errorPage(error.message);
+    if (isCurrent()) (databaseView ?? content).innerHTML = views.errorPage(error.message);
   }
   clearTimeout(loadingTimer);
   if (isCurrent()) {
@@ -499,8 +538,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.removeAttribute('aria-busy');
     if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
     const title = content.querySelector('h1')?.textContent?.trim().replace(/\s+/g, ' ');
-    document.title = section === 'home' || !section ? 'Leyra · Beyond your build.' :
-      title ? `Leyra · ${title}` : 'Leyra';
+    document.title = !section || section === 'home' || !title ? 'Leyra' : `Leyra · ${title}`;
   }
 }
 
