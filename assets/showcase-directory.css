@@ -242,3 +242,19 @@
 .showcase-recent-remove { justify-self: end; line-height: 1; padding: 3px 8px 4px; font-size: 1.15rem; }
 .showcase-recent-clear:hover, .showcase-recent-remove:hover { color: var(--text); border-color: var(--line); background: var(--surface); }
 .showcase-narrow-hint[data-more-matches] { display: block; }
+
+/* Keep the history controls and cards, without a second panel behind them. */
+.showcase-recent-shell > details.showcase-shelf {
+  background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
+}
+.showcase-recent-shell > details > summary { min-height: 34px; }
+.showcase-recent-shell > .showcase-recent-clear { inset: 3px 0 auto auto; }
+.showcase-recent-shell .showcase-recent-card-list { margin-top: 6px; }
+
+/* A stable, high-contrast magnifier and a single focus ring around search. */
+.showcase-directory-search .input-wrap { gap: 11px; }
+.showcase-directory-search .input-wrap > svg {
+  flex: 0 0 22px; width: 22px; height: 22px; color: #dec8ff; stroke-width: 2;
+}
+.showcase-directory-search .input-wrap:focus-within { outline: none; }
+.showcase-search-controls:focus-within { outline: 2px solid #b993f1; outline-offset: 2px; }
