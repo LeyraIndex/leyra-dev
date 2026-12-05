@@ -48,6 +48,13 @@ const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" 
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
+const bannerFates = {
+  '301': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
+  '200': new URL('../assets/currency-icons/wishes/acquaint-fate.webp', import.meta.url).href,
+};
+const bannerTileIcon = key => bannerFates[key]
+  ? `<img class="wish-banner-fate" src="${e(bannerFates[key])}" alt="" width="18" height="18" draggable="false">`
+  : icon(bannerIcons[key], 18);
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
 const wishCount = (status, imported, empty) => {
@@ -342,7 +349,7 @@ export function showWishCounter(root, active) {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
         ${key === '302' || key === '500' ? `<span class="wish-banner-watermark" aria-hidden="true">${icon(bannerIcons[key], 112)}</span>` : ''}
-        <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}
+        <span class="wish-banner-name">${bannerTileIcon(key)} ${banners[key]}
           <svg class="wish-banner-open-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
         </span>

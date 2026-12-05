@@ -208,7 +208,6 @@
 .wish-banners .wish-banner::before {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background:
-    var(--wish-token, none) no-repeat 97% 47% / clamp(5rem,11vw,10rem) auto,
     radial-gradient(circle at 79% 19%, #fff8f1 0 1px, transparent 2px),
     radial-gradient(circle at 65% 30%, #fff8f1 0 .7px, transparent 1.6px),
     radial-gradient(circle at 95% 67%, #fff8f1 0 .9px, transparent 1.8px),
@@ -235,6 +234,7 @@
 }
 .wish-banners .wish-banner:focus-visible { outline-color: var(--wish-hue); }
 .wish-banner-name { color: var(--wish-hue); }
+.wish-banner-fate { display:block; flex:none; width:18px; height:18px; object-fit:contain; pointer-events:none; }
 .wish-banner-name svg { color: inherit; filter: drop-shadow(0 0 .25rem color-mix(in srgb,var(--wish-hue) 46%,transparent)); }
 .wish-metrics > span {
   background:linear-gradient(90deg,#151121db,#15112180);
@@ -546,4 +546,17 @@
     cursor:pointer; font-size:1rem;
   }
   .wish-account-mobile-switch:focus-within { outline:2px solid #e3cbff; outline-offset:-3px; }
+}
+
+/* Large Fate art fades into the tile without sitting over the numbers. */
+.wish-banners > :is(:nth-child(1), :nth-child(3)).wish-banner::after {
+  background:var(--wish-token) no-repeat right -1.35rem center / clamp(9rem, 19vw, 17rem) auto;
+  opacity:.30;
+  mask-image:linear-gradient(90deg, transparent 26%, #0009 56%, #000 83%);
+}
+@media (max-width:520px) {
+  .wish-banners > :is(:nth-child(1), :nth-child(3)).wish-banner::after {
+    background-position:right -1.8rem center;
+    mask-image:linear-gradient(90deg, transparent 18%, #000a 60%, #000 92%);
+  }
 }
