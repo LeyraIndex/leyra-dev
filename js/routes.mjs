@@ -13,7 +13,9 @@ export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ho
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
-const routeKey = value => cleanRoute(value)
+const favoritesPath = 'showcase/favourites';
+function routeKey(value) {
+  const part = cleanRoute(value)
   .replace(/^showcase(?=\/|\?|$)/, 'players')
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
   .replace(/^progress\/achievements(?=\/|\?|$)/, 'achievements')
@@ -23,8 +25,21 @@ const routeKey = value => cleanRoute(value)
   .replace(/^tools\/wish-counter(?=\?|$)/, 'tools/wish')
   .replace(/^collection(?=\?|$)/, 'my-collection')
   .replace(/^database\/(characters|weapons|artifacts|achievements)(?=\/|\?|$)/, '$1');
+  const [path, query] = part.split(/\?(.*)/s, 2);
+  if (path !== 'players/favourites') return part;
+  const params = new URLSearchParams(query);
+  params.set('tab', 'favorites');
+  return 'players?' + params;
+}
 const knownRoute = value => sections.has(routeKey(value).split(/[/?]/, 1)[0]);
 const publicRoute = part => {
+  if (part.startsWith('players?')) {
+    const params = new URLSearchParams(part.slice('players?'.length));
+    if (params.get('tab') === 'favorites') {
+      params.delete('tab');
+      return favoritesPath + (params.size ? '?' + params : '');
+    }
+  }
   if (/^players(?:\?|$)/.test(part) || uidProfileRoute(part))
     return part.replace(/^players(?=\/|\?|$)/, 'showcase');
   if (/^(characters|weapons|artifacts)(?=\/|\?|$)/.test(part))
@@ -51,7 +66,7 @@ export function currentRoute(url = location, clean = pathMode()) {
   if (knownRoute(url.hash)) return '#' + routeKey(url.hash);
   if (!clean) return '';
   const part = pathPart(url);
-  return knownRoute(part) ? '#' + routeKey(part) + url.search : '';
+  return knownRoute(part) ? '#' + routeKey(part + url.search) : '';
 }
 
 export function linkRoute(link) {
@@ -69,12 +84,12 @@ export function normalizeLegacyRoute() {
   const legacy = knownRoute(location.hash);
   if (location.hash && !legacy) return; // Normal anchors and OAuth fragments are not page routes.
   const path = pathPart(location);
-  const key = routeKey(path);
-  const route = legacy || (knownRoute(path) && path !== publicRoute(key)) ? currentRoute() : '';
+  const route = legacy || knownRoute(path) ? currentRoute() : '';
   if (!route) return;
   const url = new URL(routeHref(route), location.origin);
   // Preserve the host query unless the legacy route already supplies the same filter.
   for (const [key, value] of new URLSearchParams(location.search)) {
+    if (key === 'tab' && url.pathname === siteRoot(location) + '/' + favoritesPath) continue;
     if (!url.searchParams.has(key)) url.searchParams.append(key, value);
   }
   if (url.href !== location.href) history.replaceState(history.state, '', url);

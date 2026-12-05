@@ -1,8 +1,8 @@
 import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { linkRoute, navigate } from './routes.mjs?v=20261205.event-gallery';
+import { linkRoute, navigate } from './routes.mjs?v=20261205.showcase-favourites-path';
 import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261205.event-gallery';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 
 import { icon } from './icons.mjs?v=20261201.2';
 

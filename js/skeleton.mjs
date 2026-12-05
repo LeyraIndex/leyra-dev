@@ -1,4 +1,4 @@
-import { settingsSwitch } from './settings-switch.mjs?v=20261205.settings-switch';
+import { settingsCategories, settingsSwitch } from './settings-switch.mjs?v=20261205.settings-switch';
 
 const block = (kind = 'line') => `<span class="skeleton-shape skeleton-${kind}"></span>`;
 const repeat = (count, render) => Array.from({ length: count }, render).join('');
@@ -179,7 +179,141 @@ function collectionPageSkeleton(back) {
     <div class="collection-grid" data-collection-section="characters">${collectionGridSkeleton()}</div>`);
 }
 
-export function pageSkeleton(kind, { withBack = true, settingsTab } = {}) {
+// Keep the real tab chrome and form geometry instead of a generic two-column card.
+const settingsSilhouette = words => `<span class="settings-sk-text">${words}</span>`;
+const settingsControl = (title, help) => `<div class="settings-switch-row">
+  <div class="settings-switch-copy"><strong>${settingsSilhouette(title)}</strong>
+  ${help ? `<small>${settingsSilhouette(help)}</small>` : ''}</div>${block('settings-toggle')}</div>`;
+const settingsCard = (title, description, rows, locked = false) => `<fieldset class="settings-card">
+  <legend class="sr-only">${title}</legend><div class="settings-card-heading">
+    <span class="settings-card-icon">${block('settings-icon')}</span>
+    <div><h3>${settingsSilhouette(title)}</h3><p>${settingsSilhouette(description)}</p></div>
+    ${locked ? `<span class="settings-state">${settingsSilhouette('Sign-in required')}</span>` : ''}
+  </div><div class="settings-switch-list">${rows.join('')}</div></fieldset>`;
+const settingsButton = label => `<span class="button settings-sk-button">${label}</span>`;
+const settingsForm = (cards, grouped = false) => `<div class="account-form settings-form">
+  <div class="settings-group-grid${grouped ? ' has-columns' : ''}">${cards.join('')}</div>
+  <div class="settings-save-row">${settingsButton('Save Changes')}</div></div>`;
+
+function settingsManagementSkeleton(key) {
+  // Reuse the inert account template's geometry. Replace images before the
+  // result is mounted, so opening the placeholder never fetches the guide.
+  const ownerDocument = globalThis.document;
+  const panel = ownerDocument?.querySelector('#account-settings-panels')?.content
+    .querySelector(`[data-account-panel="${key}"]`)?.cloneNode(true);
+  if (!panel) return '';
+  panel.hidden = false;
+  panel.querySelectorAll('[hidden]').forEach(node => node.parentNode?.removeChild(node));
+  for (const image of panel.querySelectorAll('img')) {
+    const placeholder = ownerDocument.createElement('span');
+    placeholder.className = 'skeleton-shape skeleton-settings-image';
+    image.replaceWith(placeholder);
+  }
+  for (const input of panel.querySelectorAll('input')) input.classList.add('skeleton-shape', 'skeleton-settings-field');
+  for (const button of panel.querySelectorAll('button')) {
+    button.classList.add(button.querySelector('.skeleton-settings-image') ? 'settings-sk-image-button' : 'settings-sk-button');
+    button.type = 'button';
+  }
+  const walker = ownerDocument.createTreeWalker(panel, 4); // NodeFilter.SHOW_TEXT.
+  const text = [];
+  while (walker.nextNode()) {
+    if (walker.currentNode.textContent.trim()) text.push(walker.currentNode);
+  }
+  for (const node of text) {
+    if (node.parentElement.closest('button')) continue;
+    const silhouette = ownerDocument.createElement('span');
+    silhouette.className = 'settings-sk-text';
+    node.replaceWith(silhouette);
+    silhouette.append(node);
+  }
+  return `<div id="account-management" inert>${panel.outerHTML}</div>`;
+}
+
+function settingsPageSkeleton(key, guest) {
+  key = Object.hasOwn(settingsCategories, key) ? key : 'appearance';
+  const tab = settingsCategories[key];
+  const panels = {
+    appearance: () => {
+      const motion = settingsCard('Motion', 'Applies immediately in this browser.', [
+        settingsControl('Reduce motion', 'Pause rotating icons and artwork and reduce visual effects. Your device’s reduced-motion setting is always respected.'),
+      ]);
+      const navigation = settingsCard('Navigation', 'Customize your account button.', [
+        settingsControl('Show my Leyra display name', 'Display your Leyra name next to your profile picture.'),
+      ], guest);
+      return `<div class="settings-group-grid settings-appearance-groups">${motion}
+        ${guest ? navigation : settingsForm([navigation])}</div>`;
+    },
+    privacy: () => settingsForm([
+      settingsCard('Build Card privacy', 'These preferences are saved in this browser.', [
+        settingsControl('Show player name','Include the name on Build Cards and PNG exports.'),
+        settingsControl('Show UID','Include the UID on Build Cards and PNG exports.'),
+      ]),
+      settingsCard('Profile visibility','Control what other players can see.', [
+        settingsControl('Make my Leyra profile public'),
+        settingsControl('Show verified Genshin accounts and profile links'),
+        settingsControl('Show Featured Builds that visitors can access'),
+      ], guest),
+    ], true),
+    linked: () => `<div class="settings-card settings-management-card">${settingsManagementSkeleton('link')}</div>`,
+    account: () => `<div class="settings-card settings-management-card">
+      ${guest
+        ? `<div class="settings-discord"><strong>${settingsSilhouette('No Discord account connected')}</strong></div>`
+        : `<div class="settings-discord">${block('settings-icon')}<div><strong>${settingsSilhouette('Discord account')}</strong>
+          <p>${settingsSilhouette('Connected Discord account')}</p></div></div>
+          <p>${settingsSilhouette('Joined •••••••••')}</p>`}
+      ${settingsManagementSkeleton('account')}
+    </div>`,
+  };
+  return shell('settings-loading', `<div class="settings-tabs-view">
+    ${settingsSwitch(key,true)}
+    <div class="page-heading settings-page-heading"><h1>${settingsSilhouette('Settings')}</h1></div>
+    <div class="settings-layout settings-redesign settings-tabs-layout">
+      <section class="settings-content settings-workspace">
+        <header class="settings-section-heading"><span class="settings-section-icon">${block('settings-icon')}</span>
+          <div><h2>${settingsSilhouette(tab.label)}</h2><p>${settingsSilhouette(tab.description)}</p></div>
+        </header>
+        ${panels[key]()}
+        ${guest ? `<div class="settings-guest-note settings-guest-footer"><div><strong>${settingsSilhouette('Account settings')}</strong>
+          <p>${settingsSilhouette('Sign in with Discord to change settings tied to your Leyra account.')}</p></div>
+          <span class="button settings-sk-button">${block('settings-discord-icon')} Sign in</span></div>` : ''}
+      </section>
+    </div>
+  </div>`);
+}
+
+function profileSettingsSkeleton() {
+  const button = label => `<button class="button settings-sk-button" type="button" disabled>${label}</button>`;
+  const select = label => `<select class="settings-sk-select" disabled><option>${label}</option></select>`;
+  const field = label => `<label>${settingsSilhouette(label)}<input class="skeleton-shape skeleton-settings-field" disabled></label>`;
+  const header = (title, help) => `<h2>${settingsSilhouette(title)}</h2><p>${settingsSilhouette(help)}</p>`;
+  return shell('settings-loading', `<div class="page-heading"><h1>${settingsSilhouette('Profile Settings')}</h1></div>
+    <div class="profile-settings-sections" inert>
+      <section class="panel details settings-content">
+        <h2>${settingsSilhouette('Profile')}</h2><div class="account-form user-editor">
+          <div class="user-upload">${field('Banner image URL')}${button('Remove banner')}<small></small></div>
+          <div class="user-upload"><strong>${settingsSilhouette('Profile picture')}</strong>
+            <div class="user-upload-target avatar skeleton-shape"></div>${button('Remove profile picture')}</div>
+          <div class="user-editor-fields">${field('Display name')}</div>
+          <label>${settingsSilhouette('Biography')}<textarea class="skeleton-shape skeleton-settings-field" rows="3" disabled></textarea></label>
+          ${button('Save Changes')}<p></p>
+        </div>
+      </section>
+      <section class="panel details profile-showcase-settings">
+        ${header('Featured Builds', 'Choose up to three public Build Cards. Manage visibility from Saved Builds.')}
+        <div class="actions">${select('Choose a public build')} ${button('Add build')}</div>
+        ${button('Save Featured Builds')}<p></p>
+      </section>
+      <section class="panel details profile-showcase-settings">
+        ${header('Featured Team', 'Choose four characters for your public profile.')}
+        <div class="account-form">${field('Team name (optional)')}${field('Description (optional)')}
+          <div class="actions">${select('Choose a character')} ${button('Add character')}</div>
+          <div class="actions">${button('Save Featured Team')} ${button('Remove Team')}</div><p></p>
+        </div>
+      </section>
+    </div>`);
+}
+
+export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest = true } = {}) {
   const back = withBack ? block('back') : '';
   switch (kind) {
     case 'player-directory':
@@ -196,11 +330,10 @@ export function pageSkeleton(kind, { withBack = true, settingsTab } = {}) {
     case 'achievement-detail':
       return '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' +
         achievementPageSkeleton(kind === 'achievement-detail');
+    case 'profile-settings':
+      return profileSettingsSkeleton();
     case 'settings-layout':
-      return shell('settings-loading', `${back}<div class="settings-tabs-view">${settingsSwitch(settingsTab,true)}${heading()}
-        <div class="settings-layout settings-redesign settings-tabs-layout">
-        <div class="settings-workspace"><header class="settings-section-heading"><span class="settings-section-icon">${block('avatar')}</span><div class="skeleton-copy">${lines()}</div></header>
-        <div class="settings-group-grid has-columns">${story()}${story()}</div></div></div></div>`);
+      return settingsPageSkeleton(settingsTab, settingsGuest);
     case 'settings':
       return shell('', `${back}${heading()}<div class="skeleton-settings-layout"><div class="panel skeleton-story skeleton-copy">${lines()}${block('short')}</div>${story()}</div>`);
     case 'support':

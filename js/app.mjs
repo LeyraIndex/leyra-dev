@@ -6,7 +6,7 @@ import { connectRecentShowcases, rememberShowcase, recentShowcases } from './sho
 import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -16,7 +16,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.mobile-polish';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.showcase-favourites-path';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -24,11 +24,11 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-switch';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.showcase-favourites-path';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.compact-showcase-favorites';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.showcase-favourites-path';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -40,11 +40,11 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-bac
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.reduce-motion';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-switch';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-matching-skeleton';
 
-import { showAchievements } from './achievements.mjs?v=20261205.reduce-motion';
+import { showAchievements } from './achievements.mjs?v=20261205.showcase-favourites-path';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.mavuika-after-vesna';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.showcase-favourites-path';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -274,10 +274,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (section === 'build-score') {
     backTo = isRankingOriginProfile(activeHistory?.leyraRankingOrigin) ? activeHistory.leyraRankingOrigin :
       params.get('character') ? '#build-score' : '#home';
-  } else if (section === 'profileedit' || section === 'settings' && accountSettings.currentUser()) backTo = '#myprofile';
-  else if (['builds', 'saved'].includes(section)) backTo = '#players';
-  if (section === 'settings' && isSettingsOrigin(activeHistory?.leyraSettingsOrigin)) backTo = activeHistory.leyraSettingsOrigin;
-  else if (rawId && (['players', ...Object.keys(gameCategories)].includes(section) || (section === 'leaderboards' && leaderboardsEnabled))) {
+  } else if (['builds', 'saved'].includes(section)) backTo = '#players';
+  if (rawId && (['players', ...Object.keys(gameCategories)].includes(section) || (section === 'leaderboards' && leaderboardsEnabled))) {
     backTo = `#${section}`;
   }
   const isCurrent = () => version === routeVersion;
@@ -307,7 +305,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
-  const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = ['settings','profileedit'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
@@ -324,7 +322,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
-    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage), {withBack:!standaloneOverview,settingsTab:rawId});
+    pageSkeleton(section === 'profileedit' || (section === 'settings' && rawId === 'profile') ? 'profile-settings' :
+      section === 'settings' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage),
+      {withBack:!standaloneOverview,settingsTab:rawId,settingsGuest:!currentUser});
   const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
@@ -432,7 +432,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
             <section class="panel details settings-content">
               <h2>Browser and site help</h2>
               <p>Change local Build Card preferences or learn how Leyra works without signing in.</p>
-              <div class="actions"><a class="button" href="#settings/privacy">Browser settings</a><a class="button" href="#about">About Leyra</a></div>
+              <div class="actions"><a class="button" href="#settings/appearance">Browser settings</a><a class="button" href="#about">About Leyra</a></div>
             </section>
             <section class="panel details settings-content">
               <h2>Support tickets</h2><p>Sign in to open or view your tickets.</p>
@@ -561,8 +561,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (isCurrent()) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
-    if (section === 'settings') showBackLink(backTo, true, Boolean(activeHistory?.leyraSettingsHistoryBack) && isSettingsOrigin(activeHistory?.leyraSettingsOrigin));
-    else if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
+    if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
     else if (section === 'build-score') showBackLink(backTo, true);
     else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     attachSectionNav();
@@ -833,7 +832,7 @@ async function openUserPage(section, value, extra, isCurrent, requestedUid) {
   if (section !== 'users' && !await accessToken()) {
     if (isCurrent()) {
       if (section === 'settings' && !extra) {
-        settingsPage(content, value ?? (mobile.isMobile() ? 'appearance' : 'privacy'), {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
+        settingsPage(content, value ?? 'appearance', {}, accountSettings, null, cardSettings, saveCardSettings, setDirty,
           {guest:true,signIn:() => accountSettings?.reauthenticate()});
       } else {
         content.innerHTML = views.errorPage('Sign in with Discord to open your Leyra account.');
