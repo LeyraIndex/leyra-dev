@@ -20,7 +20,7 @@ import { connectSavedActions, connectSelector, connectPortraitConstellations, re
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.mobile-polish';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.mobile-header-sheet';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.mobile-header-stack';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
 import * as views from './views.mjs?v=20261205.yelan-leaderboard';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';

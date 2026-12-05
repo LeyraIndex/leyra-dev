@@ -18,6 +18,7 @@ export function connectMobileNavigation({ nav }) {
     drawer.classList.remove('closing');
     if (!drawer.open) return;
     if (accountMenu) {
+      accountMenu.querySelector('.mobile-share-entry')?.remove();
       accountMenu.hidden = true;
       accountParent.insertBefore(accountMenu,accountPosition);
       accountMenu = accountParent = accountPosition = undefined;
@@ -111,7 +112,6 @@ export function connectMobileNavigation({ nav }) {
       const group = navigationGroups[key.slice(1)];
       const clone = original.cloneNode(true);
       if (!group) {
-        if (key === '#build-score') clone.classList.add('mobile-nav-wide');
         decorate(clone);
         links.append(clone);
         continue;
@@ -139,6 +139,17 @@ export function connectMobileNavigation({ nav }) {
       links.append(section);
     }
     body.append(links);
+    const share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'mobile-drawer-share';
+    share.innerHTML = icon('share',18) + '<span>Share Leyra</span>';
+    share.onclick = () => dismiss(()=>document.querySelector('#share-site').click());
+    if (menu) {
+      const item = document.createElement('li');
+      item.className = 'mobile-share-entry';
+      item.append(share);
+      menu.querySelector('.signed-in-actions').append(item);
+    } else accountSection.querySelector('.mobile-guest-actions').append(share);
     body.append(accountSection);
   }
 
