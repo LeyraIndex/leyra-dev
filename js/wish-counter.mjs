@@ -1,3 +1,4 @@
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-breakdown';
 import { parseWishCsv } from './wish-csv.mjs?v=20261205.wish-file-import';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
@@ -10,7 +11,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-account-toolbar';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-breakdown';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -40,9 +41,9 @@ function cachedIdentity(uid) {
   } catch { /* Optional display metadata must never block local wishes. */ }
   return null;
 }
-const wishTransferIcon = exporting => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+const wishTransferIcon = up => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
   stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-  <path d="${exporting ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'} M4 16v4h16v-4"/>
+  <path d="${up ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'} M4 16v4h16v-4"/>
 </svg>`;
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
@@ -67,6 +68,51 @@ function itemIcon(wish) {
      style="--wish-icon-x:${100 * column / (wishIconColumns - 1)}%;--wish-icon-y:${100 * row / (wishIconRows - 1)}%;--wish-icon-columns:${100 * wishIconColumns}%;--wish-icon-rows:${100 * wishIconRows}%"></span>`;
 }
 
+const formatMetric = new Intl.NumberFormat('en-GB',{maximumFractionDigits:2});
+function wishGapBadge(gap, rank, banner) {
+  const label = rank!==4&&rank!==5 ? 'Recorded gaps are shown for 4★ and 5★ only' : gap==null?'No previous recorded drop to compare':`${gap} wishes since the previous recorded ${rank}★`;
+  return `<span class="wish-gap-badge" data-gap-tone="${wishGapTone(gap,rank,banner)}" title="${label}">${gap ?? '—'}</span>`;
+}
+
+function breakdownMarkup(breakdowns) {
+  return `<section class="wish-breakdown" aria-labelledby="wish-breakdown-title">
+    <div class="wish-breakdown-heading">
+      <div><h2 id="wish-breakdown-title">Banner breakdown</h2>
+      <p>Drop rates and recent 5★ wishes for this account.</p></div>
+      <div class="wish-gap-legend" aria-label="Recorded gap colour scale">
+        <span data-gap-tone="early">Early</span><span data-gap-tone="middle">Mid</span>
+        <span data-gap-tone="late">Late</span><span data-gap-tone="high">High</span>
+      </div>
+    </div>
+    <div class="wish-breakdown-grid">
+      ${statsBanners.map(key=>{
+        const row=breakdowns.get(key);
+        const metrics=[
+          ['5★',row.five,'gold'], ['4★',row.four,'purple'],
+          ['Characters',row.characters,'sub'], ['Weapons',row.weapons,'sub'], ['3★',row.three,'blue'],
+        ];
+        return `<article class="panel wish-breakdown-card" data-analysis-banner="${key}">
+          <header><h3>${icon(bannerIcons[key],18)} ${banners[key]}</h3>
+            <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
+          </header>
+          <table aria-label="${banners[key]} rarity breakdown"><thead><tr>
+            <th scope="col">Rarity</th><th scope="col">Total</th><th scope="col">Rate</th><th scope="col">Avg. gap</th>
+          </tr></thead><tbody>${metrics.map(([label,entry,tone])=>`<tr data-analysis-tone="${tone}">
+            <th scope="row">${label}</th><td>${countFormat.format(entry.count)}</td>
+            <td>${formatMetric.format(entry.share)}%</td><td>${entry.average==null?'—':formatMetric.format(entry.average)}</td>
+          </tr>`).join('')}</tbody></table>
+          ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
+            ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
+          <div class="wish-breakdown-recent"><h4>Recent 5★</h4>
+            ${row.latest.length?`<ul class="wish-breakdown-drops">${row.latest.map(({pull,gap})=>`<li>${itemIcon(pull)}
+              <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key)}</li>`).join('')}</ul>`:'<p>No 5★ wishes recorded.</p>'}
+          </div>
+        </article>`;
+      }).join('')}
+    </div>
+    <p class="wish-breakdown-foot">A gap counts wishes between two recorded drops of the same rarity, including the later drop. Missing history can affect the count. Rates describe your imported pulls, not banner odds.</p>
+  </section>`;
+}
 function activityMarkup(activity, chosen) {
   const view = wishActivityPeriod(activity, chosen);
   if (!view) return '';
@@ -96,9 +142,14 @@ export function showWishCounter(root, active) {
     <section class="wish-account-section wish-account-toolbar" aria-label="Wish accounts and file actions">
       <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
-        <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(false)}</button>
-        <button class="button" type="button" data-export-wishes aria-label="Export JSON" title="Export JSON" disabled>${wishTransferIcon(true)}</button>
-        <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}</button>
+        <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(true)}<span>Import</span></button>
+        <button class="button" type="button" data-export-wishes aria-label="Export JSON" title="Export JSON" disabled>${wishTransferIcon(false)}<span>Export</span></button>
+        <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}<span>Delete</span></button>
+        <button class="button" type="button" data-wish-help aria-label="Wish Counter help" title="Wish Counter help" aria-haspopup="dialog">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.1-1.7 2.7m0 2.5h.01"/>
+          </svg><span>Help</span>
+        </button>
         <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
       </div>
     </section>
@@ -118,7 +169,7 @@ export function showWishCounter(root, active) {
   let accountsObserver;
   let saved;
   let selected, banner, page = 0, historyTrigger;
-  let summaries = new Map();
+  let summaries = new Map(), breakdowns = new Map();
   const historyRarities = new Set([5,4]);
   let chartAccount, activity;
   const rangesByUid = new Map();
@@ -242,7 +293,7 @@ export function showWishCounter(root, active) {
     exportButton.disabled = !accounts.length;
     deleteButton.disabled = !accounts.length;
     renderAccounts(accounts);
-    dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div>';
+    dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div>';
     renderOverview();
   }
 
@@ -253,6 +304,8 @@ export function showWishCounter(root, active) {
       activity = collectWishActivity(account.pulls) ?? emptyWishActivity();
     }
     summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
+    breakdowns = new Map(statsBanners.map(key => [key, wishBreakdown(summaries.get(key).pulls)]));
+    dashboard.querySelector('[data-wish-breakdown]').innerHTML = breakdownMarkup(breakdowns);
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-haspopup="dialog" aria-controls="wish-banner-history">
@@ -274,6 +327,7 @@ export function showWishCounter(root, active) {
     const summary = summaries.get(banner);
     if (!summary) return;
     const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summary;
+    const gaps = breakdowns.get(banner).gaps;
     const statuses = [fiveStatus.kind, fourStatus.kind];
     const filters = pulls.some(wish => wish.rank == null) ? [5,4,3,null] : [5,4,3];
     const visible = pulls.filter(wish => historyRarities.has(wish.rank ?? null));
@@ -300,8 +354,9 @@ export function showWishCounter(root, active) {
         <span aria-live="polite">${page + 1} / ${pageCount}</span>
         <button class="button" type="button" data-page-step="1" ${page + 1 === pageCount ? 'disabled' : ''}>Next</button>
       </div>` : ''}
-    ${list.length ? `<ul class="wish-pulls">${list.map(wish => `<li>
+    ${list.length ? `<div class="wish-history-columns" aria-hidden="true"><span>Rarity</span><span>Gap</span><span>Item</span><span>Time</span></div><ul class="wish-pulls wish-pulls-with-gap">${list.map(wish => `<li>
       <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
+      <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner)}</span>
       <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span><time>${e(wish.time)}</time>
     </li>`).join('')}</ul>` : pulls.length ? '<p>No pulls match the selected rarities.</p>' : '<p>No wishes for this banner.</p>'}`;
     if (rarity !== undefined) {
@@ -520,6 +575,26 @@ export function showWishCounter(root, active) {
     if (!dialog.open) dialog.showModal();
     else cancel.focus();
   }
+
+  root.querySelector('[data-wish-help]').onclick = () => {
+    if (dialog.open || historyDialog.open || !active()) return;
+    dialog.innerHTML = `<form method="dialog" class="wish-help">
+      <h2 id="wish-import-title">How Wish Counter works</h2>
+      <h3>Import your history</h3>
+      <ol>
+        <li>Have a Leyra backup, Paimon.moe Settings export, UIGF v4 JSON, or a CSV with original Wish IDs ready.</li>
+        <li>Click <strong>Import</strong>, choose the file, check the UID and pull counts, then apply. Supported reimports skip duplicates.</li>
+      </ol>
+      <p>Leyra reads only the file you choose. It does not open Genshin, scan your PC or ask for a HoYoverse login.</p>
+      <h3>Read your stats</h3>
+      <p>Click a banner to see its pulls and filter by stars. The breakdown shows your recorded drop rates and gaps between drops. Gaps are not exact pity if wishes are missing.</p>
+      <h3>Back up or delete</h3>
+      <p>Wishes stay in this browser. <strong>Export</strong> backs up every UID to one JSON file. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
+      <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
+    </form>`;
+    dialog.oncancel = null;
+    dialog.showModal();
+  };
 
   importButton.onclick = () => {
     if (dialog.open || !active()) return;

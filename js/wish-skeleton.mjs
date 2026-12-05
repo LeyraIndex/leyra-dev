@@ -26,7 +26,7 @@ export function wishPageSkeleton() {
     </header>
     <section class="wish-account-section wish-account-toolbar" aria-hidden="true">
       <div class="wish-account-strip">${wishAccountSkeleton()}</div>
-      <div class="wish-actions wish-account-actions skeleton-shell">${repeat(3, () => bar('7.2rem','2.3rem'))}</div>
+      <div class="wish-actions wish-account-actions skeleton-shell">${repeat(4, () => bar('7.2rem','2.3rem'))}</div>
     </section>
     ${wishDashboardSkeleton()}`;
 }
