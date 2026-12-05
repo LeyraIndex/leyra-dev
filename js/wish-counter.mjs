@@ -16,6 +16,7 @@ function downloadWishBackup(documentSnapshot) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 const pageSize = 25;
+const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
@@ -105,8 +106,8 @@ export function showWishCounter(root, active, {demo = false} = {}) {
 
   function renderBanner(focus) {
     const account = saved.document.accounts.find(account => account.uid === selected);
-    const summaries = new Map(bannerOrder.map(key => [key, bannerSummary(account, key)]));
-    dashboard.querySelector('.wish-banners').innerHTML = bannerOrder.map(key => {
+    const summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
+    dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
       return `<button class="panel wish-banner" type="button" data-banner="${key}" aria-pressed="${key === banner}">
         <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}</span>
@@ -262,7 +263,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map((row, i) => {
         const account = incoming.accounts[i];
-        const available = bannerOrder.filter(key => account.pulls.some(wish => wish.banner === key));
+        const available = statsBanners.filter(key => account.pulls.some(wish => wish.banner === key));
         return `<li><strong>UID ${row.uid}</strong>
           <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
           ${available.length ? `<details><summary>Confirm continuous banner history</summary>
