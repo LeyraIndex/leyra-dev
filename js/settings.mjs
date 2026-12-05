@@ -107,7 +107,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       </section>
     </div>
   </div>`;
-  const currentPanel = root.querySelector('.settings-tabs-layout > .settings-workspace');
+  const currentPanel = root.querySelector(':scope > .settings-tabs-view .settings-tabs-layout > .settings-workspace');
   if (currentPanel) {
     const next = document.createElement('template');
     next.innerHTML = markup;
