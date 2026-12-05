@@ -51,7 +51,7 @@ export function wishBreakdown(pulls) {
   });
   const total=pulls.length;
   return {
-    total, unknown, unknownFour, gaps, latest:latest.slice(-10).reverse(),
+    total, unknown, unknownFour, gaps, latest:latest.reverse(),
     five:metric(five,total), four:metric(four,total), three:metric(three,total),
     characters:metric(characters,total), weapons:metric(weapons,total),
   };

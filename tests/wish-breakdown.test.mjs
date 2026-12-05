@@ -34,3 +34,10 @@ test('early, middle, late and high colours respect banner and rarity',()=>{
   assert.equal(wishGapTone(7,4,'301'),'late');
   assert.equal(wishGapTone(null,5,'301'),'unknown');
 });
+
+test('retains all recorded five-star drops in newest-first order',()=>{
+  const results=wishBreakdown(Array.from({length:36},(_,i)=>pull(i+1,i%2===0 ? 5 : 4,'Example')));
+  assert.equal(results.five.count,18);
+  assert.deepEqual(results.latest.map(({pull})=>Number(pull.id)),Array.from({length:18},(_,i)=>35-2*i));
+  assert.equal(results.latest.at(-1).gap,null);
+});

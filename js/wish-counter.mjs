@@ -1,4 +1,4 @@
-import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-breakdown';
+import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
 import { parseWishCsv } from './wish-csv.mjs?v=20261205.wish-file-import';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
@@ -93,7 +93,7 @@ function breakdownMarkup(breakdowns) {
   return `<section class="wish-breakdown" aria-labelledby="wish-breakdown-title">
     <div class="wish-breakdown-heading">
       <div><h2 id="wish-breakdown-title">Banner breakdown</h2>
-      <p>Drop rates and recent 5★ wishes for this account.</p></div>
+      <p>Drop rates and all recorded 5★ wishes for this account.</p></div>
       <div class="wish-gap-legend" aria-label="Recorded gap colour scale">
         <span data-gap-tone="early">Early</span><span data-gap-tone="middle">Mid</span>
         <span data-gap-tone="late">Late</span><span data-gap-tone="high">High</span>
@@ -118,9 +118,8 @@ function breakdownMarkup(breakdowns) {
           </tr>`).join('')}</tbody></table>
           ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
             ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
-          <div class="wish-breakdown-recent"><h4>Recent 5★</h4>
-            ${row.latest.length ? recentDropList(row.latest.slice(0,3), key) : '<p>No 5★ wishes recorded.</p>'}
-            ${row.latest.length > 3 ? `<details class="wish-breakdown-more"><summary>Show more 5★</summary>${recentDropList(row.latest.slice(3), key)}</details>` : ''}
+          <div class="wish-breakdown-recent"><h4>5★ pulls</h4>
+            ${row.latest.length ? `<div class="wish-breakdown-scroll"${row.latest.length > 3 ? ` tabindex="0" role="region" aria-label="${bannerLabel(key)} 5-star pulls"` : ''}>${recentDropList(row.latest, key)}</div>` : '<p>No 5★ wishes recorded.</p>'}
           </div>
         </article>`;
       }).join('')}
