@@ -3,6 +3,15 @@ import { calendarEntriesForServer, calendarVisibleOnServer, fetchCalendar, readC
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 
 const interval = 3000;
+// Official Genshin character-site artwork. Other banners retain their feed portrait.
+const localArt = new Map([
+  ['10000126','zibai'],
+  ['10000130','linnea'],
+]);
+function wishArtwork(lead) {
+  const name = localArt.get(lead.id);
+  return name ? new URL(`../assets/home/wish-${name}.webp`,import.meta.url).href : '';
+}
 
 export function currentWishLeads(remote, server, now) {
   const seen = new Set();
@@ -25,7 +34,6 @@ export function connectHomeWishes(tile) {
   } catch {}
   const server = Object.hasOwn(servers,savedServer) ? savedServer : browserCalendarServer();
   const art = tile.querySelector('.home-wish-art');
-  const label = tile.querySelector('.home-wish-label');
   const toggle = tile.querySelector('.home-wish-pause');
   const assistive = tile.querySelector('.home-wish-accessible');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
@@ -53,8 +61,23 @@ export function connectHomeWishes(tile) {
     const portraits = art.querySelector('.home-wish-portraits').children;
     for (let i=0; i<portraits.length; i++) {
       portraits[i].classList.toggle('is-current',i===index);
-      label.children[i].classList.toggle('is-current',i===index);
     }
+  }
+  function loadImage(src, official) {
+    if (!decoded.has(src)) {
+      const image = new Image();
+      image.alt = '';
+      image.draggable = false;
+      image.decoding = 'async';
+      image.referrerPolicy = 'no-referrer';
+      if (official) image.dataset.official = official;
+      image.src = src;
+      decoded.set(src,image.decode().then(() => image).catch(() => {
+        decoded.delete(src);
+        return null;
+      }));
+    }
+    return decoded.get(src);
   }
   async function render() {
     const leads = currentWishLeads(feed?.entries ?? [],server,Date.now());
@@ -71,19 +94,9 @@ export function connectHomeWishes(tile) {
       return;
     }
     const ready = await Promise.all(leads.map(async lead => {
-      if (!decoded.has(lead.icon)) {
-        const image = new Image(256,256);
-        image.alt = '';
-        image.draggable = false;
-        image.decoding = 'async';
-        image.referrerPolicy = 'no-referrer';
-        image.src = lead.icon;
-        decoded.set(lead.icon,image.decode().then(() => image).catch(() => {
-          decoded.delete(lead.icon);
-          return null;
-        }));
-      }
-      return {lead,image:await decoded.get(lead.icon)};
+      const official = wishArtwork(lead);
+      const artwork = official && await loadImage(official,localArt.get(lead.id));
+      return {lead,image:artwork || await loadImage(lead.icon)};
     }));
     if (signal.signal.aborted || token !== renderId) return;
     const available = ready.filter(item => item.image);
@@ -91,11 +104,6 @@ export function connectHomeWishes(tile) {
     if (!available.length) return;
     live = available.map(item=>item.lead);
     art.querySelector('.home-wish-portraits').replaceChildren(...available.map(item=>item.image));
-    label.replaceChildren(...live.map(({name}) => {
-      const caption = document.createElement('strong');
-      caption.textContent = name;
-      return caption;
-    }));
     assistive.textContent = 'Current featured characters: ' + live.map(item=>item.name).join(', ') + '.';
     art.hidden = false;
     toggle.hidden = live.length < 2;

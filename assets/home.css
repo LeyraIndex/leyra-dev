@@ -279,7 +279,7 @@
 .home-featured-tile:has(.home-wish-art:not([hidden])) .home-orbit { opacity:.28; }
 .home-wish-art {
   position:absolute; z-index:-1; inset:0 4% 0 auto; width:45%; pointer-events:none;
-  display:grid; justify-items:center; align-content:center; gap:.3rem;
+  display:grid; justify-items:center; align-content:center;
 }
 .home-wish-art[hidden],.home-wish-pause[hidden] { display:none; }
 .home-wish-portraits {
@@ -294,15 +294,10 @@
   filter:drop-shadow(0 8px 13px #130a1f88);
 }
 .home-wish-portraits img.is-current { opacity:1; }
-.home-wish-crossfade :is(.home-wish-portraits img,.home-wish-label strong) {
+.home-wish-crossfade .home-wish-portraits img {
   transition:opacity .52s ease-in-out,transform .52s cubic-bezier(.25,.7,.25,1);
 }
 .home-wish-portraits img:not(.is-current) { transform:translateX(5px) scale(.985); }
-.home-wish-caption { display:grid; gap:.15rem; text-align:center; width:100%; padding-inline:.25rem; }
-.home-wish-caption span { color:#f0d7a1; font-weight:750; font-size:.65rem; letter-spacing:.12em; text-transform:uppercase; }
-.home-wish-label { display:grid; color:#faf0ff; font-size:clamp(.85rem,1.3vw,1.2rem); overflow-wrap:anywhere; }
-.home-wish-label strong { grid-area:1/1; opacity:0; transform:translateX(5px); }
-.home-wish-label strong.is-current { opacity:1; transform:none; }
 .home-wish-pause {
   position:absolute; inset:auto .6rem .6rem auto; width:30px; height:30px; display:grid; place-items:center;
   border:1px solid #d5b6ff55; border-radius:50%; color:#f8eaff; background:#221634; font:inherit; font-size:.75rem;
@@ -314,7 +309,7 @@
   .home-wish-portraits { width:min(88%,158px); }
   .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:56%; }
 }
-@media (prefers-reduced-motion:reduce) { .home-wish-crossfade :is(.home-wish-portraits img,.home-wish-label strong) { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .home-wish-crossfade .home-wish-portraits img { transition:none; } }
 
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
 @media (min-width:769px) {
@@ -337,4 +332,20 @@
 
 @media (min-width:741px) and (max-width:1249px) {
   .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:min(36ch,53%); }
+}
+
+/* Official character-site cutouts are larger than the fallback banner portraits. */
+.home-wish-art:has(img[data-official]) { align-content:stretch; }
+.home-wish-portraits:has(img[data-official]) { width:100%; min-height:0; aspect-ratio:auto; }
+.home-wish-portraits:has(img[data-official]) img:not([data-official]) {
+  width:min(82%,220px); height:auto; inset:50% auto auto 50%; translate:-50% -50%;
+}
+.home-wish-portraits img[data-official] {
+  object-fit:cover; object-position:var(--wish-focus) 0%; top:5%; height:95%;
+  mask-image:linear-gradient(to bottom,#000 0% 82%,transparent 100%);
+}
+.home-wish-portraits img[data-official="zibai"] { --wish-focus:40%; }
+.home-wish-portraits img[data-official="linnea"] { --wish-focus:57%; }
+@media (max-width:740px) {
+  .home-wish-portraits img[data-official] { top:15%; height:85%; }
 }

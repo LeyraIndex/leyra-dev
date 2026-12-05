@@ -2,7 +2,7 @@ import { release } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { connectHomeWishes } from './home-wishes.mjs?v=20261205.wish-crossfade';
+import { connectHomeWishes } from './home-wishes.mjs?v=20261205.official-wish-art';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -90,7 +90,6 @@ export function home({ enabled }) {
         <a class="home-featured-entry" href="#events" draggable="false">
           ${homeOrbit}<div class="home-wish-art" aria-hidden="true" hidden>
             <div class="home-wish-portraits"></div>
-            <div class="home-wish-caption"><span>Event Wish</span><div class="home-wish-label"></div></div>
           </div><span class="home-wish-accessible sr-only"></span><div class="home-featured-copy"><span class="home-eyebrow">Teyvat Calendar</span>
             <h3>Events &amp; Banners</h3><p>See what’s running, when Event Wishes end, and what’s coming in the next patch.</p>
             <span class="home-featured-cta">Open Events <span aria-hidden="true">→</span></span></div>
