@@ -1,5 +1,6 @@
 import { isPublicId } from './data.mjs?v=20261202.209';
-import { routeHref } from './routes.mjs?v=20261205.event-gallery';
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { regions, uidRegion } from './regions.mjs';
 
 const storageKey = 'leyra:player-favorites:v1';
 const fallbackName = 'Player profile';
@@ -9,7 +10,15 @@ function record(player) {
   if (!isPublicId(id) || id.length > 128) return null;
   const name = typeof player.name === 'string' ? player.name.trim().slice(0, 100) : '';
   const avatar = typeof player.avatar === 'string' && /^https:\/\/enka\.network\/ui\/UI_[a-z0-9_]+\.(?:png|jpe?g)$/i.test(player.avatar) ? player.avatar : null;
-  return { id, name: name || fallbackName, ...(avatar ? { avatar } : {}) };
+  const namecard = showcaseNamecard(player.namecard);
+  const achievements = player.achievements ?? player.stats?.achievements;
+  return { id, name: name || fallbackName, ...(avatar ? { avatar } : {}), ...(namecard ? { namecard } : {}),
+    ...(uidRegion(player.uid) ? { uid: player.uid } : {}),
+    ...(Object.hasOwn(regions, player.region) ? { region: player.region } : {}),
+    ...(Number.isSafeInteger(player.rank) && player.rank >= 0 ? { rank: player.rank } : {}),
+    ...(Number.isSafeInteger(achievements) && achievements >= 0 ? { achievements } : {}),
+    ...(player.verified === true ? { verified: true } : {}),
+  };
 }
 
 function read() {
@@ -34,11 +43,11 @@ export function connectProfileFavorite(root, player) {
   const button = root.querySelector('[data-player-favorite]');
   const item = record(player);
   if (!button || !item) return;
-  if (item.avatar) {
+  {
     try {
       const current = read();
-      if (current.some(entry => entry.id === item.id && (entry.avatar !== item.avatar || entry.name !== item.name))) {
-        write(current.map(entry => entry.id === item.id ? item : entry));
+      if (current.some(entry => entry.id === item.id && JSON.stringify(entry) !== JSON.stringify({...entry, ...item}))) {
+        write(current.map(entry => entry.id === item.id ? {...entry, ...item} : entry));
       }
     } catch { /* Older favorites can keep the placeholder if storage is blocked. */ }
   }
@@ -71,7 +80,7 @@ export function connectProfileFavorite(root, player) {
   return () => { unobserve(); clearTimeout(toastTimer); };
 }
 
-export function connectPlayerFavorites(root) {
+export function connectPlayerFavorites(root, renderCards) {
   const section = root.querySelector('[data-player-favorites]');
   if (!section) return;
   const heading = section.querySelector('[data-favorites-heading]') ?? section.querySelector('summary');
@@ -85,31 +94,10 @@ export function connectPlayerFavorites(root) {
     section.hidden = !empty && !items.length;
     if (empty) { empty.hidden = Boolean(items.length); list.hidden = !items.length; }
     section.querySelector('[data-favorites-count]').textContent = items.length ? String(items.length) : '';
-    list.replaceChildren(...items.map(item => {
-      const row = document.createElement('li');
-      row.dataset.favoriteId = item.id;
-      const link = document.createElement('a');
-      link.href = routeHref('players/' + encodeURIComponent(item.id));
-      link.className = 'showcase-favorite-link';
-      link.title = item.name;
-      const portrait = document.createElement(item.avatar ? 'img' : 'span');
-      portrait.className = 'showcase-favorite-portrait';
-      if (item.avatar) {
-        portrait.src = item.avatar;
-        portrait.alt = '';
-        portrait.loading = 'lazy';
-        portrait.draggable = false;
-        portrait.referrerPolicy = 'no-referrer';
-      } else {
-        portrait.textContent = Array.from(item.name).slice(0, 2).join('').toUpperCase();
-        portrait.setAttribute('aria-hidden', 'true');
-      }
-      const label = document.createElement('span');
-      label.textContent = item.name;
-      link.append(portrait, label);
-      row.append(link);
-      return row;
-    }));
+    list.innerHTML = renderCards(items);
+    items.forEach((item, index) => {
+      if (list.children[index]) list.children[index].dataset.favoriteId = item.id;
+    });
     if (activeId) {
       const replacement = [...list.children].find(row => row.dataset.favoriteId === activeId) ??
         list.children[Math.min(activeIndex, list.children.length - 1)];

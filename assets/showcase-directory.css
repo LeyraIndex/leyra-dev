@@ -346,4 +346,6 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
   -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
 }
 
-.showcase-directory > .showcase-sections-switch { justify-self: start; max-width: 100%; margin: 0; }
+.showcase-sections-switch { --switch-sections: 2; }
+
+.showcase-favorites-header > [data-favorites-empty] { color: var(--muted); }

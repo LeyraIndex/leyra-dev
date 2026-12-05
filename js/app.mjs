@@ -29,10 +29,10 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-tabs-top';
+import * as views from './views.mjs?v=20261205.showcase-align-favorites';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-favorites-open';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-align-favorites';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.reduce-motion';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
@@ -524,13 +524,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
     } else if (page === 'players') {
       content.innerHTML = views.players({demo:demoShowcases,demoAvailable,favoritesTab});
-      const stopFavorites = connectPlayerFavorites(content);
+      const stopFavorites = connectPlayerFavorites(content, views.showcaseCards);
+      const stopShowcaseEndgame = demoShowcases ? null : connectShowcaseEndgame(content, isCurrent);
       const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, demoShowcases, {recent:true}),
         {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
       const stopPlayers = favoritesTab ? null : connectPlayers(isCurrent, demoShowcases);
       const stopShowcaseHero = connectShowcaseHero(content);
-      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); };
+      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); stopShowcaseEndgame?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
@@ -607,6 +608,33 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
   return update;
 }
 
+function connectShowcaseEndgame(root, isCurrent) {
+  const directory = root.querySelector('.showcase-directory');
+  if (!directory) return;
+  const toggle = async event => {
+    const disclosure = event.target;
+    if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;
+    const id = disclosure.dataset.endgameProfile;
+    if (!isPublicId(id)) return;
+    const target = disclosure.querySelector('[data-endgame-result]');
+    disclosure.dataset.loadState = 'loading';
+    target.textContent = 'Loading public Endgame stats…';
+    try {
+      const player = await api('profile', { id });
+      if (!isCurrent() || !directory.contains(disclosure)) return;
+      target.innerHTML = views.showcaseEndgameResults(player?.stats);
+      paintShowcaseNamecard(disclosure.closest('.showcase-player-card'), player?.namecard);
+      disclosure.dataset.loadState = 'loaded';
+    } catch {
+      if (!isCurrent() || !directory.contains(disclosure)) return;
+      target.textContent = 'Endgame stats are unavailable right now. Reopen to retry.';
+      delete disclosure.dataset.loadState;
+    }
+  };
+  directory.addEventListener('toggle', toggle, true);
+  return () => directory.removeEventListener('toggle', toggle, true);
+}
+
 function connectPlayers(isCurrent, demo) {
   const form = content.querySelector('#player-filters');
   const message = form.querySelector('#player-search-status');
@@ -655,27 +683,6 @@ function connectPlayers(isCurrent, demo) {
   directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
     if (!help.open) help.showModal();
   });
-  if (!demo) directory.addEventListener('toggle', async event => {
-    const disclosure = event.target;
-    if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;
-    const id = disclosure.dataset.endgameProfile;
-    if (!isPublicId(id)) return;
-    const target = disclosure.querySelector('[data-endgame-result]');
-    disclosure.dataset.loadState = 'loading';
-    target.textContent = 'Loading public Endgame stats…';
-    try {
-      const player = await api('profile', { id });
-      if (!isCurrent() || !directory.contains(disclosure)) return;
-      target.innerHTML = views.showcaseEndgameResults(player?.stats);
-      paintShowcaseNamecard(disclosure.closest('.showcase-player-card'), player?.namecard);
-      disclosure.dataset.loadState = 'loaded';
-    } catch {
-      if (!isCurrent() || !directory.contains(disclosure)) return;
-      target.textContent = 'Endgame stats are unavailable right now. Reopen to retry.';
-      delete disclosure.dataset.loadState;
-    }
-  }, true);
-
   const update = connectDirectory({
     form, result, isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
     onSubmit: () => {

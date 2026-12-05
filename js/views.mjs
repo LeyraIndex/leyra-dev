@@ -101,19 +101,13 @@ export function errorPage(message) {
 function showcaseShelves(demo) {
   const samples = demo ? showcaseDemoShelves().favorites : [];
   return {
-    favorites: demo ? `<section class="panel showcase-shelf showcase-favorites-header" aria-labelledby="showcase-favorites-title">
-      <h2 id="showcase-favorites-title" class="sr-only" data-favorites-heading tabindex="-1">Favorites</h2>
-      <ul class="showcase-shelf-list showcase-demo-shelf-list showcase-favorites-row" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
-        <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="24" height="24" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
-      </li>`).join('')}</ul>
-    </section>` : `<div class="showcase-shelves">
-      <section class="panel player-favorites showcase-shelf showcase-favorites-header" data-player-favorites data-showcase-shelf aria-labelledby="showcase-favorites-title">
+    favorites: demo
+      ? `<ul class="showcase-directory-grid showcase-favorite-cards" role="list" aria-label="Favorite profiles">${showcaseCards(samples, true)}</ul>`
+      : `<section class="showcase-favorites-header" data-player-favorites aria-labelledby="showcase-favorites-title">
         <h2 id="showcase-favorites-title" class="sr-only" data-favorites-heading tabindex="-1">Favorites<span data-favorites-count hidden></span></h2>
-        <p data-favorites-empty>Favorite a real player profile to see it here.</p>
-        <ul class="player-favorites-list showcase-shelf-list showcase-favorites-row" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
-      </section>
-      <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
-    </div>`,
+        <p data-favorites-empty>Favorite a player profile to see it here.</p>
+        <ul class="showcase-directory-grid showcase-favorite-cards" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>
+      </section>`,
     recent: `<div class="showcase-recent-shell" data-showcase-history>
       <section class="panel showcase-shelf showcase-recent-section" data-showcase-recent aria-labelledby="showcase-recent-title">
         <h2 id="showcase-recent-title" data-recent-heading tabindex="-1">${icon('clock')} Recently viewed</h2>
@@ -134,8 +128,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   ], favoritesTab ? 'favorites' : 'overview');
   const label = 'Search by name or UID';
   const shelves = showcaseShelves(demo);
-  return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
-    ${tabs}
+  return `${tabs}<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
       <div class="showcase-hero-art" aria-hidden="true">
         <img src="assets/home/official-mondstadt.webp" data-showcase-hero-frame data-visible alt="" draggable="false">
