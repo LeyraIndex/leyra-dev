@@ -432,6 +432,13 @@
   }
   #mobile-drawer .mobile-page-links > a:hover { background:#30233d; border-color:#614978; }
   #mobile-drawer .mobile-page-links > a[aria-current] { border-color:#8d6eb2; }
+  #mobile-drawer .mobile-menu-account :is(.mobile-guest-actions > a, [data-account-view="settings"], [data-account-view="support"]) {
+    padding-inline:11px; background:#2b2039; border:1px solid #634a80;
+    border-radius:9px; color:#f2e7fb;
+  }
+  #mobile-drawer .mobile-menu-account :is(.mobile-guest-actions > a, [data-account-view="settings"], [data-account-view="support"]):is(:hover,:active) {
+    background:#38264d; border-color:#a17ac8;
+  }
   #mobile-drawer .mobile-guest-actions .mobile-menu-sign-in {
     grid-column:1 / -1; justify-content:center; background:#38254d; border:1px solid #6c5188;
     color:#f5eaff; border-radius:10px;
