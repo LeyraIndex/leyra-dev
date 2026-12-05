@@ -89,7 +89,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       <div class="wish-actions">
         ${demo ? '<a class="button primary" href="#tools/wish">Back to my wishes</a>' : '<a class="button" href="#tools/wish?demo=1">Try sample data</a>'}
         <button class="button" type="button" data-export-wishes ${demo ? 'hidden' : 'disabled'}>Export JSON</button>
-        <button class="button primary" type="button" data-import-wishes ${demo ? 'hidden' : 'disabled'}>Import JSON</button>
+        <button class="button primary" type="button" data-import-wishes ${demo ? 'hidden' : 'disabled'}>Import wishes</button>
         <input type="file" accept=".json,application/json" hidden data-wish-file>
       </div>
     </header>
@@ -207,7 +207,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       <div class="wish-banners" aria-label="Banner overview"></div>
       <section class="panel wish-history" data-wish-history></section>` :
       `<section class="panel wish-empty"><h2>Import your wish history</h2>
-      <p>Choose a Leyra backup, a Paimon.moe Settings JSON export, or a UIGF v4 Genshin JSON file. You can review each account before saving.</p></section>`;
+      <p>Bring over your in-game Wish History from Windows, or restore a Leyra, Paimon.moe, or UIGF JSON file. You can review each UID before saving.</p></section>`;
     if (!accounts.length) return;
     renderAccount();
     renderBanner(focus);
@@ -439,7 +439,36 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     else cancel.focus();
   }
 
-  importButton.onclick = () => fileInput.click();
+  importButton.onclick = () => {
+    if (demo || dialog.open || !active()) return;
+    dialog.innerHTML = `<h2 id="wish-import-title">Import wishes</h2>
+      <section class="wish-import-route" aria-label="Import from Genshin">
+        <h3>From Genshin Impact <span class="wish-uid-chip">Windows</span></h3>
+        <ol>
+          <li>In Genshin, open <strong>Wish → History</strong> and wait for it to load.</li>
+          <li>In <a href="https://snaphutaorp.org/en/features/wish-export" target="_blank" rel="noopener noreferrer">Snap Hutao Remastered</a>, a third-party Windows tool, open <strong>Wish History</strong> and choose <strong>Refresh → Web Cache Refresh</strong> for regular Wishes, not Odes.</li>
+          <li>In its <strong>Settings → Wish History → Migration</strong>, export your UID as <strong>UIGF v4 JSON</strong> without using cloud sync. Choose the saved file below.</li>
+        </ol>
+        <button class="button primary" type="button" data-pick-wishes autofocus>Choose UIGF file</button>
+        <p>Only wishes still available to the exporter can be fetched. Keep your older Leyra records and JSON backups.</p>
+      </section>
+      <section class="wish-import-route" aria-label="Import an existing file">
+        <h3>Already have a JSON file?</h3>
+        <p>Choose a Leyra backup, a Paimon.moe Settings export or a UIGF v4 file. This also works on mobile.</p>
+        <button class="button" type="button" data-pick-wishes>Choose JSON file</button>
+      </section>
+      <p class="wish-import-privacy">Leyra never asks for a HoYoverse login or a Wish History link. The file is read and saved in this browser.</p>
+      <div class="wish-actions"><button class="button" type="button" data-cancel>Close</button></div>`;
+    dialog.oncancel = null;
+    dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
+    for (const button of dialog.querySelectorAll('[data-pick-wishes]')) {
+      button.onclick = () => {
+        dialog.close();
+        fileInput.click();
+      };
+    }
+    dialog.showModal();
+  };
   fileInput.onchange = async () => {
     const [file] = fileInput.files;
     fileInput.value = '';
