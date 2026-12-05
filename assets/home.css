@@ -324,13 +324,17 @@
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
 @media (min-width:769px) {
   .home-hero[data-artwork="official"] img[data-landscape="inazuma"] {
-    --inazuma-inset:clamp(14%,25vw - 132px,22%);
+    --inazuma-inset:clamp(12%,23vw - 120px,20%);
     inset:0 0 0 var(--inazuma-inset);
     width:calc(100% - var(--inazuma-inset));
-    object-position:32% 0%;
-    transform:scale(1.175,1.12); transform-origin:0% 0%;
-    mask-image:linear-gradient(90deg,transparent 0%,#000 18%);
-    filter:brightness(1.08);
+    object-position:30% 10%;
+    transform:scale(1.37,1.33); transform-origin:0 0;
+    mask-image:linear-gradient(90deg,transparent 0%,#000 13%);
+    filter:brightness(1.23) saturate(1.12);
+  }
+  .home-hero[data-artwork="official"][data-scene="inazuma"]::after {
+    background:linear-gradient(90deg,#15111d 8%,#15111de8 27%,#15111d65 49%,#15111d10 78%),
+      linear-gradient(0deg,#100d194f 0%,transparent 32%);
   }
 }
 
