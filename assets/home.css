@@ -422,3 +422,9 @@
   .home-directory-progress .home-row-copy > strong { transform: scale(1.12, 1.16); }
   .home-directory-progress .home-row-copy > span { transform: scale(1.06, 1.12); }
 }
+
+/* Home only: let the four original illustrations stand on their own. */
+.home-directory-progress .home-row-link .home-tile-icon:has(> img) {
+  border-color: transparent;
+  background: transparent;
+}
