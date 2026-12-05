@@ -302,3 +302,15 @@
     mask-image:linear-gradient(90deg,transparent 62%,#000 82%);
   }
 }
+
+/* Desktop only: align the single-account card to the first banner column. */
+@media (min-width: 891px) {
+  .wish-account-card {
+    inline-size: max(20rem, calc((100% - 2.55rem) / 4));
+    max-inline-size: 100%;
+  }
+  .wish-account-card:has(> .wish-account-switch) {
+    inline-size: max(31rem, calc((100% - 1.7rem) / 3));
+  }
+  .wish-account-card .wish-account-namecard { width:100%; }
+}
