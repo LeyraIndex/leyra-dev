@@ -99,6 +99,33 @@ function coverageWithin(pulls, spans) {
   return [...unique.values()];
 }
 
+// Keep imported counters only while they match the stored banner snapshot.
+export function validPaimonCounters(value, banner) {
+  const valid = (n, limit) => Number.isSafeInteger(n) && n >= 0 && n <= limit;
+  const legendary = valid(value?.legendary, banner === '302' ? 80 : 90) ? value.legendary : null;
+  const rare = valid(value?.rare, 10) ? value.rare : null;
+  return legendary !== null || rare !== null ? { legendary, rare } : null;
+}
+
+function paimonCountersWithin(pulls, groups) {
+  const bannersByKey = new Map();
+  for (const { banner, id } of pulls) {
+    const span = bannersByKey.get(banner);
+    if (span) { span.last = id; span.count++; }
+    else bannersByKey.set(banner, { first:id, last:id, count:1 });
+  }
+  const snapshots = {};
+  for (const [banner, span] of bannersByKey) {
+    for (const group of groups) {
+      const row = group?.[banner];
+      if (!row || row.first !== span.first || row.last !== span.last || row.count !== span.count) continue;
+      const stats = validPaimonCounters(row, banner);
+      if (stats) { snapshots[banner] = { ...span, ...stats }; break; }
+    }
+  }
+  return Object.keys(snapshots).length ? { paimonCounters:snapshots } : {};
+}
+
 export function parseWishFile(value) {
   const own = value?.format === 'leyra.wishes' && value.version === 1;
   const uigf = /^v?4\.[0-2]$/.test(value?.info?.version ?? '') && Array.isArray(value?.hk4e);
@@ -128,7 +155,8 @@ export function parseWishFile(value) {
           isWishId(span.first) && isWishId(span.last) && Number.isSafeInteger(span.count) && span.count > 0)) {
       throw new Error('Invalid coverage range.');
     }
-    return { uid, pulls, coverage: coverageWithin(pulls, coverage), duplicates };
+    return { uid, pulls, coverage: coverageWithin(pulls, coverage), duplicates,
+      ...paimonCountersWithin(pulls, own ? [account.paimonCounters] : []) };
   }) };
 }
 
@@ -145,7 +173,8 @@ export function mergeWishFile(existing, incoming, complete = new Set()) {
       if (rows.length) spans.push({ banner, first: rows[0].id, last: rows.at(-1).id, count: rows.length });
     }
     const coverage = coverageWithin(pulls, spans);
-    accounts.set(account.uid, { uid: account.uid, pulls, coverage });
+    accounts.set(account.uid, { uid: account.uid, pulls, coverage,
+      ...paimonCountersWithin(pulls, [account.paimonCounters, before?.paimonCounters]) });
     preview.push({ uid: account.uid, added, duplicates: duplicates + (account.duplicates ?? 0),
       previous: before?.pulls.length ?? 0, total: pulls.length });
   }
@@ -174,5 +203,7 @@ export function bannerSummary(account, banner) {
     sinceFour: lastFour >= start ? recordedSince(lastFour) : null,
     recordedSinceFive: recordedSince(lastFive),
     recordedSinceFour: recordedSince(lastFour),
+    importedPity: account.paimonCounters?.[banner]?.legendary ?? null,
+    importedFour: account.paimonCounters?.[banner]?.rare ?? null,
   };
 }

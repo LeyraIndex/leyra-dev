@@ -4,9 +4,9 @@ import { api } from './api.mjs';
 import { isGameAsset } from './game.mjs';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-recorded-stats';
-import { loadWishes, saveWishes } from './wish-storage.mjs';
-import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-paimon-stats';
+import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
+import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs';
 import { demoWishes } from './wish-demo.mjs';
 
@@ -39,7 +39,10 @@ const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
-const wishCount = (exact, recorded) => exact ?? (recorded === null ? '—' : '≈' + recorded);
+const wishCount = (imported, exact, recorded) => {
+  if (imported !== null) return `<span title="Paimon.moe backup value">${imported}<span class="sr-only"> from Paimon.moe backup</span></span>`;
+  return exact ?? (recorded === null ? '—' : '≈' + recorded);
+};
 
 function activityMarkup(pulls) {
   const months = new Map();
@@ -216,21 +219,24 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}</span>
         <span class="wish-metrics">
           <span><small>Recorded pulls</small><strong>${row.pulls.length.toLocaleString('en-GB')}</strong></span>
-          <span><small>5★ pity</small><strong class="wish-metric-gold">${wishCount(row.pity, row.recordedSinceFive)}</strong></span>
-          <span><small>Since last 4★</small><strong class="wish-metric-purple">${wishCount(row.sinceFour, row.recordedSinceFour)}</strong></span>
+          <span><small>5★ pity</small><strong class="wish-metric-gold">${wishCount(row.importedPity, row.pity, row.recordedSinceFive)}</strong></span>
+          <span><small>${row.importedFour !== null ? '4★ Pity' : 'Since last 4★'}</small><strong class="wish-metric-purple">${wishCount(row.importedFour, row.sinceFour, row.recordedSinceFour)}</strong></span>
         </span>
         <span class="wish-last"><small>Latest 5★</small><strong>${e(displayName(row.lastFive))}</strong></span>
       </button>`;
     }).join('') + activityMarkup(account.pulls);
-    const { pulls, pity, sinceFour, recordedSinceFive, recordedSinceFour } = summaries.get(banner);
-    const estimated = (pity === null && recordedSinceFive !== null) ||
-      (sinceFour === null && recordedSinceFour !== null);
+    const { pulls, pity, sinceFour, recordedSinceFive, recordedSinceFour, importedPity, importedFour } = summaries.get(banner);
+    const estimated = (importedPity === null && pity === null && recordedSinceFive !== null) ||
+      (importedFour === null && sinceFour === null && recordedSinceFour !== null);
+    const unknown = (importedPity === null && recordedSinceFive === null) ||
+      (importedFour === null && recordedSinceFour === null);
     const list = pulls.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const pageCount = Math.max(1, Math.ceil(pulls.length / pageSize));
     dashboard.querySelector('[data-wish-history]').innerHTML = `<div class="wish-history-heading">
       <div><h2>${banners[banner]} history</h2>
         ${estimated ? '<p>≈ counts imported pulls only. Missing pulls can change the true count.</p>' : ''}
-        ${pulls.length && (recordedSinceFive === null || recordedSinceFour === null) ? '<p>— means there is no recorded 5★ or 4★ to count from, or a more recent wish has unknown rarity.</p>' : ''}
+        ${importedPity !== null || importedFour !== null ? '<p>Imported pity values are from your Paimon.moe backup.</p>' : ''}
+        ${pulls.length && unknown ? '<p>— means there is no recorded 5★ or 4★ to count from, or a more recent wish has unknown rarity.</p>' : ''}
       </div>
       ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
         <button class="button" type="button" data-page-step="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
@@ -372,7 +378,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     const needsTargetConfirmation = Boolean(selected && preview.some(row => row.uid !== selected));
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
-      ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged.</p>' : ''}
+      ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged. Available pity counters are kept for matching histories.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map((row, i) => {
         const account = incoming.accounts[i];
         const available = statsBanners.filter(key => account.pulls.some(wish => wish.banner === key));

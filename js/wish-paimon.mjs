@@ -1,4 +1,4 @@
-import { parseWishFile, uidPattern } from './wish-data.mjs';
+import { parseWishFile, uidPattern, validPaimonCounters } from './wish-data.mjs?v=20261205.wish-paimon-stats';
 
 const keyPattern = /^(?:([a-z0-9_-]{1,80})-)?wish-counter-(character-event|weapon-event|standard|chronicled|beginners)$/i;
 const pools = { 'character-event':'301', 'weapon-event':'302', standard:'200', chronicled:'500', beginners:'100' };
@@ -21,8 +21,11 @@ export function readPaimonExport(value, itemCatalogue = {}) {
     const declared = value[(prefix ? prefix + '-' : '') + 'wish-uid'];
     const uid = declared == null || declared === '' ? '' : String(declared);
     if (uid && !uidPattern.test(uid)) throw new Error('A Paimon.moe account has an invalid Genshin UID.');
-    if (!accounts.has(prefix)) accounts.set(prefix, { uid, pulls: [] });
+    if (!accounts.has(prefix)) accounts.set(prefix, { uid, pulls: [], counters: {} });
     const target = accounts.get(prefix);
+    const banner = pools[pool];
+    const stats = validPaimonCounters(counter, banner);
+    if (stats) target.counters[banner] = stats;
     const occurrences = new Map();
     for (const [legacyOrder, row] of counter.pulls.entries()) {
       if (row?.uid != null && String(row.uid) !== uid) throw new Error('A Paimon.moe wish disagrees with its account UID.');
@@ -33,7 +36,6 @@ export function readPaimonExport(value, itemCatalogue = {}) {
         throw new Error('A Paimon.moe wish has an invalid item or timestamp.');
       }
       const time = row.time.replace('T',' ');
-      const banner = pools[pool];
       const signature = [banner, time.toLowerCase().replace(' ', '_').replace('+', 'p'), type, item.toLowerCase()].join(':');
       const occurrence = (occurrences.get(signature) ?? 0) + 1;
       occurrences.set(signature, occurrence);
@@ -54,7 +56,18 @@ export function readPaimonExport(value, itemCatalogue = {}) {
 }
 
 export function assignPaimonUids(accounts, assigned) {
-  return parseWishFile({ format:'leyra.wishes', version:1,
+  const document = parseWishFile({ format:'leyra.wishes', version:1,
     accounts:accounts.map(({ uid, pulls }, index) => ({ uid: uid || assigned[index], pulls })),
   });
+  document.accounts.forEach((account, index) => {
+    const snapshots = {};
+    for (const [banner, stats] of Object.entries(accounts[index].counters ?? {})) {
+      const rows = account.pulls.filter(wish => wish.banner === banner);
+      if (rows.length) snapshots[banner] = {
+        first: rows[0].id, last: rows.at(-1).id, count: rows.length, ...stats
+      };
+    }
+    if (Object.keys(snapshots).length) account.paimonCounters = snapshots;
+  });
+  return document;
 }

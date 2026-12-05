@@ -133,3 +133,28 @@ test('unconfirmed imports report separate estimates but never invent a missing r
   const exact = bannerSummary(account(mergeWishFile(empty, data(pulls), confirm('301')).document), '301');
   assert.deepEqual([exact.pity, exact.sinceFour], [2, 1]);
 });
+
+test('Paimon stored pity survives duplicate reimport and backup, but not a changed banner snapshot', () => {
+  const raw = {
+    'wish-uid':uid,
+    'wish-counter-character-event':{ legendary:8, rare:5, pulls:[legacy('mona','character'),legacy('debate_club')] },
+    'wish-counter-weapon-event':{ legendary:81, rare:0, pulls:[legacy('debate_club')] },
+    'wish-counter-standard':{ legendary:0, rare:5, pulls:[legacy('mona','character')] },
+  };
+  const load = raw => assignPaimonUids(readPaimonExport(raw,wishItems),[]);
+  // Reimport over an older Leyra copy that did not store pity counters.
+  const before = load(raw);
+  delete before.accounts[0].paimonCounters;
+  const merged = mergeWishFile(before,load(raw));
+  assert.deepEqual(merged.preview.map(x=>[x.added,x.duplicates]),[[0,4]]);
+  const snapshot = account(parseWishFile(JSON.parse(JSON.stringify(merged.document))));
+  const get = code => bannerSummary(snapshot,code);
+  assert.deepEqual([get('301').importedPity,get('301').importedFour],[8,5]);
+  assert.deepEqual([get('302').importedPity,get('302').importedFour],[null,0]);
+  assert.deepEqual([get('200').importedPity,get('200').importedFour],[0,5]);
+  const next = {...raw,'wish-counter-character-event':{pulls:[{...legacy('debate_club'),time:'2026-12-05 10:00:00'}]}};
+  const changed = account(mergeWishFile(merged.document,load(next)).document);
+  assert.equal(bannerSummary(changed,'301').importedPity,null);
+  assert.equal(bannerSummary(changed,'301').recordedSinceFive,2);
+  assert.equal(bannerSummary(changed,'200').importedPity,0);
+});
