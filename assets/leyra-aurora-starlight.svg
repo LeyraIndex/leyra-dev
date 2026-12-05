@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="700" viewBox="0 0 1600 700">
+  <defs>
+    <linearGradient id="veil" x2="1" y2="0" gradientUnits="objectBoundingBox">
+      <stop offset="0" stop-color="#b2b4ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#e2dbff" stop-opacity=".16"/>
+      <stop offset=".72" stop-color="#dec8ff" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#b2cbff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="trail" x2="1" y2="0">
+      <stop offset="0" stop-color="#bbc8ff" stop-opacity="0"/>
+      <stop offset=".58" stop-color="#ddd1ff" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#ddd1ff" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <path d="M-25 256C195 420 393 395 558 279S969 30 1182 112s362 137 450 49C1514 327 1355 202 1173 165S760 190 579 321 166 432-25 285Z" fill="url(#veil)" opacity=".29"/>
+  <path d="M-24 257C197 414 397 378 553 268S971 25 1182 109s348 156 458 52" fill="none" stroke="url(#veil)" stroke-width="1.1"/>
+  <path d="M-22 276C160 421 374 404 557 296S985 83 1173 144s333 133 452 45" fill="none" stroke="url(#veil)" stroke-width=".75"/>
+  <g fill="#e1d5ff">
+    <g opacity=".29">
+      <circle cx="55" cy="79" r="1.4"/><circle cx="178" cy="120" r="1"/><circle cx="229" cy="55" r=".7"/>
+      <circle cx="319" cy="175" r=".8"/><circle cx="542" cy="47" r=".9"/><circle cx="598" cy="157" r=".8"/>
+      <circle cx="760" cy="86" r=".9"/><circle cx="874" cy="213" r=".7"/><circle cx="986" cy="68" r="1.1"/>
+      <circle cx="1096" cy="48" r=".8"/><circle cx="1164" cy="204" r="1.1"/><circle cx="1361" cy="79" r="1.4"/>
+      <circle cx="1544" cy="139" r=".8"/><circle cx="1481" cy="245" r=".9"/><circle cx="1397" cy="349" r=".8"/>
+      <circle cx="413" cy="76" r=".8"/><circle cx="464" cy="131" r="1.25"/><circle cx="519" cy="203" r=".85"/>
+      <circle cx="625" cy="81" r="1.1"/><circle cx="693" cy="125" r=".8"/><circle cx="723" cy="187" r=".9"/>
+      <circle cx="838" cy="49" r="1.2"/><circle cx="878" cy="135" r=".9"/><circle cx="949" cy="166" r=".9"/>
+      <circle cx="1042" cy="119" r="1.2"/><circle cx="1073" cy="228" r=".8"/><circle cx="1275" cy="61" r="1.25"/>
+      <circle cx="46" cy="449" r=".9"/><circle cx="125" cy="564" r=".7"/><circle cx="1496" cy="511" r=".8"/>
+    </g>
+    <g opacity=".36">
+      <path d="M105 168q1.6 6.4 8 8-6.4 1.6-8 8-1.6-6.4-8-8 6.4-1.6 8-8Z"/>
+      <path d="M1474 104q1.1 4.9 6 6-4.9 1.1-6 6-1.1-4.9-6-6 4.9-1.1 6-6Z"/>
+      <path d="M1549 333q1 4 5 5-4 1-5 5-1-4-5-5 4-1 5-5Z"/>
+      <path d="M685 63q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z"/><path d="M919 117q.8 3.7 4.5 4.5-3.7.8-4.5 4.5-.8-3.7-4.5-4.5 3.7-.8 4.5-4.5Z"/>
+      <path d="M76 371q.7 3.3 4 4-3.3.7-4 4-.7-3.3-4-4 3.3-.7 4-4Z"/>
+    </g>
+  </g>
+  <path d="m1217 152 156-94" stroke="url(#trail)" stroke-width="1" opacity=".8"/>
+  <path d="M1373 53q.9 4.1 5 5-4.1.9-5 5-.9-4.1-5-5 4.1-.9 5-5Z" fill="#e6daff" opacity=".58"/>
+</svg>

@@ -1,0 +1,57 @@
+/* One night sky, tuned per region of the site. No fixed layer or animation. */
+:root { background-color: #100e16; }
+:root[data-sky-style="aurora"] body {
+  --aurora-light: #a38ff0;
+  --aurora-shadow: #6d79bd;
+  --aurora-anchor: 74%;
+  --sky-depth: clamp(590px, 55vw, 910px);
+  --sky-horizon: clamp(440px, 42vw, 710px);
+  background-color: #100e16;
+  background-image:
+    url("./leyra-aurora-starlight.svg"),
+    radial-gradient(ellipse 96% 87% at var(--aurora-anchor) -33%, transparent 58%, color-mix(in srgb, var(--aurora-light) 14%, transparent) 73%, color-mix(in srgb, var(--aurora-shadow) 8%, transparent) 83%, transparent 100%),
+    radial-gradient(ellipse at 2% 20%, color-mix(in srgb, var(--aurora-light) 17%, transparent), transparent 68%),
+    radial-gradient(ellipse at 95% 0%, color-mix(in srgb, var(--aurora-shadow) 26%, transparent), transparent 66%),
+    radial-gradient(ellipse at 88% 100%, color-mix(in srgb, var(--aurora-light) 13%, transparent), transparent 68%),
+    linear-gradient(#1b1525, #100e16 80%);
+  background-repeat: no-repeat;
+  background-position: center top 54px, center top, center top, center top, center bottom, center top;
+  background-size: max(100%, 840px) auto, 100% var(--sky-depth), 100% var(--sky-horizon), 100% var(--sky-horizon), 100% var(--sky-horizon), 100% var(--sky-depth);
+  background-attachment: scroll;
+}
+:root[data-sky-style="aurora"] body[data-sky="events"] { --aurora-light:#87b8df; --aurora-shadow:#6b6ad2; --aurora-anchor:57%; }
+:root[data-sky-style="aurora"] body[data-sky="tier-list"] { --aurora-light:#cb97b3; --aurora-shadow:#8c6fce; --aurora-anchor:25%; }
+:root[data-sky-style="aurora"] body[data-sky="players"] { --aurora-light:#97b1df; --aurora-shadow:#897bbe; --aurora-anchor:82%; }
+:root[data-sky-style="aurora"] body[data-sky="uid"] { --aurora-light:#93b6e4; --aurora-shadow:#7596bc; --aurora-anchor:88%; }
+:root[data-sky-style="aurora"] body[data-sky="profile"] { --aurora-light:#bb9ae8; --aurora-shadow:#8c6ca5; --aurora-anchor:65%; }
+:root[data-sky-style="aurora"] body[data-sky="build"] { --aurora-light:#a983dc; --aurora-shadow:#8e70a0; --aurora-anchor:61%; }
+:root[data-sky-style="aurora"] body[data-sky="saved"] { --aurora-light:#c298d8; --aurora-shadow:#8067b1; --aurora-anchor:63%; }
+:root[data-sky-style="aurora"] body[data-sky="rankings"] { --aurora-light:#d3afd7; --aurora-shadow:#9a73b5; --aurora-anchor:39%; }
+:root[data-sky-style="aurora"] body[data-sky="leaderboards"] { --aurora-light:#caad93; --aurora-shadow:#886dba; --aurora-anchor:49%; }
+:root[data-sky-style="aurora"] body[data-sky="database"] { --aurora-light:#83adee; --aurora-shadow:#637abb; --aurora-anchor:81%; }
+:root[data-sky-style="aurora"] body[data-sky="characters"] { --aurora-light:#b599ee; --aurora-shadow:#7f6ec4; --aurora-anchor:46%; }
+:root[data-sky-style="aurora"] body[data-sky="weapons"] { --aurora-light:#d8b381; --aurora-shadow:#a97f83; --aurora-anchor:54%; }
+:root[data-sky-style="aurora"] body[data-sky="artifacts"] { --aurora-light:#8cc9b9; --aurora-shadow:#669caa; --aurora-anchor:58%; }
+:root[data-sky-style="aurora"] body[data-sky="progress"] { --aurora-light:#ab9adc; --aurora-shadow:#5e9d9c; --aurora-anchor:34%; }
+:root[data-sky-style="aurora"] body[data-sky="wish"] { --aurora-light:#b491e0; --aurora-shadow:#7183d5; --aurora-anchor:92%; }
+:root[data-sky-style="aurora"] body[data-sky="calculator"] { --aurora-light:#c99caf; --aurora-shadow:#ae7a95; --aurora-anchor:72%; }
+:root[data-sky-style="aurora"] body[data-sky="collection"] { --aurora-light:#9cc2b9; --aurora-shadow:#698ec3; --aurora-anchor:31%; }
+:root[data-sky-style="aurora"] body[data-sky="achievements"] { --aurora-light:#dab18b; --aurora-shadow:#9b7bb5; --aurora-anchor:37%; }
+:root[data-sky-style="aurora"] body[data-sky="announcements"] { --aurora-light:#9f9fe0; --aurora-shadow:#8f79c8; --aurora-anchor:67%; }
+:root[data-sky-style="aurora"] body[data-sky="changelog"] { --aurora-light:#aa9add; --aurora-shadow:#7f7cbf; --aurora-anchor:78%; }
+:root[data-sky-style="aurora"] body[data-sky="about"] { --aurora-light:#8a9bde; --aurora-shadow:#659b9a; --aurora-anchor:75%; }
+:root[data-sky-style="aurora"] body[data-sky="settings"] { --aurora-light:#a396c5; --aurora-shadow:#7e7bab; --aurora-anchor:65%; }
+:root[data-sky-style="aurora"] body[data-sky="support"] { --aurora-light:#93abc8; --aurora-shadow:#7a85ae; --aurora-anchor:74%; }
+:root[data-sky-style="aurora"] body[data-sky="admin"] { --aurora-light:#9b8cb5; --aurora-shadow:#80789a; --aurora-anchor:84%; }
+
+@media (max-width:760px) {
+  :root[data-sky-style="aurora"] body {
+    --sky-depth: 560px;
+    --sky-horizon: 410px;
+    background-position: center top 24px, center top, center top, center top, center bottom, center top;
+    background-size: 720px auto, 100% var(--sky-depth), 100% var(--sky-horizon), 100% var(--sky-horizon), 100% var(--sky-horizon), 100% var(--sky-depth);
+  }
+}
+@media (forced-colors:active) {
+  :root[data-sky-style="aurora"] body { background: Canvas; }
+}
