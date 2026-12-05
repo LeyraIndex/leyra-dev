@@ -1,8 +1,9 @@
-import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-width';
-import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.events-regions';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.archive-cards';
-import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.archive-cards';
+import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.news-art';
+import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.news-art';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.news-art';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.news-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.news-art';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -26,7 +27,7 @@ function timerParts(target, now = Date.now()) {
   return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
 }
 function eventMedia(entry) {
-  if (entry.kind !== 'event') return '';
+  if (entry.kind !== 'event' && !entry.cover) return '';
   return `<div class="calendar-event-media" aria-hidden="true">
     <span>✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
       loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
@@ -35,9 +36,9 @@ function eventMedia(entry) {
 }
 function card(entry, timing) {
   const heading = timing.state === 'archived' ? 'h4' : 'h3';
-  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork ? ' calendar-card-with-art' : ''}${entry.kind === 'event' ? ' calendar-event-card' : ''}">
+  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}">
     ${eventMedia(entry)}
-    ${entry.artwork ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+    ${entry.artwork && !entry.cover ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : ''}
@@ -46,6 +47,36 @@ function card(entry, timing) {
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
     <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>
   </article>`;
+}
+
+function newsCard(entry, featured = false) {
+  return `<article class="calendar-news-card${featured ? ' calendar-news-featured' : ''}">
+    <a class="calendar-news-link" href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
+      <div class="calendar-event-media calendar-news-media" aria-hidden="true">
+        <span>✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="450"
+          loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+      </div>
+      <div class="calendar-news-copy">
+        <span class="calendar-kicker">${esc(entry.kind)}</span>
+        <h4>${esc(entry.name.replace(/\s*\|\s*Genshin Impact$/i,''))}</h4>
+        <div class="calendar-news-meta"><time datetime="${new Date(entry.date).toISOString()}">${esc(shortDate.format(entry.date))}</time>
+          <span class="calendar-news-open">Official post <span aria-hidden="true">↗</span></span></div>
+      </div>
+    </a>
+  </article>`;
+}
+function newsGroup(group,index) {
+  const available = group.entries;
+  const preferred = index === 0 ? 'Patch notes' : 'Trailer';
+  const lead = available.find(entry=>entry.kind===preferred && entry.cover) ??
+    available.find(entry=>entry.cover) ?? available[0];
+  const rest = available.filter(entry=>entry !== lead);
+  return `<section class="calendar-news-group${index ? ' calendar-news-next' : ''}" aria-labelledby="patch-news-group-${index}">
+    <header class="calendar-news-group-title"><h3 id="patch-news-group-${index}">${group.title}</h3>
+      <span class="calendar-kicker">${group.version ? 'VERSION ' + esc(group.version) : 'NOT ANNOUNCED'}</span></header>
+    ${lead ? newsCard(lead,true) + (rest.length ? `<div class="calendar-news-grid">${rest.map(entry=>newsCard(entry)).join('')}</div>` : '') :
+     '<p class="calendar-empty">No official posts in this feed yet.</p>'}
+  </section>`;
 }
 
 export function showEventCalendar(root, isCurrent) {
@@ -85,6 +116,7 @@ export function showEventCalendar(root, isCurrent) {
   let view = 'current';
   let archiveVersion = '';
   let news = readPatchNews(storage);
+  let newsSettled = Boolean(news);
   let newsRequest;
   let nextNewsRefresh = news ? news.savedAt + patchNewsTtl : 0;
   let request;
@@ -131,13 +163,7 @@ export function showEventCalendar(root, isCurrent) {
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-news-title">
         <h2 id="calendar-news-title">Patch news</h2>
         <p class="calendar-intro">Official previews, trailers and update notes. New posts appear as the feed updates.</p>
-        <div class="calendar-history-grid">${groupNews(news?.rows,version,now).map(group=>`<article class="calendar-history">
-          <span class="calendar-kicker">${group.version ? 'VERSION ' + esc(group.version) : 'NOT ANNOUNCED'}</span>
-          <h3>${group.title}</h3>
-          ${group.entries.length ? `<ul>${group.entries.map(entry=>`<li><a href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
-            <strong>${esc(entry.name)}</strong><time class="calendar-history-date" datetime="${new Date(entry.date).toISOString()}">${esc(shortDate.format(entry.date))}</time>
-          </a></li>`).join('')}</ul>` : '<p>No official posts in this feed yet.</p>'}
-        </article>`).join('')}</div></section>`;
+        ${newsSettled ? groupNews(news?.rows,version,now).map(newsGroup).join('') : patchNewsSkeleton()}</section>`;
       return;
     }
     list.innerHTML = sections.map((section, i) => {
@@ -226,9 +252,15 @@ export function showEventCalendar(root, isCurrent) {
       const updated = await fetchPatchNews(storage, controller.signal, news);
       if (!isCurrent() || !page.isConnected) return;
       news = updated;
-      if (view === 'news') paint(Date.now());
     } catch { /* Last known official notices remain visible. */ }
-    finally { clearTimeout(timeout); newsRequest = undefined; }
+    finally {
+      clearTimeout(timeout);
+      newsRequest = undefined;
+      if (isCurrent() && page.isConnected) {
+        newsSettled = true;
+        if (view === 'news') paint(Date.now());
+      }
+    }
   }
   paint(Date.now());
   if (nextRefreshAt <= Date.now()) void refresh();

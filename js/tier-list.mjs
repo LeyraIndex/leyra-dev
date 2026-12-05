@@ -105,7 +105,7 @@ export function tierList(root,active=()=>true,view,skeleton=false){
 export function tierListSkeleton(view) {
   const panel=document.createElement('div');
   tierList(panel,()=>true,view,true);
-  return `<div class="skeleton-shell tier-layout-skeleton" aria-hidden="true" inert><a class="back" href="#home"><span aria-hidden="true">←</span> Back</a>${panel.innerHTML}</div>`;
+  return `<div class="skeleton-shell tier-layout-skeleton" aria-hidden="true" inert>${panel.innerHTML}</div>`;
 }
 
 export function switchTierListView(root, active, view) {

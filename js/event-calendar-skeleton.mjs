@@ -1,0 +1,33 @@
+const shape = cls => `<span class="skeleton-shape ${cls ?? ''}"></span>`;
+const copy = () => `${shape('calendar-skeleton-tag')}${shape('calendar-skeleton-line')}${shape('calendar-skeleton-meta')}`;
+const repeat = (size, fn) => Array.from({length:size},fn).join('');
+function wishPlaceholder() {
+  return `<article class="calendar-card calendar-event-card calendar-wish-card"><div class="calendar-event-media">${shape('calendar-skeleton-image')}</div>
+    <div class="calendar-card-copy calendar-skeleton-copy">${copy()}</div>
+    <div class="calendar-card-foot">${shape('calendar-skeleton-meta')}</div></article>`;
+}
+export function eventCalendarSkeleton() {
+  return `<div class="skeleton-shell calendar-route-loading" aria-hidden="true" inert>
+    <span class="back"><span>←</span> Back</span>
+    <div class="calendar-page"><header class="calendar-hero">
+      <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
+      <p>See what’s running, what’s next, and how long you have left.</p></div>
+      <label class="calendar-server">Game server <select disabled><option>Automatic · Europe</option></select></label>
+    </header><div class="calendar-switch"><button type="button" disabled>Current events</button><button type="button" disabled>Archive</button><button type="button" disabled>Patch news</button></div>
+    <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid">${repeat(4,wishPlaceholder)}</div></section>
+  </div></div>`;
+}
+function newsPlaceholder(featured=false) {
+  return `<article class="calendar-news-card${featured ? ' calendar-news-featured' : ''}">
+    <div class="calendar-news-link"><div class="calendar-event-media calendar-news-media">${shape('calendar-skeleton-image')}</div>
+      <div class="calendar-news-copy calendar-skeleton-copy">${copy()}</div></div>
+  </article>`;
+}
+export function patchNewsSkeleton() {
+  return `<div class="skeleton-shell calendar-news-loading" aria-hidden="true" inert>
+    ${['Current patch','Upcoming patch'].map(title=>`<section class="calendar-news-group">
+      <header class="calendar-news-group-title"><h3>${title}</h3>${shape('calendar-skeleton-tag')}</header>
+      ${newsPlaceholder(true)}<div class="calendar-news-grid">${repeat(2,()=>newsPlaceholder())}</div>
+    </section>`).join('')}
+  </div>`;
+}

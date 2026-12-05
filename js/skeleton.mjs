@@ -176,8 +176,8 @@ function collectionPageSkeleton(back) {
     <div class="collection-grid" data-collection-section="characters">${collectionGridSkeleton()}</div>`);
 }
 
-export function pageSkeleton(kind) {
-  const back = block('back');
+export function pageSkeleton(kind, { withBack = true } = {}) {
+  const back = withBack ? block('back') : '';
   switch (kind) {
     case 'homepage':
       return shell('leyra-home skeleton-home', `
@@ -229,9 +229,9 @@ export function pageSkeleton(kind) {
 
 /* Mirror the selected leaderboard shell without pulling in artwork or fake scores. */
 export function buildScoreSkeleton(selected, markup) {
-  if (markup) return rankingLayoutSkeleton(markup);
+  if (markup) return rankingLayoutSkeleton(markup,selected);
   const back = '<div class="ranking-skeleton-back skeleton-shape" aria-hidden="true"></div>';
-  if (!selected) return back + pageSkeleton('ranking');
+  if (!selected) return pageSkeleton('ranking',{withBack:false});
   const picker = `<aside class="panel ranking-desktop-picker ranking-skeleton-picker" aria-hidden="true">${block('short')}${block('filter')}<div>${repeat(8, () => block('filter'))}</div>${repeat(14, () => block('line'))}</aside>`;
   const header = `<div class="ranking-toolbar ranking-character-header ranking-skeleton-header"><div class="skeleton-copy">${block('title')}${block('filter')}<div class="ranking-skeleton-stats">${repeat(3, () => block('filter'))}</div>${block('short')}</div></div>`;
   const columns = ['rank','player','weapon','constellation','artifact','rv','cv'];
@@ -241,7 +241,7 @@ export function buildScoreSkeleton(selected, markup) {
 }
 
 /* Reuse the real heading, picker, breakpoints and table shell, without loading assets. */
-function rankingLayoutSkeleton(markup) {
+function rankingLayoutSkeleton(markup,selected) {
   const template = document.createElement('template');
   template.innerHTML = markup;
   const fragment = template.content;
@@ -252,7 +252,7 @@ function rankingLayoutSkeleton(markup) {
     for (const attr of ['src','srcset','href','id','aria-controls','aria-labelledby','data-fallback']) node.removeAttribute(attr);
   }
   fragment.querySelector('.ranking-character-header')?.style.removeProperty('--ranking-artwork');
-  const back = '<a class="back ranking-loading-back" aria-hidden="true" inert><span>←</span> Back</a>';
+  const back = selected ? '<a class="back ranking-loading-back" aria-hidden="true" inert><span>←</span> Back</a>' : '';
   for (const node of fragment.children) {
     node.classList.add('ranking-loading-layout');
     node.setAttribute('inert', '');

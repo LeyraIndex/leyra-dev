@@ -29,13 +29,15 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-layout';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.news-art';
 
 import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.event-gallery';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.news-art';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
+
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.news-art';
 
 const content = document.querySelector('#content');
 connectDesktopCardScale(content);
@@ -239,12 +241,15 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
+  const standaloneOverview = section === 'tier-list' || section === 'database' ||
+    section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
+    section==='events' ? eventCalendarSkeleton() :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
-    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage));
+    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage), {withBack:!standaloneOverview});
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
   if (!holdContent) content.innerHTML = placeholder;
@@ -269,7 +274,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.events-auto-server');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.news-art');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -488,6 +493,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
     if (section === 'settings') showBackLink(backTo, true, Boolean(activeHistory?.leyraSettingsHistoryBack) && isSettingsOrigin(activeHistory?.leyraSettingsOrigin));
+    else if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
     else if (section === 'build-score') showBackLink(backTo, true);
     else if (section && section !== 'home' && !((keepTierShell || section === 'achievements') && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     content.removeAttribute('aria-busy');

@@ -127,3 +127,23 @@ test('auto server selection uses device timezone first, then explicit language r
   assert.equal(detectCalendarServer({languages:['ja-JP']}),'asia');
   assert.equal(detectCalendarServer({languages:['---','en']}),'europe');
 });
+
+test('patch news preserves artwork from approved CDN hosts and strips unknown tracking URLs', async () => {
+  const { normalizeNews, groupNews } = await import('../js/event-patch-news.mjs');
+  const cover='https://upload-os-bbs.hoyolab.com/upload/2026/12/04/987_example.jpg';
+  const date=Date.parse('2026-12-06');
+  const rows=[
+    {title:'Version 7.3 Trailer',url:'https://www.hoyolab.com/article/123',created_at:1796388606,banner:cover+'?tracker=value'},
+    {title:'Version 7.3 Event Calendar',url:'https://www.hoyolab.com/article/456',created_at:1796391003,banner:'https://example.com/image.jpg'},
+  ];
+  const entries=normalizeNews(rows,date);
+  assert.equal(entries.find(row=>row.kind==='Trailer').cover,cover);
+  assert.equal(entries.find(row=>row.kind==='Calendar').cover,'');
+  assert.ok(groupNews([],'7.2',date).every(group=>group.entries.every(row=>row.cover)));
+});
+test('all four verified Phase II Event Wishes have distinct official banner art', () => {
+  const wishes=calendar.filter(item=>item.kind==='banner');
+  assert.equal(wishes.length,4);
+  assert.equal(new Set(wishes.map(wish=>wish.cover)).size,4);
+  assert.ok(wishes.every(wish=>wish.cover.startsWith('https://sdk.hoyoverse.com/upload/ann/')));
+});

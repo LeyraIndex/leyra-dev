@@ -1,4 +1,4 @@
-import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.event-width';
+import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.news-art';
 export const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 export const refreshMs = 30 * 60 * 1000;
 const maxAge = 48 * 60 * 60 * 1000;
@@ -50,7 +50,7 @@ export function parseCalendarFeed(payload) {
         featured: participants.slice(character ? 1 : 0, character ? 7 : 6).map(p => plain(p.name)),
         start: new Date(row.start_time*1000).toISOString(),
         end: new Date((row.end_time+1)*1000).toISOString(),
-        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, cover: kind === 'event' ? ((/^The Forge Realm['’]s Temper(?::|$)/i.test(name) ? forgeRealmCover : eventCoverURL(row.image_url))) : '', asiaOnly: true });
+        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, cover: kind === 'event' ? ((/^The Forge Realm['’]s Temper(?::|$)/i.test(name) ? forgeRealmCover : eventCoverURL(row.image_url))) : eventCoverURL(row.image_url ?? row.banner), asiaOnly: true });
     }
   }
   if (!results.length) throw new Error('No dated calendar entries');
