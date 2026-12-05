@@ -1,9 +1,9 @@
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
-import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-reset-layout';
+import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.recurring-rewards';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
-import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
-import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
+import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.recurring-rewards';
+import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.recurring-rewards';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.recurring-rewards';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-mode-emblems';
@@ -19,6 +19,7 @@ const sections = [
 const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
 const timerHTML = (entry, { state, target, deadline = target, label }) => {
   if (state === 'archived') return `<div class="calendar-deadline calendar-archived-date"><span>Event period</span><strong>${esc(entry.dates)}</strong></div>`;
+  if (state === 'waiting') return '<p class="calendar-window">Waiting for the next round<small>New dates are not confirmed for this server yet.</small></p>';
   if (target === null) return `<p class="calendar-window">${esc(entry.window)}<small>See the official notice for details.</small></p>`;
   return `<div class="calendar-deadline"><span>${label ?? (state === 'live' ? 'Ends in' : 'Starts in')}</span>
       <span class="calendar-countdown" data-calendar-target="${target}">${timerParts(target)}</span>
@@ -101,7 +102,7 @@ function endgameHTML(modes) {
         <div class="calendar-endgame-top">
         <div class="calendar-endgame-media" aria-hidden="true">${endgameCover(id)}</div>
         <div class="calendar-endgame-copy">
-          <span class="calendar-endgame-icon" aria-hidden="true"><img src="assets/event-art/${endgameCovers[id][0]}-icon.webp" width="128" height="128" alt="" draggable="false" decoding="async"></span>
+          <span class="calendar-endgame-icon" aria-hidden="true"><img src="assets/event-art/${endgameCovers[id][0]}-emblem.webp" width="128" height="128" alt="" draggable="false" decoding="async"></span>
           <div><span class="calendar-endgame-eyebrow">${id === 'stygian' ? 'Limited rotation' : 'Monthly reset'}</span><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
         </div>
         </div>
@@ -190,7 +191,7 @@ export function showEventCalendar(root, isCurrent) {
   let nextRefreshAt = feed ? feed.cachedAt + refreshMs : 0;
   let next = Infinity;
   function paint(now) {
-    const entries = mergeCalendar(feed?.entries ?? []).map(entry => ({ entry, timing: eventTiming(entry, server, now) }));
+    const entries = calendarEntriesForServer(feed?.entries ?? [], server, now);
     next = Infinity;
     for (const {entry, timing} of entries) {
       if (timing.state === 'upcoming' || timing.state === 'live' && timing.target !== null) next = Math.min(next, timing.target);
@@ -236,7 +237,7 @@ export function showEventCalendar(root, isCurrent) {
     const endgame = endgameSchedule(entries, server, now);
     for (const mode of endgame) if (mode.timing) next = Math.min(next,mode.timing.target);
     list.innerHTML = endgameHTML(endgame) + sections.map((section, i) => {
-      const shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && timing.state === section.state && (!section.kind || section.kind === entry.kind))
+      const shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && (timing.state === section.state || section.title === 'Ongoing events' && timing.state === 'waiting') && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <h2 id="calendar-section-${i}">${section.title}</h2>

@@ -196,3 +196,46 @@ test('feed-only weapon wishes retain their verified roster and confirmed banners
   assert.deepEqual(merged.find(w => w.id === 'epitome').weapons, fallback.weapons);
   assert.equal(merged.find(w => w.feedId === 999).weapons.length, 2);
 });
+
+test('the verified training and exploration reward events are shown on all servers with separate deadlines', () => {
+  const cases=[
+    ['temper-thyself','2027-01-25T03:00:00Z','2027-01-24T20:00:00Z'],
+    ['kristall-roots','2027-01-26T14:00:00Z','2027-01-26T07:00:00Z'],
+  ];
+  for (const [id,eu,asia] of cases) {
+    const row=find(id);
+    for(const server of ['europe','america','asia','tw']) {
+      assert.equal(calendarVisibleOnServer(row,server),true);
+      assert.equal(eventTiming(row,server,Date.parse('2026-12-05T05:30Z')).state,'live');
+    }
+    for(const [server,iso] of [['europe',eu],['asia',asia]]) {
+      const cutoff=Date.parse(iso);
+      assert.equal(eventTiming(row,server,cutoff-1).state,'live');
+      assert.equal(eventTiming(row,server,cutoff).state,'ended');
+    }
+  }
+});
+
+test('feed aliases merge the confirmed edition only and do not assume future reward dates', () => {
+  const day=86400;
+  const epoch=stamp=>Date.parse(stamp)/1000;
+  const end=epoch('2027-01-24T19:59:59Z');
+  const current={id:123,name:'“To Temper Thyself and Journey Far”: Rewards of Dedication', start_time:end-84*day+1,end_time:end};
+  const next={...current,id:124,start_time:end+1,end_time:end+84*day};
+  const rows=mergeCalendar(parseCalendarFeed({banners:[],events:[current,next]}));
+  assert.equal(rows.filter(row=>row.id==='temper-thyself').length,1);
+  assert.equal(rows.some(row=>row.feedId===123),false);
+  assert.equal(rows.find(row=>row.feedId===124).asiaOnly,true);
+});
+
+test('Temper stays across patches and waits without a timer when the known cycle ends', async () => {
+  const {calendarEntriesForServer}=await import('../js/event-calendar-feed.mjs');
+  const resolve=(now, server='europe', feed=[])=>calendarEntriesForServer(feed,server,Date.parse(now)).filter(x=>x.entry.recurring);
+  assert.deepEqual(resolve('2026-12-17T14:00Z').map(x=>x.timing.state),['live']);
+  assert.deepEqual(resolve('2027-01-25T02:59:59Z').map(x=>x.timing.state),['live']);
+  assert.deepEqual(resolve('2027-01-25T03:00:00Z').map(x=>x.timing),[{state:'waiting',target:null}]);
+  const start=Date.parse('2027-01-31T20:00:00Z')/1000;
+  const feed=parseCalendarFeed({banners:[],events:[{id:234,name:'“To Temper Thyself and Journey Far”: Rewards of Dedication', start_time:start,end_time:start+70*86400}]});
+  assert.deepEqual(resolve('2027-02-01T22:00Z','asia',feed).map(x=>x.timing.state),['live']);
+  assert.deepEqual(resolve('2027-02-01T22:00Z','europe',feed).map(x=>x.timing.state),['waiting']);
+});

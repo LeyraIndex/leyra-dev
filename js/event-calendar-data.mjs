@@ -41,6 +41,10 @@ const wishWeaponIcons = {
 };
 const weaponRoster = (...ids) => ids.map(id=>wishWeaponIcons[id]);
 const phaseTwo = { version: '7.2', phase: 'Phase II', source: wishNotice, start: '2026-11-24T18:00', end: '2026-12-15T14:59' };
+const temperTitle = 'To Temper Thyself and Journey Far';
+export function isTemperCycle(title) {
+  return typeof title === 'string' && /^["“‘']?To Temper Thyself and Journey Far(?:$|["”’':–— -])/i.test(title.trim());
+}
 export const calendar = [
   { ...phaseTwo, id: 'zibai', cover: artRoot + '2026/11/10/e2c619b94dd87549d0d47868b71b60ef_6572500111887862760_transformed.png', feedId: 242, characters: wishRoster(10000126, 10000127, 10000121, 10000027), kind: 'banner', tag: 'Character wish', title: 'Zibai',
     subtitle: 'Harmonious Abundance', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'gold', mark: '✦' },
@@ -66,6 +70,13 @@ export const calendar = [
     end: '2026-12-08T03:59:59+08:00', source: 'https://www.hoyolab.com/article/47579095', tone: 'mint' },
   { id: 'long-night', cover: artRoot + '2026/11/30/1cfbf849463e6454c765d4a8976774d4_5731592269549850896_transformed.jpg', kind: 'event', tag: 'Web event', title: 'Long Night',
     end: '2026-12-15T23:59+08:00', source: 'https://www.hoyolab.com/article/47654973', tone: 'blue' },
+  { id: 'temper-thyself', feedTitle: temperTitle, recurring: 'temper-thyself', kind: 'event', tag: 'In-game',
+    title: temperTitle, subtitle: 'Recurring training goals and Stella Fortuna rewards',
+    start: '2026-11-02T04:00', end: '2027-01-25T03:59',
+    source: 'https://www.hoyolab.com/article/47260024', tone: 'gold' },
+  { id: 'kristall-roots', feedTitle: 'Where Kristall Roots Run Deep', kind: 'event', tag: 'In-game',
+    title: 'Where Kristall Roots Run Deep', subtitle: 'Limited-time exploration rewards in Novokitezhgrad and Wingspan Peak',
+    end: '2027-01-26T14:59', source: 'https://www.hoyolab.com/article/47284163', tone: 'blue' },
   { id: 'ley-lines', cover: artRoot + '2022/12/07/d76cdab75f5f952a213e564f6b0a5a51_4833124728348338813.jpg', feedId: 464, kind: 'event', tag: 'In-game', title: 'Ley Line Overflow', subtitle: 'Double Blossom rewards',
     start: '2026-12-07T04:00', end: '2026-12-14T03:59',
     source: 'https://www.hoyolab.com/article/47654970', tone: 'mint' },

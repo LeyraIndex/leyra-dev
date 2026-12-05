@@ -1,5 +1,5 @@
-import { calendarTime, servers } from './event-calendar-data.mjs?v=20261205.wish-weapons';
-import { calendarVisibleOnServer } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
+import { calendarTime, servers } from './event-calendar-data.mjs?v=20261205.recurring-rewards';
+import { calendarVisibleOnServer } from './event-calendar-feed.mjs?v=20261205.recurring-rewards';
 
 const abyssGuide = 'https://wiki.hoyolab.com/pc/genshin/entry/5669';
 const theaterGuide = 'https://wiki.hoyolab.com/pc/genshin/entry/5832';

@@ -1,4 +1,4 @@
-import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.wish-weapons';
+import { calendar, calendarTime, eventTiming, isTemperCycle } from './event-calendar-data.mjs?v=20261205.recurring-rewards';
 export const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 export const refreshMs = 30 * 60 * 1000;
 const maxAge = 48 * 60 * 60 * 1000;
@@ -58,9 +58,10 @@ export function parseCalendarFeed(payload) {
         ...(Array.isArray(row.weapons) ? row.weapons.slice(0, 16) : [])].filter(p => plain(p?.name));
       const roster = kind === 'banner' ? wishCharacterRoster(row.characters) : [];
       const lead = roster[0] ?? participants[0];
-      const title = character && lead ? plain(lead.name) : name;
+      const recurring = kind === 'event' && isTemperCycle(name) ? 'temper-thyself' : null;
+      const title = recurring ? 'To Temper Thyself and Journey Far' : character && lead ? plain(lead.name) : name;
       const artwork = (character || kind === 'banner' && /^weapon/i.test(name)) ? iconURL(lead?.icon) : '';
-      results.push({ id: kind + '-feed-' + row.id, feedId: row.id, kind, title, version, name,
+      results.push({ id: kind + '-feed-' + row.id, feedId: row.id, kind, title, version, name, recurring,
         tag: character ? 'Character wish' : kind === 'banner' ? (/^weapon/.test(name.toLowerCase()) ? 'Weapon wish' : 'Chronicled Wish') : 'In-game',
         characters: roster,
         weapons: kind === 'banner' ? wishWeaponRoster(row.weapons) : [],
@@ -81,9 +82,14 @@ export function calendarVisibleOnServer(entry, server) {
 export function mergeCalendar(remote) {
   // Retain independently checked dates and supplementary web events. An
   // unconfirmed feed time must not masquerade as an EU/America deadline.
+  const normalizeTitle = title => (title ?? '').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
   const eventKey = item => item.kind + ':' + item.feedId;
   const matches = (entry, feed) => {
-    if (!entry.feedId || eventKey(entry) !== eventKey(feed)) return false;
+    if (entry.kind !== feed.kind) return false;
+    const prefix = normalizeTitle(entry.feedTitle);
+    const label = normalizeTitle(feed.name || feed.title);
+    const sameName = prefix && (label === prefix || label.startsWith(prefix + ' '));
+    if (!(entry.feedId && eventKey(entry) === eventKey(feed)) && !sameName) return false;
     const baseline = calendarTime(entry.end ?? '2026-12-16T00:00', 'asia');
     return Math.abs(calendarTime(feed.end, 'asia') - baseline) < 2 * 86400000;
   };
@@ -91,11 +97,23 @@ export function mergeCalendar(remote) {
     ...calendar,
     ...remote.filter(item => !calendar.some(entry => matches(entry, item))),
   ].map(item => {
-    const match = item.feedId && remote.find(feed => matches(item, feed));
+    const match = (item.feedId || item.feedTitle) && remote.find(feed => matches(item, feed));
     return match ? { ...item, artwork: item.artwork || match.artwork, cover: item.cover || match.cover,
       characters: item.characters?.length ? item.characters : match.characters,
       weapons: item.weapons?.length ? item.weapons : match.weapons } : item;
   });
+}
+// A recurring card persists between seasons; a feed-only season still obeys
+// the existing server visibility rule instead of borrowing another server's time.
+export function calendarEntriesForServer(remote, server, now) {
+  const entries = mergeCalendar(remote).map(entry => ({ entry, timing:eventTiming(entry, server, now) }));
+  const temper = entries.filter(({entry}) => entry.recurring === 'temper-thyself');
+  const confirmed = temper.find(({entry}) => entry.id === 'temper-thyself');
+  const visible = temper.filter(({entry}) => calendarVisibleOnServer(entry,server));
+  const active = visible.find(item => item.timing.state === 'live');
+  const next = visible.filter(item => item.timing.state === 'upcoming').sort((a,b)=>a.timing.target-b.timing.target)[0];
+  const waiting = confirmed && { entry:confirmed.entry, timing:{state:'waiting',target:null} };
+  return entries.filter(({entry}) => entry.recurring !== 'temper-thyself').concat(active ?? next ?? waiting ?? []);
 }
 export function readCalendarCache(storage, now = Date.now()) {
   try {
