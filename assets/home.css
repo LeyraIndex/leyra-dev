@@ -318,7 +318,7 @@
 
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
 @media (min-width:769px) {
-  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { transform:scale(1.09); transform-origin:43% 0%; }
+  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { transform:scale(1.12); transform-origin:43% 0%; }
   .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { transform:scale(1.10); transform-origin:72% 100%; }
 }
 
