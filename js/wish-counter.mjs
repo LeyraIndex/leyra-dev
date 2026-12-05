@@ -40,6 +40,10 @@ function cachedIdentity(uid) {
   } catch { /* Optional display metadata must never block local wishes. */ }
   return null;
 }
+const wishTransferIcon = exporting => `<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+  stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+  <path d="${exporting ? 'M12 14V3m-4 4 4-4 4 4' : 'M12 3v11m-4-4 4 4 4-4'} M4 16v4h16v-4"/>
+</svg>`;
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
@@ -92,9 +96,9 @@ export function showWishCounter(root, active) {
     <section class="wish-account-section wish-account-toolbar" aria-label="Wish accounts and file actions">
       <div class="wish-account-strip" data-wish-account-host role="group" aria-label="Wish accounts" aria-busy="true">${wishAccountSkeleton()}</div>
       <div class="wish-actions wish-account-actions" role="group" aria-label="Wish file actions">
-        <button class="button primary" type="button" data-import-wishes disabled>Import wishes</button>
-        <button class="button" type="button" data-export-wishes disabled>Export JSON</button>
-        <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes disabled>${icon('trash', 16)} Delete history</button>
+        <button class="button primary" type="button" data-import-wishes aria-label="Import wishes" title="Import wishes" disabled>${wishTransferIcon(false)}</button>
+        <button class="button" type="button" data-export-wishes aria-label="Export JSON" title="Export JSON" disabled>${wishTransferIcon(true)}</button>
+        <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes aria-label="Delete history" title="Delete history" disabled>${icon('trash', 29)}</button>
         <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
       </div>
     </section>

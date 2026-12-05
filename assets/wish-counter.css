@@ -374,3 +374,17 @@
 .wish-star-filter[data-wish-rarity="4"] { --wish-star-accent:#d5b6fb; }
 .wish-star-filter[data-wish-rarity="3"] { --wish-star-accent:#ade0fa; }
 .wish-star-filter[aria-pressed="true"] { color:var(--wish-star-accent,#eee6fb); border-color:currentColor; background:#392a50; }
+
+/* Three equal controls fit the width of the banner column immediately below. */
+.wish-account-actions {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem;
+  align-self:stretch; align-items:stretch;
+}
+.wish-account-actions > .button {
+  display:grid; place-items:center; min-width:0; min-height:3.1rem; padding:.45rem;
+}
+.wish-account-actions > .button svg { width:clamp(1.35rem,2.1vw,1.9rem); height:auto; }
+.wish-account-actions > .skeleton-shape { width:100%!important; height:auto!important; min-height:3.1rem; }
+@media (min-width:891px) {
+  .wish-account-actions { flex:0 0 calc((100% - 2.55rem)/4); inline-size:calc((100% - 2.55rem)/4); }
+}
