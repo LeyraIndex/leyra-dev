@@ -7,7 +7,12 @@ const landscapes = [
   { id:'mondstadt', name:'Mondstadt' },
   { id:'liyue', name:'Liyue' },
   { id:'inazuma', name:'Inazuma' },
+  { id:'sumeru', name:'Sumeru' },
+  { id:'fontaine', name:'Fontaine' },
+  { id:'natlan', name:'Natlan' },
+  { id:'snezhnaya', name:'Snezhnaya' },
 ];
+const landscapesFor = artwork => artwork === 'illustrated' ? landscapes.slice(0,3) : landscapes;
 const landscapeInterval = 6000;
 const landscapeSrc = (scene, style) => style === 'illustrated'
   ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
@@ -54,6 +59,7 @@ const accountFeatures = [
 
 export function home({ enabled }) {
   const artwork = new URLSearchParams(location.search).get('hero') === 'illustrated' ? 'illustrated' : 'official';
+  const scenes = landscapesFor(artwork);
   const [imageWidth, imageHeight] = artwork === 'official' ? [1440,810] : [1200,620];
   return `<div class="leyra-home">
     <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt" data-artwork="${artwork}">
@@ -62,7 +68,7 @@ export function home({ enabled }) {
       </div>
       <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
         <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
-        ${landscapes.map(({name},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}" aria-pressed="${i===0}" data-scene-index="${i}"></button>`).join('')}
+        <div class="home-scene-dots">${scenes.map(({name},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}" aria-pressed="${i===0}" data-scene-index="${i}"></button>`).join('')}</div>
         <button class="home-scene-pause" type="button" aria-label="Pause artwork" title="Pause artwork"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 4v8m6-8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
       </div>
       <div class="home-hero-copy">
@@ -127,6 +133,7 @@ export function announcementList({ rows, hasMore }, offset) {
 }
 
 function connectHeroArtwork(hero) {
+  const scenes = landscapesFor(hero.dataset.artwork);
   const panel = hero.querySelector('.home-landscape');
   const controls = hero.querySelector('.home-landscape-controls');
   const dots = [...controls.querySelectorAll('[data-scene-index]')];
@@ -148,7 +155,7 @@ function connectHeroArtwork(hero) {
     if (!connected || paused || document.hidden) return;
     timer = setTimeout(() => {
       if (hero.contains(document.activeElement)) return schedule();
-      void select((target + 1) % landscapes.length);
+      void select((target + 1) % scenes.length);
     }, landscapeInterval);
   }
   async function select(index, manual = false) {
@@ -156,7 +163,7 @@ function connectHeroArtwork(hero) {
     target = index;
     const token = ++request;
     if (picked === index) { schedule(); return; }
-    const scene = landscapes[index];
+    const scene = scenes[index];
     const next = new Image();
     next.dataset.landscape = scene.id;
     next.alt = '';

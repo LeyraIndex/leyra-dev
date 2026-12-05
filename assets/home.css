@@ -251,3 +251,26 @@
 @media (min-width:769px) {
   .home-hero[data-artwork="official"] .home-landscape { mask-image:linear-gradient(90deg, transparent, #000 16%); }
 }
+
+/* Keep the seven selectors reachable when the panorama is narrow. */
+.home-scene-dots { display:flex; gap:.28rem; }
+.home-hero[data-artwork="official"] [data-landscape="sumeru"] { --landscape-focus:56%; }
+.home-hero[data-artwork="official"] [data-landscape="fontaine"] { --landscape-focus:53%; }
+.home-hero[data-artwork="official"] [data-landscape="natlan"] { --landscape-focus:58%; }
+.home-hero[data-artwork="official"] [data-landscape="snezhnaya"] { --landscape-focus:53%; }
+@media (max-width:768px) {
+  .home-scene-dots { gap:0; }
+  .home-hero[data-artwork="official"] .home-landscape-location { min-width:4.7rem; }
+  .home-hero[data-artwork="official"] :is(.home-scene-dot,.home-scene-pause) { min-width:24px; }
+}
+@media (max-width:370px) {
+  .home-hero[data-artwork="official"] .home-landscape-controls { display:grid; grid-template-columns:1fr auto; border-radius:14px; padding:4px 6px 3px 8px; }
+  .home-hero[data-artwork="official"] .home-scene-dots { grid-column:1 / -1; grid-row:2; justify-content:space-between; }
+  .home-hero[data-artwork="official"] .home-scene-pause { grid-column:2; grid-row:1; }
+}
+
+@media (min-width:769px) {
+  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { object-position:var(--landscape-focus) 79%; }
+  .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { object-position:var(--landscape-focus,55%) 33%; }
+  .home-hero[data-artwork="official"] img[data-landscape="liyue"] { object-position:var(--landscape-focus) 68%; }
+}
