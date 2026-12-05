@@ -65,3 +65,30 @@ test('legacy Progress links map to standalone Events with the query retained', a
   assert.equal(currentRoute(new URL('https://leyraindex.github.io/leyra-dev/events?keep=1')),'#events?keep=1');
   assert.equal(routeHref('#tools'),'/leyra-dev/progress');
 });
+
+test('archive uses the previous two patches and never shows a live event as ended', async () => {
+  const { buildArchives } = await import('../js/event-calendar-archive.mjs');
+  const date = stamp => new Date(stamp).toISOString().slice(0, 10);
+  assert.deepEqual(buildArchives('7.2',Date.parse('2026-12-05'), 'europe',date).map(x=>x.version),['7.1','7.0']);
+  const next=buildArchives('7.3',Date.parse('2026-12-17'),'europe',date);
+  assert.deepEqual(next.map(x=>x.version),['7.2','7.1']);
+  assert.ok(next[0].entries.some(row=>row[0]==='Long Night'));
+  assert.ok(!buildArchives('7.5',Date.parse('2027-01-19'),'europe',date).length);
+});
+
+test('patch news shows official current and upcoming posts without duplicate links or rumours', async () => {
+  const { groupNews, normalizeNews } = await import('../js/event-patch-news.mjs');
+  const now=Date.parse('2026-12-06');
+  const rows=[
+    {title:'Version 7.3 "The World She Loves" Trailer',url:'https://www.hoyolab.com/article/47663783',created_at:1796388606},
+    {title:'Version 7.3 Trailer Leaks',url:'https://www.hoyolab.com/article/123',created_at:1796388606},
+    {title:'Version 7.4 Update Details',url:'https://tracker.example/456',created_at:1796388606},
+  ];
+  assert.equal(normalizeNews(rows,now).length,1);
+  const groups=groupNews(rows,'7.2',now);
+  assert.equal(groups[0].version,'7.2');
+  assert.equal(groups[1].version,'7.3');
+  assert.ok(groups[0].entries.some(row=>row.name.includes('Hour of Ruin')));
+  assert.equal(groups[1].entries.filter(row=>row.name.includes('Trailer')).length,1);
+  assert.equal(groupNews(rows,'7.3',now)[1].version,undefined);
+});

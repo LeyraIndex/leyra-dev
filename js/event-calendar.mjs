@@ -1,8 +1,11 @@
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-gallery';
 import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.event-gallery';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.event-history';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.event-history';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
+const shortDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const sections = [
   { title: 'Current banners', kind: 'banner', state: 'live', empty: 'No active banners in the verified schedule.' },
   { title: 'Ongoing events', kind: 'event', state: 'live', empty: 'No ongoing events in the verified schedule.' },
@@ -56,7 +59,13 @@ export function showEventCalendar(root, isCurrent) {
     <label class="calendar-server">Game server <select>
      ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${server === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
     </select></label>
-  </header><div data-calendar-list></div><footer class="calendar-note">
+  </header>
+  <div class="calendar-switch" role="group" aria-label="Calendar view">
+    <button type="button" aria-pressed="true" data-calendar-view="current">Current events</button>
+    <button type="button" aria-pressed="false" data-calendar-view="archive">Archive</button>
+    <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
+  </div>
+  <div data-calendar-list></div><footer class="calendar-note">
     <p data-calendar-sync role="status">Checking for updates…</p>
     Local times appear below each countdown. Web deadlines are global.
     Entries marked “Asia schedule” have no confirmed dates for other servers here.
@@ -69,6 +78,10 @@ export function showEventCalendar(root, isCurrent) {
   list.addEventListener('load', event => {
     if (event.target.matches?.('.calendar-event-media img')) event.target.classList.add('is-loaded');
   }, true);
+  let view = 'current';
+  let news = readPatchNews(storage);
+  let newsRequest;
+  let nextNewsRefresh = news ? news.savedAt + patchNewsTtl : 0;
   let request;
   let nextRefreshAt = feed ? feed.cachedAt + refreshMs : 0;
   let next = Infinity;
@@ -81,6 +94,34 @@ export function showEventCalendar(root, isCurrent) {
         const phase = entries.find(item => item.entry.id === 'zibai');
         if (phase?.timing.state === 'live') next = Math.min(next, phase.timing.target);
       }
+    }
+    const version = entries.filter(({entry,timing}) => entry.kind === 'banner' && entry.version && timing.state === 'live')
+      .map(({entry})=>entry.version).sort(compareVersions).at(-1) ?? '7.2';
+    if (view === 'archive') {
+      const archive = buildArchives(version,now,server,stamp=>shortDate.format(stamp));
+      list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-archive-title">
+        <h2 id="calendar-archive-title">Event archive</h2>
+        <p class="calendar-intro">Selected events from the previous two patches.</p>
+        <div class="calendar-history-grid">${archive.map(group => `<article class="calendar-history">
+          <span class="calendar-kicker">VERSION ${esc(group.version)}</span><h3>${esc(group.title)}</h3>
+          ${group.entries.length ? `<ul>${group.entries.map(([title,dates,url,subtitle])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
+            <span><strong>${esc(title)}</strong>${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</span>
+            <small class="calendar-history-date">${esc(dates)}</small></a></li>`).join('')}</ul>` : '<p>No archived events for this patch yet.</p>'}
+          </article>`).join('') || '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</div></section>`;
+      return;
+    }
+    if (view === 'news') {
+      list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-news-title">
+        <h2 id="calendar-news-title">Patch news</h2>
+        <p class="calendar-intro">Official previews, trailers and update notes. New posts appear as the feed updates.</p>
+        <div class="calendar-history-grid">${groupNews(news?.rows,version,now).map(group=>`<article class="calendar-history">
+          <span class="calendar-kicker">${group.version ? 'VERSION ' + esc(group.version) : 'NOT ANNOUNCED'}</span>
+          <h3>${group.title}</h3>
+          ${group.entries.length ? `<ul>${group.entries.map(entry=>`<li><a href="${esc(entry.url)}" target="_blank" rel="noopener noreferrer">
+            <strong>${esc(entry.name)}</strong><time class="calendar-history-date" datetime="${new Date(entry.date).toISOString()}">${esc(shortDate.format(entry.date))}</time>
+          </a></li>`).join('')}</ul>` : '<p>No official posts in this feed yet.</p>'}
+        </article>`).join('')}</div></section>`;
+      return;
     }
     list.innerHTML = sections.map((section, i) => {
       const shown = entries.filter(({entry, timing}) => timing.state === section.state && (!section.kind || section.kind === entry.kind))
@@ -98,9 +139,19 @@ export function showEventCalendar(root, isCurrent) {
     try { storage?.setItem(key, server); } catch { /* Storage is optional. */ }
     paint(Date.now());
   });
+  page.querySelector('.calendar-switch').addEventListener('click', event => {
+    const button = event.target.closest('button[data-calendar-view]');
+    if (!button || button.dataset.calendarView === view) return;
+    view = button.dataset.calendarView;
+    for (const other of page.querySelectorAll('button[data-calendar-view]'))
+      other.setAttribute('aria-pressed',String(other === button));
+    paint(Date.now());
+    if (view === 'news' && Date.now() >= nextNewsRefresh) void refreshNews();
+  });
   const cleanUp = () => {
     clearInterval(clock);
     request?.abort();
+    newsRequest?.abort();
     window.removeEventListener('leyra:routechange', cleanUp);
     document.removeEventListener('visibilitychange', tick);
   };
@@ -110,6 +161,7 @@ export function showEventCalendar(root, isCurrent) {
     const now = Date.now();
     if (now >= next) paint(now);
     if (now >= nextRefreshAt) void refresh();
+    if (view === 'news' && now >= nextNewsRefresh) void refreshNews();
     for (const timer of list.querySelectorAll('[data-calendar-target]')) {
       const values = timeLeft(Number(timer.dataset.calendarTarget), now);
       for (const unit of timer.querySelectorAll('[data-calendar-unit]')) {
@@ -138,6 +190,20 @@ export function showEventCalendar(root, isCurrent) {
     } catch {
       if (isCurrent() && page.isConnected) setStatus('fallback');
     } finally { clearTimeout(timeout); request = undefined; }
+  }
+  async function refreshNews() {
+    if (newsRequest || !isCurrent()) return;
+    const controller = new AbortController();
+    newsRequest = controller;
+    nextNewsRefresh = Date.now() + patchNewsTtl;
+    const timeout = setTimeout(()=>controller.abort(),9000);
+    try {
+      const updated = await fetchPatchNews(storage, controller.signal, news);
+      if (!isCurrent() || !page.isConnected) return;
+      news = updated;
+      if (view === 'news') paint(Date.now());
+    } catch { /* Last known official notices remain visible. */ }
+    finally { clearTimeout(timeout); newsRequest = undefined; }
   }
   paint(Date.now());
   if (nextRefreshAt <= Date.now()) void refresh();
