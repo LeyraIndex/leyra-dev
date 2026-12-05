@@ -119,3 +119,41 @@
   .showcase-endgame-mode dd { font-size: .62rem; }
   .showcase-endgame-mode dt img { width: 18px; height: 18px; }
 }
+.showcase-shelves { display: grid; gap: 8px; min-width: 0; }
+.showcase-shelf { min-width: 0; margin: 0; padding: 8px 13px; border-radius: 12px; }
+.showcase-shelf :is(summary,h2) { min-height: 30px; align-content: center; margin: 0; font-size: .92rem; font-weight: 700; }
+.showcase-shelf h2, .showcase-shelf summary > span:first-child { display: inline-flex; gap: 7px; align-items: center; }
+.showcase-shelf :is(summary,h2) svg { width: 15px; height: 15px; color: var(--accent); }
+.showcase-shelf p { margin: 0 0 3px; color: var(--muted); font-size: .78rem; }
+.showcase-shelf-list:not([hidden]) {
+  display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,calc((100% - 24px) / 4));
+  overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity;
+  gap: 8px; margin: 4px 0 1px; padding: 0 0 3px; list-style: none;
+}
+.showcase-shelf-list[hidden] { display: none; }
+.showcase-shelf-list > li { scroll-snap-align: start; min-width: 0; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); }
+.showcase-shelf-list a { display: block; min-height: 44px; align-content: center; padding: 6px 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .84rem; }
+.showcase-shelf-list a:hover { color: var(--accent); }
+@media (max-width: 750px) { .showcase-shelf-list:not([hidden]) { grid-auto-columns: minmax(0,calc((100% - 8px) / 2)); } }
+/* Identity and key stats share one line; leave Endgame beneath both. */
+.showcase-card-main { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 9px; align-items: center; }
+.showcase-card-heading { grid-template-columns: var(--directory-avatar, 64px) minmax(0,1fr); min-height: var(--directory-avatar, 64px); }
+.showcase-card-heading .avatar { width: var(--directory-avatar, 64px); height: var(--directory-avatar, 64px); }
+.showcase-card-profile strong { font-size: 1.04rem; line-height: 1.15; display: inline-block; }
+.showcase-card-main .showcase-card-stats {
+  grid-template-columns: max-content max-content; gap: clamp(7px, 1vw, 15px); align-items: center;
+  min-height: 0; padding: 0 0 0 8px; border-top: 0; border-left: 1px solid var(--line);
+}
+.showcase-card-main .showcase-card-stats dt { font-size: .67rem; white-space: nowrap; }
+.showcase-card-main .showcase-card-stats dd { font-size: .91rem; }
+.showcase-card-main .showcase-sk-stat { width: 35px; min-width: 20px; }
+@media (min-width: 751px) and (max-width: 1230px) {
+  .showcase-card-heading { --directory-avatar: 53px; gap: 5px; }
+  .showcase-card-profile strong { font-size: .87rem; }
+}
+@media (max-width: 585px) {
+  .showcase-directory-grid { grid-template-columns: minmax(0,1fr); }
+  .showcase-player-card { padding: 11px; }
+  .showcase-card-heading { --directory-avatar: 57px; gap: 8px; }
+  .showcase-card-profile strong { font-size: .98rem; }
+}

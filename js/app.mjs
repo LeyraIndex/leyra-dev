@@ -1,3 +1,4 @@
+import { connectRecentShowcases, rememberShowcase } from './showcase-recent.mjs?v=20261205.showcase-shelves';
 import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-endgame';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
@@ -24,10 +25,10 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.endgame-badges';
+import * as views from './views.mjs?v=20261205.showcase-shelves';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.reduce-motion';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
@@ -484,6 +485,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         requestedUid ? await resolveIndexedUid(api, requestedUid) : null;
       if (!isCurrent()) return;
       const player = requestedUid && resolved?.uid !== requestedUid ? null : resolved;
+      if (player) rememberShowcase(player);
       if (player && uidRegion(player.uid)) {
         const profileRoute = '#players/' + player.uid + (query ? '?' + query : '');
         const href = new URL(routeHref(profileRoute), location.href);
@@ -516,7 +518,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
     } else if (page === 'players') {
       content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
-      if (!demoShowcases) disconnectFavorites = connectPlayerFavorites(content);
+      const stopFavorites = connectPlayerFavorites(content);
+      const stopRecent = connectRecentShowcases(content);
+      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); };
       connectPlayers(isCurrent, demoShowcases);
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);

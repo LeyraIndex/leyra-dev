@@ -51,7 +51,7 @@ function playerGrid(players, demo) {
       const knownRegion = Object.hasOwn(regions, player.region) ? player.region : 'global';
       const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
       const avatar = demo
-        ? `<img class="avatar" width="52" height="52" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
+        ? `<img class="avatar" width="64" height="64" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
         : image(player.avatar, 'avatar');
       const heading = `<div class="showcase-card-heading">
         ${avatar}
@@ -59,10 +59,11 @@ function playerGrid(players, demo) {
           <small class="mono">${demo ? escapeText(player.demoId) : 'UID ' + publicUid(player.uid)}</small>
         </div>
       </div>`;
-      const body = `${heading}<div class="showcase-card-meta">${serverTag(player.region)}
-        ${demo ? '<span class="showcase-demo-badge">Demo</span>' : '<span class="showcase-card-arrow" aria-hidden="true">↗</span>'}</div>
+      const body = `<div class="showcase-card-main">${heading}
         <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl>`;
+        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl></div>
+        <div class="showcase-card-meta">${serverTag(player.region)}
+        ${demo ? '<span class="showcase-demo-badge">Demo</span>' : '<span class="showcase-card-arrow" aria-hidden="true">↗</span>'}</div>`;
       const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
       const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
         `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
@@ -73,10 +74,10 @@ function playerGrid(players, demo) {
 }
 
 export function showcaseResultSkeleton() {
-  const parts = `<div class="showcase-card-heading"><span class="avatar skeleton-shape"></span><div class="showcase-card-profile">
+  const parts = `<div class="showcase-card-main"><div class="showcase-card-heading"><span class="avatar skeleton-shape"></span><div class="showcase-card-profile">
     <span class="skeleton-shape showcase-sk-name"></span><span class="skeleton-shape showcase-sk-id"></span>
-    </div></div><div class="showcase-card-meta"><span class="skeleton-shape showcase-sk-pill"></span></div>
-    <div class="showcase-card-stats"><span class="skeleton-shape showcase-sk-stat"></span><span class="skeleton-shape showcase-sk-stat"></span></div>`;
+    </div></div><div class="showcase-card-stats"><span class="skeleton-shape showcase-sk-stat"></span><span class="skeleton-shape showcase-sk-stat"></span></div></div>
+    <div class="showcase-card-meta"><span class="skeleton-shape showcase-sk-pill"></span></div>`;
   return `<div class="showcase-directory-grid" aria-hidden="true">${Array.from({length: 12}, () =>
     `<div class="showcase-player-card">${parts}</div>`).join('')}</div>`;
 }
@@ -105,13 +106,21 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
       <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
     </form>
+    <div class="showcase-shelves">
+      <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
+        <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
+        <p data-favorites-empty>Favorite a real player profile to see it here.</p>
+        <ul class="player-favorites-list showcase-shelf-list" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>
+      </details>
+      <section class="panel showcase-shelf" data-showcase-recent aria-labelledby="showcase-recent-heading">
+        <h2 id="showcase-recent-heading">${icon('clock')} Recently viewed</h2>
+        <p data-recent-empty>Open a real player profile to see it here.</p>
+        <ul class="showcase-shelf-list" role="list" aria-label="Recently viewed profiles" hidden></ul>
+      </section>
+      <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
+    </div>
     <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
       <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'Browse indexed Genshin Impact showcases.'}</p></div>${tabs}</div>
-    ${demo ? '' : `<details class="panel player-favorites" data-player-favorites open hidden>
-      <summary><span>Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
-      <ul class="player-favorites-list" data-favorites-list role="list"></ul>
-    </details>
-    <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>`}
     <div id="player-results" aria-live="polite">${showcaseResultSkeleton()}</div>
   </div>`;
 }

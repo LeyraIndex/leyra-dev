@@ -68,14 +68,16 @@ export function connectPlayerFavorites(root) {
   const summary = section.querySelector('summary');
   const list = section.querySelector('[data-favorites-list]');
   const feedback = root.querySelector('[data-favorite-feedback]');
+  const empty = section.querySelector('[data-favorites-empty]');
   function paint() {
     const items = read();
     const focused = document.activeElement;
     const activeId = list.contains(focused) ? focused.closest('li')?.dataset.favoriteId : undefined;
     const activeIndex = activeId ? [...list.children].findIndex(row => row.dataset.favoriteId === activeId) : -1;
     const focusRemove = focused?.matches('.favorite-remove');
-    section.hidden = !items.length;
-    section.querySelector('[data-favorites-count]').textContent = String(items.length);
+    section.hidden = !empty && !items.length;
+    if (empty) { empty.hidden = Boolean(items.length); list.hidden = !items.length; }
+    section.querySelector('[data-favorites-count]').textContent = items.length ? String(items.length) : '';
     list.replaceChildren(...items.map(item => {
       const row = document.createElement('li');
       row.dataset.favoriteId = item.id;
