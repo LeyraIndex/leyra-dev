@@ -10,7 +10,7 @@ const sample = {
   info: { version: 'v4.2', export_app: 'Fixture', export_timestamp: 1795950000 },
   hk4e: [
     { uid: '777000001', timezone: 1, list: [pull('777000001', '1795950000000000010', '400', '301')] },
-    { uid: '777000002', timezone: 1, list: [pull('777000002', '1795950000000000011', '302')] },
+    { uid: '777000002', timezone: 1, list: [{ ...pull('777000002', '1795950000000000011', '302'), item_id: '15509', rank_type: undefined }] },
   ],
 };
 
@@ -28,4 +28,16 @@ test('Windows UIGF export preserves account boundaries and the original wish IDs
     ['777000001', 0, 1], ['777000002', 0, 1],
   ]);
   assert.deepEqual(repeated.document, initial.document);
+});
+
+test('UIGF item IDs resolve omitted names and rarities without guessing unknown items', () => {
+  const imported = parseWishFile(sample);
+  const known = imported.accounts[1].pulls[0];
+  assert.equal(known.name, 'Thundering Pulse');
+  assert.equal(known.rank, 5);
+  const unknown = structuredClone(sample);
+  unknown.hk4e[1].list[0].item_id = '999999999';
+  const unresolved = parseWishFile(unknown).accounts[1].pulls[0];
+  assert.equal(unresolved.rank, null);
+  assert.equal(unresolved.name, null);
 });

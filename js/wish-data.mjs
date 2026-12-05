@@ -1,3 +1,5 @@
+import { wishItemsById } from './wish-items.mjs?v=20261205.wish-item-ids';
+
 export const maxWishFileBytes = 40 * 1024 * 1024;
 export const banners = {
   '301': 'Character Event',
@@ -142,10 +144,15 @@ export function parseWishFile(value) {
     seen.add(uid);
     const normalized = rows.map(row => {
       if (row?.uid != null && String(row.uid) !== uid) throw new Error('A wish UID does not match its account.');
-      return validPull(own ? row : {
+      if (own) return validPull(row, true);
+      const itemId = row?.item_id;
+      const item = Object.hasOwn(wishItemsById, String(itemId)) ? wishItemsById[String(itemId)] : null;
+      const provided = (value, fallback) => value == null || value === '' ? fallback : value;
+      return validPull({
         id: row?.id, banner: row?.gacha_type ?? row?.uigf_gacha_type,
-        rank: row?.rank_type, time: row?.time, itemId: row?.item_id, name: row?.name,
-      }, own);
+        rank: provided(row?.rank_type, item?.[1]), time: row?.time, itemId,
+        name: provided(row?.name, item?.[0]),
+      });
     });
     const { pulls, duplicates } = mergePulls([], normalized);
     const coverage = own ? account.coverage ?? [] : [];
