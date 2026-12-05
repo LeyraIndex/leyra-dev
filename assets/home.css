@@ -270,7 +270,7 @@
 }
 
 @media (min-width:769px) {
-  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { object-position:var(--landscape-focus) 31%; }
+  .home-hero[data-artwork="official"] img[data-landscape="inazuma"] { object-position:var(--landscape-focus) 0%; }
   .home-hero[data-artwork="official"] img[data-landscape="mondstadt"] { object-position:var(--landscape-focus,55%) 100%; }
   .home-hero[data-artwork="official"] img[data-landscape="liyue"] { object-position:var(--landscape-focus) 42%; }
 }
