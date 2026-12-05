@@ -293,6 +293,7 @@ export function about() {
       <ul>
         <li><a href="https://enka.network/">Enka Network</a> provides public showcase data, showcase metadata, artwork, most element and weapon filter icons, and Tooltips v2.</li>
         <li><a href="https://github.com/theBowja/genshin-db">Genshin-DB</a> (MIT) supplies the character, weapon, artifact, and achievement catalogues.</li>
+        <li><a href="https://github.com/torikushiii/hoyoverse-api#event-calendar">Ennead’s HoYoverse API</a> is the community feed for automatic event, banner, and patch news updates.</li>
         <li><a href="https://github.com/DEViantUA/EnkaCardData/tree/3590da1c15c7026fd1abd3f0533807ef52cad2c1/assets/stats_icon">EnkaCardData</a> is the source of the stat icons on Build Cards and their PNG exports.</li>
       </ul>
       <p>Leyra is an independent, unofficial, non-commercial fan project and is not affiliated with <a href="https://www.hoyoverse.com/">HoYoverse</a>. Genshin Impact, its artwork, and game icons belong to HoYoverse.</p>

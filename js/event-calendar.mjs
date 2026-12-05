@@ -67,9 +67,6 @@ export function showEventCalendar(root, isCurrent) {
   </div>
   <div data-calendar-list></div><footer class="calendar-note">
     <p data-calendar-sync role="status">Checking for updates…</p>
-    Local times appear below each countdown. Web deadlines are global.
-    Entries marked “Asia schedule” have no confirmed dates for other servers here.
-    <a href="https://github.com/torikushiii/hoyoverse-api#event-calendar" target="_blank" rel="noopener noreferrer">Calendar feed ↗</a>
   </footer></div>`;
   const page = root.querySelector('.calendar-page');
   const list = page.querySelector('[data-calendar-list]');
