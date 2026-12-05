@@ -13,7 +13,7 @@ const landscapes = [
   { id:'snezhnaya', name:'Snezhnaya' },
 ];
 const landscapesFor = artwork => artwork === 'illustrated' ? landscapes.slice(0,3) : landscapes;
-const landscapeInterval = 6000;
+const landscapeInterval = 3000;
 const landscapeSrc = (scene, style) => style === 'illustrated'
   ? `assets/home/leyra-${scene.id}.svg` : `assets/home/official-${scene.id}.webp`;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
