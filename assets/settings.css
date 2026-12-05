@@ -1,10 +1,10 @@
 
 /* Account settings use the same wide shell as the Tier List on desktop. */
 @media (min-width: 891px) {
-  #content.shell[data-page="settings"] { width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px)); }
+  #content.shell:is([data-page="settings"], [data-page="admin"]) { width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px)); }
 }
 @media (min-width: 891px) and (max-width: 1050px) {
-  #content.shell[data-page="settings"] { width: calc(100% - 28px); }
+  #content.shell:is([data-page="settings"], [data-page="admin"]) { width: calc(100% - 28px); }
 }
 #content .settings-redesign {
   --settings-surface: #1b1727;
@@ -132,4 +132,43 @@
   .settings-card-heading .settings-state { grid-column: 2; }
   .settings-save-row { flex-wrap: wrap; }
   .settings-save-row .button { min-height: 44px; }
+}
+
+/* Administration uses the same workspace chrome without changing its controls. */
+#content .admin-redesign .admin-sidebar {
+  top: 5.2rem; min-width: 0; border: 1px solid var(--settings-edge);
+  border-radius: 14px; background: var(--settings-surface);
+}
+#content .admin-redesign .settings-sidebar {
+  position: static; border: 0; background: transparent;
+}
+.admin-redesign .admin-signed-in { min-height: 60px; padding: .65rem .7rem; }
+.admin-redesign .admin-signed-in > div { min-width: 0; display: grid; gap: .28rem; }
+.admin-redesign .admin-signed-in strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.admin-redesign .admin-signed-in .settings-state { padding: .12rem .45rem; }
+.admin-redesign .admin-filter:empty, .admin-redesign .admin-pagination:empty { display: none; }
+.admin-redesign .admin-search, .admin-redesign .admin-card, .admin-redesign .admin-role-note {
+  padding: .9rem 1rem; border: 1px solid var(--settings-edge);
+  border-radius: 13px; background: var(--settings-surface);
+}
+.admin-redesign .admin-role-note { color: var(--settings-muted); font-size: .86rem; }
+.admin-redesign .admin-results, .admin-redesign .admin-columns, .admin-redesign .admin-metrics { gap: .85rem; }
+.admin-redesign .admin-columns { grid-template-columns: repeat(auto-fit,minmax(min(260px,100%),1fr)); }
+.admin-redesign .admin-card p { color: var(--settings-muted); }
+.admin-redesign .admin-metrics .admin-card h3 { font-size: .85rem; font-weight: 650; color: var(--settings-muted); }
+.admin-redesign .admin-metrics .admin-card strong { font-size: 1.65rem; color: var(--settings-accent); font-variant-numeric: tabular-nums; }
+@media (max-width: 890px) {
+  #content .admin-redesign .admin-sidebar { position: static; }
+  #content .admin-redesign .admin-mobile-toggle { display: flex; align-items: center; gap: .5rem; min-height: 44px; margin: .45rem; }
+  #content .admin-redesign .admin-mobile-toggle[aria-expanded="false"] + nav { display: none; }
+  #content .admin-redesign .admin-mobile-toggle[aria-expanded="true"] + nav { display: grid; }
+}
+/* Keep the settings guide readable on mobile and compact on desktop. */
+@media (min-width: 960px) {
+  .settings-redesign .settings-management-card:has([data-account-panel="link"]:not([hidden])) { max-width: 1120px; }
+  .settings-redesign #account-management #ownership-form { max-width: none; }
+  .settings-redesign #account-management .ownership-visual-steps { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .settings-redesign #account-management .ownership-visual-steps figure { display: flex; flex-direction: column; }
+  .settings-redesign #account-management .ownership-visual-image { margin-top: auto; }
+  .settings-redesign #account-management .ownership-visual-steps > p { grid-column: 1 / -1; }
 }

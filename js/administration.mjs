@@ -6,8 +6,22 @@ import { isGameAsset } from './game.mjs';
 import { maskedUid } from './data.mjs?v=20261202.209';
 import { regions, regionLabel } from './regions.mjs';
 
+import { icon } from './icons.mjs?v=20261201.2';
+
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
   data:'Data Management',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+const sectionAppearance = {
+  dashboard: ['nav-tiers','Review recent activity and system health.'],
+  users: ['users','Find Leyra accounts and review their linked profiles.'],
+  roles: ['shield','Review account roles and administrative permissions.'],
+  data: ['builds','Inspect stored showcases and build data.'],
+  reports: ['notes','Review and resolve submitted reports.'],
+  support: ['heart','Find support conversations and requests.'],
+  announcements: ['notes','Manage Leyra announcements.'],
+  game: ['nav-book','Review and synchronize the game catalogue.'],
+  audit: ['clock','Review recorded administrative actions.'],
+  system: ['energy','Manage maintenance and available features.'],
+};
 const features = {
   registrations:['New account registrations','Allow new Discord accounts to register.'],
   imports:['Profile imports','Allow manual imports of public Genshin profiles.'],
@@ -175,14 +189,18 @@ export async function showAdmin(root,route,api,active) {
   const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const account=await api('admin',{operation:'read',section:'access'});
   if(!active())return;
-  root.innerHTML=`<div class="page-heading"><h1>Admin Panel</h1></div><div class="settings-layout">
-    <aside class="panel admin-sidebar"><div class="admin-signed-in">${avatar(account.avatar)}<div><strong>${e(account.name??account.username??'Administrator')}</strong><p>${e(account.role)}</p></div></div>
-    <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Administration menu</button>
+  const [glyph,description] = sectionAppearance[section];
+  root.innerHTML=`<div class="page-heading settings-page-heading"><h1>Admin Panel</h1></div><div class="settings-layout settings-redesign admin-redesign">
+    <aside class="panel admin-sidebar"><div class="admin-signed-in">${avatar(account.avatar)||`<span class="settings-card-icon">${icon('nav-portrait',18)}</span>`}
+      <div><strong>${e(account.name??account.username??'Administrator')}</strong><span class="settings-state">${e(account.role)}</span></div></div>
+    <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">${icon('nav-tiers',18)} Administration menu</button>
     <nav id="admin-navigation" class="settings-sidebar" aria-label="Administration">${Object.entries(sections)
       .filter(([id])=>id!=='system'||account.role==='Owner').map(([id,label])=>
-        `<a href="#admin/${id}"${id===section?' aria-current="page"':''}>${label}</a>`).join('')}</nav></aside>
-    <section class="admin-main"><h2>${sections[section]}</h2>${section==='roles'?
-      '<p>Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support. Members have no administrative access.</p>':''}
+        `<a href="#admin/${id}"${id===section?' aria-current="page"':''}>${icon(sectionAppearance[id][0],18)}<span>${label}</span></a>`).join('')}</nav></aside>
+    <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
+    <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span><div><h2 id="admin-heading">${sections[section]}</h2>
+    <p>${description}</p></div></header>${section==='roles'?
+      '<p class="admin-role-note">Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support. Members have no administrative access.</p>':''}
     <div class="admin-filter"></div><div class="admin-results" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
   const sidebarToggle=root.querySelector('.admin-mobile-toggle');
   sidebarToggle.addEventListener('click',()=>sidebarToggle.setAttribute('aria-expanded',String(sidebarToggle.getAttribute('aria-expanded')!=='true')));
