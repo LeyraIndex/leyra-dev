@@ -342,10 +342,21 @@
 }
 .home-wish-portraits img[data-official] {
   object-fit:cover; object-position:var(--wish-focus) 0%; top:5%; height:95%;
-  mask-image:linear-gradient(to bottom,#000 0% 82%,transparent 100%);
+  filter:none;
 }
 .home-wish-portraits img[data-official="zibai"] { --wish-focus:40%; }
 .home-wish-portraits img[data-official="linnea"] { --wish-focus:57%; }
 @media (max-width:740px) {
   .home-wish-portraits img[data-official] { top:15%; height:85%; }
+}
+
+/* Use each cutout's own aspect ratio instead of clipping it to a fixed portrait width. */
+.home-wish-portraits:has(img[data-official])::before { content:none; }
+@media (min-width:769px) {
+  .home-wish-portraits img[data-official] {
+    width:auto; max-width:none; height:95%; left:50%; right:auto; bottom:0;
+    object-fit:contain; translate:var(--wish-anchor) 0;
+  }
+  .home-wish-portraits img[data-official="zibai"] { --wish-anchor:-40%; }
+  .home-wish-portraits img[data-official="linnea"] { --wish-anchor:-57%; }
 }
