@@ -284,7 +284,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           reader => readLinkedPreview(reader, isCurrent));
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261204.leyra-wish-preview');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-delete-uid');
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = `<header class="page-heading game-heading tools-home-heading">

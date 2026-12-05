@@ -6,6 +6,15 @@ import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs';
 import { wishItems } from './wish-items.mjs';
 import { demoWishes } from './wish-demo.mjs';
 
+function downloadWishBackup(documentSnapshot) {
+  const snapshot = mergeWishFile({ accounts: [] }, documentSnapshot).document;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'leyra-wishes-v1.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 const pageSize = 25;
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
@@ -83,6 +92,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
             ${demo ? 'Demo profile ' + (index + 1) : 'UID ' + account.uid}</option>`).join('')}
         </select>
         <p>Counts reflect the history available in this browser.</p>
+        ${demo ? '' : '<button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>' + icon('trash', 16) + ' Delete history</button>'}
       </div>
       <div class="wish-banners" aria-label="Banner overview"></div>
       <section class="panel wish-history" data-wish-history></section>` :
@@ -134,6 +144,10 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     renderBanner();
   });
   dashboard.addEventListener('click', event => {
+    if (!demo && event.target.closest('[data-delete-wishes]')) {
+      void confirmDelete();
+      return;
+    }
     const bannerButton = event.target.closest('[data-banner]');
     const pageButton = event.target.closest('[data-page-step]');
     if (bannerButton) {
@@ -145,6 +159,63 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       renderBanner('[data-page-step]:not([disabled])');
     }
   });
+
+  async function confirmDelete() {
+    const uid = selected;
+    if (demo || !uid || dialog.open || !await refreshStorage() || dialog.open) return;
+    const snapshot = saved;
+    const account = snapshot.document.accounts.find(account => account.uid === uid);
+    if (!account || selected !== uid) {
+      status.textContent = 'This account is no longer selected or saved. Nothing was deleted.';
+      render();
+      return;
+    }
+    dialog.innerHTML = `<form>
+      <h2 id="wish-import-title">Delete wish history for UID ${uid}?</h2>
+      <p class="wish-delete-warning"><strong>This is permanent.</strong> All ${account.pulls.length.toLocaleString('en-GB')} saved wishes and their stats for this UID will be removed from this browser. Other UIDs will not be affected.</p>
+      <p>Save a JSON backup somewhere safe before deleting. You can only restore this history by importing a backup or your original wish data.</p>
+      <label class="wish-coverage"><input type="checkbox" name="confirm-delete" required> I understand that this history will be permanently deleted.</label>
+      <p role="status" data-preview-status></p>
+      <div class="wish-actions">
+        <button class="button" type="button" data-cancel autofocus>Cancel</button>
+        <button class="button" type="button" data-backup>Download JSON backup</button>
+        <button class="button wish-danger" type="submit" disabled>Delete UID ${uid} history</button>
+      </div>
+    </form>`;
+    const form = dialog.querySelector('form');
+    const cancel = form.querySelector('[data-cancel]');
+    const backup = form.querySelector('[data-backup]');
+    const confirm = form.elements.namedItem('confirm-delete');
+    const apply = form.querySelector('[type=submit]');
+    cancel.onclick = () => dialog.close();
+    backup.onclick = () => downloadWishBackup(snapshot.document);
+    confirm.onchange = () => { apply.disabled = !confirm.checked; };
+    dialog.oncancel = event => { if (cancel.disabled) event.preventDefault(); };
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (!active() || apply.disabled || !confirm.checked) return;
+      apply.disabled = cancel.disabled = backup.disabled = confirm.disabled = true;
+      try {
+        const document = { ...snapshot.document,
+          accounts: snapshot.document.accounts.filter(account => account.uid !== uid) };
+        const revision = await saveWishes(snapshot.revision, document);
+        if (!active()) return;
+        saved = { revision, document };
+        selected = document.accounts[0]?.uid;
+        page = 0;
+        dialog.close();
+        status.textContent = 'Wish history deleted for UID ' + uid + '.';
+        render();
+        (dashboard.querySelector('[data-wish-account]') ?? importButton).focus();
+      } catch {
+        if (active()) form.querySelector('[data-preview-status]').textContent =
+          'Nothing was deleted. Close this dialog and reopen it to review the latest saved data.';
+      } finally {
+        cancel.disabled = false;
+      }
+    };
+    dialog.showModal();
+  }
 
   function confirmPaimonUids(accounts) {
     dialog.innerHTML = `<form>
@@ -260,13 +331,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   exportButton.onclick = async () => {
     if (!await refreshStorage()) return;
     render();
-    const snapshot = mergeWishFile({ accounts: [] }, saved.document).document;
-    const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type: 'application/json' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'leyra-wishes-v1.json';
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    downloadWishBackup(saved.document);
   };
 
   if (demo) {

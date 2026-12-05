@@ -91,3 +91,10 @@
   .wish-metrics > span { padding-inline: .33rem; }
   .wish-activity { grid-column: 1 / -1; }
 }
+
+.wish-delete-trigger { margin-inline-start: auto; display: inline-flex; align-items: center; gap: .4rem; }
+.wish-danger.button { color: #ffc0c9; border-color: #ec778d80; background: #e85a7318; }
+.wish-danger.button:hover:not(:disabled) { background: #e85a7338; }
+.wish-danger.button:focus-visible { outline: 2px solid #ffc0c9; outline-offset: 3px; }
+.wish-delete-warning { padding: .75rem; border-inline-start: 3px solid #ec778d; border-radius: .35rem; background: #e85a7318; }
+@media (max-width: 520px) { .wish-delete-trigger { margin-inline-start: 0; } }
