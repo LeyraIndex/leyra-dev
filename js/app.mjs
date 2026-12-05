@@ -13,24 +13,24 @@ import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } 
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
-import { icon } from './icons.mjs?v=20261205.leyra-podium';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.event-gallery';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.leyra-podium';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.progress-order';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.achievement-checklist';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.achievement-checklist';
 import * as views from './views.mjs?v=20261205.event-credits';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-order';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.achievement-checklist';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-order';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.achievement-checklist';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-skeleton';

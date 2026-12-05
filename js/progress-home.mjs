@@ -1,9 +1,9 @@
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
 
 const cards = [
-  { key:'achievements', title:'Achievement Tracker', label:'Complete', glyph:'nav-medal', to:'#achievements',
+  { key:'achievements', title:'Achievement Tracker', label:'Complete', glyph:'nav-checklist', to:'#achievements',
     text:'Mark achievements as completed and see what’s left by category.', tags:['Checklist','Categories'],
     drawing:'<path d="m61 31 12 30m14 0 12-30H61m-2 0H43l18 42m40-42h16L99 73" opacity=".65"/><circle cx="80" cy="82" r="26" fill="#23202c"/><circle cx="80" cy="82" r="19" opacity=".48"/><path d="m70 82 7 7 13-14"/><path d="m119 76 9-4m-9 16 11 1m-83-13-9-4m7 16-10 1" opacity=".55"/>' },
   { key:'wish', title:'Wish Counter', label:'Review', glyph:'spark', to:'#tools/wish',

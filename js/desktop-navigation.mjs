@@ -1,5 +1,5 @@
 import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const groups = {
   database: [
@@ -8,7 +8,7 @@ const groups = {
     ['#artifacts', 'Artifacts', 'builds'],
   ],
   tools: [
-    ['#achievements', 'Achievement Tracker', 'nav-medal'],
+    ['#achievements', 'Achievement Tracker', 'nav-checklist'],
     ['#tools/wish', 'Wish Counter', 'spark'],
     ['#tools/calculator', 'Upgrade Calculator', 'nav-book'],
     ['#my-collection', 'My Collection', 'bookmark'],

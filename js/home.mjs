@@ -1,6 +1,6 @@
 import { release } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
-import { icon } from './icons.mjs?v=20261205.leyra-podium';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const splashes = ['Shougun', 'Kazuha', 'Furina', 'Ayaka', 'Nahida', 'Mavuika', 'Skirk', 'Columbina'];
@@ -20,7 +20,7 @@ const databaseLinks = [
   ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts'],
 ];
 const progressLinks = [
-  ['nav-medal', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements'],
+  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements'],
   ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish'],
   ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator'],
   ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection'],
@@ -43,7 +43,7 @@ const directoryPanel = (key, title, caption, href, links) => `<section class="ho
   <ul class="home-directory-items" role="list">${links.map(homeRow).join('')}</ul>
 </section>`;
 const accountFeatures = [
-  ['trophy', 'Track Achievements', 'Mark achievements as complete and keep track of your progress.', null],
+  ['nav-checklist', 'Track Achievements', 'Mark achievements as complete and keep track of your progress.', null],
   ['notes', 'Save Builds', 'Keep snapshots of your favorite character builds.', 'saved'],
   ['shield', 'Link your UID', 'Connect your Genshin UID to your Leyra profile.', 'verification'],
   ['users', 'Customize your profile', 'Pick the builds you want to show on your profile.', 'profiles'],

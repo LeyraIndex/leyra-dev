@@ -2,6 +2,7 @@ const paths = {
   'nav-calendar': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h.01m3.99 0h.01m3.99 0h.01"/>',
   'nav-progress': '<circle cx="12" cy="12" r="9" stroke-opacity=".28"/><path d="M12 3a9 9 0 1 1-9 9m5 0 2.7 2.7L16 9.5"/>',
   'nav-medal': '<path d="m8 3 2 7m4 0 2-7H8m-1 0H4l4 8m8 0 4-8h-3"/><circle cx="12" cy="15.5" r="5.5"/><path d="m10 15.5 1.4 1.4 2.7-2.8"/>',
+  'nav-checklist': '<path d="M8.25 4.5H6.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-13a2 2 0 0 0-2-2h-1.75"/><path d="M8.25 4.5c0-.7.55-1.25 1.25-1.25h1a1.5 1.5 0 0 1 3 0h1c.7 0 1.25.55 1.25 1.25v.25c0 .7-.55 1.25-1.25 1.25h-5c-.7 0-1.25-.55-1.25-1.25Z"/><path d="m7.5 10 1.1 1.1 2-2m-3.1 5 1.1 1.1 2-2m-3.1 5 1.1 1.1 2-2M13 10.1h3.5M13 14.2h3.5M13 18.3h3.5"/>',
   'nav-portrait': '<rect x="4" y="3" width="16" height="18" rx="3"/><circle cx="12" cy="9" r="2.5"/><path d="M7.75 17a4.25 4.25 0 0 1 8.5 0"/>',
   'nav-podium': '<path d="M3 20.5v-6a1 1 0 0 1 1-1h5m0 7v-9a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v9m0-4h5a1 1 0 0 1 1 1v3H3z"/><path d="M12 2.3c.4 2.1 1.65 3.4 3.75 3.75C13.65 6.4 12.4 7.65 12 9.75c-.4-2.1-1.65-3.35-3.75-3.7C10.35 5.7 11.6 4.4 12 2.3z"/>',
   'nav-tiers': '<rect x="4" y="4" width="16" height="4" rx="1"/><rect x="4" y="10" width="12" height="4" rx="1"/><rect x="4" y="16" width="8" height="4" rx="1"/>',
