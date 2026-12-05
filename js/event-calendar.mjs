@@ -34,8 +34,8 @@ function eventMedia(entry) {
     ${entry.patchArt ? '<span class="calendar-media-note">Patch artwork</span>' : ''}
   </div>`;
 }
-export function wishRosterHTML(roster, weapons = false) {
-  return `<ul class="calendar-wish-roster ${weapons ? 'calendar-wish-weapons' : 'calendar-wish-characters'}" data-wish-count="${roster.length}" aria-label="${weapons ? 'Featured weapons' : 'Featured characters'}">${roster.map(({id,name,rarity,icon})=>{
+export function wishRosterHTML(roster, weapons = false, rarityLabel = '') {
+  return `<ul class="calendar-wish-roster ${weapons ? 'calendar-wish-weapons' : 'calendar-wish-characters'}" data-wish-count="${roster.length}" aria-label="${rarityLabel || (weapons ? 'Featured weapons' : 'Featured characters')}">${roster.map(({id,name,rarity,icon})=>{
     const tag = id ? 'a' : 'span';
     const href = id ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
     return `<li><${tag} class="calendar-wish-character" data-rarity="${rarity}" title="${esc(name)}${rarity ? ' · ' + rarity + '★' : ''}"${href}>
@@ -46,15 +46,34 @@ export function wishRosterHTML(roster, weapons = false) {
     </${tag}></li>`;
   }).join('')}</ul>`;
 }
+function bannerRosterHTML(entry) {
+  const weapons = entry.tag === 'Weapon wish';
+  const roster = weapons ? entry.weapons : entry.characters;
+  if (entry.tag === 'Character wish' || weapons) {
+    const kind = weapons ? 'weapons' : 'characters';
+    const featured = roster?.filter(member => member.rarity === 5);
+    const supporting = roster?.filter(member => member.rarity !== 5);
+    if (featured?.length && supporting?.length) {
+      return `<div class="calendar-wish-tiered">
+        <div class="calendar-wish-tier calendar-wish-tier--featured">${wishRosterHTML(featured, weapons, 'Featured 5-star ' + kind)}</div>
+        <div class="calendar-wish-tier calendar-wish-tier--supporting">${wishRosterHTML(supporting, weapons, 'Other featured ' + kind)}</div>
+      </div>`;
+    }
+  }
+  return (entry.characters?.length ? wishRosterHTML(entry.characters) : '') +
+    (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '');
+}
 function card(entry, timing) {
   const heading = timing.state === 'archived' ? 'h4' : 'h3';
-  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}">
+  const roster = bannerRosterHTML(entry);
+  const chronicled = entry.kind === 'banner' && entry.tag === 'Chronicled Wish';
+  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork && !entry.cover ? ' calendar-card-with-art' : ''}${entry.kind === 'event' || entry.cover ? ' calendar-event-card' : ''}${entry.kind === 'banner' ? ' calendar-wish-card' : ''}${chronicled ? ' calendar-wish-chronicled' : ''}">
     ${eventMedia(entry)}
     ${entry.artwork && !entry.cover ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : entry.tag === 'Weapon wish' && entry.weapons?.length ? '<p>Featured weapons</p>' : ''}
-    ${entry.characters?.length || entry.weapons?.length ? (entry.characters?.length ? wishRosterHTML(entry.characters) : '') + (entry.weapons?.length ? wishRosterHTML(entry.weapons, true) : '') : entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
+    ${roster || (entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : '')}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
     <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>

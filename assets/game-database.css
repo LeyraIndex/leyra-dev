@@ -204,24 +204,68 @@
   #content:is([data-page="weapons"], [data-page="artifacts"]) .game-filter-secondary > .game-reset { flex: 0 0 auto; white-space: nowrap; }
 }
 
-/* Database directory only; the searchable catalogues retain their layouts. */
-#content[data-page="database"] { width: min(1440px, calc(100% - 32px)); }
-.database-home-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: .9rem; max-width: 64rem;
+/* Database landing only. Searchable catalogues retain their own widths and layouts. */
+#content[data-page="database"] { width:min(var(--leyra-wide-page-max,1800px), calc(100% - 40px)); }
+@media (max-width:1050px) { #content[data-page="database"] { width:calc(100% - 28px); } }
+.database-atlas { display:grid; gap:clamp(16px,2.1vw,30px); --atlas-ink:#f7efff; --atlas-muted:#cdbedb; }
+.database-atlas-header {
+  position:relative; isolation:isolate; overflow:hidden; padding:clamp(21px,3.8vw,56px);
+  border:1px solid #62507a; border-radius:17px;
+  background:
+    radial-gradient(circle at 84% 29%,#b28ad182 0 2px,transparent 3px),
+    radial-gradient(circle at 89% 46%,#c9a9ef77 0 1px,transparent 2.5px),
+    radial-gradient(ellipse at 86% 30%,#44305f 0%,transparent 62%), linear-gradient(115deg,#23192e,#181424);
 }
-a.database-home-card {
-  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center;
-  gap: clamp(.65rem, 3vw, 1.15rem); padding: clamp(.85rem, 2vw, 1.3rem);
-  text-decoration: none; color: var(--text);
-  background-image: radial-gradient(ellipse at top left, rgba(143,115,223,.2), transparent 76%);
+.database-atlas-header::before {
+  content:""; position:absolute; z-index:-1; inset:0 0 0 auto; width: min(60%,640px); opacity:.5;
+  background:repeating-radial-gradient(circle at 73% 80%,transparent 0 78px,#bc98e332 79px,transparent 80px 110px);
+  mask-image:linear-gradient(to left,#000,transparent);
 }
-a.database-home-card:hover { border-color: var(--accent); }
-a.database-home-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.database-home-icon {
-  display: grid; place-items: center; width: clamp(42px, 7vw, 58px); aspect-ratio: 1;
-  background: color-mix(in srgb, var(--accent) 15%, var(--raised)); border-radius: .75rem; color: var(--accent);
+.database-atlas-eyebrow,.database-atlas-kicker { display:inline-flex; align-items:center; gap:.42rem; text-transform:uppercase; font-weight:740; letter-spacing:.11em; font-size:.75rem; }
+.database-atlas-eyebrow { color:#e0c3ff; }
+.database-atlas-header h1 { margin:.35rem 0 .58rem; font-size:clamp(2.35rem,5vw,4.7rem); line-height:1; color:var(--atlas-ink); }
+.database-atlas-header p { color:var(--atlas-muted); margin:0; max-width:42ch; line-height:1.45; }
+.database-atlas-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(12px,1.35vw,22px); }
+.database-atlas-card {
+  --catalogue-accent:#d5b3fa; --catalogue-glow:#4c285f; --catalogue-base:#21182c;
+  position:relative; isolation:isolate; overflow:hidden; min-width:0;
+  display:grid; grid-template-rows:auto 1fr auto; text-decoration:none; color:var(--atlas-ink);
+  border:1px solid color-mix(in srgb,var(--catalogue-accent) 33%,#261f34); border-radius:16px; background:var(--catalogue-base);
 }
-.database-home-card h2 { margin: 0 0 .25rem; font-size: clamp(1.05rem, 2vw, 1.3rem); }
-.database-home-card p { margin: 0; color: var(--muted); font-size: .86rem; }
-.database-home-arrow { color: var(--accent); }
+.database-atlas-characters { --catalogue-accent:#9edbed; --catalogue-glow:#244b64; --catalogue-base:#182331; }
+.database-atlas-weapons { --catalogue-accent:#efd19b; --catalogue-glow:#5b4328; --catalogue-base:#262024; }
+.database-atlas-card:hover { border-color:var(--catalogue-accent); }
+.database-atlas-card:focus-visible { outline:2px solid var(--catalogue-accent); outline-offset:3px; }
+.database-atlas-scene {
+  display:grid; place-items:center; isolation:isolate; overflow:hidden; position:relative; min-height:clamp(162px,17vw,270px);
+  color:var(--catalogue-accent); border-bottom:1px solid color-mix(in srgb,var(--catalogue-accent) 24%,transparent);
+  background:radial-gradient(ellipse at 50% 65%,var(--catalogue-glow),transparent 68%),var(--catalogue-base);
+}
+.database-atlas-orbit { position:absolute; z-index:-1; width:min(80%,320px); height:auto; opacity:.34; pointer-events:none; }
+.database-atlas-scene-icon { position:absolute; opacity:.32; }
+.database-atlas-scene:has(img) .database-atlas-scene-icon { opacity:.15; }
+.database-atlas-scene img {
+  display:block; pointer-events:none; position:absolute; z-index:1; width: min(82%,280px); height:91%; object-fit:contain;
+  filter:drop-shadow(0 10px 18px #070615b0);
+}
+.database-atlas-characters .database-atlas-scene img { width:100%; height:104%; object-fit:contain; object-position:center 65%; }
+.database-atlas-index {
+  position:absolute; inset:auto .78rem .75rem auto; border:1px solid #fff3; border-radius:999px;
+  color:var(--catalogue-accent); padding:.18rem .46rem; background:#14101dd1; font-size:.71rem; letter-spacing:.09em;
+}
+.database-atlas-copy { min-width:0; padding:clamp(.85rem,1.55vw,1.45rem); }
+.database-atlas-kicker { color:var(--catalogue-accent); }
+.database-atlas-copy h2 { font-size:clamp(1.37rem,2.2vw,2.05rem); line-height:1.1; color:var(--atlas-ink); margin:.38rem 0 .5rem; }
+.database-atlas-copy p { color:var(--atlas-muted); max-width:42ch; margin:0; font-size:.88rem; line-height:1.45; }
+.database-atlas-tags { display:flex; flex-wrap:wrap; gap:.33rem; list-style:none; margin:.85rem 0 0; padding:0; }
+.database-atlas-tags li { padding:.23rem .43rem; color:#e3d6ec; background:#150f2166; border:1px solid #e6d6fb27; border-radius:999px; font-size:.73rem; }
+.database-atlas-foot { display:flex; justify-content:space-between; align-items:center; gap:.6rem; padding:.7rem clamp(.85rem,1.55vw,1.45rem);
+  background:#130f1b6e; border-top:1px solid #eee2ff1f; font-size:.86rem; font-weight:710; color:var(--catalogue-accent); }
+.database-atlas-loading .database-atlas-copy h2 .skeleton-title { display:block; width:65%; height:1em; }
+.database-atlas-loading .database-atlas-copy p .skeleton-line { display:block; width:90%; height:1em; }
+.database-atlas-loading .database-atlas-tags li { min-width:3rem; }
+@media (max-width:790px) {
+  .database-atlas-grid { grid-template-columns:minmax(0,1fr); }
+  .database-atlas-scene { min-height:148px; }
+  .database-atlas-header h1 { font-size:clamp(2rem,7vw,3rem); }
+}

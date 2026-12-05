@@ -28,6 +28,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
+import { databaseHome } from './database-home.mjs?v=20261205.database-atlas';
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
@@ -248,6 +249,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
+    section==='database' ? databaseHome(true) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -277,7 +279,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-compact-four');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-tiered-cards');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -344,18 +346,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
     } else if (section === 'database') {
-      content.innerHTML = `<header class="page-heading game-heading">
-        <h1>Database</h1><p>Explore the Genshin Impact catalogue.</p>
-      </header>
-      <div class="database-home-grid">${[
-        ['characters', 'Characters', 'nav-portrait', 'Browse characters, elements, talents, and ascension materials.'],
-        ['weapons', 'Weapons', 'sword', 'Find weapons by type and rarity, and see their stats and passives.'],
-        ['artifacts', 'Artifacts', 'builds', 'Browse artifact sets and check their set bonuses.'],
-      ].map(([key, title, glyph, summary]) => `<a class="panel database-home-card" href="#${key}">
-        <span class="database-home-icon">${icon(glyph, 26)}</span>
-        <div><h2>${title}</h2><p>${summary}</p></div>
-        <span class="database-home-arrow" aria-hidden="true">→</span>
-      </a>`).join('')}</div>`;
+      content.innerHTML = databaseHome();
     } else if (section === 'my-collection') {
       const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
       if (!isCurrent()) return;

@@ -341,3 +341,37 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   grid-column:span 5; max-width:78px;
 }
 .calendar-wish-weapons .calendar-wish-name { overflow-wrap:break-word; hyphens:auto }
+
+/* Standard Wish cards share the same two centered tiers; Chronicled keeps its separate rosters. */
+.calendar-wish-tiered {
+  --wish-tier-gap:clamp(4px,1vw,8px);
+  --wish-tier-featured:clamp(76px,7vw,98px);
+  --wish-tier-supporting:clamp(51px,5vw,66px);
+  display:grid; gap:7px; margin-top:10px;
+}
+.calendar-wish-tiered .calendar-wish-roster {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:start;
+  margin:0; gap:var(--wish-tier-gap);
+}
+.calendar-wish-tiered .calendar-wish-roster > li { width:auto; min-width:0; max-width:none }
+.calendar-wish-tier--featured .calendar-wish-roster > li {
+  flex:0 0 min(var(--wish-tier-featured),calc((100% - var(--wish-tier-gap)) / 2));
+}
+.calendar-wish-tier--supporting .calendar-wish-roster > li {
+  flex:0 0 min(var(--wish-tier-supporting),calc((100% - 4 * var(--wish-tier-gap)) / 5));
+}
+.calendar-wish-tiered .calendar-wish-name {
+  font-size:.71rem; line-height:1.24; overflow-wrap:anywhere; hyphens:auto;
+}
+.calendar-wish-chronicled .calendar-wish-roster[data-wish-count="5"] {
+  grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; align-items:start;
+}
+.calendar-wish-chronicled .calendar-wish-roster[data-wish-count="5"] > li {
+  max-width:76px; justify-self:center;
+}
+.calendar-wish-chronicled .calendar-wish-name { overflow-wrap:anywhere }
+@media (min-width:891px) {
+  .calendar-wish-grid[data-banner-count] {
+    grid-auto-rows:1fr; align-items:stretch;
+  }
+}
