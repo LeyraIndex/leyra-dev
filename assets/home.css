@@ -323,3 +323,7 @@
   -webkit-user-drag:none; -webkit-touch-callout:none;
 }
 .home-wish-portraits img.is-current { pointer-events:auto; }
+
+@media (min-width:769px) {
+  .home-wish-art { inset-inline-end:calc(4% + clamp(0px,7.5vw - 61.875px,48px)); }
+}
