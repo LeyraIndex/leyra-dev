@@ -290,3 +290,15 @@
 }
 
 .wish-chart[data-monthly] { grid-template-columns:repeat(var(--wish-buckets),minmax(4.15rem,1fr)); }
+
+/* Center the wish trails on wider screens; leave the compact hero alone. */
+@media (min-width:901px) {
+  .wish-heading::before {
+    background-position:56% center,25px 22px,62px 58px;
+    mask-image:linear-gradient(90deg,transparent 23%,#000 55%);
+  }
+  .wish-heading::after {
+    background-position:83% center;
+    mask-image:linear-gradient(90deg,transparent 62%,#000 82%);
+  }
+}
