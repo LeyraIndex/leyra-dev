@@ -119,10 +119,10 @@
 }
 .showcase-shelves { display: grid; gap: 8px; min-width: 0; }
 .showcase-shelf { min-width: 0; margin: 0; padding: 8px 13px; border-radius: 12px; }
-.showcase-shelf :is(summary,h2) { min-height: 30px; align-content: center; margin: 0; font-size: .92rem; font-weight: 700; }
+.showcase-shelf > :is(summary,h2) { min-height: 30px; align-content: center; margin: 0; font-size: .92rem; font-weight: 700; }
 .showcase-shelf h2, .showcase-shelf summary > span:first-child { display: inline-flex; gap: 7px; align-items: center; }
-.showcase-shelf :is(summary,h2) svg { width: 15px; height: 15px; color: var(--accent); }
-.showcase-shelf p { margin: 0 0 3px; color: var(--muted); font-size: .78rem; }
+.showcase-shelf > :is(summary,h2) svg { width: 15px; height: 15px; color: var(--accent); }
+.showcase-shelf > p { margin: 0 0 3px; color: var(--muted); font-size: .78rem; }
 .showcase-shelf-list:not([hidden]) {
   display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: calc((100% - 24px) / 4);
   overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: inline proximity;
@@ -188,18 +188,15 @@
   [data-showcase-recent-scroll]:has(> li:nth-child(5)) { cursor: grab; }
   [data-showcase-recent-scroll][data-dragging], [data-showcase-recent-scroll][data-dragging] a { cursor: grabbing; }
 }
-[data-showcase-recent-scroll] :is(.showcase-shelf-example,.showcase-recent-tile) {
-  display: flex; align-items: center; gap: 10px; min-height: 72px; min-width: 0; padding: 8px 10px; font-size: .95rem; font-weight: 650;
+/* The recent row reuses the actual directory cards, in a horizontal track. */
+.showcase-recent-card-list > li { display: grid; background: none; border: 0; }
+.showcase-recent-card-list a.showcase-profile-link {
+  display: block; min-height: 0; padding: 0; font-size: inherit; white-space: normal; overflow: visible;
 }
-[data-showcase-recent-scroll] :is(.showcase-recent-portrait,.showcase-shelf-example img) {
-  width: 52px; height: 52px; border-radius: 9px; flex: none;
-  background: var(--dim-accent); object-fit: cover; user-select: none; -webkit-user-drag: none;
+.showcase-recent-card-list .showcase-profile-link:hover { color: inherit; }
+@media (min-width: 751px) and (max-width: 1080px) {
+  .showcase-recent-card-list:not([hidden]) { grid-auto-columns: calc((100% - 16px) / 3); }
 }
-[data-showcase-recent-scroll] span.showcase-recent-portrait { display: grid; place-items: center; color: var(--accent); }
-[data-showcase-recent-scroll] :is(.showcase-recent-tile,.showcase-shelf-example) > span:last-child {
-  min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-}
-@media (max-width: 430px) {
-  [data-showcase-recent-scroll] :is(.showcase-recent-portrait,.showcase-shelf-example img) { width: 40px; height: 40px; }
-  [data-showcase-recent-scroll] :is(.showcase-shelf-example,.showcase-recent-tile) { min-height: 58px; gap: 6px; padding-inline: 7px; font-size: .81rem; }
+@media (max-width: 585px) {
+  .showcase-recent-card-list:not([hidden]) { grid-auto-columns: 90%; }
 }

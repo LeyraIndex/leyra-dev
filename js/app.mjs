@@ -1,6 +1,6 @@
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-live-search';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-full-recent';
 import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-live-search';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
@@ -27,7 +27,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-live-search';
+import * as views from './views.mjs?v=20261205.showcase-full-recent';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';
@@ -521,7 +521,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (page === 'players') {
       content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
       const stopFavorites = connectPlayerFavorites(content);
-      const stopRecent = connectRecentShowcases(content);
+      const stopRecent = connectRecentShowcases(content, views.showcaseCards);
       const stopDragging = connectShowcaseShelfDrag(content.querySelector('[data-showcase-recent-scroll]'));
       const stopPlayers = connectPlayers(isCurrent, demoShowcases);
       disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging?.(); stopPlayers?.(); };
@@ -644,7 +644,8 @@ function connectPlayers(isCurrent, demo) {
   }
 
   const result = content.querySelector('#player-results');
-  if (!demo) result.addEventListener('toggle', async event => {
+  const directory = form.closest('.showcase-directory');
+  if (!demo) directory.addEventListener('toggle', async event => {
     const disclosure = event.target;
     if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;
     const id = disclosure.dataset.endgameProfile;
@@ -654,12 +655,12 @@ function connectPlayers(isCurrent, demo) {
     target.textContent = 'Loading public Endgame stats…';
     try {
       const player = await api('profile', { id });
-      if (!isCurrent() || !result.contains(disclosure)) return;
+      if (!isCurrent() || !directory.contains(disclosure)) return;
       target.innerHTML = views.showcaseEndgameResults(player?.stats);
       paintShowcaseNamecard(disclosure.closest('.showcase-player-card'), player?.namecard);
       disclosure.dataset.loadState = 'loaded';
     } catch {
-      if (!isCurrent() || !result.contains(disclosure)) return;
+      if (!isCurrent() || !directory.contains(disclosure)) return;
       target.textContent = 'Endgame stats are unavailable right now. Reopen to retry.';
       delete disclosure.dataset.loadState;
     }

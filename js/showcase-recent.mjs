@@ -1,5 +1,5 @@
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { routeHref } from './routes.mjs?v=20261205.event-gallery';
+import { regions } from './regions.mjs';
 
 const key = 'leyra:showcase-recent:v1';
 export const recentShowcaseLimit = 8;
@@ -9,7 +9,13 @@ function record(player) {
   const name = typeof player.name === 'string' ? player.name.trim().slice(0, 100) : '';
   const namecard = showcaseNamecard(player.namecard);
   const avatar = safeAvatar(player.avatar);
-  return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}), ...(avatar ? { avatar } : {}) };
+  const achievements = player.achievements ?? player.stats?.achievements;
+  return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}), ...(avatar ? { avatar } : {}),
+    ...(Object.hasOwn(regions, player.region) ? { region: player.region } : {}),
+    ...(Number.isSafeInteger(player.rank) && player.rank >= 0 ? { rank: player.rank } : {}),
+    ...(Number.isSafeInteger(achievements) && achievements >= 0 ? { achievements } : {}),
+    ...(player.verified === true ? { verified: true } : {}),
+  };
 }
 
 export function recentShowcases(storage) {
@@ -29,7 +35,7 @@ export function rememberShowcase(player, storage) {
   } catch { /* Optional, browser-local history. */ }
 }
 
-export function connectRecentShowcases(root) {
+export function connectRecentShowcases(root, renderCards) {
   const shelf = root.querySelector('[data-showcase-recent]');
   if (!shelf) return;
   const list = shelf.querySelector('ul');
@@ -38,30 +44,7 @@ export function connectRecentShowcases(root) {
     const recent = recentShowcases();
     list.hidden = !recent.length;
     empty.hidden = Boolean(recent.length);
-    list.replaceChildren(...recent.map(item => {
-      const row = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = routeHref('players/' + encodeURIComponent(item.id));
-      link.title = item.name;
-      link.className = 'showcase-recent-tile';
-      const portrait = document.createElement(item.avatar ? 'img' : 'span');
-      portrait.className = 'showcase-recent-portrait';
-      if (item.avatar) {
-        portrait.src = item.avatar;
-        portrait.alt = '';
-        portrait.loading = 'lazy';
-        portrait.referrerPolicy = 'no-referrer';
-        portrait.draggable = false;
-      } else {
-        portrait.textContent = Array.from(item.name.trim()).slice(0, 2).join('').toUpperCase();
-        portrait.setAttribute('aria-hidden', 'true');
-      }
-      const label = document.createElement('span');
-      label.textContent = item.name;
-      link.append(portrait, label);
-      row.append(link);
-      return row;
-    }));
+    list.innerHTML = renderCards(recent);
   }
   function change(event) { if (event.key === key || event.key === null) paint(); }
   paint();

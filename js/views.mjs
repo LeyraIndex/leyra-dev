@@ -47,9 +47,8 @@ export function showcaseEndgameResults(stats) {
   </dl>`;
 }
 
-function playerGrid(players, demo) {
-  return `<ul class="showcase-directory-grid" role="list" aria-label="${demo ? 'Demo profiles' : 'Player directory'}">
-    ${players.map(player => {
+export function showcaseCards(players, demo = false) {
+  return players.map(player => {
       const knownRegion = Object.hasOwn(regions, player.region) ? player.region : 'global';
       const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
       const avatar = demo
@@ -72,8 +71,11 @@ function playerGrid(players, demo) {
         `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
           <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
       return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}</article></li>`;
-    }).join('')}
-  </ul>`;
+    }).join('');
+}
+
+function playerGrid(players, demo) {
+  return `<ul class="showcase-directory-grid" role="list" aria-label="${demo ? 'Demo profiles' : 'Player directory'}">${showcaseCards(players, demo)}</ul>`;
 }
 
 export function showcaseResultSkeleton() {
@@ -92,19 +94,36 @@ export function errorPage(message) {
   return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Browse showcases or import by UID</a>`;
 }
 
-function previewShowcaseShelves() {
+function showcaseShelves(demo) {
+  if (!demo) return {
+    favorites: `<div class="showcase-shelves">
+      <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
+        <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
+        <p data-favorites-empty>Favorite a real player profile to see it here.</p>
+        <ul class="player-favorites-list showcase-shelf-list" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>
+      </details>
+      <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
+    </div>`,
+    recent: `<section class="panel showcase-shelf" data-showcase-recent aria-labelledby="showcase-recent-heading">
+      <h2 id="showcase-recent-heading">${icon('clock')} Recently viewed</h2>
+      <p data-recent-empty>Open a real player profile to see it here.</p>
+      <ul class="showcase-shelf-list showcase-recent-card-list" role="list" aria-label="Recently viewed profiles" data-showcase-recent-scroll tabindex="0" hidden></ul>
+    </section>`,
+  };
   const { favorites, recent } = showcaseDemoShelves();
-  const tiles = (rows, label, recentRow = false) => `<ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="${label}"${recentRow ? ' data-showcase-recent-scroll tabindex="0"' : ''}>${rows.map(row => `<li>
-    <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="${recentRow ? 52 : 28}" height="${recentRow ? 52 : 28}" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
-  </li>`).join('')}</ul>`;
   const badge = '<span class="showcase-demo-badge">Demo</span>';
-  return `<div class="showcase-shelves" data-demo-shelves>
-    <details class="panel showcase-shelf" open><summary><span>${icon('star')} Favorites</span> ${badge}</summary>
-      ${tiles(favorites, 'Demo favorite profiles')}</details>
-    <section class="panel showcase-shelf" aria-labelledby="showcase-demo-recent-heading">
+  return {
+    favorites: `<details class="panel showcase-shelf" open>
+      <summary><span>${icon('star')} Favorites</span> ${badge}</summary>
+      <ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="Demo favorite profiles">${favorites.map(row => `<li>
+        <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="28" height="28" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
+      </li>`).join('')}</ul>
+    </details>`,
+    recent: `<section class="panel showcase-shelf" aria-labelledby="showcase-demo-recent-heading">
       <h2 id="showcase-demo-recent-heading">${icon('clock')} Recently viewed ${badge}</h2>
-      ${tiles(recent, 'Demo recently viewed profiles', true)}</section>
-  </div>`;
+      <ul class="showcase-shelf-list showcase-recent-card-list" role="list" aria-label="Demo recently viewed profiles" data-showcase-recent-scroll tabindex="0">${showcaseCards(recent,true)}</ul>
+    </section>`,
+  };
 }
 
 export function players({ demo = false, demoAvailable = false, loading = false } = {}) {
@@ -113,30 +132,20 @@ export function players({ demo = false, demoAvailable = false, loading = false }
     <a href="#players?view=live" ${!demo ? 'aria-current="page"' : ''}>Real profiles</a>
   </nav>` : '';
   const label = demo ? 'Search demo name, ID, or server' : 'Search UID or player name';
+  const shelves = showcaseShelves(demo);
   return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
       <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
+    ${shelves.favorites}
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="showcase-search-heading" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
       <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
     </form>
-    ${demo ? previewShowcaseShelves() : `<div class="showcase-shelves">
-      <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
-        <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
-        <p data-favorites-empty>Favorite a real player profile to see it here.</p>
-        <ul class="player-favorites-list showcase-shelf-list" data-favorites-list role="list" aria-label="Favorite profiles" hidden></ul>
-      </details>
-      <section class="panel showcase-shelf" data-showcase-recent aria-labelledby="showcase-recent-heading">
-        <h2 id="showcase-recent-heading">${icon('clock')} Recently viewed</h2>
-        <p data-recent-empty>Open a real player profile to see it here.</p>
-        <ul class="showcase-shelf-list" role="list" aria-label="Recently viewed profiles" data-showcase-recent-scroll tabindex="0" hidden></ul>
-      </section>
-      <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
-    </div>`}
+    ${shelves.recent}
     <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
       <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'Browse indexed Genshin Impact showcases.'}</p></div>${tabs}</div>
     <div id="player-results" aria-live="polite">${showcaseResultSkeleton()}</div>
