@@ -1,7 +1,7 @@
 import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-const icons = { home:'star',players:'nav-portrait','build-score':'nav-podium',characters:'builds','tier-list':'nav-tiers',achievements:'nav-checklist','my-collection':'bookmark',changelog:'clock',about:'globe' };
+import { navigationGroups } from './desktop-navigation.mjs?v=20261205.mobile-polish';
 
 function mobileAccordion(details, index) {
   const section = document.createElement('div');
@@ -19,10 +19,7 @@ function mobileAccordion(details, index) {
   trigger.setAttribute('aria-controls', panel.id);
   const entries = document.createElement('div');
   entries.className = 'mobile-nav-entries';
-  for (const link of details.querySelectorAll('a')) {
-    link.querySelectorAll('svg').forEach(image => image.remove());
-    entries.append(link);
-  }
+  entries.append(...details.querySelectorAll('a'));
   panel.append(entries);
   section.append(trigger, panel);
 
@@ -74,6 +71,7 @@ export function connectMobileNavigation({ nav }) {
     document.documentElement.style.removeProperty('--mobile-scroll-offset');
     window.scrollTo(0,scroll);
     trigger?.setAttribute('aria-expanded','false');
+    if (trigger && breakpoint.matches) trigger.focus({ preventScroll:true });
     trigger = undefined;
   }
 
@@ -105,46 +103,81 @@ export function connectMobileNavigation({ nav }) {
     return true;
   }
 
-  menuButton.addEventListener('click',() => {
-    if (!open('Menu',menuButton,'header')) return;
+  function decorate(link) {
+    link.addEventListener('click',event=>{
+      if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      dismiss(()=>navigate(linkRoute(link)));
+    });
+  }
+
+  function buildMenu(menu) {
+    if (menu) {
+      accountMenu=menu;
+      accountParent=menu.parentNode;
+      accountPosition=menu.nextSibling;
+      body.append(menu);
+      menu.hidden=false;
+    } else {
+      const guest = document.createElement('div');
+      guest.className = 'mobile-guest-actions mobile-menu-group';
+      for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
+        const link = item.cloneNode(true);
+        decorate(link);
+        guest.append(link);
+      }
+      const login = document.querySelector('#discord-account');
+      const signIn = document.createElement('button');
+      signIn.type = 'button';
+      signIn.disabled = login.disabled;
+      signIn.innerHTML = icon('discord', 18) + '<span>Sign in with Discord</span>';
+      signIn.onclick = () => dismiss(()=>login.click());
+      guest.append(signIn);
+      body.append(guest);
+    }
     const links=document.createElement('nav');
-    links.className='mobile-page-links';
+    links.className='mobile-page-links mobile-menu-group';
     links.setAttribute('aria-label','Main navigation');
-    function decorate(link, mainEntry = false) {
-      if(mainEntry && !link.querySelector('svg')) link.insertAdjacentHTML('afterbegin',icon(icons[linkRoute(link).slice(1)] ?? 'star', 18));
-      link.addEventListener('click',event=>{
-        if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-        event.preventDefault();
-        dismiss(()=>{ navigate(linkRoute(link)); });
-      });
-    }
+    const route = currentRoute().split('?')[0];
     for (const [index, original] of [...nav.children].entries()) {
+      if (original.tagName !== 'A') continue;
+      const key = linkRoute(original);
+      const group = navigationGroups[key.slice(1)];
       const clone = original.cloneNode(true);
-      const item = clone.tagName === 'DETAILS' ? mobileAccordion(clone, index) : clone;
-      if (item.tagName === 'A') decorate(item, true);
-      else for (const link of item.querySelectorAll('a')) decorate(link);
-      links.append(item);
-    }
-    const guestSettings = document.querySelector('#guest-settings:not([hidden])');
-    if (guestSettings) {
-      const guestLink = guestSettings.cloneNode(true);
-      guestLink.removeAttribute('id');
-      guestLink.className = 'mobile-guest-settings';
-      guestLink.append('Settings');
-      decorate(guestLink, true);
-      const supportLink = document.createElement('a');
-      supportLink.href = routeHref('#support');
-      supportLink.innerHTML = icon('notes', 18) + 'Support';
-      decorate(supportLink, true);
-      links.append(guestLink, supportLink);
+      if (!group) {
+        decorate(clone);
+        links.append(clone);
+        continue;
+      }
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.append(...clone.childNodes);
+      details.append(summary);
+      const overview = clone.cloneNode(false);
+      overview.innerHTML = icon(key === '#tools' ? 'nav-progress' : 'nav-book',18) + '<span>Overview</span>';
+      details.append(overview);
+      for (const [path, name, glyph] of group) {
+        const link = document.createElement('a');
+        link.href = routeHref(path);
+        link.innerHTML = icon(glyph, 18) + '<span>' + name + '</span>';
+        if (route === path || route.startsWith(path + '/')) link.setAttribute('aria-current','page');
+        details.append(link);
+      }
+      const accordion = mobileAccordion(details, index);
+      for (const link of accordion.querySelectorAll('a')) decorate(link);
+      links.append(accordion);
     }
     body.append(links);
     const share=document.createElement('button');
-    share.className='button mobile-drawer-share';
+    share.className='mobile-drawer-share';
     share.type='button';
-    share.textContent='Share Leyra';
+    share.innerHTML=icon('share',18) + '<span>Share Leyra</span>';
     share.onclick=()=>dismiss(()=>document.querySelector('#share-site').click());
     body.append(share);
+  }
+
+  menuButton.addEventListener('click',() => {
+    if (open('Menu',menuButton,'header')) buildMenu();
   });
 
   drawer.querySelector('[data-close-drawer]').addEventListener('click',()=>dismiss());
@@ -170,12 +203,7 @@ export function connectMobileNavigation({ nav }) {
     hasAccount:()=>Boolean(accountMenu),
     dismiss,
     openAccount(menu,control) {
-      if(!open('Account',control,'header'))return;
-      accountMenu=menu;
-      accountParent=menu.parentNode;
-      accountPosition=menu.nextSibling;
-      body.append(menu);
-      menu.hidden=false;
+      if (open('Menu',control,'header')) buildMenu(menu);
     },
   };
 }

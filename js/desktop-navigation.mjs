@@ -1,7 +1,7 @@
 import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-const groups = {
+export const navigationGroups = {
   database: [
     ['#characters', 'Characters', 'nav-portrait'],
     ['#weapons', 'Weapons', 'sword'],
@@ -69,7 +69,7 @@ export function connectDesktopNavigation(nav) {
     if (!breakpoint.matches) return;
     for (const link of nav.querySelectorAll(':scope > a')) {
       const key = linkRoute(link).slice(1);
-      const entries = groups[key];
+      const entries = navigationGroups[key];
       if (!entries) continue;
       const group = document.createElement('div');
       group.className = 'nav-flyout';

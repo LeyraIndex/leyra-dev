@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.event-gallery';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.mobile-polish';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -18,10 +18,10 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.event-gallery';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.mobile-polish';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.achievement-checklist';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.achievement-checklist';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.mobile-polish';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
 import * as views from './views.mjs?v=20261205.yelan-leaderboard';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -292,11 +292,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.querySelector(':scope > .database-switch')?.contains(document.activeElement);
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
-  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking;
+  const switchMobileSettings = section === 'settings' && !extra && rawId !== 'profile' &&
+    isSettingsRoute(renderedHash) && renderedUser === currentUser && matchMedia('(max-width: 890px)').matches &&
+    Boolean(content.querySelector('.settings-redesign > .settings-workspace'));
+  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchMobileSettings;
   const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability ? '' :
+  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchMobileSettings ? '' :
     page === 'home' ? homeSkeleton?.outerHTML ?? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
@@ -326,12 +329,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus) {
+  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchMobileSettings) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability) {
+    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchMobileSettings && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -545,7 +548,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
+    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell && !switchMobileSettings) window.scrollTo(0, 0);
+    if (switchMobileSettings && moveFocus && window.scrollY > content.offsetTop) {
+      window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
+    }
     const title = content.querySelector('h1')?.textContent?.trim().replace(/\s+/g, ' ');
     document.title = !section || section === 'home' || !title ? 'Leyra' : `Leyra · ${title}`;
   }

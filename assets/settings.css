@@ -172,3 +172,11 @@
   .settings-redesign #account-management .ownership-visual-image { margin-top: auto; }
   .settings-redesign #account-management .ownership-visual-steps > p { grid-column: 1 / -1; }
 }
+
+/* On phones the category picker is the first row and stays within reach. */
+@media (max-width:890px) {
+  #content[data-page="settings"] .settings-redesign > .settings-sidebar {
+    grid-area:1 / 1; position:sticky; top:calc(var(--site-header-height,60px) + 6px); z-index:4;
+  }
+  #content[data-page="settings"] .settings-redesign > .settings-content { grid-area:2 / 1; }
+}

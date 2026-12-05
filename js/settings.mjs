@@ -85,7 +85,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>`}
       <div id="account-management"></div></div>`,
   };
-  root.innerHTML = `<div class="page-heading settings-page-heading"><h1>Settings</h1></div>
+  const markup = `<div class="page-heading settings-page-heading"><h1>Settings</h1></div>
     <div class="settings-layout settings-redesign">
       <nav class="panel settings-sidebar" aria-label="Settings">${Object.entries(categories).map(([id,item]) =>
         `<a href="#settings/${id}"${id === key ? ' aria-current="page"' : ''}>${icon(item.glyph,18)}<span>${item.label}</span></a>`).join('')}</nav>
@@ -100,14 +100,31 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         ${content[key]()}
       </section>
     </div>`;
-  root.querySelector('.settings-sidebar').addEventListener('click', event => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    const link = event.target.closest('a[href]');
-    const route = link && linkRoute(link);
-    if (!route) return;
-    event.preventDefault();
-    navigate(route, { replace: true });
-  });
+  const currentPanel = matchMedia('(max-width: 890px)').matches
+    ? root.querySelector('.settings-redesign > .settings-workspace') : null;
+  if (currentPanel) {
+    const next = document.createElement('template');
+    next.innerHTML = markup;
+    currentPanel.replaceWith(next.content.querySelector('.settings-workspace'));
+    for (const [index, link] of [...root.querySelectorAll('.settings-sidebar a')].entries()) {
+      if (Object.keys(categories)[index] === key) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    }
+    const panel = root.querySelector('.settings-workspace');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+      panel.animate([{ opacity:0.65, transform:'translateY(3px)' },{ opacity:1, transform:'none' }],
+        { duration:180, easing:'ease-out' });
+  } else {
+    root.innerHTML = markup;
+    root.querySelector('.settings-sidebar').addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target.closest('a[href]');
+      const route = link && linkRoute(link);
+      if (!route) return;
+      event.preventDefault();
+      navigate(route, { replace: true });
+    });
+  }
   if (guest) root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn?.());
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');

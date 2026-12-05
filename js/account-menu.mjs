@@ -45,7 +45,11 @@ export function connectAccountMenu({ signOut, mobile }) {
     if (!user && !mobile.isMobile()) setOpen(menu.hidden);
   });
   const desktopViewport = matchMedia('(min-width: 891px)');
-  desktopViewport.addEventListener('change', () => setOpen(false));
+  function updateControls() {
+    toggle.setAttribute('aria-controls', desktopViewport.matches ? 'account-menu' : 'mobile-drawer');
+  }
+  desktopViewport.addEventListener('change', () => { setOpen(false); updateControls(); });
+  updateControls();
   document.addEventListener('click', event => {
     if (!mobile.hasAccount() && !nav.contains(event.target)) setOpen(false);
   });
