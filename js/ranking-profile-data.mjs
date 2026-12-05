@@ -2,6 +2,7 @@
 // the shared server evaluator; main-stat options use a single slot so combo rules
 // are explained separately in the UI.
 export const rankingProfiles = {
+  "Yelan": {"role":"Off-field DPS","mode":"Hydro Burst","main":20,"weights":{"CRIT Rate":1,"CRIT DMG":1,"HP%":1,"HP":0.3,"Energy Recharge":0.95},"slots":{"Sands":[["HP%",1],["ER",1]],"Goblet":[["Hydro DMG Bonus",1],["HP%",0.9]],"Circlet":[["CRIT Rate",1],["CRIT DMG",1],["HP%",0.8]]}},
   "Arlecchino": {"role":"Vaporize DPS","mode":"Vaporize","main":20,"weights":{"ATK":0.35,"ATK%":0.8,"CRIT DMG":1,"CRIT Rate":1,"Elemental Mastery":0.8},"slots":{"Sands":[["ATK%",1],["EM",1]],"Goblet":[["Pyro DMG Bonus",1],["ATK%",0.85]],"Circlet":[["CRIT DMG",1],["CRIT Rate",1]]}},
   "Columbina": {"role":"Sub-DPS / Support","mode":"Off-field Lunar reactions","main":20,"weights":{"HP":0.35,"HP%":1,"CRIT DMG":1,"CRIT Rate":1,"Energy Recharge":0.85,"Elemental Mastery":0.65},"slots":{"Sands":[["EM",1],["HP%",1],["ER",0.95]],"Goblet":[["EM",1],["HP%",1],["Hydro DMG Bonus",0.55]],"Circlet":[["CRIT DMG",1],["CRIT Rate",1],["HP%",0.85]]}},
   "Columbina DPS": {"role":"On-field DPS","mode":"Lunar reactions","main":20,"weights":{"HP":0.35,"HP%":1,"CRIT DMG":1,"CRIT Rate":1,"Energy Recharge":0.5,"Elemental Mastery":0.65},"slots":{"Sands":[["EM",1],["HP%",1],["ER",0.75]],"Goblet":[["EM",1],["HP%",1],["Hydro DMG Bonus",0.55]],"Circlet":[["CRIT DMG",1],["CRIT Rate",1],["HP%",0.85]]}},

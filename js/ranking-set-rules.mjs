@@ -1,5 +1,9 @@
 // Curated per leaderboard mode. Display metadata mirrors the server's artifact-set allowlist.
 export const rankingSetRules = {
+  "Yelan": {
+    "four": [[15020, "Emblem of Severed Fate"]],
+    "two": ["HP%", "Energy Recharge", "Hydro DMG", "Burst DMG"]
+  },
   "Arlecchino": {
     "four": [
       [

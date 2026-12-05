@@ -1,12 +1,13 @@
-import { compareRankingRelease } from './ranking-release-order.mjs?v=20261204.leyra-dev-ranking-release';
-import { rankingSetRules } from './ranking-set-rules.mjs?v=20261204.leyra-dev-cryo-traveler-modes';
+import { compareRankingRelease } from './ranking-release-order.mjs?v=20261205.yelan-leaderboard';
+import { rankingSetRules } from './ranking-set-rules.mjs?v=20261205.yelan-leaderboard';
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
-import { rankingProfiles } from './ranking-profile-data.mjs?v=20261204.leyra-dev-cryo-traveler-modes';
+import { rankingProfiles } from './ranking-profile-data.mjs?v=20261205.yelan-leaderboard';
 import { rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { icon } from './icons.mjs?v=20261201.2';
 import { gameAsset, isGameAsset } from './game.mjs';
 // Scores are calculated exclusively by the server.
 const previews = [
+  ['Yelan','Yelan','Hydro','CRIT Rate · CRIT DMG · HP% · Flat HP · ER'],
   ["Raiden Shogun","Shougun","Electro","CRIT Rate · CRIT DMG · ER · ATK% · Flat ATK"],
   ["Furina","Furina","Hydro","CRIT Rate · CRIT DMG · HP% · Flat HP · ER"],
   ["Escoffier","Escoffier","Cryo","CRIT Rate · CRIT DMG · ATK% · Flat ATK · ER"],

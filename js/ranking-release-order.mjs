@@ -1,6 +1,7 @@
 // Game catalogue introduction patches; phase breaks ties only where banner launches differ.
 // Cryo Traveler uses the release of the Cryo form, not the original Traveler's introduction.
 const release = {
+  "Yelan": [2, 7, 1],
   "Raiden Shogun": [
     2,
     1,
