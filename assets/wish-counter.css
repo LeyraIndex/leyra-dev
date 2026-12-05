@@ -567,9 +567,8 @@
 .wish-banner .wish-pity-source { color:#cab3e8; font-size:.67rem; line-height:1.2; }
 .wish-pity-copy .skeleton-shape { max-width:100%; }
 
-.wish-pity-line { display:flex; align-items:baseline; gap:.5rem; }
-.wish-pity-line > .wish-pity-label { flex:none; white-space:nowrap; }
-.wish-pity-line > strong {
+.wish-pity-copy { flex:1 1 0; }
+.wish-pity-metric > strong {
   flex:0 0 4ch; inline-size:4ch; min-inline-size:0; text-align:end;
   font-variant-numeric:tabular-nums; white-space:nowrap; line-height:1;
 }

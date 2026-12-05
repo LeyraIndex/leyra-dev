@@ -11,7 +11,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.pity-guaranteed-at';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -73,11 +73,10 @@ function pityMetric(rank, banner, status, imported, empty) {
     status.kind==='recorded' ? 'Recorded only' : status.kind==='unavailable' ? 'Not enough data' :
       rank===4 && status.kind==='exact' ? 'Since last 4★' : '';
   return `<span class="wish-pity-metric"><span class="wish-pity-copy">
-    <span class="wish-pity-line"><small class="wish-pity-label">${rank}★ Pity</small>
-      <strong class="wish-metric-${rank===5?'gold':'purple'}">${wishCount(status, imported, empty)}</strong></span>
+    <small class="wish-pity-label">${rank}★ Pity</small>
     <small class="wish-pity-caption">Guaranteed at ${cap}${rank===4 ? ' (4★ or higher)' : ''}</small>
     ${source ? `<small class="wish-pity-source">${source}</small>` : estimateLabel(status)}
-  </span></span>`;
+  </span><strong class="wish-metric-${rank===5?'gold':'purple'}">${wishCount(status, imported, empty)}</strong></span>`;
 }
 
 

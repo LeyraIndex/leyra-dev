@@ -9,7 +9,7 @@ export function wishAccountSkeleton() {
 export function wishDashboardSkeleton() {
   return `<div class="skeleton-shell wish-skeleton" aria-hidden="true">
     <div class="wish-banners">${repeat(4, () => `<div class="panel wish-banner">
-      ${bar('83%','1.35rem')}<div class="wish-metrics">${bar('100%','2.05rem')}${repeat(2, () => `<span class="wish-pity-metric"><span class="wish-pity-copy"><span class="wish-pity-line">${bar('3.5rem','.76rem')}${bar('1.4rem','1.15rem')}</span>${bar('7.1rem','.65rem')}${bar('3.2rem','.6rem')}</span></span>`)}</div>
+      ${bar('83%','1.35rem')}<div class="wish-metrics">${bar('100%','2.05rem')}${repeat(2, () => `<span class="wish-pity-metric"><span class="wish-pity-copy">${bar('3.5rem','.76rem')}${bar('7.1rem','.65rem')}${bar('3.2rem','.6rem')}</span>${bar('2.2rem','1.28rem')}</span>`)}</div>
       <span class="wish-last">${bar('42%','.76rem')}<span class="wish-last-item">${bar('2rem','2rem')}${bar('55%','.8rem')}</span></span>
     </div>`)}</div>
     <div class="wish-breakdown">
