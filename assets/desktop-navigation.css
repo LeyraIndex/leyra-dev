@@ -15,6 +15,12 @@
     display:flex; align-items:center; gap:.65rem; padding:.58rem .68rem; border-radius:8px;
   }
   .nav-flyout-panel a > svg { flex:0 0 auto; color:var(--accent); }
+  .site-header #navigation #nav-flyout-players {
+    inset-inline-start:0; transform:none; min-inline-size:100%; inline-size:max-content; padding:.25rem;
+  }
+  .site-header #navigation #nav-flyout-players a {
+    justify-content:center; padding:.48rem .65rem;
+  }
 }
 @media (min-width:891px) and (max-width:1050px) {
   .site-header #navigation .nav-flyout > a > svg { display:none; }

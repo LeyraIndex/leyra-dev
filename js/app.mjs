@@ -28,7 +28,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-switch';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favorites-link';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.compact-showcase-favorites';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
