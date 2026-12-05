@@ -183,12 +183,14 @@ export function pageSkeleton(kind, { withBack = true } = {}) {
     case 'homepage':
       return shell('leyra-home skeleton-home', `
         <section class="home-hero"><div class="home-hero-copy">${block('title')}${block()}${block('search')}</div></section>
-        <section class="home-discover"><div class="home-discover-heading">${block('title')}${block('short')}</div>
-          <ol class="home-discover-grid">${repeat(5, () => `<li><div class="home-discover-card">${block('short')}${block()}${block('short')}</div></li>`)}</ol>
-          <section class="home-discover-account">${block('short')}
-            <ul>${repeat(4, () => `<li>${block('line')}<div class="skeleton-copy">${block()}${block('short')}</div></li>`)}</ul>
-          </section>
-        </section><section>${block('title')}${story()}</section>`);
+        <section class="home-dispatch"><header class="home-editorial-heading">${block('short')}${block('title')}</header>
+          <div class="home-entry-grid"><div class="home-featured-entry"><div class="skeleton-copy">${block('short')}${block('title')}${block()}${block('short')}</div></div>
+            <ul class="home-route-stack">${repeat(3, () => `<li><div class="home-row-link">${block('dot')}<div class="skeleton-copy">${block()}${block('short')}</div></div></li>`)}</ul>
+          </div>
+        </section><div class="home-directory-grid">${[3,4].map((count,index) => `<section class="home-directory home-directory-${index ? 'progress' : 'database'}">
+          <div class="home-directory-head">${block('title')}</div><ul class="home-directory-items">${repeat(count, () => `<li><div class="home-row-link">${block('dot')}<div class="skeleton-copy">${block()}${block('short')}</div></div></li>`)}</ul>
+        </section>`).join('')}</div>
+        <section class="home-updates">${block('title')}${story()}</section>`);
     case 'player-directory':
       return shell('', `${back}${heading()}${filters(2)}<div class="skeleton-list-grid">${rows(8)}</div>`);
     case 'build':
