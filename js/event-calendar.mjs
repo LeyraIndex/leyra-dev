@@ -2,6 +2,7 @@ import { calendarVerified, eventTiming, servers, timeLeft } from './event-calend
 import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.events-regions';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.archive-cards';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.archive-cards';
+import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -49,18 +50,21 @@ function card(entry, timing) {
 
 export function showEventCalendar(root, isCurrent) {
   if (!isCurrent()) return;
-  let server = 'europe';
+  const detectedServer = browserCalendarServer();
+  let serverChoice = 'auto';
+  let server = detectedServer;
   let storage;
   try {
     storage = window.localStorage;
     const saved = storage.getItem(key);
-    if (Object.hasOwn(servers, saved)) server = saved;
+    if (Object.hasOwn(servers, saved)) { serverChoice = saved; server = saved; }
   } catch { /* The calendar works without storage. */ }
   root.innerHTML = `<div class="calendar-page"><header class="calendar-hero">
     <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
     <p>See what’s running, what’s next, and how long you have left.</p></div>
     <label class="calendar-server">Game server <select>
-     ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${server === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
+     <option value="auto"${serverChoice === 'auto' ? ' selected' : ''}>Automatic · ${esc(servers[detectedServer].name)}</option>
+     ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${serverChoice === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
     </select></label>
   </header>
   <div class="calendar-switch" role="group" aria-label="Calendar view">
@@ -147,9 +151,10 @@ export function showEventCalendar(root, isCurrent) {
   }
   page.querySelector('select').addEventListener('change', event => {
     const value = event.currentTarget.value;
-    if (!Object.hasOwn(servers, value)) return;
-    server = value;
-    try { storage?.setItem(key, server); } catch { /* Storage is optional. */ }
+    if (value !== 'auto' && !Object.hasOwn(servers, value)) return;
+    serverChoice = value;
+    server = value === 'auto' ? detectedServer : value;
+    try { if (value === 'auto') storage?.removeItem(key); else storage?.setItem(key, value); } catch { /* Storage is optional. */ }
     paint(Date.now());
   });
   list.addEventListener('click', event => {

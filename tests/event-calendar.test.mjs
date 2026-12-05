@@ -113,3 +113,17 @@ test('unverified Asia times appear only for Asia; global and confirmed entries s
     assert.equal(calendarVisibleOnServer({id:'long-night'},server),true);
   }
 });
+
+test('auto server selection uses device timezone first, then explicit language region', async () => {
+  const { detectCalendarServer } = await import('../js/event-calendar-server.mjs');
+  for(const [timeZone,server] of [
+    ['Europe/Berlin','europe'],['Africa/Cairo','europe'],['Asia/Dubai','europe'],
+    ['America/New_York','america'],['America/Sao_Paulo','america'],['Pacific/Honolulu','america'],
+    ['Asia/Tokyo','asia'],['Australia/Sydney','asia'],
+    ['Asia/Taipei','tw'],['Asia/Hong_Kong','tw'],['Asia/Macau','tw'],
+  ]) assert.equal(detectCalendarServer({timeZone,languages:['de-DE']}),server);
+  assert.equal(detectCalendarServer({timeZone:'UTC',languages:['en-US']}),'america');
+  assert.equal(detectCalendarServer({timeZone:'Etc/UTC',languages:['zh-Hant-HK']}),'tw');
+  assert.equal(detectCalendarServer({languages:['ja-JP']}),'asia');
+  assert.equal(detectCalendarServer({languages:['---','en']}),'europe');
+});
