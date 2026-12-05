@@ -1,5 +1,9 @@
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
+import { api } from './api.mjs';
+import { isGameAsset } from './game.mjs';
+import { regionLabel, uidRegion } from './regions.mjs';
+import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-recorded-stats';
 import { loadWishes, saveWishes } from './wish-storage.mjs';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs';
@@ -14,6 +18,21 @@ function downloadWishBackup(documentSnapshot) {
   link.download = 'leyra-wishes-v1.json';
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+const identityKey = uid => 'leyra.wish-showcase.v1.' + uid;
+const maxIdentityAge = 7 * 86400_000;
+function publicIdentity(profile) {
+  const avatar = isGameAsset(profile?.avatar) ? profile.avatar.replace(/UI_AvatarIcon_Side_Xiao\.png$/, 'UI_AvatarIcon_Xiao.png') : '';
+  return { name: typeof profile?.name === 'string' ? profile.name.trim().slice(0, 80) : '',
+    avatar, namecard: isGameAsset(profile?.namecard) ? profile.namecard : '' };
+}
+function cachedIdentity(uid) {
+  try {
+    const cached = JSON.parse(localStorage.getItem(identityKey(uid)));
+    const age = Date.now() - cached?.at;
+    if (Number.isFinite(age) && age >= 0 && age < maxIdentityAge) return publicIdentity(cached);
+  } catch { /* Optional display metadata must never block local wishes. */ }
+  return null;
 }
 const pageSize = 25;
 const statsBanners = bannerOrder.filter(key => key !== '100');
@@ -68,6 +87,83 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   let saved;
   let selected, banner = '301', page = 0;
   let importRequest = 0;
+  const identities = new Map(), pendingIdentities = new Map(), identityMessages = new Map();
+  const identityFor = uid => {
+    if (demo) return null;
+    if (!identities.has(uid)) identities.set(uid, cachedIdentity(uid));
+    return identities.get(uid);
+  };
+
+  function renderAccount() {
+    const host = dashboard.querySelector('[data-wish-identity]');
+    const accountIndex = saved.document.accounts.findIndex(account => account.uid === selected);
+    if (!host || accountIndex < 0) return;
+    const id = identityFor(selected);
+    const name = demo ? 'Demo profile ' + (accountIndex + 1) : id?.name || 'Genshin account';
+    const region = demo ? null : uidRegion(selected);
+    const pending = pendingIdentities.has(selected);
+    const canLoad = !demo && Boolean(region);
+    host.innerHTML = `<div class="wish-account-card">
+        ${id?.namecard ? `<img class="wish-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
+        <div class="wish-account-identity">
+          <span class="wish-account-portrait" aria-hidden="true">${icon('users', 28)}${id?.avatar ?
+            `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
+          <div class="wish-account-copy"><span class="wish-account-kicker">${demo ? 'Sample data' : 'Wish history'}</span>
+            <h2>${e(name)}</h2>
+            <div class="wish-identity-meta">${demo ? '' : `<span class="wish-uid-chip">UID ${selected}</span>${region ?
+              `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}`}</div>
+          </div>
+        </div>
+        ${canLoad && !id ? `<div class="wish-account-art-action">
+          <button type="button" class="button" data-load-wish-identity ${pending ? 'disabled' : ''}>${pending ? 'Loading Showcase…' : 'Load Showcase artwork'}</button>
+          <small>Looks up this UID in Leyra’s public Showcases. Pulls stay local.</small>
+        </div>` : ''}
+      </div>
+      <p class="wish-identity-status" role="status">${e(identityMessages.get(selected) ?? '')}</p>`;
+    for (const img of host.querySelectorAll('img')) {
+      img.addEventListener('error', () => img.remove(), { once: true });
+    }
+  }
+
+  async function loadIdentity() {
+    const uid = selected;
+    if (demo || !uidRegion(uid) || pendingIdentities.has(uid) || identityFor(uid)) return;
+    const requested = Symbol('showcase');
+    pendingIdentities.set(uid, requested);
+    identityMessages.delete(uid);
+    renderAccount();
+    try {
+      // Only a user click reaches the anonymous, read-only public directory.
+      const profile = await resolveIndexedUid((action, options) => api(action, options, ''), uid);
+      if (!active() || pendingIdentities.get(uid) !== requested) return;
+      if (!profile) {
+        identityMessages.set(uid, 'No public Leyra Showcase was found for this UID.');
+        return;
+      }
+      const identity = publicIdentity(profile);
+      if (!identity.avatar && !identity.namecard) {
+        identityMessages.set(uid, 'This public Showcase has no available profile artwork.');
+        return;
+      }
+      identities.set(uid, identity);
+      try { localStorage.setItem(identityKey(uid), JSON.stringify({ ...identity, at: Date.now() })); } catch {}
+      identityMessages.set(uid, 'Showcase artwork loaded.');
+    } catch {
+      if (active() && pendingIdentities.get(uid) === requested)
+        identityMessages.set(uid, 'Showcase artwork could not be loaded. Try again in a moment.');
+    } finally {
+      if (pendingIdentities.get(uid) === requested) {
+        pendingIdentities.delete(uid);
+        if (active()) {
+          const identity = identities.get(uid);
+          const picker = dashboard.querySelector('[data-wish-account]');
+          const option = picker && Array.from(picker.options).find(row => row.value === uid);
+          if (option && identity?.name) option.textContent = identity.name + ' · UID ' + uid;
+          if (selected === uid) renderAccount();
+        }
+      }
+    }
+  }
 
   async function refreshStorage() {
     try {
@@ -87,20 +183,27 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     const accounts = saved.document.accounts;
     exportButton.disabled = demo || !accounts.length;
     dashboard.innerHTML = accounts.length ? `
-      <div class="wish-account-row">
-        <label class="game-filter" for="wish-account">Genshin account</label>
-        <select id="wish-account" data-wish-account aria-label="Genshin account">
-          ${accounts.map((account,index) => `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>
-            ${demo ? 'Demo profile ' + (index + 1) : 'UID ' + account.uid}</option>`).join('')}
-        </select>
-        <p>≈ means estimated from imported wishes.</p>
-        ${demo ? '' : '<button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>' + icon('trash', 16) + ' Delete history</button>'}
-      </div>
+      <section class="wish-account-section" aria-label="Active wish account">
+        <div data-wish-identity></div>
+        <div class="wish-account-row">
+          ${accounts.length > 1 ? `<label class="game-filter wish-account-switch" for="wish-account"><span>Switch account</span>
+            <select id="wish-account" data-wish-account aria-label="Switch account">
+              ${accounts.map((account,index) => {
+                const known = identityFor(account.uid)?.name;
+                const label = demo ? 'Demo profile ' + (index + 1) : (known ? known + ' · ' : '') + 'UID ' + account.uid;
+                return `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>${e(label)}</option>`;
+              }).join('')}
+            </select></label>` : ''}
+          <p>≈ means estimated from imported wishes.</p>
+          ${demo ? '' : '<button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>' + icon('trash', 16) + ' Delete history</button>'}
+        </div>
+      </section>
       <div class="wish-banners" aria-label="Banner overview"></div>
       <section class="panel wish-history" data-wish-history></section>` :
       `<section class="panel wish-empty"><h2>Import your wish history</h2>
       <p>Choose a Leyra backup, a Paimon.moe Settings JSON export, or a UIGF v4 Genshin JSON file. You can review each account before saving.</p></section>`;
     if (!accounts.length) return;
+    renderAccount();
     renderBanner(focus);
   }
 
@@ -146,9 +249,14 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     if (!event.target.matches('[data-wish-account]')) return;
     selected = event.target.value;
     page = 0;
+    renderAccount();
     renderBanner();
   });
   dashboard.addEventListener('click', event => {
+    if (event.target.closest('[data-load-wish-identity]')) {
+      void loadIdentity();
+      return;
+    }
     if (!demo && event.target.closest('[data-delete-wishes]')) {
       void confirmDelete();
       return;
@@ -206,12 +314,16 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         const revision = await saveWishes(snapshot.revision, document);
         if (!active()) return;
         saved = { revision, document };
+        identities.delete(uid);
+        pendingIdentities.delete(uid);
+        identityMessages.delete(uid);
+        try { localStorage.removeItem(identityKey(uid)); } catch {}
         selected = document.accounts[0]?.uid;
         page = 0;
         dialog.close();
         status.textContent = 'Wish history deleted for UID ' + uid + '.';
         render();
-        (dashboard.querySelector('[data-wish-account]') ?? importButton).focus();
+        (dashboard.querySelector('[data-wish-account]') ?? dashboard.querySelector('[data-load-wish-identity]') ?? importButton).focus();
       } catch {
         if (active()) form.querySelector('[data-preview-status]').textContent =
           'Nothing was deleted. Close this dialog and reopen it to review the latest saved data.';
