@@ -103,14 +103,14 @@ function showcaseShelves(demo) {
   return {
     favorites: demo ? `<details class="panel showcase-shelf" open>
       <summary><span>${icon('star')} Favorites</span>${badge}</summary>
-      <ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="Demo favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
-        <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="28" height="28" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
+      <ul class="showcase-shelf-list showcase-demo-shelf-list showcase-favorites-row" aria-label="Demo favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
+        <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="24" height="24" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
       </li>`).join('')}</ul>
     </details>` : `<div class="showcase-shelves">
       <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
         <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
         <p data-favorites-empty>Favorite a real player profile to see it here.</p>
-        <ul class="player-favorites-list showcase-shelf-list" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
+        <ul class="player-favorites-list showcase-shelf-list showcase-favorites-row" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
       </details>
       <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
     </div>`,

@@ -8,7 +8,8 @@ function record(player) {
   const id = player?.id;
   if (!isPublicId(id) || id.length > 128) return null;
   const name = typeof player.name === 'string' ? player.name.trim().slice(0, 100) : '';
-  return { id, name: name || fallbackName };
+  const avatar = typeof player.avatar === 'string' && /^https:\/\/enka\.network\/ui\/UI_[a-z0-9_]+\.(?:png|jpe?g)$/i.test(player.avatar) ? player.avatar : null;
+  return { id, name: name || fallbackName, ...(avatar ? { avatar } : {}) };
 }
 
 function read() {
@@ -33,6 +34,14 @@ export function connectProfileFavorite(root, player) {
   const button = root.querySelector('[data-player-favorite]');
   const item = record(player);
   if (!button || !item) return;
+  if (item.avatar) {
+    try {
+      const current = read();
+      if (current.some(entry => entry.id === item.id && (entry.avatar !== item.avatar || entry.name !== item.name))) {
+        write(current.map(entry => entry.id === item.id ? item : entry));
+      }
+    } catch { /* Older favorites can keep the placeholder if storage is blocked. */ }
+  }
   const feedback = root.querySelector('[data-favorite-feedback]');
   function paint() {
     const saved = read().some(entry => entry.id === item.id);
@@ -67,14 +76,12 @@ export function connectPlayerFavorites(root) {
   if (!section) return;
   const summary = section.querySelector('summary');
   const list = section.querySelector('[data-favorites-list]');
-  const feedback = root.querySelector('[data-favorite-feedback]');
   const empty = section.querySelector('[data-favorites-empty]');
   function paint() {
     const items = read();
     const focused = document.activeElement;
     const activeId = list.contains(focused) ? focused.closest('li')?.dataset.favoriteId : undefined;
     const activeIndex = activeId ? [...list.children].findIndex(row => row.dataset.favoriteId === activeId) : -1;
-    const focusRemove = focused?.matches('.favorite-remove');
     section.hidden = !empty && !items.length;
     if (empty) { empty.hidden = Boolean(items.length); list.hidden = !items.length; }
     section.querySelector('[data-favorites-count]').textContent = items.length ? String(items.length) : '';
@@ -83,28 +90,30 @@ export function connectPlayerFavorites(root) {
       row.dataset.favoriteId = item.id;
       const link = document.createElement('a');
       link.href = routeHref('players/' + encodeURIComponent(item.id));
-      link.textContent = item.name;
+      link.className = 'showcase-favorite-link';
       link.title = item.name;
-      const remove = document.createElement('button');
-      remove.type = 'button';
-      remove.className = 'button favorite-remove';
-      remove.setAttribute('aria-label', 'Remove ' + item.name + ' from favorites');
-      remove.title = 'Remove favorite';
-      remove.textContent = '×';
-      remove.addEventListener('click', () => {
-        try {
-          write(read().filter(entry => entry.id !== item.id));
-          paint();
-          feedback.textContent = 'Removed ' + item.name + ' from favorites.';
-        } catch { feedback.textContent = 'This browser could not update your favorites.'; }
-      });
-      row.append(link, remove);
+      const portrait = document.createElement(item.avatar ? 'img' : 'span');
+      portrait.className = 'showcase-favorite-portrait';
+      if (item.avatar) {
+        portrait.src = item.avatar;
+        portrait.alt = '';
+        portrait.loading = 'lazy';
+        portrait.draggable = false;
+        portrait.referrerPolicy = 'no-referrer';
+      } else {
+        portrait.textContent = Array.from(item.name).slice(0, 2).join('').toUpperCase();
+        portrait.setAttribute('aria-hidden', 'true');
+      }
+      const label = document.createElement('span');
+      label.textContent = item.name;
+      link.append(portrait, label);
+      row.append(link);
       return row;
     }));
     if (activeId) {
       const replacement = [...list.children].find(row => row.dataset.favoriteId === activeId) ??
         list.children[Math.min(activeIndex, list.children.length - 1)];
-      (replacement?.querySelector(focusRemove ? 'button' : 'a') ??
+      (replacement?.querySelector('a') ??
         (section.hidden ? root.querySelector('#player-filters input') : summary))?.focus();
     }
   }

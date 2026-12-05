@@ -268,3 +268,17 @@
 }
 .showcase-history-card .showcase-recent-remove:hover { color: #fff; background: #3c2c54; }
 .showcase-history-card .showcase-card-stats { position: relative; top: 5px; }
+
+/* Favorites stay compact: just the avatar and player name. */
+.showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 40px) / 6); }
+.showcase-favorites-row > li { grid-template-columns: minmax(0,1fr); }
+.showcase-favorites-row :is(.showcase-shelf-example,.showcase-favorite-link) {
+  display: flex; align-items: center; gap: 7px; min-height: 36px; min-width: 0; padding: 5px 8px; font-size: .79rem;
+}
+.showcase-favorite-portrait {
+  flex: none; width: 24px; height: 24px; border-radius: 6px; background: var(--dim-accent); object-fit: cover;
+}
+span.showcase-favorite-portrait { display: grid; place-items: center; color: var(--accent); font-size: .63rem; }
+.showcase-favorite-link > span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 900px) { .showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 24px) / 4); } }
+@media (max-width: 620px) { .showcase-favorites-row:not([hidden]) { grid-auto-columns: calc((100% - 8px) / 2); } }
