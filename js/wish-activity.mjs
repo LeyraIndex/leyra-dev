@@ -15,7 +15,7 @@ const shiftMonths = (value, months) => {
   return date.getTime();
 };
 const shortDate = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', timeZone:'UTC' });
-const shortMonth = new Intl.DateTimeFormat('en-GB', { month:'short', timeZone:'UTC' });
+const fullMonth = new Intl.DateTimeFormat('en-GB', { month:'long', timeZone:'UTC' });
 const fullDate = new Intl.DateTimeFormat('en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' });
 
 export function collectWishActivity(pulls) {
@@ -34,12 +34,22 @@ export function collectWishActivity(pulls) {
     const months = [0, 1, 3, 6][index] ?? (index - 3) * 12;
     const label = ['1 week', '1 month', '3 months', '6 months'][index] ??
       ((index - 3) + ((index === 4) ? ' year' : ' years'));
-    const start = months ? shiftMonths(latest, -months) : latest - 6 * day;
+    // The short monthly views are calendar months, including the latest pull's month.
+    // Keep rolling year limits so the final range covers the entire recorded history.
+    const start = !months ? latest - 6 * day :
+      months < 12 ? shiftMonths(firstOfMonth(latest), 1 - months) : shiftMonths(latest, -months);
     const id = months ? months + 'm' : '7d';
     ranges.push({ id, label, start, months });
     if (start <= oldest) break;
   }
   return { days, latest, ranges };
+}
+
+export function emptyWishActivity(now = Date.now()) {
+  const d = new Date(now);
+  d.setUTCHours(0,0,0,0);
+  const latest = d.getTime();
+  return { empty:true, days:new Map(), latest, ranges:[{ id:'7d', label:'1 week', start:latest - 6 * day, months:0 }] };
 }
 
 export function wishActivityPeriod(activity, requested) {
@@ -49,16 +59,15 @@ export function wishActivityPeriod(activity, requested) {
     ranges.find(({ id }) => id === '6m') ?? ranges.at(-1);
   const { start, months } = range;
   const monthStep = Math.max(1, Math.ceil(months / 24));
-  const monthBuckets = months >= 3;
+  const monthBuckets = months > 0;
   const buckets = [];
   for (let index = 0, from = start; from <= latest; index++) {
     const next = monthBuckets
       ? shiftMonths(firstOfMonth(start), (index + 1) * monthStep)
       : from + (months ? 7 : 1) * day;
     const to = Math.min(latest, next - day);
-    const monthLabel = date => shortMonth.format(date) + ' ’' + String(new Date(date).getUTCFullYear()).slice(-2);
     const label = monthBuckets ? (monthStep > 1 && firstOfMonth(from) !== firstOfMonth(to)
-      ? monthLabel(from) + '–' + shortMonth.format(to) : monthLabel(from)) : shortDate.format(from);
+      ? fullMonth.format(from) + '–' + fullMonth.format(to) : fullMonth.format(from)) : shortDate.format(from);
     buckets.push({ from, to, label, dates: fullDate.format(from) + (to === from ? '' : ' – ' + fullDate.format(to)), total: 0 });
     from = next;
   }

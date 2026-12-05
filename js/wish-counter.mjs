@@ -9,9 +9,8 @@ import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, p
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
-import { demoWishes } from './wish-demo.mjs?v=20261205.wish-raiden-preview';
-import { collectWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-activity-ranges';
-import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
+import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
+import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-empty-dashboard';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -46,7 +45,8 @@ const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const itemName = wish => wish?.name ?? (wish?.itemId ? 'Item #' + wish.itemId : 'Unknown item');
 const displayName = wish => wish ? itemName(wish) : '—';
-const wishCount = (status, imported) => {
+const wishCount = (status, imported, empty) => {
+  if (empty && imported === null) return 0;
   if (imported !== null) return `<span title="Paimon.moe backup value">${imported}<span class="sr-only"> from Paimon.moe backup</span></span>`;
   return status.count ?? '—';
 };
@@ -70,12 +70,12 @@ function activityMarkup(activity, chosen) {
   const peak = Math.max(1, ...buckets.map(bucket => bucket.total));
   const chartLabel = "Pulls from " + buckets[0].dates.split(" – ")[0] + " to " + buckets.at(-1).dates.split(" – ").at(-1);
   return `<section class="panel wish-activity"><div class="wish-activity-heading"><div>
-    <h2>Wish activity</h2><p aria-live="polite">${countFormat.format(total)} recorded ${total === 1 ? 'wish' : 'wishes'} · Through your latest recorded pull</p>
-    </div><label class="game-filter wish-activity-filter"><span>Time range</span><select data-wish-range>
+    <h2>Wish activity</h2><p aria-live="polite">${countFormat.format(total)} recorded ${total === 1 ? 'wish' : 'wishes'} · ${activity.empty ? 'Import a file to see your activity' : 'Through your latest recorded pull'}</p>
+    </div><label class="game-filter wish-activity-filter"><span>Time range</span><select data-wish-range${activity.empty ? ' disabled' : ''}>
     ${activity.ranges.map(({ id,label }) => `<option value="${id}"${range.id === id ? ' selected' : ''}>${label}</option>`).join('')}
     </select></label></div>
     <div class="wish-chart-scroll" tabindex="0" role="region" aria-label="Wish activity chart">
-      <ol class="wish-chart" aria-label="${chartLabel}" style="--wish-buckets:${buckets.length}">
+      <ol class="wish-chart"${range.months ? ' data-monthly' : ''} aria-label="${chartLabel}" style="--wish-buckets:${buckets.length}">
       ${buckets.map(({ dates,label,total }) => `<li aria-label="${dates}: ${total} pulls" title="${dates}: ${total} pulls">
         <span class="wish-chart-count" aria-hidden="true">${countFormat.format(total)}</span>
         <span class="wish-chart-track" aria-hidden="true"><span style="--wish-bar:${total ? Math.max(2, Math.round(total/peak*100)) : 0}%"></span></span>
@@ -84,18 +84,18 @@ function activityMarkup(activity, chosen) {
     </div></section>`;
 }
 
-export function showWishCounter(root, active, {demo = false} = {}) {
+export function showWishCounter(root, active) {
+  const emptyAccount = { pulls: [], coverage: [] };
   root.innerHTML = `<header class="page-heading game-heading wish-heading">
-      <div><h1>Wish Counter</h1><p>${demo ? 'Demo · Fictional pulls, not saved' : 'Your Genshin wish history stays in this browser.'}</p></div>
+      <div><h1>Wish Counter</h1><p>Your Genshin wish history stays in this browser.</p></div>
       <div class="wish-actions">
-        ${demo ? '<a class="button primary" href="#tools/wish">Back to my wishes</a>' : '<a class="button" href="#tools/wish?demo=1">Try sample data</a>'}
-        <button class="button" type="button" data-export-wishes ${demo ? 'hidden' : 'disabled'}>Export JSON</button>
-        <button class="button primary" type="button" data-import-wishes ${demo ? 'hidden' : 'disabled'}>Import wishes</button>
+        <button class="button" type="button" data-export-wishes disabled>Export JSON</button>
+        <button class="button primary" type="button" data-import-wishes disabled>Import wishes</button>
         <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
       </div>
     </header>
     <p role="status" data-wish-status></p>
-    <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton(demo)}</div>
+    <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton()}</div>
     <dialog class="wish-dialog" aria-labelledby="wish-import-title"></dialog>`;
   const dashboard = root.querySelector('[data-wish-dashboard]');
   const dialog = root.querySelector('.wish-dialog');
@@ -110,25 +110,24 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   let importRequest = 0;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
-    if (demo) return null;
+    if (!uid) return null;
     if (!identities.has(uid)) identities.set(uid, cachedIdentity(uid));
     return identities.get(uid);
   };
 
   function renderAccount() {
     const host = dashboard.querySelector('[data-wish-identity]');
-    const accountIndex = saved.document.accounts.findIndex(account => account.uid === selected);
-    if (!host || accountIndex < 0) return;
+    if (!host) return;
     const id = identityFor(selected);
-    const name = demo ? 'Demo profile ' + (accountIndex + 1) : id?.name || 'Genshin account';
-    const region = demo ? null : uidRegion(selected);
+    const name = selected ? (id?.name || 'Genshin account') : 'No account imported';
+    const region = selected ? uidRegion(selected) : null;
     host.innerHTML = `${id?.namecard ? `<img class="wish-account-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
         <div class="wish-account-identity">
           <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}${id?.avatar ?
             `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
-          <div class="wish-account-copy"><span class="wish-account-kicker">${demo ? 'Sample data' : 'Wish history'}</span>
+          <div class="wish-account-copy"><span class="wish-account-kicker">Wish history</span>
             <h2>${e(name)}</h2>
-            <div class="wish-identity-meta">${demo ? '' : `<span class="wish-uid-chip">UID ${selected}</span>${region ?
+            <div class="wish-identity-meta">${!selected ? '<span class="wish-uid-chip">Import wishes to get started</span>' : `<span class="wish-uid-chip">UID ${selected}</span>${region ?
               `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}`}</div>
           </div>
         </div>`;
@@ -140,7 +139,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
 
   async function loadIdentity() {
     const uid = selected;
-    if (demo || !uidRegion(uid) || attemptedIdentities.has(uid) || identityFor(uid)) return;
+    if (!uid || !uidRegion(uid) || attemptedIdentities.has(uid) || identityFor(uid)) return;
     attemptedIdentities.add(uid);
     const requested = Symbol('showcase');
     pendingIdentities.set(uid, requested);
@@ -185,8 +184,8 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   function render(focus) {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
-    exportButton.disabled = demo || !accounts.length;
-    dashboard.innerHTML = accounts.length ? `
+    exportButton.disabled = !accounts.length;
+    dashboard.innerHTML = `
       <section class="wish-account-section" aria-label="Active wish account">
         <div class="wish-account-card">
           <div data-wish-identity></div>
@@ -194,31 +193,28 @@ export function showWishCounter(root, active, {demo = false} = {}) {
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4m5 4H5m4-4-4 4 4 4"/></svg>
             Switch account</span>
             <select id="wish-account" data-wish-account aria-label="Switch account">
-              ${accounts.map((account,index) => {
+              ${accounts.map(account => {
                 const known = identityFor(account.uid)?.name;
-                const label = demo ? 'Demo profile ' + (index + 1) : (known ? known + ' · ' : '') + 'UID ' + account.uid;
+                const label = (known ? known + ' · ' : '') + 'UID ' + account.uid;
                 return `<option value="${account.uid}"${account.uid === selected ? ' selected' : ''}>${e(label)}</option>`;
               }).join('')}
             </select></label>` : ''}
         </div>
-        ${demo ? '' : `<div class="wish-account-row">
-          <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes>${icon('trash', 16)} Delete history</button>
-        </div>`}
+        <div class="wish-account-row">
+          <button class="button wish-danger wish-delete-trigger" type="button" data-delete-wishes ${accounts.length ? '' : 'disabled'}>${icon('trash', 16)} Delete history</button>
+        </div>
       </section>
       <div class="wish-banners" aria-label="Banner overview"></div>
-      <section class="panel wish-history" data-wish-history></section>` :
-      `<section class="panel wish-empty"><h2>Import your wish history</h2>
-      <p>Choose a JSON backup or a CSV wish export. Review each UID before saving.</p></section>`;
-    if (!accounts.length) return;
+      <section class="panel wish-history" data-wish-history></section>`;
     renderAccount();
     renderBanner(focus);
   }
 
   function renderBanner(focus) {
-    const account = saved.document.accounts.find(account => account.uid === selected);
+    const account = saved.document.accounts.find(account => account.uid === selected) ?? emptyAccount;
     if (chartAccount !== account) {
       chartAccount = account;
-      activity = collectWishActivity(account.pulls);
+      activity = collectWishActivity(account.pulls) ?? emptyWishActivity();
     }
     const summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
@@ -227,8 +223,8 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         <span class="wish-banner-name">${icon(bannerIcons[key], 18)} ${banners[key]}</span>
         <span class="wish-metrics">
           <span><small>Recorded pulls</small><strong>${row.pulls.length.toLocaleString('en-GB')}</strong></span>
-          <span><small>${row.fiveStatus.kind === 'recorded' ? 'Since recorded 5★' : '5★ pity'}${estimateLabel(row.fiveStatus)}</small><strong class="wish-metric-gold">${wishCount(row.fiveStatus, row.importedPity)}</strong></span>
-          <span><small>${row.importedFour !== null ? '4★ Pity' : row.fourStatus.kind === 'recorded' ? 'Since recorded 4★' : 'Since last 4★'}${estimateLabel(row.fourStatus)}</small><strong class="wish-metric-purple">${wishCount(row.fourStatus, row.importedFour)}</strong></span>
+          <span><small>${row.fiveStatus.kind === 'recorded' ? 'Since recorded 5★' : '5★ pity'}${estimateLabel(row.fiveStatus)}</small><strong class="wish-metric-gold">${wishCount(row.fiveStatus, row.importedPity, !row.pulls.length)}</strong></span>
+          <span><small>${row.importedFour !== null ? '4★ Pity' : row.fourStatus.kind === 'recorded' ? 'Since recorded 4★' : 'Since last 4★'}${estimateLabel(row.fourStatus)}</small><strong class="wish-metric-purple">${wishCount(row.fourStatus, row.importedFour, !row.pulls.length)}</strong></span>
         </span>
         <span class="wish-last"><small>Latest 5★</small><span class="wish-last-item">${itemIcon(row.lastFive)}<strong>${e(displayName(row.lastFive))}</strong></span></span>
       </button>`;
@@ -276,7 +272,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     renderBanner();
   });
   dashboard.addEventListener('click', event => {
-    if (!demo && event.target.closest('[data-delete-wishes]')) {
+    if (event.target.closest('[data-delete-wishes]')) {
       void confirmDelete();
       return;
     }
@@ -294,7 +290,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
 
   async function confirmDelete() {
     const uid = selected;
-    if (demo || !uid || dialog.open || !await refreshStorage() || dialog.open) return;
+    if (!uid || dialog.open || !await refreshStorage() || dialog.open) return;
     const snapshot = saved;
     const account = snapshot.document.accounts.find(account => account.uid === uid);
     if (!account || selected !== uid) {
@@ -441,7 +437,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   }
 
   importButton.onclick = () => {
-    if (demo || dialog.open || !active()) return;
+    if (dialog.open || !active()) return;
     dialog.innerHTML = `<h2 id="wish-import-title">Import wishes</h2>
       <p class="wish-import-privacy">Leyra reads only the file you choose. It does not open Genshin, read its files or cache, or ask for a HoYoverse login or private history link.</p>
       <section class="wish-import-route" aria-label="JSON backup">
@@ -499,13 +495,6 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     downloadWishBackup(saved.document);
   };
 
-  if (demo) {
-    const document = demoWishes();
-    saved = { revision:null, document };
-    selected = document.accounts[0].uid;
-    render();
-    return;
-  }
   void refreshStorage().then(ready => {
     if (!ready) return;
     importButton.disabled = false;

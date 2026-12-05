@@ -288,3 +288,5 @@
   }
   .wish-heading::after { opacity:.11; }
 }
+
+.wish-chart[data-monthly] { grid-template-columns:repeat(var(--wish-buckets),minmax(4.15rem,1fr)); }
