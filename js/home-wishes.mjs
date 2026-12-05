@@ -10,7 +10,7 @@ const localArt = new Map([
 ]);
 function wishArtwork(lead) {
   const name = localArt.get(lead.id);
-  return name ? new URL(`../assets/home/wish-${name}.webp`,import.meta.url).href : '';
+  return name ? new URL(`../assets/home/${name}-artwork.webp`,import.meta.url).href : '';
 }
 
 export function currentWishLeads(remote, server, now) {
