@@ -8,6 +8,7 @@ const messages = {
   protected_account: 'This account is protected from that action.',
   suspended: 'This Leyra account is suspended.',
   feature_disabled: 'This feature is currently disabled.',
+  beta_required: 'Leyra is in closed beta. Sign in with an account that has beta access.',
   maintenance: 'Leyra is temporarily unavailable for maintenance.',
   duplicate_report: 'You already have an active report for this category.',
   ticket_closed: 'This ticket is closed.',

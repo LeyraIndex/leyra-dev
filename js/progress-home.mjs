@@ -3,16 +3,16 @@ import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
 
 const cards = [
-  { key:'achievements', title:'Achievement Tracker', label:'Complete', glyph:'nav-checklist', to:'#achievements',
+  { key:'achievements', title:'Achievement Tracker', to:'#achievements',
     text:'Mark achievements as completed and see what’s left by category.', tags:['Checklist','Categories'],
     art:'assets/achievement-icons/UI_AchievementIcon_O001.png' },
-  { key:'wish', title:'Wish Counter', label:'Review', glyph:'spark', to:'#tools/wish',
+  { key:'wish', title:'Wish Counter', to:'#tools/wish',
     text:'Import your wish history, check pity and back up your pulls as JSON.', tags:['Pity','Wish history','Local backups'],
     art:'assets/event-art/hero-fate.webp' },
-  { key:'calculator', title:'Upgrade Calculator', label:'Plan', glyph:'nav-book', to:'#tools/calculator',
+  { key:'calculator', title:'Upgrade Calculator', to:'#tools/calculator',
     text:'Work out the XP books, Mora and materials needed for ascensions and talents.', tags:['Levels','Ascension','Talents'],
     art:'assets/home/progress/heros-wit.webp' },
-  { key:'collection', title:'My Collection', label:'Organize', glyph:'bookmark', to:'#my-collection',
+  { key:'collection', title:'My Collection', to:'#my-collection',
     text:'Keep track of the characters and weapons you own.', tags:['Characters','Weapons'],
     art:'assets/home/progress/collection-chest.webp' },
 ];
@@ -32,11 +32,10 @@ export function progressHome(loading = false) {
       <h1>Progress</h1>
       <p>Plan your next upgrade, keep track of your collection and see how far you’ve come.</p>
     </header>
-    <div class="progress-hub-grid">${cards.map(({key,title,label,glyph,to,text,tags,art})=>`
+    <div class="progress-hub-grid">${cards.map(({key,title,to,text,tags,art})=>`
       <${loading ? 'div' : 'a'} class="progress-hub-card progress-hub-${key}"${loading ? '' : ` href="${to}"`}>
         <div class="progress-hub-body">
           <div class="progress-hub-copy">
-            <div class="progress-hub-kicker">${icon(glyph,17)} ${label}</div>
             <h2>${loading ? placeholder('title') : title}</h2><p>${loading ? placeholder('line') : text}</p>
             <ul class="progress-hub-tags" aria-label="Features">${tags.map(tag=>`<li>${loading ? ' ' : tag}</li>`).join('')}</ul>
           </div>

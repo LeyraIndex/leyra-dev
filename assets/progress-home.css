@@ -18,14 +18,14 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 .progress-hub-body { position:relative; isolation:isolate; overflow:hidden; display:grid; align-items:center; grid-template-columns:minmax(0,1fr) minmax(60px,31%); gap:.45rem;
   padding:clamp(.85rem,2.1vw,1.8rem); min-height:clamp(155px,13vw,205px); min-width:0; }
 .progress-hub-copy { position:relative; z-index:1; min-width:0; }
-.progress-hub-copy h2 { font-size:clamp(1.3rem,2.1vw,2rem); margin:.35rem 0 .48rem; line-height:1.12; color:var(--progress-ink); overflow-wrap:anywhere; }
-.progress-hub-copy p { margin:0; color:var(--progress-muted); font-size:.88rem; line-height:1.4; max-width:36ch; }
+.progress-hub-copy h2 { font-size:clamp(1.5rem,2.4vw,2.5rem); margin:0 0 .55rem; line-height:1.12; color:var(--progress-ink); overflow-wrap:anywhere; }
+.progress-hub-copy p { margin:0; color:var(--progress-muted); font-size:clamp(.94rem,1.12vw,1.08rem); line-height:1.4; max-width:41ch; }
 .progress-hub-tags { display:flex; flex-wrap:wrap; gap:.3rem; padding:0; margin:.75rem 0 0; list-style:none; }
-.progress-hub-tags li { font-size:.72rem; color:#eee0f4; padding:.2rem .43rem; background:#16102070; border:1px solid #eee4fb2c; border-radius:999px; }
+.progress-hub-tags li { font-size:.79rem; color:#eee0f4; padding:.2rem .43rem; background:#16102070; border:1px solid #eee4fb2c; border-radius:999px; }
 .progress-hub-art { display:grid; place-items:center; min-width:0; }
 .progress-hub-art::before { content:""; width:min(100%,165px); aspect-ratio:165 / 135; }
 .progress-hub-foot { display:flex; justify-content:space-between; align-items:center; gap:.55rem; padding:.68rem clamp(.85rem,2.1vw,1.8rem);
-  border-top:1px solid #eee4ff20; background:#14101a81; color:var(--tool-accent); font-size:.86rem; font-weight:700; }
+  border-top:1px solid #eee4ff20; background:#14101a81; color:var(--tool-accent); font-size:.95rem; font-weight:700; }
 .progress-hub-loading .progress-hub-copy h2 .skeleton-title { display:block; width:80%; height:1em; }
 .progress-hub-loading .progress-hub-copy p .skeleton-line { display:block; width:100%; height:1em; }
 .progress-hub-loading .progress-hub-tags li { min-width:3rem; }
