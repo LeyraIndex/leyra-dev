@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="128" viewBox="0 0 216 128" fill="none">
+ <defs>
+  <radialGradient id="halo"><stop stop-color="#795be6" stop-opacity=".85"/><stop offset="1" stop-color="#473380" stop-opacity="0"/></radialGradient>
+  <radialGradient id="gate" cx=".62" cy=".36" r=".72"><stop stop-color="#78a8ff"/><stop offset=".45" stop-color="#5a35bf"/><stop offset="1" stop-color="#141435"/></radialGradient>
+  <linearGradient id="stone" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#aaa4dc"/><stop offset="1" stop-color="#333052"/></linearGradient>
+ </defs>
+ <ellipse cx="113" cy="68" rx="98" ry="62" fill="url(#halo)"/>
+ <path d="M25 121 51 84l20 9 10 24 68-4 19-28 33 32v11H19Z" fill="#14152c" opacity=".8"/>
+ <g stroke="#c0b9ff" opacity=".54"><circle cx="113" cy="68" r="52" stroke-dasharray="2 6"/><path d="m22 41 30 12 23-19m80 0 22 17 20-6"/><path d="m112 8 4 7-4 7-4-7zM39 75l3 5-3 5-3-5zm142-5 3 6-3 6-3-6z"/></g>
+ <path d="M74 113V61l9-21 17-11 13-9 13 9 17 11 9 21v52Z" fill="url(#stone)" stroke="#d4c9ff"/>
+ <path d="M82 112V64l9-18 22-16 22 16 9 18v48Z" fill="url(#gate)" stroke="#8e8ce8" stroke-width="2"/>
+ <g stroke="#c7d7ff" opacity=".8"><path d="M121 48c-29-5-42 28-17 42 17 10 39-12 25-26-8-8-24-2-24 8 0 7 11 10 14 2"/><path d="M91 87c10 24 54 14 52-14" opacity=".62"/></g>
+ <path d="M68 113h90l6 8H62Z" fill="#555079" stroke="#9692c3"/>
+ <path d="M58 123h111l4 4H54Z" fill="#282944" />
+ <g fill="#e8e3ff"><circle cx="98" cy="59" r="1.5"/><circle cx="128" cy="95" r="1.4"/><circle cx="141" cy="19" r="1.6"/><circle cx="163" cy="61" r="1.5"/><path d="m114 67 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>

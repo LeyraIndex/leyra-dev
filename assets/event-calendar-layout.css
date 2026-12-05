@@ -451,3 +451,17 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   .calendar-endgame-copy { min-height:78px; padding-block:.7rem; }
   .calendar-endgame-card .calendar-card-foot { min-height:76px; }
 }
+
+/* Illustrations fill the existing card face, without adding a media row. */
+.calendar-endgame-copy:has(.calendar-endgame-art) { overflow:hidden; }
+.calendar-endgame-art {
+  position:absolute; z-index:-1; inset:0 0 0 auto; height:100%; width:min(44%,178px);
+  object-fit:cover; object-position:center 48%; opacity:.93;
+  mask-image:linear-gradient(90deg,transparent 1%,#000 63%);
+  pointer-events:none; user-select:none;
+}
+.calendar-endgame-copy:has(.calendar-endgame-art)::after { opacity:.1; }
+.calendar-endgame-art ~ div { text-shadow:0 1px 5px #10172f,0 1px 12px #10172f; }
+@media (max-width:760px) {
+  .calendar-endgame-art { width:min(42%,166px); opacity:.62; }
+}

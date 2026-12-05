@@ -91,6 +91,7 @@ function endgameHTML(modes) {
     <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
       `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
         <div class="calendar-endgame-copy">
+          <img class="calendar-endgame-art" src="assets/event-art/endgame-${id}.svg" width="216" height="128" alt="" draggable="false" decoding="async">
           <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
           <div><span class="calendar-endgame-eyebrow">${id === 'stygian' ? 'Limited rotation' : 'Monthly reset'}</span><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
         </div>

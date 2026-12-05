@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="216" height="128" viewBox="0 0 216 128" fill="none">
+ <defs>
+  <radialGradient id="light"><stop stop-color="#7aceb4" stop-opacity=".75"/><stop offset="1" stop-color="#286c68" stop-opacity="0"/></radialGradient>
+  <linearGradient id="cloth" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#62af99"/><stop offset="1" stop-color="#265752"/></linearGradient>
+  <linearGradient id="gold" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff0b3"/><stop offset="1" stop-color="#d69357"/></linearGradient>
+ </defs>
+ <ellipse cx="111" cy="67" rx="103" ry="62" fill="url(#light)"/>
+ <path d="M40 118V30Q113 1 184 30v88Z" fill="#173340" stroke="#8ac4ae" stroke-width="2"/>
+ <path d="M50 109V35q63-22 124 0v74Z" fill="#152d3c" stroke="#508e85"/>
+ <path d="m101 34 31 0 31 75H65Z" fill="#e5d59a" opacity=".15"/>
+ <g fill="url(#cloth)" stroke="#a1dcc7"><path d="M42 28q26-18 73-3c-15 18-31 34-48 38l4 40-30 15Z"/><path d="M182 28q-26-18-73-3c15 18 31 34 48 38l-4 40 30 15Z"/></g>
+ <g stroke="#f4d395" opacity=".77"><path d="M41 78q10 6 27-9m114 9q-10 6-27-9M49 32q14-7 55-5m71 5q-14-7-55-5"/><path d="m113 42 5 17 17 5-17 5-5 17-5-17-17-5 17-5Z"/></g>
+ <path d="M82 107h64l10 9H72Z" fill="#4a7b71" stroke="#a3c6a9"/>
+ <path d="M112 87c-8-10-19-9-24-5v21c8-3 13-2 24 2 10-4 16-5 24-2V82c-5-4-16-5-24 5Z" fill="url(#gold)" stroke="#ffedbc"/>
+ <path d="M112 87v17m-18-15c7-1 10 0 14 3m-14 4c7-1 10 0 14 3m22-10c-7-1-10 0-14 3m14 4c-7-1-10 0-14 3" stroke="#a57251" opacity=".8"/>
+ <g fill="#fff0bd"><circle cx="76" cy="78" r="1.6"/><circle cx="147" cy="77" r="1.6"/><path d="m111 57 2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></g>
+</svg>
