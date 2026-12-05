@@ -365,5 +365,5 @@
   .home-wish-art:has(img[data-official]) { inset-inline-end:1%; }
 }
 @media (min-width:1250px) {
-  .home-wish-art:has(img[data-official]) { inset-inline-end:17%; }
+  .home-wish-art:has(img[data-official]) { inset-inline-end:14%; }
 }
