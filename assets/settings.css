@@ -173,12 +173,19 @@
   .settings-redesign #account-management .ownership-visual-steps > p { grid-column: 1 / -1; }
 }
 
-/* On phones the category picker is the first row and stays within reach. */
+/* Settings shares the Database tab rail; account panels remain in one column. */
+#content .settings-tabs-layout { grid-template-columns:minmax(0,1fr); }
+.settings-tabs-switch { --switch-sections:4; }
 @media (max-width:890px) {
-  #content[data-page="settings"] .settings-redesign > .settings-sidebar {
-    grid-area:1 / 1; position:sticky; top:calc(var(--site-header-height,60px) + 6px); z-index:4;
+  #content .settings-tabs-view > .settings-tabs-switch {
+    position:sticky; top:calc(var(--site-header-height,60px) + 6px); z-index:4;
   }
-  #content[data-page="settings"] .settings-redesign > .settings-content { grid-area:2 / 1; }
+}
+@media (max-width:560px) {
+  #content .settings-tabs-switch a {
+    min-height:44px; padding-inline:4px; white-space:normal;
+    font-size:clamp(.65rem,2.7vw,.82rem); line-height:1.15;
+  }
 }
 
 .settings-redesign .settings-guest-footer { margin-block:1.15rem 0; max-width:850px; }

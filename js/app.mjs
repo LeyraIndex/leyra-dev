@@ -19,7 +19,7 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.reduce-motion';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-switch';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
@@ -34,7 +34,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-bac
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.reduce-motion';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-skeleton';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-switch';
 
 import { showAchievements } from './achievements.mjs?v=20261205.reduce-motion';
 
@@ -293,14 +293,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     content.querySelector(':scope > .database-switch')?.contains(document.activeElement);
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
-  const switchMobileSettings = section === 'settings' && !extra && rawId !== 'profile' &&
-    isSettingsRoute(renderedHash) && renderedUser === currentUser && matchMedia('(max-width: 890px)').matches &&
-    Boolean(content.querySelector('.settings-redesign > .settings-workspace'));
-  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchMobileSettings;
+  const switchSettingsTab = section === 'settings' && !extra && rawId !== 'profile' &&
+    isSettingsRoute(renderedHash) && renderedUser === currentUser &&
+    Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
+  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
   const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchMobileSettings ? '' :
+  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
     page === 'home' ? homeSkeleton?.outerHTML ?? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
@@ -311,7 +311,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
-    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage), {withBack:!standaloneOverview});
+    pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage), {withBack:!standaloneOverview,settingsTab:rawId});
   const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
@@ -330,12 +330,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchMobileSettings) {
+  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchMobileSettings && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -549,8 +549,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell && !switchMobileSettings) window.scrollTo(0, 0);
-    if (switchMobileSettings && moveFocus && window.scrollY > content.offsetTop) {
+    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
+    if (switchSettingsTab && moveFocus && window.scrollY > content.offsetTop) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }
     const title = content.querySelector('h1')?.textContent?.trim().replace(/\s+/g, ' ');

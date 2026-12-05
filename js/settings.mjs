@@ -6,12 +6,8 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 
 import { icon } from './icons.mjs?v=20261201.2';
 
-const categories = {
-  appearance: { label:'Appearance', glyph:'spark', description:'Control animations and how your name appears in the navigation.' },
-  linked: { label:'Linked Accounts', glyph:'users', description:'Manage the Genshin UIDs linked to your Leyra account.' },
-  privacy: { label:'Privacy', glyph:'shield', description:'Choose what other players can see and what appears on your Build Cards.' },
-  account: { label:'Account', glyph:'nav-portrait', description:'View your Discord connection and manage your Leyra account.' },
-};
+import { settingsCategories as categories, settingsSwitch } from './settings-switch.mjs?v=20261205.settings-switch';
+
 const checkbox = (field, label, active, description) => `<label class="settings-switch-row">
   <span class="settings-switch-copy"><strong>${label}</strong>${description ? `<small>${description}</small>` : ''}</span>
   <input class="settings-switch-input" type="checkbox" name="${field}"${active ? ' checked' : ''}>
@@ -96,10 +92,10 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       <p>Joined ${profile.joinedAt ? new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(profile.joinedAt)) : '—'}</p>`}
       <div id="account-management"></div></div>`,
   };
-  const markup = `<div class="page-heading settings-page-heading"><h1>Settings</h1></div>
-    <div class="settings-layout settings-redesign">
-      <nav class="panel settings-sidebar" aria-label="Settings">${Object.entries(categories).map(([id,item]) =>
-        `<a href="#settings/${id}"${id === key ? ' aria-current="page"' : ''}>${icon(item.glyph,18)}<span>${item.label}</span></a>`).join('')}</nav>
+  const markup = `<div class="settings-tabs-view">
+    ${settingsSwitch(key)}
+    <div class="page-heading settings-page-heading"><h1>Settings</h1></div>
+    <div class="settings-layout settings-redesign settings-tabs-layout">
       <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
         <header class="settings-section-heading"><span class="settings-section-icon">${icon(tab.glyph,22)}</span>
           <div><h2 id="settings-heading">${tab.label}</h2><p>${tab.description}</p></div></header>
@@ -109,15 +105,15 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
           <button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
         </div>` : ''}
       </section>
-    </div>`;
-  const currentPanel = matchMedia('(max-width: 890px)').matches
-    ? root.querySelector('.settings-redesign > .settings-workspace') : null;
+    </div>
+  </div>`;
+  const currentPanel = root.querySelector('.settings-tabs-layout > .settings-workspace');
   if (currentPanel) {
     const next = document.createElement('template');
     next.innerHTML = markup;
     currentPanel.replaceWith(next.content.querySelector('.settings-workspace'));
-    for (const [index, link] of [...root.querySelectorAll('.settings-sidebar a')].entries()) {
-      if (Object.keys(categories)[index] === key) link.setAttribute('aria-current','page');
+    for (const link of root.querySelectorAll('.settings-tabs-switch a')) {
+      if (linkRoute(link) === '#settings/' + key) link.setAttribute('aria-current','page');
       else link.removeAttribute('aria-current');
     }
     const panel = root.querySelector('.settings-workspace');
@@ -126,7 +122,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         { duration:180, easing:'ease-out' });
   } else {
     root.innerHTML = markup;
-    root.querySelector('.settings-sidebar').addEventListener('click', event => {
+    root.querySelector('.settings-tabs-switch').addEventListener('click', event => {
       if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target.closest('a[href]');
       const route = link && linkRoute(link);
