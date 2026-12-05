@@ -9,19 +9,23 @@ import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-
 import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-ingame-item-ids';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
+import { buildPaimonWishExport } from './wish-paimon-export.mjs?v=20261205.paimon-export';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
 import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
-function downloadWishBackup(documentSnapshot) {
-  const snapshot = mergeWishFile({ accounts: [] }, documentSnapshot).document;
-  const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type: 'application/json' }));
+function downloadWishJson(snapshot, filename) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(snapshot)], { type:'application/json' }));
   const link = document.createElement('a');
   link.href = url;
-  link.download = 'Leyra-wish.json';
+  link.download = filename;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+function downloadWishBackup(documentSnapshot) {
+  const snapshot = mergeWishFile({ accounts:[] }, documentSnapshot).document;
+  downloadWishJson(snapshot, 'Leyra-wish.json');
 }
 const identityKey = uid => 'leyra.wish-showcase.v1.' + uid;
 const maxIdentityAge = 7 * 86400_000;
@@ -670,7 +674,7 @@ export function showWishCounter(root, active) {
       <h3>Read your stats</h3>
       <p>Click a banner to see its pulls and filter by stars. The breakdown shows your recorded drop rates and gaps between drops. Gaps are not exact pity if wishes are missing.</p>
       <h3>Back up or delete</h3>
-      <p>Wishes stay in this browser. <strong>Export</strong> backs up every UID to one JSON file. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
+      <p>Wishes stay in this browser. <strong>Export</strong> offers a complete Leyra backup or a separate Paimon.moe-compatible export. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
@@ -731,9 +735,99 @@ export function showWishCounter(root, active) {
     }
   };
   exportButton.onclick = async () => {
-    if (!await refreshStorage()) return;
-    render();
-    downloadWishBackup(saved.document);
+    if (dialog.open || historyDialog.open || !await refreshStorage() || !active() ||
+        dialog.open || historyDialog.open || !saved.document.accounts.length) return;
+    const snapshot = saved.document;
+    dialog.innerHTML = `<h2 id="wish-import-title">Export wishes</h2>
+      <section class="wish-import-route">
+        <h3>Leyra backup</h3>
+        <p>Save every UID, original Wish IDs and recorded history in one file. Use this file to restore Leyra.</p>
+        <button type="button" class="button primary" data-leyra-download autofocus>Download Leyra backup</button>
+      </section>
+      <form class="wish-import-route wish-paimon-export">
+        <h3>Export for Paimon.moe</h3>
+        <p class="wish-delete-warning"><strong>Paimon.moe replaces its local data when importing a backup.</strong>
+          Add a current Paimon.moe Settings backup below to keep that data. Leyra adds separate accounts and does not merge or replace your existing account histories.</p>
+        <label class="wish-paimon-field">Which UID?
+          <select name="wish-scope">
+            ${snapshot.accounts.map(({uid}) => `<option value="${uid}" ${selected===uid?'selected':''}>UID ${uid}</option>`).join('')}
+            ${snapshot.accounts.length>1 ? '<option value="all">All saved UIDs</option>' : ''}
+          </select>
+        </label>
+        <label class="wish-paimon-field">Current Paimon.moe backup (optional)
+          <input type="file" name="paimon-base" accept=".json,application/json">
+        </label>
+        <label class="wish-coverage"><input type="checkbox" name="standalone">
+          I want a standalone file for an empty Paimon.moe setup, without copying existing data.</label>
+        <p>Files are processed locally. Original Wish IDs and Leyra coverage data are only in the Leyra backup.</p>
+        <p data-paimon-export-status role="status"></p>
+        <div data-paimon-export-preview></div>
+        <button type="submit" class="button" data-paimon-prepare>Preview Paimon.moe export</button>
+      </form>
+      <button type="button" class="button" data-close-export>Close</button>`;
+    const form = dialog.querySelector('.wish-paimon-export');
+    const status = form.querySelector('[data-paimon-export-status]');
+    const preview = form.querySelector('[data-paimon-export-preview]');
+    const prepare = form.querySelector('[data-paimon-prepare]');
+    const file = form.elements.namedItem('paimon-base');
+    const stand = form.elements.namedItem('standalone');
+    const scope = form.elements.namedItem('wish-scope');
+    let revision = 0;
+    const invalidate = () => {
+      revision++;
+      status.textContent = '';
+      preview.replaceChildren();
+    };
+    form.addEventListener('change', event => {
+      if (event.target === file) {
+        stand.disabled = Boolean(file.files?.length);
+        if (stand.disabled) stand.checked = false;
+      }
+      invalidate();
+    });
+    dialog.querySelector('[data-leyra-download]').onclick = () => downloadWishBackup(snapshot);
+    dialog.querySelector('[data-close-export]').onclick = () => dialog.close();
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (prepare.disabled) return;
+      invalidate();
+      const request = revision;
+      const base = file.files?.[0];
+      if (!base && !stand.checked) {
+        status.textContent = 'Choose a current Paimon.moe backup or confirm you want a standalone export.';
+        return;
+      }
+      if (base?.size > maxWishFileBytes) {
+        status.textContent = 'Choose a Paimon.moe backup up to 40 MiB.';
+        return;
+      }
+      const accounts = scope.value === 'all' ? snapshot.accounts : snapshot.accounts.filter(row=>row.uid===scope.value);
+      prepare.disabled = true;
+      status.textContent = 'Checking format compatibility…';
+      try {
+        const input = base ? JSON.parse((await base.text()).replace(/^\uFEFF/,'')) : null;
+        if (base && (input === null || typeof input !== 'object')) throw new Error('Choose a Paimon.moe Settings backup.');
+        const result = buildPaimonWishExport(accounts,input);
+        if (!active() || !dialog.open || !form.isConnected || revision !== request) return;
+        status.textContent = result.total ?
+          'Compatible wishes: ' + countFormat.format(result.total) + ' · Not included: ' + countFormat.format(result.skipped) + '.' :
+          'No compatible wishes could be exported. Your Leyra backup still contains your history.';
+        preview.innerHTML = `<ul class="wish-paimon-report">${result.reports.map(row=>`<li><strong>UID ${row.uid}</strong>${row.slot ? ` → ${row.slot}` : ''}: ${countFormat.format(row.included)} included${row.items ? ` · ${countFormat.format(row.items)} unknown or mismatched items` : ''}${row.dates ? ` · ${countFormat.format(row.dates)} outside known banner dates` : ''}${row.server ? ` · ${countFormat.format(row.server)} unsupported server records` : ''}</li>`).join('')}</ul>
+          ${result.total ? `<p>Use Paimon.moe → Settings → Export &amp; Import Data → Import Data. Keep your original backup.</p>
+          <button type="button" class="button primary" data-paimon-download>${result.skipped ? 'Download compatible wishes only' : 'Download Paimon.moe file'}</button>` : ''}`;
+        const download = preview.querySelector('[data-paimon-download]');
+        if (download) download.onclick = () => {
+          if (revision !== request || !form.isConnected || !dialog.open) return;
+          downloadWishJson(result.document, 'Leyra-for-Paimon.moe.json');
+        };
+      } catch (error) {
+        if (active() && dialog.open && form.isConnected && revision === request) {
+          status.textContent = error instanceof SyntaxError ? 'The selected backup is not valid JSON.' : error.message;
+        }
+      } finally { prepare.disabled = false; }
+    };
+    dialog.oncancel = null;
+    dialog.showModal();
   };
 
   void refreshStorage().then(ready => {
