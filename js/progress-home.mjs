@@ -41,11 +41,7 @@ export function progressHome(loading = false) {
             <ul class="progress-hub-tags" aria-label="Features">${tags.map(tag=>`<li>${loading ? ' ' : tag}</li>`).join('')}</ul>
           </div>
           <div class="progress-hub-art" aria-hidden="true">
-            <svg width="165" height="135" viewBox="0 0 165 135" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="82" cy="65" r="53" opacity=".19"/><circle cx="82" cy="65" r="61" stroke-dasharray="2 6" opacity=".32"/>
-              <path d="M10 65h145m-73-62v124" opacity=".15"/>
-            </svg>
-            ${loading ? '' : `<img class="progress-hub-game-icon" src="${art}" alt="" width="156" height="156" decoding="async" draggable="false">`}
+            ${loading ? '' : `<img class="progress-hub-game-icon" src="${art}" alt="" width="365" height="365" decoding="async" draggable="false">`}
           </div>
         </div>
         <div class="progress-hub-foot">${loading ? placeholder('short') : `Open ${title} ${arrow}`}</div>

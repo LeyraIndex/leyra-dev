@@ -37,7 +37,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-big-icons';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-watermark';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-matching-skeleton';
