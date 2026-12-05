@@ -452,9 +452,13 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   .calendar-endgame-card .calendar-card-foot { min-height:76px; }
 }
 
-.calendar-endgame-card { grid-template-rows:auto 1fr auto; }
+.calendar-endgame-card { grid-template-rows:1fr auto; }
+.calendar-endgame-top {
+  position:relative; isolation:isolate; display:grid; align-content:end;
+  padding-top:clamp(110px,11vw,154px); background:#171c31;
+}
 .calendar-endgame-media {
-  position:relative; isolation:isolate; overflow:hidden; height:clamp(110px,11vw,154px);
+  position:absolute; inset:0; z-index:-1; overflow:hidden;
   background:radial-gradient(ellipse at 60% 10%,color-mix(in srgb,var(--event-accent) 24%,transparent),transparent),#171c31;
 }
 .calendar-endgame-media img,.calendar-endgame-media .calendar-skeleton-image {
@@ -464,12 +468,18 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 .calendar-endgame-card[data-endgame="stygian"] .calendar-endgame-media img { object-position:50% 53%; }
 .calendar-endgame-media::after {
   content:""; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(to bottom,transparent 58%,#171c31 100%);
+  background:linear-gradient(to bottom,transparent 31%,#171c3130 50%,#171c31a8 72%,#171c31 100%);
 }
-.calendar-endgame-card .calendar-endgame-copy { min-height:84px; background:#171c31; padding-block:.68rem; }
+.calendar-endgame-card .calendar-endgame-copy { min-height:84px; background:transparent; padding-block:.68rem; }
 .calendar-endgame-card .calendar-endgame-copy::after { opacity:0; }
 .calendar-endgame-card .calendar-card-foot { border-color:#afc2ed21; }
+.calendar-endgame-copy h3,.calendar-endgame-copy p { text-shadow:0 1px 5px #0f1729; }
 @media (max-width:760px) {
-  .calendar-endgame-media { height:clamp(98px,32vw,134px); }
+  .calendar-endgame-top { padding-top:clamp(98px,32vw,134px); }
   .calendar-endgame-card .calendar-endgame-copy { min-height:77px; }
+}
+
+/* Match the supplied transparent emblems in the existing icon slot. */
+.calendar-endgame-icon > img {
+  display:block; width:35px; height:35px; max-width:100%; object-fit:contain; pointer-events:none; user-select:none;
 }

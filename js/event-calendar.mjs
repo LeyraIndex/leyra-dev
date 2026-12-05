@@ -1,13 +1,12 @@
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-reset-layout';
-import { icon } from './icons.mjs?v=20261205.events-calendar-icon';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
 import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-clean-webp';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-mode-emblems';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -97,12 +96,14 @@ function endgameCover(id) {
 function endgameHTML(modes) {
   return `<section class="calendar-section" aria-labelledby="calendar-endgame-title">
     <h2 id="calendar-endgame-title">Endgame</h2>
-    <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
+    <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,summary,notice,fallback,entry,timing}) =>
       `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
+        <div class="calendar-endgame-top">
         <div class="calendar-endgame-media" aria-hidden="true">${endgameCover(id)}</div>
         <div class="calendar-endgame-copy">
-          <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
+          <span class="calendar-endgame-icon" aria-hidden="true"><img src="assets/event-art/${endgameCovers[id][0]}-icon.webp" width="128" height="128" alt="" draggable="false" decoding="async"></span>
           <div><span class="calendar-endgame-eyebrow">${id === 'stygian' ? 'Limited rotation' : 'Monthly reset'}</span><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
+        </div>
         </div>
         <div class="calendar-card-foot">
           ${timing ? timerHTML(entry ?? {},timing) : `<div class="calendar-deadline"><span>${fallback.label}</span></div>`}
