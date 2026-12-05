@@ -39,6 +39,30 @@ const rotationInterval = 6200;
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
 const orbit='<svg class="database-atlas-orbit" width="320" height="240" viewBox="0 0 320 240" fill="none" aria-hidden="true"><g stroke="currentColor"><circle cx="160" cy="120" r="79"/><circle cx="160" cy="120" r="100" stroke-dasharray="2 7"/><path d="M35 120h250M160 4v232" opacity=".35"/><path d="m160 30 88 90-88 90-88-90 88-90Z" opacity=".42"/></g><g fill="currentColor"><circle cx="96" cy="73" r="3"/><circle cx="240" cy="102" r="2"/><circle cx="179" cy="219" r="2"/><path d="m257 52 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/><path d="m67 174 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></g></svg>';
 
+const atlasMedal = (kind, x, y, radius, artwork, accent, tint) => `<g class="atlas-medal atlas-medal--${kind}" transform="translate(${x} ${y})">
+  <circle r="${radius + 8}" fill="none" stroke="${accent}" stroke-opacity=".23" stroke-dasharray="2 6"/>
+  <circle r="${radius}" fill="${tint}" fill-opacity=".92" stroke="${accent}" stroke-opacity=".72"/>
+  <circle r="${radius - 6}" fill="none" stroke="${accent}" stroke-opacity=".23"/>
+  <image href="assets/database-category/${artwork}.webp" x="${-radius + 8}" y="${-radius + 8}" width="${(radius - 8) * 2}" height="${(radius - 8) * 2}"/>
+</g>`;
+const atlasHeroArtwork = `<svg class="database-atlas-hero-art" style="position:absolute;pointer-events:none;" width="440" height="174" viewBox="0 0 440 174" fill="none" aria-hidden="true" focusable="false">
+  <defs><radialGradient id="database-hero-glow"><stop stop-color="#aaabf0" stop-opacity=".28"/><stop offset="1" stop-color="#8b9bff" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="225" cy="90" rx="211" ry="81" fill="url(#database-hero-glow)"/>
+  <g class="atlas-hero-paths" stroke="#bacedf" stroke-opacity=".35">
+    <ellipse cx="223" cy="88" rx="169" ry="59" transform="rotate(-8 223 88)"/>
+    <ellipse cx="223" cy="88" rx="188" ry="74" transform="rotate(7 223 88)" stroke-opacity=".21" stroke-dasharray="2 8"/>
+    <path d="M58 120 111 99l79-32 40 14 112 31 44-48M74 45l39 54 28 48m201-35 45 14"/>
+  </g>
+  <g class="atlas-hero-stars" fill="#d2e3ff">
+    <circle cx="60" cy="125" r="2"/><circle cx="190" cy="67" r="2"/><circle cx="387" cy="126" r="2"/>
+    <path d="m75 34 3 8 8 3-8 3-3 8-3-8-8-3 8-3Zm312 22 2 6 6 2-6 2-2 6-2-6-6-2 6-2Zm-246 85 2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+    <circle cx="299" cy="39" r="2" opacity=".58"/><circle cx="289" cy="151" r="1.5" opacity=".66"/>
+  </g>
+  ${atlasMedal('weapon',112,100,33,'aquila-favonia','#ffe1a3','#493448')}
+  ${atlasMedal('artifact',343,111,34,'harmonic-whimsy','#b6f2e3','#26474c')}
+  ${atlasMedal('character',228,78,50,'traveler','#e0cfff','#3e3061')}
+</svg>`;
+
 export function databaseSwitch(current, detail = false, loading = false) {
   const tabs = [{key:'database',title:'Database'}, ...entries].map(({key,title}) => ({key,title,to:'#'+key}));
   return sectionSwitch('Database',tabs,current,detail,loading);
@@ -50,6 +74,7 @@ export function databaseHome(loading = false) {
       <div class="reference-hero-kicker"><span aria-hidden="true">${icon('spark',16)}</span> Teyvat Reference</div>
       <h1>Database</h1>
       <p>Look up the characters, weapons and artifact sets behind your builds.</p>
+      ${loading ? '' : atlasHeroArtwork}
     </header>
     <div class="database-atlas-grid">${entries.map((entry,i)=>{
       const {key,title,glyph,label,description,tags,image}=entry;

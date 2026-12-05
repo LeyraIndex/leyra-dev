@@ -28,7 +28,7 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-rotation-expanded';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-hero-constellation';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-smooth-tabs';
