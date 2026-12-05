@@ -331,7 +331,7 @@
 
 @media (min-width:1250px) {
   /* Center the portrait in the marked space instead of over the orbit. */
-  .home-wish-art { inset-inline-end:29.5%; }
+  .home-wish-art { inset-inline-end:25.5%; }
   .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:min(36ch,29%); }
 }
 
