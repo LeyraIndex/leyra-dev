@@ -1,3 +1,4 @@
+import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
 import { characterBuildScoreLink } from './build-score.mjs?v=20261204.leyra-dev-preview-picker';
@@ -179,7 +180,7 @@ function profileOwnership(player, canLinkAccount) {
   if (!player) return '';
   const accountIcon = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>`;
   if (player.verified) {
-    if (!/^[a-z0-9][a-z0-9_]{2,23}$/.test(player.username ?? '')) {
+    if (!isLeyraUsername(player.username)) {
       return '<span class="uid-owner-link">Linked Account</span>';
     }
     const label = escapeText(player.ownerDisplayName || player.username);
