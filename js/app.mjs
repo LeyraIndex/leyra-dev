@@ -1,3 +1,4 @@
+import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
@@ -28,7 +29,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-compact-favorites';
+import * as views from './views.mjs?v=20261205.showcase-help';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-compact-favorites';
@@ -527,7 +528,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
       const stopPlayers = connectPlayers(isCurrent, demoShowcases);
-      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); };
+      const stopShowcaseHero = connectShowcaseHero(content);
+      disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
@@ -648,6 +650,10 @@ function connectPlayers(isCurrent, demo) {
 
   const result = content.querySelector('#player-results');
   const directory = form.closest('.showcase-directory');
+  const help = directory.querySelector('#showcase-help');
+  directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
+    if (!help.open) help.showModal();
+  });
   if (!demo) directory.addEventListener('toggle', async event => {
     const disclosure = event.target;
     if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;

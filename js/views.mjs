@@ -101,13 +101,13 @@ function showcaseShelves(demo) {
   const samples = demo ? showcaseDemoShelves().favorites : [];
   const badge = demo ? ' <span class="showcase-demo-badge">Demo</span>' : '';
   return {
-    favorites: demo ? `<details class="panel showcase-shelf" open>
+    favorites: demo ? `<details class="panel showcase-shelf showcase-favorites-header" open>
       <summary><span>${icon('star')} Favorites</span>${badge}</summary>
       <ul class="showcase-shelf-list showcase-demo-shelf-list showcase-favorites-row" aria-label="Demo favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
         <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="24" height="24" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
       </li>`).join('')}</ul>
     </details>` : `<div class="showcase-shelves">
-      <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
+      <details class="panel player-favorites showcase-shelf showcase-favorites-header" data-player-favorites data-showcase-shelf open>
         <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
         <p data-favorites-empty>Favorite a real player profile to see it here.</p>
         <ul class="player-favorites-list showcase-shelf-list showcase-favorites-row" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
@@ -133,17 +133,43 @@ export function players({ demo = false, demoAvailable = false, loading = false }
   const label = demo ? 'Search demo profiles' : 'Search by name or UID';
   const shelves = showcaseShelves(demo);
   return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
+    ${shelves.favorites}
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
+      <div class="showcase-hero-art" aria-hidden="true">
+        <img src="assets/home/official-mondstadt.webp" data-showcase-hero-frame data-visible alt="" draggable="false">
+        <img data-showcase-hero-frame alt="" draggable="false">
+      </div>
       <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
-    ${shelves.favorites}
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
-      <div class="showcase-search-controls">${search(label,label)}<button class="button primary showcase-uid-submit" type="submit" hidden>Open UID <span aria-hidden="true">↵</span></button></div>
+      <div class="showcase-search-controls">
+        <div class="showcase-search-entry">
+          ${icon('search',22)}
+          <button type="button" class="showcase-search-help-trigger" data-showcase-help-open aria-label="How Showcase works" aria-haspopup="dialog" aria-controls="showcase-help" title="How it works">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 16.4h.01"/></svg>
+          </button>
+          <label class="input-wrap"><span class="sr-only">${label}</span><input name="search" type="search" placeholder="${label}" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <button class="button primary showcase-uid-submit" type="submit" hidden>Open UID <span aria-hidden="true">↵</span></button>
+      </div>
       <p class="form-status" id="player-search-status" role="status"></p>
     </form>
+    <dialog class="showcase-search-help" id="showcase-help" aria-labelledby="showcase-help-heading">
+      <h2 id="showcase-help-heading">How Showcase works</h2>
+      <p>Search by name to find profiles already listed on Leyra. If there’s no match, enter the player’s full Genshin UID and select <strong>Open UID</strong>.</p>
+      <h3>Show your characters in Genshin Impact</h3>
+      <ol>
+        <li>Open the Paimon menu and go to <strong>Edit Profile</strong>.</li>
+        <li>Add the characters you want people to see to your <strong>Character Showcase</strong>.</li>
+        <li>Turn on <strong>Show Character Details</strong> so other people can see those characters’ builds.</li>
+      </ol>
+      <p>After saving, give the game a few minutes to update. Leyra can only show what your public Genshin profile shares.</p>
+      ${demoAvailable ? '<p class="showcase-help-note">On Dev, switch to Real profiles to look up UIDs already listed on Leyra.</p>' : ''}
+      <form method="dialog"><button class="button primary" autofocus>Got it</button></form>
+    </dialog>
     ${shelves.recent}
     <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
       <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'A rotating selection of public Genshin Impact showcases.'}</p></div>${tabs}</div>
