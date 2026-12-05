@@ -99,3 +99,10 @@ test('banner trials are not standalone events in bundled data or future feed res
   const events = titles.map((name,id)=>({id,name,start_time:1797380000,end_time:1797500000}));
   assert.deepEqual(parseCalendarFeed({banners:[],events}).map(entry=>entry.title),['A regular event']);
 });
+
+test('The Forge Realm artwork is shown when the feed provides no image', () => {
+  const events=[{id:470,name:"The Forge Realm's Temper: Endless Swarm",start_time:1793746800,end_time:1797375600,image_url:null}];
+  const [entry]=parseCalendarFeed({banners:[],events});
+  assert.equal(entry.cover,'https://sdk.hoyoverse.com/upload/ann/2024/11/05/cf324597e5d687e26d86f297e59c9ebd_2179973999643752178.jpg');
+  assert.equal(entry.asiaOnly,true);
+});

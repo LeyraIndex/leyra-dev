@@ -47,7 +47,7 @@
 .calendar-mint { --event-accent:#97e3ce }
 .calendar-rose { --event-accent:#f5abd1 }
 .calendar-card-copy { padding:17px 17px 14px; min-height:96px }
-.calendar-card h3 { margin:.4rem 0 .28rem; font-size:1.18rem; line-height:1.2; color:#fff; overflow-wrap:anywhere }
+.calendar-card :is(h3,h4) { margin:.4rem 0 .28rem; font-size:1.18rem; line-height:1.2; color:#fff; overflow-wrap:anywhere }
 .calendar-card p,.calendar-note,.calendar-empty { margin:0; color:var(--muted,#bbc7e4); font-size:.86rem }
 .calendar-card p { color:#cbd5ee }
 .calendar-card-mark {
@@ -116,3 +116,10 @@
 .calendar-history a small,.calendar-history-date { color:#adbeda; font-size:.76rem }
 .calendar-history a>span small { display:block; margin-top:3px }
 .calendar-history-date { white-space:nowrap }
+.calendar-archive-patch { margin-top:clamp(20px,4vw,36px) }
+.calendar-archive-heading {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 12px;
+  margin-bottom:12px; padding:9px 0; border-bottom:1px solid #aebfe02c;
+}
+.calendar-archive-heading h3 { margin:0; font-size:clamp(1rem,2.1vw,1.3rem); color:inherit }
+.calendar-archived-date strong { font-size:.84rem; color:#e4ebff }

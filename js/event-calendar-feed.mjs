@@ -7,6 +7,8 @@ const isStamp = value => Number.isSafeInteger(value) && value >= 1e9 && value < 
 const plain = (value, limit = 105) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 const news = 'https://www.hoyolab.com/official/2/news';
 
+// The official key art is reused across editions of this TCG series.
+const forgeRealmCover = 'https://sdk.hoyoverse.com/upload/ann/2024/11/05/cf324597e5d687e26d86f297e59c9ebd_2179973999643752178.jpg';
 function eventCoverURL(value) {
   try {
     const url = new URL(value);
@@ -48,7 +50,7 @@ export function parseCalendarFeed(payload) {
         featured: participants.slice(character ? 1 : 0, character ? 7 : 6).map(p => plain(p.name)),
         start: new Date(row.start_time*1000).toISOString(),
         end: new Date((row.end_time+1)*1000).toISOString(),
-        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, cover: kind === 'event' ? eventCoverURL(row.image_url) : '', asiaOnly: true });
+        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, cover: kind === 'event' ? (eventCoverURL(row.image_url) || (/^The Forge Realm['’]s Temper(?::|$)/i.test(name) ? forgeRealmCover : '')) : '', asiaOnly: true });
     }
   }
   if (!results.length) throw new Error('No dated calendar entries');

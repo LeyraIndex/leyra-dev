@@ -1,18 +1,19 @@
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-width';
-import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.event-width';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.event-width';
-import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.event-width';
+import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.tcg-event-art';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.archive-cards';
+import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.archive-cards';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
 const shortDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium' });
 const sections = [
-  { title: 'Current banners', kind: 'banner', state: 'live', empty: 'No active banners in the verified schedule.' },
+  { title: 'Event Wishes', kind: 'banner', state: 'live', empty: 'No active banners in the verified schedule.' },
   { title: 'Ongoing events', kind: 'event', state: 'live', empty: 'No ongoing events in the verified schedule.' },
   { title: 'Coming up', state: 'upcoming', empty: 'No upcoming dates confirmed in this calendar.' },
 ];
 const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
 const timerHTML = (entry, { state, target, deadline = target }) => {
+  if (state === 'archived') return `<div class="calendar-deadline calendar-archived-date"><span>Event period</span><strong>${esc(entry.dates)}</strong></div>`;
   if (target === null) return `<p class="calendar-window">${esc(entry.window)}<small>See the official notice for details.</small></p>`;
   return `<div class="calendar-deadline"><span>${state === 'live' ? 'Ends in' : 'Starts in'}</span>
       <span class="calendar-countdown" data-calendar-target="${target}">${timerParts(target)}</span>
@@ -31,11 +32,12 @@ function eventMedia(entry) {
   </div>`;
 }
 function card(entry, timing) {
+  const heading = timing.state === 'archived' ? 'h4' : 'h3';
   return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork ? ' calendar-card-with-art' : ''}${entry.kind === 'event' ? ' calendar-event-card' : ''}">
     ${eventMedia(entry)}
     ${entry.artwork ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
-    <h3>${esc(entry.title)}</h3>
+    <${heading}>${esc(entry.title)}</${heading}>
     ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : ''}
     ${entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
     </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
@@ -99,12 +101,14 @@ export function showEventCalendar(root, isCurrent) {
       list.innerHTML = `<section class="calendar-section" aria-labelledby="calendar-archive-title">
         <h2 id="calendar-archive-title">Event archive</h2>
         <p class="calendar-intro">Selected events from the previous two patches.</p>
-        <div class="calendar-history-grid">${archive.map(group => `<article class="calendar-history">
-          <span class="calendar-kicker">VERSION ${esc(group.version)}</span><h3>${esc(group.title)}</h3>
-          ${group.entries.length ? `<ul>${group.entries.map(([title,dates,url,subtitle])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">
-            <span><strong>${esc(title)}</strong>${subtitle ? `<small>${esc(subtitle)}</small>` : ''}</span>
-            <small class="calendar-history-date">${esc(dates)}</small></a></li>`).join('')}</ul>` : '<p>No archived events for this patch yet.</p>'}
-          </article>`).join('') || '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</div></section>`;
+        ${archive.map(group => `<section class="calendar-archive-patch" aria-labelledby="archive-version-${esc(group.version)}">
+          <div class="calendar-archive-heading"><span class="calendar-kicker">VERSION ${esc(group.version)}</span>
+            <h3 id="archive-version-${esc(group.version)}">${esc(group.title)}</h3></div>
+          ${group.entries.length ? `<div class="calendar-grid">${group.entries.map(([title,dates,url,subtitle,cover], index) =>
+            card({ kind:'event', tag:'Ended', title, dates, source:url, subtitle, cover,
+              tone:['gold','mint','blue','rose'][index%4] },{ state:'archived' })).join('')}</div>` :
+            '<p class="calendar-empty">No archived events for this patch yet.</p>'}
+        </section>`).join('') || '<p class="calendar-empty">No archived events for the previous two patches yet.</p>'}</section>`;
       return;
     }
     if (view === 'news') {
