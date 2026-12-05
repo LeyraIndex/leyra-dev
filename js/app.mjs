@@ -29,10 +29,10 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-help';
+import * as views from './views.mjs?v=20261205.showcase-favorites-open';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-compact-favorites';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-favorites-open';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.reduce-motion';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';

@@ -74,7 +74,7 @@ export function connectProfileFavorite(root, player) {
 export function connectPlayerFavorites(root) {
   const section = root.querySelector('[data-player-favorites]');
   if (!section) return;
-  const summary = section.querySelector('summary');
+  const heading = section.querySelector('[data-favorites-heading]') ?? section.querySelector('summary');
   const list = section.querySelector('[data-favorites-list]');
   const empty = section.querySelector('[data-favorites-empty]');
   function paint() {
@@ -114,7 +114,7 @@ export function connectPlayerFavorites(root) {
       const replacement = [...list.children].find(row => row.dataset.favoriteId === activeId) ??
         list.children[Math.min(activeIndex, list.children.length - 1)];
       (replacement?.querySelector('a') ??
-        (section.hidden ? root.querySelector('#player-filters input') : summary))?.focus();
+        (section.hidden ? root.querySelector('#player-filters input') : heading))?.focus();
     }
   }
   paint();

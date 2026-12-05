@@ -101,17 +101,17 @@ function showcaseShelves(demo) {
   const samples = demo ? showcaseDemoShelves().favorites : [];
   const badge = demo ? ' <span class="showcase-demo-badge">Demo</span>' : '';
   return {
-    favorites: demo ? `<details class="panel showcase-shelf showcase-favorites-header" open>
-      <summary><span>${icon('star')} Favorites</span>${badge}</summary>
+    favorites: demo ? `<section class="panel showcase-shelf showcase-favorites-header" aria-labelledby="showcase-favorites-title">
+      <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1"><span>${icon('star')} Favorites</span>${badge}</h2>
       <ul class="showcase-shelf-list showcase-demo-shelf-list showcase-favorites-row" aria-label="Demo favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
         <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="24" height="24" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
       </li>`).join('')}</ul>
-    </details>` : `<div class="showcase-shelves">
-      <details class="panel player-favorites showcase-shelf showcase-favorites-header" data-player-favorites data-showcase-shelf open>
-        <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
+    </section>` : `<div class="showcase-shelves">
+      <section class="panel player-favorites showcase-shelf showcase-favorites-header" data-player-favorites data-showcase-shelf aria-labelledby="showcase-favorites-title">
+        <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1"><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></h2>
         <p data-favorites-empty>Favorite a real player profile to see it here.</p>
         <ul class="player-favorites-list showcase-shelf-list showcase-favorites-row" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
-      </details>
+      </section>
       <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
     </div>`,
     recent: `<div class="showcase-recent-shell" data-showcase-history>
@@ -133,7 +133,6 @@ export function players({ demo = false, demoAvailable = false, loading = false }
   const label = demo ? 'Search demo profiles' : 'Search by name or UID';
   const shelves = showcaseShelves(demo);
   return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
-    ${shelves.favorites}
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
       <div class="showcase-hero-art" aria-hidden="true">
         <img src="assets/home/official-mondstadt.webp" data-showcase-hero-frame data-visible alt="" draggable="false">
@@ -143,6 +142,7 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
+    ${shelves.favorites}
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-controls">
