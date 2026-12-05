@@ -42,3 +42,30 @@ a.progress-hub-card:focus-visible { outline:2px solid var(--tool-accent); outlin
 @media (max-width:740px) {
   .progress-hub-game-icon { right:-8%; width:clamp(155px,52%,275px); opacity:.19; }
 }
+
+/* Progress has its own palette, on the same shared hero geometry. */
+.progress-hub > .reference-hero {
+  border-color:#c5a4ec48;
+  background:
+    radial-gradient(ellipse at 87% 48%,#59416d80,transparent 58%),
+    radial-gradient(ellipse at 100% 100%,#3156517a,transparent 62%),
+    linear-gradient(110deg,#1d172b 7%,#261d38 58%,#232c3d);
+}
+.progress-hub > .reference-hero::before {
+  opacity:.33;
+  background-size:177px 159px,233px 213px;
+  mask-image:linear-gradient(90deg,transparent 35%,#000 85%);
+}
+.progress-hub > .reference-hero::after {
+  content:""; position:absolute; inset:0 0 0 34%; z-index:-1; pointer-events:none; opacity:.72;
+  background:url('home/progress/adventurers-compass.svg') no-repeat 94% center / min(97%,35rem) auto;
+  mask-image:linear-gradient(90deg,transparent,#000 38%);
+}
+.progress-hub > .reference-hero > .reference-hero-kicker { color:#dac2fb; }
+.progress-hub > .reference-hero > p { color:#d5c9e6; }
+@media (max-width:740px) {
+  .progress-hub > .reference-hero::after {
+    inset-inline-start:24%; opacity:.38; background-position:right -55px center;
+    background-size:max(100%,17rem) auto;
+  }
+}
