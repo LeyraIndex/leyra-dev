@@ -1,9 +1,9 @@
 import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
-import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.recurring-rewards';
+import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.reward-event-art';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
-import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.recurring-rewards';
-import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.recurring-rewards';
-import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.recurring-rewards';
+import { calendarVerified, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.reward-event-art';
+import { calendarVisibleOnServer, calendarEntriesForServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
+import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.reward-event-art';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-mode-emblems';

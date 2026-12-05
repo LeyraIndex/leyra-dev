@@ -481,7 +481,9 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 
 /* Match the supplied transparent emblems in the existing icon slot. */
 .calendar-endgame-icon > img {
-  display:block; width:39px; height:39px; max-width:100%; object-fit:contain; pointer-events:none; user-select:none;
+  display:block; width:48px; height:48px; max-width:none; position:absolute; inset:50% auto auto 50%;
+  transform:translate(-50%,-50%); object-fit:contain; pointer-events:none; user-select:none;
 }
 
-.calendar-endgame-icon:not(.skeleton-shape) { background:none; border:0; }
+.calendar-endgame-icon:not(.skeleton-shape) { position:relative; background:none; border:0; }
+@media (max-width:760px) { .calendar-endgame-icon > img { width:46px; height:46px; } }

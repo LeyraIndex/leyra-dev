@@ -1,4 +1,4 @@
-import { calendar, eventTiming } from './event-calendar-data.mjs?v=20261205.recurring-rewards';
+import { calendar, eventTiming } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 const phase70 = 'https://genshin.hoyoverse.com/en/news/detail/165904';
 const phase71 = 'https://genshin.hoyoverse.com/en/news/detail/166666';
 const coverRoot = 'https://upload-os-bbs.hoyolab.com/upload/';
