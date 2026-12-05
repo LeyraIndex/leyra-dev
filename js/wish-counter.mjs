@@ -204,11 +204,23 @@ export function showWishCounter(root, active) {
     }
   }
 
+  function mobileAccountLabel(uid) {
+    const name = identityFor(uid)?.name;
+    return name ? `${name} · UID ${uid}` : `UID ${uid}`;
+  }
+
+  function paintMobileAccount(uid) {
+    const identity = accountHost.querySelector('[data-wish-mobile-identity]');
+    if (uid && identity) paintAccountIdentity(identity, uid);
+    const picker = accountHost.querySelector('[data-wish-mobile-picker]');
+    if (uid && picker) picker.value = uid;
+  }
+
   function showSelectedAccount(reveal = false) {
     for (const card of accountHost.querySelectorAll('[data-wish-uid]')) {
       const current = card.dataset.wishUid === selected;
       card.setAttribute('aria-pressed', String(current));
-      if (current && reveal) {
+      if (current && reveal && card.getClientRects().length) {
         const frame = accountHost.getBoundingClientRect();
         const item = card.getBoundingClientRect();
         if (item.left < frame.left) accountHost.scrollLeft += item.left - frame.left;
@@ -237,8 +249,25 @@ export function showWishCounter(root, active) {
       </span>`;
       return slot;
     });
-    accountHost.replaceChildren(...cards, ...emptySlots);
+    const mobile = document.createElement('div');
+    mobile.className = 'wish-account-card wish-account-mobile';
+    if (!accounts.length) {
+      mobile.classList.add('wish-account-empty');
+      mobile.innerHTML = emptySlots[0].innerHTML;
+    } else {
+      mobile.innerHTML = '<div data-wish-mobile-identity></div>';
+      if (accounts.length > 1) {
+        mobile.classList.add('wish-account-mobile-switch');
+        mobile.insertAdjacentHTML('beforeend', `<span class="wish-account-mobile-chevron" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </span><select data-wish-mobile-picker aria-label="Switch Wish account"></select>`);
+        const picker = mobile.querySelector('select');
+        for (const {uid} of accounts) picker.add(new Option(mobileAccountLabel(uid), uid));
+      }
+    }
+    accountHost.replaceChildren(...cards, ...emptySlots, mobile);
     showSelectedAccount(true);
+    paintMobileAccount(selected);
     if (typeof IntersectionObserver === 'function') {
       accountsObserver = new IntersectionObserver((entries, observer) => {
         if (!active()) { observer.disconnect(); return; }
@@ -267,6 +296,10 @@ export function showWishCounter(root, active) {
       try { localStorage.setItem(identityKey(uid), JSON.stringify({ ...identity, at: Date.now() })); } catch {}
       const card = [...accountHost.querySelectorAll('[data-wish-uid]')].find(item => item.dataset.wishUid === uid);
       if (card) paintAccountIdentity(card, uid);
+      const picker = accountHost.querySelector('[data-wish-mobile-picker]');
+      const option = picker && [...picker.options].find(item => item.value === uid);
+      if (option) option.textContent = mobileAccountLabel(uid);
+      if (uid === selected) paintMobileAccount(uid);
     } catch { /* Leave the UID and region available if the directory cannot be reached. */ }
     finally { if (pendingIdentities.get(uid) === requested) pendingIdentities.delete(uid); }
   }
@@ -398,14 +431,19 @@ export function showWishCounter(root, active) {
       return;
     }
   });
-  accountHost.addEventListener('click', event => {
-    const card = event.target.closest('[data-wish-uid]');
-    if (!card || card.dataset.wishUid === selected || historyDialog.open || dialog.open) return;
-    selected = card.dataset.wishUid;
+  function switchAccount(uid) {
+    if (!uid || uid === selected || historyDialog.open || dialog.open || !saved?.document.accounts.some(account => account.uid === uid)) return;
+    selected = uid;
     page = 0;
     showSelectedAccount(true);
-    void loadIdentity(selected);
+    paintMobileAccount(uid);
+    void loadIdentity(uid);
     renderOverview();
+  }
+
+  accountHost.addEventListener('click', event => switchAccount(event.target.closest('[data-wish-uid]')?.dataset.wishUid));
+  accountHost.addEventListener('change', event => {
+    if (event.target.matches('[data-wish-mobile-picker]')) switchAccount(event.target.value);
   });
   deleteButton.onclick = () => void confirmDelete();
   dashboard.addEventListener('click', event => {
@@ -493,7 +531,8 @@ export function showWishCounter(root, active) {
         dialog.close();
         status.textContent = 'Wish history deleted for UID ' + uid + '.';
         render();
-        (accountHost.querySelector('[aria-pressed="true"]') ?? importButton).focus();
+        (Array.from(accountHost.querySelectorAll('[aria-pressed="true"], [data-wish-mobile-picker]'))
+          .find(control => control.getClientRects().length) ?? importButton).focus();
       } catch {
         if (active()) form.querySelector('[data-preview-status]').textContent =
           'Nothing was deleted. Close this dialog and reopen it to review the latest saved data.';
