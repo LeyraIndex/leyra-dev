@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="950" height="270" viewBox="0 0 950 270" fill="none">
+  <defs>
+    <linearGradient id="tail"><stop stop-color="#779ceb" stop-opacity="0"/><stop offset="1" stop-color="#ccd6ff" stop-opacity=".85"/></linearGradient>
+    <radialGradient id="halo"><stop stop-color="#b2b5ff" stop-opacity=".42"/><stop offset="1" stop-color="#a1b3ff" stop-opacity="0"/></radialGradient>
+    <path id="spark" d="M0-12C1-4 4-1 12 0C4 1 1 4 0 12C-1 4-4 1-12 0C-4-1-1-4 0-12Z"/>
+  </defs>
+  <g stroke="url(#tail)" stroke-linecap="round">
+    <path d="M346 187 667 68M629 231 844 150M361 112 483 69" opacity=".8"/>
+    <path d="M397 189 665 89M675 228 858 159M475 212 741 116" opacity=".22"/>
+  </g>
+  <g stroke="#c3c4ff" stroke-opacity=".18">
+    <path d="M491 163 563 193 667 68 753 38 844 150 900 102M563 193 700 222 844 150"/>
+    <circle cx="667" cy="68" r="20" stroke-opacity=".12"/>
+  </g>
+  <g fill="#c3c4ff" opacity=".58">
+    <circle cx="491" cy="163" r="2"/><circle cx="563" cy="193" r="2"/><circle cx="753" cy="38" r="2.4"/>
+    <circle cx="900" cy="102" r="1.8"/><circle cx="700" cy="222" r="2.3"/>
+    <circle cx="733" cy="162" r="1.4"/><circle cx="571" cy="96" r="1.3"/><circle cx="791" cy="195" r="1.2"/>
+  </g>
+  <g fill="url(#halo)"><circle cx="667" cy="68" r="38"/><circle cx="844" cy="150" r="28"/></g>
+  <g fill="#dedfff"><use href="#spark" transform="translate(667 68)"/><use href="#spark" transform="translate(844 150) scale(.7)"/><use href="#spark" transform="translate(483 69) scale(.4)" opacity=".8"/></g>
+</svg>

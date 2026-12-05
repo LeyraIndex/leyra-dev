@@ -167,3 +167,78 @@
 .wish-skeleton .wish-account-row { justify-content:flex-end; }
 .wish-skeleton .wish-chart-count, .wish-skeleton .wish-chart li > .skeleton-shape { justify-self:center; }
 @media (max-width:520px) { .wish-skeleton .wish-account-row { justify-content:flex-start; } }
+
+/* Wish Counter: the Events page's night-sky feel, with a colour for each wish. */
+.wish-heading {
+  position: relative; isolation: isolate; overflow: hidden;
+  padding: clamp(1.05rem,2.7vw,2.6rem);
+  border: 1px solid #8e9de74f; border-radius: 1.1rem;
+  background: radial-gradient(ellipse at 78% -10%,#45558b99,transparent 65%),
+    linear-gradient(112deg,#19172e,#242849 72%,#202543);
+}
+.wish-heading::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url('./wish-sky.svg') right center / auto 119% no-repeat,
+    radial-gradient(circle,#dae0ffbd 0 1px,transparent 1.65px) 25px 22px / 127px 103px,
+    radial-gradient(circle,#91afffa8 0 1px,transparent 1.65px) 62px 58px / 163px 137px;
+  mask-image: linear-gradient(90deg,transparent 12%,#000 73%);
+}
+.wish-heading h1 { margin: 0 0 .45rem; color: #f7f5ff; letter-spacing: -.035em; }
+.wish-heading p { color: #d3d9ef; max-width: 39ch; }
+.wish-heading .wish-actions { position: relative; }
+.wish-heading .wish-actions .button:not(.primary) { background: #17172bd9; border-color: #9da8ec55; color: #e6e5fc; }
+.wish-heading .wish-actions .button:not(.primary):hover:not(:disabled) { background: #31345b; }
+.wish-banners > :nth-child(1) { --wish-hue: #c4a4ff; --wish-bloom: #614898; }
+.wish-banners > :nth-child(2) { --wish-hue: #f6cc89; --wish-bloom: #866037; }
+.wish-banners > :nth-child(3) { --wish-hue: #9bd6ff; --wish-bloom: #395d8b; }
+.wish-banners > :nth-child(4) { --wish-hue: #9be4d7; --wish-bloom: #3a716e; }
+.wish-banners .wish-banner {
+  position: relative; isolation: isolate;
+  border-color: color-mix(in srgb,var(--wish-hue) 27%,var(--line));
+  background: radial-gradient(ellipse at 97% -18%,color-mix(in srgb,var(--wish-bloom) 58%,transparent),transparent 74%),
+    linear-gradient(145deg,#211b2c,#191622);
+}
+.wish-banners .wish-banner::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: url('./wish-sky.svg') right top / auto 92% no-repeat;
+  opacity: .31;
+}
+.wish-banners .wish-banner[aria-pressed="true"] {
+  border-color: var(--wish-hue);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--wish-hue) 35%,transparent),
+    0 0 1.2rem color-mix(in srgb,var(--wish-bloom) 24%,transparent);
+}
+.wish-banners .wish-banner:focus-visible { outline-color: var(--wish-hue); }
+.wish-banner-name { color: var(--wish-hue); }
+.wish-banner-name svg { color: inherit; filter: drop-shadow(0 0 .25rem color-mix(in srgb,var(--wish-hue) 46%,transparent)); }
+.wish-metrics > span { background: #151121b8; }
+.wish-activity {
+  border-color: #777eca5e;
+  background: radial-gradient(ellipse at 92% -45%,#353d6e91,transparent 70%),
+    linear-gradient(150deg,#20192d,#171523);
+}
+.wish-activity h2::before { content: ""; display: inline-block; vertical-align: .04em; width: .56em; height: .56em; margin-inline-end: .6em; background: #c7b5ff; transform: rotate(45deg); box-shadow: 0 0 .75rem #a188de9e; }
+.wish-chart-track {
+  background: repeating-linear-gradient(to top,#9b9bec18 0 1px,transparent 1px 25%),#171323b8;
+  box-shadow: inset 0 0 0 1px #8f88c51c;
+}
+.wish-chart-track > span:not(.skeleton-shape) {
+  background: linear-gradient(180deg,#c7dcff,#a79af6 35%,#6551aa);
+  box-shadow: inset 0 1px #f1e8ff7a;
+}
+.wish-empty {
+  border-color: #8679c465;
+  background: radial-gradient(ellipse at 96% 0%,#3e396e71,transparent 73%),#1d1727;
+}
+@media (hover:hover) {
+  button.wish-banner:hover { border-color: var(--wish-hue); }
+  .wish-chart li:hover .wish-chart-count { color: #e5ddff; }
+  .wish-chart li:hover .wish-chart-track > span:not(.skeleton-shape) { filter: brightness(1.18); }
+}
+@media (max-width: 600px) {
+  .wish-heading::before { mask-image: linear-gradient(90deg,transparent 28%,#000 100%); background-size: auto 78%,127px 103px,163px 137px; }
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  button.wish-banner { transition: border-color .16s ease, box-shadow .16s ease; }
+  .wish-chart li .wish-chart-track > span:not(.skeleton-shape) { transition: filter .16s ease; }
+}
