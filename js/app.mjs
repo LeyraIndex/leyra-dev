@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.progress-routes';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.progress-routes';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -18,7 +18,7 @@ import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.progress-routes';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-layout';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-back';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.progress-routes';
 import * as views from './views.mjs?v=20261205.username-characters';
@@ -117,7 +117,10 @@ let activeHistory = history.state;
 const isCharacterLeaderboard = route => /^#build-score(?:\?|$)/.test(route ?? '');
 const isRankingOriginProfile = route => /^#players\/(?:p-[a-f0-9]{32}|[1-9]\d{8,9})(?:\?[^#\\]*)?$/.test(route ?? '');
 
-function showBackLink(fallback, direct = false) {
+const isSettingsRoute = route => /^#settings(?:[/?]|$)/.test(route ?? '');
+const isSettingsOrigin = route => isReturnRoute(route) && !isSettingsRoute(route);
+
+function showBackLink(fallback, direct = false, goBackInHistory = false) {
   if (direct) content.querySelector(':scope > a.back')?.remove();
   const link = document.createElement('a');
   link.className = 'back';
@@ -132,7 +135,8 @@ function showBackLink(fallback, direct = false) {
     setDirty(false);
     if (direct) {
       event.preventDefault();
-      navigate(fallback, { replace: true });
+      if (goBackInHistory) history.back();
+      else navigate(fallback, { replace: true });
       return;
     }
     if (activeHistory?.leyraPrevious) {
@@ -186,6 +190,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const source = isCharacterLeaderboard(previousRoute) ? previousState?.leyraRankingOrigin : previousRoute;
     nextState = { ...nextState, leyraRankingOrigin: isRankingOriginProfile(source) ? source : '' };
   }
+  if (isSettingsRoute(activeHash) && !Object.hasOwn(nextState, 'leyraSettingsOrigin')) {
+    const fromSettings = isSettingsRoute(previousRoute);
+    const previousPage = previousRoute || '#home';
+    const origin = fromSettings ? previousState?.leyraSettingsOrigin :
+      nextState.leyraPrevious && isSettingsOrigin(previousPage) ? previousPage : '';
+    nextState = { ...nextState, leyraSettingsOrigin: origin || '', leyraSettingsHistoryBack: !fromSettings && Boolean(origin) };
+  }
   if (nextState !== history.state) history.replaceState(nextState, '');
   activeHistory = history.state;
   const version = ++routeVersion;
@@ -205,6 +216,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       params.get('character') ? '#build-score' : '#home';
   } else if (section === 'profileedit' || section === 'settings' && accountSettings.currentUser()) backTo = '#myprofile';
   else if (['builds', 'saved'].includes(section)) backTo = '#players';
+  if (section === 'settings' && isSettingsOrigin(activeHistory?.leyraSettingsOrigin)) backTo = activeHistory.leyraSettingsOrigin;
   else if (rawId && (['players', ...Object.keys(gameCategories)].includes(section) || (section === 'leaderboards' && leaderboardsEnabled))) {
     backTo = `#${section}`;
   }
@@ -472,7 +484,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (isCurrent()) {
     renderedHash = activeHash;
     renderedUser = accountSettings?.currentUser();
-    if (section === 'build-score') showBackLink(backTo, true);
+    if (section === 'settings') showBackLink(backTo, true, Boolean(activeHistory?.leyraSettingsHistoryBack) && isSettingsOrigin(activeHistory?.leyraSettingsOrigin));
+    else if (section === 'build-score') showBackLink(backTo, true);
     else if (section && section !== 'home' && !((keepTierShell || section === 'achievements') && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     content.removeAttribute('aria-busy');
     if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
@@ -1183,7 +1196,14 @@ window.addEventListener('leyra:routechange', () => {
     return;
   }
   if (history.state?.leyraRoute !== currentRoute()) {
-    history.replaceState({ leyraRoute: currentRoute(), leyraPrevious: currentRoute() !== activeHash }, '');
+    const state = history.state;
+    const replacedSettingsTab = isSettingsRoute(activeHash) && isSettingsRoute(currentRoute()) &&
+      state?.leyraRoute === activeHash && Object.hasOwn(state, 'leyraSettingsOrigin');
+    history.replaceState({
+      ...(replacedSettingsTab ? state : {}),
+      leyraRoute: currentRoute(),
+      leyraPrevious: replacedSettingsTab ? state.leyraPrevious : currentRoute() !== activeHash,
+    }, '');
   }
   setDirty(false);
   void route(true);

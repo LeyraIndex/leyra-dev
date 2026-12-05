@@ -1,3 +1,4 @@
+import { linkRoute, navigate } from './routes.mjs?v=20261204.progress-routes';
 import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
 import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.progress-routes';
@@ -99,6 +100,14 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
         ${content[key]()}
       </section>
     </div>`;
+  root.querySelector('.settings-sidebar').addEventListener('click', event => {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target.closest('a[href]');
+    const route = link && linkRoute(link);
+    if (!route) return;
+    event.preventDefault();
+    navigate(route, { replace: true });
+  });
   if (guest) root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn?.());
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
