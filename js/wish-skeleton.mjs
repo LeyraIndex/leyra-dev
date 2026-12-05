@@ -11,12 +11,19 @@ export function wishDashboardSkeleton() {
     <div class="wish-banners">${repeat(4, () => `<div class="panel wish-banner">
       ${bar('83%','1.35rem')}<div class="wish-metrics">${repeat(3, () => `<span>${bar('70%','.68rem')}${bar('1.45rem','1.4rem')}</span>`)}</div>
       <span class="wish-last">${bar('42%','.76rem')}<span class="wish-last-item">${bar('2rem','2rem')}${bar('55%','.8rem')}</span></span>
-    </div>`)}
+    </div>`)}</div>
+    <div class="wish-breakdown">
+      <div class="wish-breakdown-skeleton-heading">${bar('11rem','1.35rem')}${bar('14rem','.78rem')}</div>
+      <div class="wish-breakdown-grid">${repeat(4, () => `<div class="panel wish-breakdown-card wish-breakdown-skeleton-card">
+        ${bar('72%','1.46rem')}${repeat(5, () => bar('100%','1rem'))}
+        ${bar('38%','.84rem')}${repeat(3, () => bar('100%','1.42rem'))}
+      </div>`)}</div>
+      <p class="wish-breakdown-foot">${bar('min(28rem,100%)','.72rem')}</p>
+    </div>
     <section class="panel wish-activity"><div class="wish-activity-heading"><div class="wish-skeleton-copy">
       ${bar('7rem','1rem')}${bar('min(18rem,65vw)','.8rem')}</div>${bar('9rem','2.4rem')}</div>
       <div class="wish-chart-scroll"><ol class="wish-chart" style="--wish-buckets:7">${repeat(7, i => `<li>${bar('1.2rem','.75rem')}
         <span class="wish-chart-track">${bar('100%',(26 + (i*37)%70)+'%')}</span>${bar('75%','.7rem')}</li>`)}</ol></div></section>
-    </div>
   </div>`;
 }
 

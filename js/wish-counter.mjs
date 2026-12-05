@@ -11,7 +11,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-ledger';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-compact-breakdown';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -82,6 +82,11 @@ function wishGapBadge(gap, rank, banner) {
   return `<span class="wish-gap-badge" data-gap-tone="${wishGapTone(gap,rank,banner)}" title="${label}">${gap ?? '—'}</span>`;
 }
 
+function recentDropList(drops, key) {
+  return `<ul class="wish-breakdown-drops">${drops.map(({pull,gap})=>`<li>${itemIcon(pull)}
+    <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key)}</li>`).join('')}</ul>`;
+}
+
 function breakdownMarkup(breakdowns) {
   return `<section class="wish-breakdown" aria-labelledby="wish-breakdown-title">
     <div class="wish-breakdown-heading">
@@ -100,7 +105,7 @@ function breakdownMarkup(breakdowns) {
           ['Characters',row.characters,'sub'], ['Weapons',row.weapons,'sub'], ['3★',row.three,'blue'],
         ];
         return `<article class="panel wish-breakdown-card" data-analysis-banner="${key}">
-          <header><h3>${icon(bannerIcons[key],18)} ${banners[key]}</h3>
+          <header><h3>${bannerTileIcon(key)} ${banners[key]}</h3>
             <button type="button" class="button wish-breakdown-open" data-banner="${key}">View pulls</button>
           </header>
           <table aria-label="${banners[key]} rarity breakdown"><thead><tr>
@@ -112,8 +117,8 @@ function breakdownMarkup(breakdowns) {
           ${row.unknown||row.unknownFour?`<p class="wish-breakdown-note">${row.unknown ? `${countFormat.format(row.unknown)} without rarity. ` : ''}
             ${row.unknownFour ? `${countFormat.format(row.unknownFour)} 4★ without known item type.` : ''}</p>`:''}
           <div class="wish-breakdown-recent"><h4>Recent 5★</h4>
-            ${row.latest.length?`<ul class="wish-breakdown-drops">${row.latest.map(({pull,gap})=>`<li>${itemIcon(pull)}
-              <span>${e(itemName(pull))}</span>${wishGapBadge(gap,5,key)}</li>`).join('')}</ul>`:'<p>No 5★ wishes recorded.</p>'}
+            ${row.latest.length ? recentDropList(row.latest.slice(0,3), key) : '<p>No 5★ wishes recorded.</p>'}
+            ${row.latest.length > 3 ? `<details class="wish-breakdown-more"><summary>Show more 5★</summary>${recentDropList(row.latest.slice(3), key)}</details>` : ''}
           </div>
         </article>`;
       }).join('')}
@@ -333,7 +338,7 @@ export function showWishCounter(root, active) {
     exportButton.disabled = !accounts.length;
     deleteButton.disabled = !accounts.length;
     renderAccounts(accounts);
-    dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div>';
+    dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div><div data-wish-activity></div>';
     renderOverview();
   }
 
@@ -361,7 +366,8 @@ export function showWishCounter(root, active) {
         </span>
         <span class="wish-last"><small>Latest 5★</small><span class="wish-last-item">${itemIcon(row.lastFive)}<strong>${e(displayName(row.lastFive))}</strong></span></span>
       </button>`;
-    }).join('') + activityMarkup(activity, rangesByUid.get(selected));
+    }).join('');
+    dashboard.querySelector('[data-wish-activity]').innerHTML = activityMarkup(activity, rangesByUid.get(selected));
   }
 
   function renderHistory({ step, rarity } = {}) {
