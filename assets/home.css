@@ -14,14 +14,32 @@
   border-radius: 20px;
   background: radial-gradient(ellipse at 87% 35%, #523665 0%, #21192d 47%, #14111b 85%);
 }
-.home-splash { position: absolute; z-index: -2; width: 72%; height: 110%; right: calc(-9% - var(--art-right, 0%)); top: calc(-4% + var(--art-top, 0%)); object-fit: contain; object-position: center; }
-.home-splash[data-character="Shougun"] { --art-right: 7%; scale: 1.07; }
-.home-splash[data-character="Kazuha"] { --art-right: 8%; --art-top: -6%; scale: 1.13; }
-.home-splash[data-character="Nahida"] { --art-top: -3%; scale: 1.08; }
-.home-splash[data-character="Mavuika"] { --art-right: 1%; --art-top: -6%; scale: .86; }
-.home-splash[data-character="Skirk"] { --art-right: -1%; --art-top: 2%; scale: 1.16; }
-.home-splash[data-character="Columbina"] { --art-right: -3%; --art-top: -1%; scale: .92; }
-.home-hero::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(90deg, #15111d 4%, #15111ded 39%, #15111d18 77%), linear-gradient(0deg,#15111d80,transparent 42%); }
+.home-landscape {
+  position:absolute; z-index:-2; inset:0 0 0 22%; overflow:hidden;
+}
+.home-landscape img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:72% 54%; }
+.home-hero::after {
+  content:''; position:absolute; z-index:-1; inset:0; pointer-events:none;
+  background:linear-gradient(90deg,#15111d 8%,#15111df5 30%,#15111da0 51%,#15111d10 79%),
+    linear-gradient(0deg,#100d1966 0%,transparent 32%);
+}
+.home-landscape-controls {
+  position:absolute; bottom:20px; right:22px; display:flex; align-items:center;
+  gap:.28rem; max-width:calc(100% - 32px); padding:4px 6px 4px 12px;
+  background:#161122db; border:1px solid #d5bbf141; border-radius:999px; color:#f6eeff;
+}
+.home-landscape-location { display:grid; line-height:1.04; margin-inline-end:.34rem; min-width:6.25rem; }
+.home-landscape-location > span { font-size:.57rem; letter-spacing:.16em; color:#e7d2fa; }
+.home-landscape-location > strong { font-size:.76rem; margin-top:.16rem; }
+.home-hero :is(.home-scene-dot,.home-scene-pause) {
+  display:grid; place-items:center; min-height:28px; min-width:28px;
+  background:none; border:0; color:inherit; border-radius:99px; padding:0;
+}
+.home-scene-dot::before { content:''; width:7px; height:7px; border:1px solid #dfcaf9aa; border-radius:50%; }
+.home-scene-dot[aria-pressed="true"]::before { background:#e9d4ff; border-color:#e9d4ff; }
+.home-scene-pause { font-size:.77rem; }
+.home-hero :is(.home-scene-dot,.home-scene-pause):hover { background:#dfbaff23; }
+.home-hero :is(.home-scene-dot,.home-scene-pause):focus-visible { outline:2px solid #f1dcff; outline-offset:0; }
 .home-hero-copy { max-width: 680px; padding: clamp(22px, 5vw, 64px); }
 .home-hero h1 { font-size: clamp(2.4rem, 5.2vw, 5rem); line-height: 1; letter-spacing: -.055em; margin: .25em 0; }
 .home-hero h1 em { font-style: normal; color: var(--accent); }
@@ -81,31 +99,17 @@
   .home-features { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home-hero {
     --mobile-art-height: clamp(154px, 47vw, 280px);
-    align-items: start;
-    background: radial-gradient(ellipse 85% var(--mobile-art-height) at 50% 42px, #392848, transparent), #15111d;
+    align-items:start;
+    background:#15111d;
   }
-  .home-hero-copy { padding-top: calc(var(--mobile-art-height) - 8px); }
-  .home-splash {
-    inset: 6px 0 auto;
-    margin-inline: auto;
-    width: min(100%, 590px);
-    height: var(--mobile-art-height);
-    object-position: center top;
-    -webkit-mask-image: linear-gradient(#000 73%, transparent);
-    mask-image: linear-gradient(#000 73%, transparent);
-    translate: var(--mobile-art-x, 0%) var(--mobile-art-y, 0%);
-    scale: var(--mobile-art-scale, 1);
-    transform-origin: center top;
+  .home-hero-copy { padding-top:calc(var(--mobile-art-height) - 8px); }
+  .home-landscape { inset:0 0 auto; height:var(--mobile-art-height); }
+  .home-landscape img { object-position:72% 53%; }
+  .home-hero::after { inset:0 0 auto; height:var(--mobile-art-height);
+    background:linear-gradient(0deg,#15111d,transparent 58%);
   }
-  .home-splash[data-character="Shougun"] { --mobile-art-x: 13%; scale: 1.22; }
-  .home-splash[data-character="Kazuha"] { --mobile-art-x: 11%; scale: 1.21; }
-  .home-splash[data-character="Furina"] { --mobile-art-y: 2%; }
-  .home-splash[data-character="Ayaka"] { --mobile-art-y: 2%; }
-  .home-splash[data-character="Nahida"] { scale: 1.23; }
-  .home-splash[data-character="Mavuika"] { display: none; }
-  .home-splash[data-character="Skirk"] { --mobile-art-x: -2%; --mobile-art-y: 2%; scale: 1.19; }
-  .home-splash[data-character="Columbina"] { --mobile-art-scale: .96; --mobile-art-y: 3%; }
-  .home-hero::after { content: none; }
+  .home-landscape-controls { top:10px; right:10px; bottom:auto; gap:0; }
+
 }
 @media (max-width: 460px) {
   .home-hero .hero-search { display: grid; grid-template-columns: minmax(0,1fr); gap: .4rem; }
@@ -208,7 +212,7 @@
   position: absolute;
   z-index: -1;
   inset: 5% 3% 3% 49%;
-  background: radial-gradient(ellipse at 63% 45%, #865a9b32, transparent 70%);
+  background: radial-gradient(ellipse at 63% 45%, #73a4b449, transparent 70%);
 }
 .skeleton-home .home-skeleton-input { height: 46px; }
 .skeleton-home .home-skeleton-search {

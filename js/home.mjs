@@ -3,11 +3,13 @@ import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
-const splashes = ['Shougun', 'Kazuha', 'Furina', 'Ayaka', 'Nahida', 'Mavuika', 'Skirk', 'Columbina'];
-const mobileSplashes = splashes.filter(name => name !== 'Mavuika');
-const mobileArtworkQuery = '(max-width: 768px)';
-const splashInterval = 5000;
-let lastSplash;
+const landscapes = [
+  { id:'mondstadt', name:'Mondstadt' },
+  { id:'liyue', name:'Liyue' },
+  { id:'inazuma', name:'Inazuma' },
+];
+const landscapeInterval = 6000;
+const landscapeSrc = scene => `assets/home/leyra-${scene.id}.svg`;
 const date = value => new Intl.DateTimeFormat('en-GB',{dateStyle:'medium',timeZone:'UTC'}).format(new Date(value));
 const exploreLinks = [
   ['nav-portrait', 'Showcases', 'Browse public player profiles and character builds.', '#players', 'mint'],
@@ -50,12 +52,16 @@ const accountFeatures = [
 ];
 
 export function home({ enabled }) {
-  const artwork = matchMedia(mobileArtworkQuery).matches ? mobileSplashes : splashes;
-  const available = artwork.filter(name => name !== lastSplash);
-  lastSplash = available[Math.floor(Math.random()*available.length)];
   return `<div class="leyra-home">
-    <section class="home-hero" aria-labelledby="home-title">
-      <img class="home-splash" data-character="${lastSplash}" src="https://leyra.org/assets/home/${lastSplash}.webp" alt="" fetchpriority="high" decoding="async">
+    <section class="home-hero" aria-labelledby="home-title" data-scene="mondstadt">
+      <div class="home-landscape" aria-hidden="true">
+        <img src="${landscapeSrc(landscapes[0])}" width="1200" height="620" alt="" fetchpriority="high" decoding="async">
+      </div>
+      <div class="home-landscape-controls" role="group" aria-label="Teyvat landscapes">
+        <span class="home-landscape-location" aria-hidden="true"><span>TEYVAT</span><strong data-scene-name>Mondstadt</strong></span>
+        ${landscapes.map(({name},i)=>`<button class="home-scene-dot" type="button" aria-label="Show ${name}" aria-pressed="${i===0}" data-scene-index="${i}"></button>`).join('')}
+        <button class="home-scene-pause" type="button" aria-label="Pause artwork" title="Pause artwork"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M5 4v8m6-8v8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/></svg></button>
+      </div>
       <div class="home-hero-copy">
         <h1 id="home-title">Beyond your <em>build.</em></h1>
         <p class="home-hero-intro">Discover, showcase and explore your Genshin Impact builds.</p>
@@ -118,71 +124,85 @@ export function announcementList({ rows, hasMore }, offset) {
 }
 
 function connectHeroArtwork(hero) {
-  let current = hero.querySelector('.home-splash');
+  const panel = hero.querySelector('.home-landscape');
+  const controls = hero.querySelector('.home-landscape-controls');
+  const dots = [...controls.querySelectorAll('[data-scene-index]')];
+  const toggle = controls.querySelector('.home-scene-pause');
+  const label = controls.querySelector('[data-scene-name]');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const mobile = matchMedia(mobileArtworkQuery);
-  let index = splashes.indexOf(lastSplash);
-  let timer;
-  let loading = false;
-  let connected = true;
+  let current = panel.querySelector('img');
+  let picked = 0, target = 0, request = 0, timer;
+  let paused = motion.matches, connected = true;
 
-  current.addEventListener('error', event => event.currentTarget.remove(), { once: true });
-  if (current.complete && !current.naturalWidth) current.remove();
-
-  async function advance() {
-    if (motion.matches || document.hidden || loading) return;
-    loading = true;
-    index = (index + 1) % splashes.length;
-    if (mobile.matches && !mobileSplashes.includes(splashes[index])) index = (index + 1) % splashes.length;
-    const next = new Image();
-    next.className = 'home-splash';
+  function updateToggle() {
+    const text = paused ? 'Play artwork' : 'Pause artwork';
+    toggle.setAttribute('aria-label',text);
+    toggle.title = text;
+    toggle.querySelector('path').setAttribute('d', paused ? 'm5 3.8 7 4.2-7 4.2Z' : 'M5 4v8m6-8v8');
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (!connected || paused || document.hidden) return;
+    timer = setTimeout(() => {
+      if (hero.contains(document.activeElement)) return schedule();
+      void select((target + 1) % landscapes.length);
+    }, landscapeInterval);
+  }
+  async function select(index, manual = false) {
+    clearTimeout(timer);
+    target = index;
+    const token = ++request;
+    if (picked === index) { schedule(); return; }
+    const scene = landscapes[index];
+    const next = new Image(1200,620);
     next.alt = '';
-    next.dataset.character = splashes[index];
-    next.src = `https://leyra.org/assets/home/${splashes[index]}.webp`;
+    next.decoding = 'async';
+    next.src = landscapeSrc(scene);
     try {
       await next.decode();
-      if (!connected || motion.matches || document.hidden) return;
-      if (mobile.matches && !mobileSplashes.includes(next.dataset.character)) return;
+      if (!connected || request !== token || (!manual && (paused || document.hidden))) return;
       const previous = current;
-      hero.prepend(next);
+      panel.append(next);
       current = next;
-      const timing = { duration: 800, easing: 'ease-in-out' };
-      next.animate([{ opacity: 0, transform: 'translateX(10px) scale(1.035)' }, { opacity: 1, transform: 'none' }], timing);
-      if (previous.isConnected) {
-        const fade = previous.animate([{ opacity: 1 }, { opacity: 0 }], timing);
-        fade.finished.then(() => previous.remove(), () => previous.remove());
+      picked = index;
+      hero.dataset.scene = scene.id;
+      label.textContent = scene.name;
+      dots.forEach((dot,i)=>dot.setAttribute('aria-pressed',String(i===index)));
+      if (motion.matches) previous.remove();
+      else {
+        const fade = next.animate([{opacity:0},{opacity:1}],{duration:540,easing:'ease-in-out'});
+        void fade.finished.then(()=>previous.remove(),()=>previous.remove());
       }
-    } catch {
-      // Keep the last available artwork and try the next character on the next tick.
-    } finally {
-      loading = false;
-    }
+    } catch { /* Leave the last successful landscape visible. */ }
+    finally { if (connected && request === token) schedule(); }
   }
-
-  function schedule() {
-    clearInterval(timer);
-    if (!motion.matches && !document.hidden) timer = setInterval(advance, splashInterval);
-  }
-
-  function updateArtworkForViewport() {
-    if (!mobile.matches || mobileSplashes.includes(current.dataset.character)) return;
-    const name = mobileSplashes[0];
-    index = splashes.indexOf(name);
-    current.dataset.character = name;
-    current.src = `https://leyra.org/assets/home/${name}.webp`;
-  }
-
-  document.addEventListener('visibilitychange', schedule);
-  motion.addEventListener('change', schedule);
-  mobile.addEventListener('change', updateArtworkForViewport);
-  updateArtworkForViewport();
+  const onDot = event => {
+    const dot = event.target.closest('[data-scene-index]');
+    if (dot) void select(Number(dot.dataset.sceneIndex),true);
+  };
+  const onToggle = () => {
+    paused = !paused;
+    updateToggle();
+    schedule();
+  };
+  const onMotion = () => {
+    paused = motion.matches;
+    updateToggle();
+    schedule();
+  };
+  controls.addEventListener('click',onDot);
+  toggle.addEventListener('click',onToggle);
+  document.addEventListener('visibilitychange',schedule);
+  motion.addEventListener('change',onMotion);
+  updateToggle();
   schedule();
   return () => {
     connected = false;
-    clearInterval(timer);
-    document.removeEventListener('visibilitychange', schedule);
-    motion.removeEventListener('change', schedule);
-    mobile.removeEventListener('change', updateArtworkForViewport);
+    clearTimeout(timer);
+    controls.removeEventListener('click',onDot);
+    toggle.removeEventListener('click',onToggle);
+    document.removeEventListener('visibilitychange',schedule);
+    motion.removeEventListener('change',onMotion);
   };
 }
 
