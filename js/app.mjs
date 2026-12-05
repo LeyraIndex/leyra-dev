@@ -31,7 +31,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 import { databaseHome, databaseSwitch } from './database-home.mjs?v=20261205.section-switches';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-category-heroes';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.category-hero-recovery';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 

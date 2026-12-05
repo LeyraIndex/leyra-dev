@@ -59,8 +59,8 @@
 .calendar-card-foot { display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; padding:12px 17px; background:#0d1426a0; border-top:1px solid #aebfe02c }
 .calendar-deadline { display:grid; gap:4px; font-size:.73rem; color:#d5dff2 }
 .calendar-deadline time { color:#b9c9e6 }
-.calendar-countdown { display:flex; gap:4px; flex-wrap:wrap; color:var(--event-accent); font-variant-numeric:tabular-nums }
-.calendar-countdown>span { padding:4px 5px; border-radius:5px; background:#b9d1ff0b; min-width:2.08em; text-align:center; font-size:1rem }
+.calendar-countdown { display:flex; gap:4px; flex-wrap:nowrap; color:var(--event-accent); font-variant-numeric:tabular-nums }
+.calendar-countdown>span { padding:4px 5px; border-radius:5px; background:#b9d1ff0b; min-width:2.08em; text-align:center; white-space:nowrap; font-size:clamp(1.125rem,1.42vw,1.25rem) }
 .calendar-countdown small { margin-left:2px; color:#c4cce1; font-size:.68em }
 .calendar-window small { display:block; margin-top:.3em }
 .calendar-source { color:#c7d7f6; font-size:.77rem; text-decoration:underline; text-underline-offset:.2em; padding-block:4px }
