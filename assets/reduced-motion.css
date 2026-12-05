@@ -1,0 +1,26 @@
+/* Leyra's browser preference and the device preference use the same motion switch. */
+html[data-leyra-reduce-motion] .home-wish-portraits img,
+html[data-leyra-reduce-motion] .home-row-link,
+html[data-leyra-reduce-motion] .game-tile,
+html[data-leyra-reduce-motion] .settings-switch,
+html[data-leyra-reduce-motion] .settings-switch::after {
+  transition:none;
+}
+
+html[data-leyra-reduce-motion] .mobile-drawer::backdrop,
+html[data-leyra-reduce-motion] .mobile-drawer[data-placement="header"] .mobile-drawer-panel,
+html[data-leyra-reduce-motion] .mobile-drawer.closing .mobile-drawer-panel,
+html[data-leyra-reduce-motion] .mobile-drawer.closing::backdrop,
+html[data-leyra-reduce-motion] .mobile-nav-category[open] > .mobile-nav-entries,
+html[data-leyra-reduce-motion] .skeleton-shape,
+html[data-leyra-reduce-motion] .achievement-skeleton-text,
+html[data-leyra-reduce-motion] .build-ranking-results.ranking-swap-in,
+html[data-leyra-reduce-motion] #profile-build-content .build-card-frame.build-card-arrived {
+  animation:none;
+}
+
+@media (max-width:768px) {
+  html[data-leyra-reduce-motion] .home-hero .home-landscape-controls {
+    display:none;
+  }
+}

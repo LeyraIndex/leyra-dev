@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
@@ -16,26 +17,26 @@ import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.mobile-polish';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.reduce-motion';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.mobile-clean-submenus';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
 import * as views from './views.mjs?v=20261205.yelan-leaderboard';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.alpha-031';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.reduce-motion';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.achievement-checklist';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.reduce-motion';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-skeleton';
 
-import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
+import { showAchievements } from './achievements.mjs?v=20261205.reduce-motion';
 
 import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.mavuika-after-vesna';
 
@@ -1206,7 +1207,7 @@ const updateBackToTop = () => backToTop.toggleAttribute('data-visible', window.s
 window.addEventListener('scroll', updateBackToTop, { passive:true });
 backToTop.addEventListener('click', event => {
   if (event.detail === 0) content.focus({ preventScroll:true });
-  window.scrollTo({ top:0, behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth' });
+  window.scrollTo({ top:0, behavior:motionPreference.matches?'instant':'smooth' });
 });
 updateBackToTop();
 

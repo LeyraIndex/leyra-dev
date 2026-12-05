@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261204.uid-banner-actions1';
 import { characterSelector, cardText, portraitConstellationBadgesEnabled } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { isGameAsset } from './game.mjs';
@@ -135,7 +136,7 @@ export function revealMobileSelection(nav, smooth=false) {
   const movement=item.left<viewport.left ? item.left-viewport.left : item.right>viewport.right ? item.right-viewport.right : 0;
   if (movement) nav.scrollBy({
     left:movement,
-    behavior:smooth && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'instant',
+    behavior:smooth && !motionPreference.matches ? 'smooth' : 'instant',
   });
 }
 

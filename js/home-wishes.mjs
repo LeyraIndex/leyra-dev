@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { servers } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarEntriesForServer, calendarVisibleOnServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
@@ -36,22 +37,23 @@ export function connectHomeWishes(tile) {
   const art = tile.querySelector('.home-wish-art');
   const toggle = tile.querySelector('.home-wish-pause');
   const assistive = tile.querySelector('.home-wish-accessible');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = motionPreference;
   const signal = new AbortController();
   const decoded = new Map();
   let feed = readCalendarCache(storage);
   let live = [], key = null, selection = 0, renderId = 0;
   let rotation, refresh, request;
-  let paused = motion.matches, visible = !('IntersectionObserver' in window);
+  let paused = false, visible = !('IntersectionObserver' in window);
 
   function pauseState() {
+    toggle.hidden = motion.matches || art.hidden || live.length < 2;
     toggle.querySelector('path').setAttribute('d', paused ? 'm5 3.8 7 4.2-7 4.2Z' : 'M5 4v8m6-8v8');
     toggle.title = paused ? 'Play banner rotation' : 'Pause banner rotation';
     toggle.setAttribute('aria-label',toggle.title);
   }
   function schedule() {
     clearInterval(rotation);
-    if (!paused && visible && !document.hidden && live.length === 2) {
+    if (!paused && !motion.matches && visible && !document.hidden && live.length === 2) {
       rotation = setInterval(() => display(1-selection,true), interval);
     }
   }
@@ -106,7 +108,6 @@ export function connectHomeWishes(tile) {
     art.querySelector('.home-wish-portraits').replaceChildren(...available.map(item=>item.image));
     assistive.textContent = 'Current featured characters: ' + live.map(item=>item.name).join(', ') + '.';
     art.hidden = false;
-    toggle.hidden = live.length < 2;
     display(0);
     pauseState();
     schedule();
@@ -130,12 +131,13 @@ export function connectHomeWishes(tile) {
   });
   observer?.observe(tile);
   toggle.addEventListener('click',() => {
+    if (motion.matches) return;
     paused = !paused;
     pauseState();
     schedule();
   },{signal:signal.signal});
   motion.addEventListener('change',() => {
-    paused = motion.matches;
+    if (motion.matches) art.classList.remove('home-wish-crossfade');
     pauseState();
     schedule();
   },{signal:signal.signal});

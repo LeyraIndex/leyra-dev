@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 
 import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
@@ -100,13 +101,13 @@ export function databaseHome(loading = false) {
 export function connectDatabaseArt(root, active) {
   const button = root.querySelector('[data-atlas-motion]');
   if (!button) return () => {};
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const reduce = motionPreference;
   const cards = entries.map(({ key, image }) => ({
     scene:root.querySelector('[data-atlas-scene="' + key + '"]'), sources:[image, ...alternates[key]],
     index:0, pending:false,
   })).filter(({ scene }) => scene);
-  let timer, paused = reduce.matches, disposed = false;
-  const running = () => !disposed && active() && !paused && !document.hidden;
+  let timer, paused = false, disposed = false;
+  const running = () => !disposed && active() && !paused && !reduce.matches && !document.hidden;
 
   async function rotate(card) {
     if (!running() || card.pending || !card.scene.isConnected) return;
@@ -149,19 +150,17 @@ export function connectDatabaseArt(root, active) {
   function schedule() {
     clearInterval(timer);
     timer = undefined;
-    button.hidden = false;
+    button.hidden = reduce.matches;
     button.textContent = paused ? 'Play artwork' : 'Pause artwork';
     if (running()) timer = setInterval(() => cards.forEach(card => void rotate(card)), rotationInterval);
   }
   const toggle = () => {
+    if (reduce.matches) return;
     paused = !paused;
     schedule();
     if (running()) cards.forEach(card => void rotate(card));
   };
-  const motionChanged = () => {
-    if (reduce.matches) paused = true;
-    schedule();
-  };
+  const motionChanged = () => schedule();
   button.addEventListener('click', toggle);
   reduce.addEventListener('change',motionChanged);
   document.addEventListener('visibilitychange',schedule);

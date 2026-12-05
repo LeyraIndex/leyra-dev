@@ -1,3 +1,4 @@
+import { motionPreference, setReducedMotion, userReducedMotion } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { linkRoute, navigate } from './routes.mjs?v=20261205.event-gallery';
 import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
@@ -6,7 +7,7 @@ import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } f
 import { icon } from './icons.mjs?v=20261201.2';
 
 const categories = {
-  appearance: { label:'Appearance', glyph:'spark', description:'Choose what your account button shows in the navigation.' },
+  appearance: { label:'Appearance', glyph:'spark', description:'Control animations and how your name appears in the navigation.' },
   linked: { label:'Linked Accounts', glyph:'users', description:'Manage the Genshin UIDs linked to your Leyra account.' },
   privacy: { label:'Privacy', glyph:'shield', description:'Choose what other players can see and what appears on your Build Cards.' },
   account: { label:'Account', glyph:'nav-portrait', description:'View your Discord connection and manage your Leyra account.' },
@@ -63,9 +64,19 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
   const identity = guest ? {} : account.identity();
   const tab = categories[key];
   const content = {
-    appearance: () => settingsForm([settingsGroup('Navigation', 'Make the header work the way you like.', 'spark', [
-      checkbox('headerName','Show my Leyra display name',identity.headerName,'Display your Leyra name next to your profile picture.'),
-    ],guest)],guest),
+    appearance: () => {
+      const motion = settingsGroup('Motion', 'Applies immediately in this browser.', 'spark', [
+        checkbox('reduceMotion','Reduce motion',userReducedMotion(),
+          'Pause rotating icons and artwork and reduce visual effects. Your device’s reduced-motion setting is always respected.'),
+      ]);
+      const navigation = settingsGroup('Navigation', 'Customize your account button.', 'nav-portrait', [
+        checkbox('headerName','Show my Leyra display name',identity.headerName,'Display your Leyra name next to your profile picture.'),
+      ],guest);
+      return `<div class="settings-group-grid settings-appearance-groups">${motion}
+        <p class="settings-motion-status" data-motion-status role="status"></p>
+        ${guest ? navigation : settingsForm([navigation])}
+      </div>`;
+    },
     linked: () => '<div class="settings-card settings-management-card"><div id="account-management"></div></div>',
     privacy: () => settingsForm([
       settingsGroup('Build Card privacy','These preferences are saved in this browser.','builds',[
@@ -92,12 +103,11 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       <section class="settings-content settings-workspace" aria-labelledby="settings-heading">
         <header class="settings-section-heading"><span class="settings-section-icon">${icon(tab.glyph,22)}</span>
           <div><h2 id="settings-heading">${tab.label}</h2><p>${tab.description}</p></div></header>
-        ${guest ? `<div class="settings-guest-note">
-          <div><strong>You’re browsing as a guest</strong><p>${key === 'privacy' ? 'You can still change Build Card privacy on this device.' : 'Sign in to manage your account settings.'}</p></div>
-          <div class="actions"><button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
-            <a class="button" href="#support">Support</a></div>
-        </div>` : ''}
         ${content[key]()}
+        ${guest ? `<div class="settings-guest-note settings-guest-footer">
+          <div><strong>Account settings</strong><p>Sign in with Discord to change settings tied to your Leyra account.</p></div>
+          <button type="button" class="button" data-guest-sign-in>${icon('discord',17)} Sign in</button>
+        </div>` : ''}
       </section>
     </div>`;
   const currentPanel = matchMedia('(max-width: 890px)').matches
@@ -111,7 +121,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       else link.removeAttribute('aria-current');
     }
     const panel = root.querySelector('.settings-workspace');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if (!motionPreference.matches)
       panel.animate([{ opacity:0.65, transform:'translateY(3px)' },{ opacity:1, transform:'none' }],
         { duration:180, easing:'ease-out' });
   } else {
@@ -125,7 +135,13 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
       navigate(route, { replace: true });
     });
   }
-  if (guest) root.querySelector('[data-guest-sign-in]').addEventListener('click', () => void signIn?.());
+  root.querySelector('[data-guest-sign-in]')?.addEventListener('click', () => void signIn?.());
+  const motionSwitch = root.querySelector('input[name="reduceMotion"]');
+  motionSwitch?.addEventListener('change', () => {
+    const stored = setReducedMotion(motionSwitch.checked);
+    root.querySelector('[data-motion-status]').textContent = stored ? 'Saved in this browser.' :
+      'Applied for this visit. Browser storage is unavailable.';
+  });
   if (key === 'linked' || key === 'account') {
     const management = root.querySelector('#account-management');
     management.append(document.querySelector('#account-settings-panels').content.cloneNode(true));
@@ -140,6 +156,7 @@ export function settingsPage(root, key, profile, account, request, cardSettings,
     if (key === 'linked') void privacy.loadOwnership();
   } else {
     const form = root.querySelector('#settings-form');
+    if (!form) return;
     if (!guest || key === 'privacy') form.addEventListener('change', () => setDirty(true));
     form.onsubmit = async event => {
       event.preventDefault();

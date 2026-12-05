@@ -1,8 +1,9 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { connectHomeWishes } from './home-wishes.mjs?v=20261205.wish-5s';
+import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [
@@ -146,20 +147,22 @@ function connectHeroArtwork(hero) {
   const dots = [...controls.querySelectorAll('[data-scene-index]')];
   const toggle = controls.querySelector('.home-scene-pause');
   const label = controls.querySelector('[data-scene-name]');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const motion = motionPreference;
   let current = panel.querySelector('img');
   let picked = 0, target = 0, request = 0, timer;
-  let paused = motion.matches, connected = true;
+  let paused = false, connected = true;
+  const stopped = () => paused || motion.matches;
 
   function updateToggle() {
-    const text = paused ? 'Play artwork' : 'Pause artwork';
+    toggle.hidden = motion.matches;
+    const text = stopped() ? 'Play artwork' : 'Pause artwork';
     toggle.setAttribute('aria-label',text);
     toggle.title = text;
     toggle.querySelector('path').setAttribute('d', paused ? 'm5 3.8 7 4.2-7 4.2Z' : 'M5 4v8m6-8v8');
   }
   function schedule() {
     clearTimeout(timer);
-    if (!connected || paused || document.hidden) return;
+    if (!connected || stopped() || document.hidden) return;
     timer = setTimeout(() => {
       if (document.activeElement !== toggle && hero.contains(document.activeElement)) return schedule();
       void select((target + 1) % scenes.length);
@@ -179,7 +182,7 @@ function connectHeroArtwork(hero) {
     next.src = landscapeSrc(scene,hero.dataset.artwork);
     try {
       await next.decode();
-      if (!connected || request !== token || (!manual && (paused || document.hidden))) return;
+      if (!connected || request !== token || (!manual && (stopped() || document.hidden))) return;
       const previous = current;
       panel.append(next);
       current = next;
@@ -200,12 +203,12 @@ function connectHeroArtwork(hero) {
     if (dot) void select(Number(dot.dataset.sceneIndex),true);
   };
   const onToggle = () => {
+    if (motion.matches) return;
     paused = !paused;
     updateToggle();
     schedule();
   };
   const onMotion = () => {
-    paused = motion.matches;
     updateToggle();
     schedule();
   };

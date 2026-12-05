@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { publicUid } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { isGameAsset } from './game.mjs';
@@ -359,7 +360,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     if(almost&&updateShortlist)paintAlmostDone(almostDoneCategories(groups,byGroup,completed));
     const progress=header.querySelector('[role=progressbar]');
     const value=Number(progress.getAttribute('aria-valuenow'));
-    if(previous!==value && !matchMedia('(prefers-reduced-motion: reduce)').matches)
+    if(previous!==value && !motionPreference.matches)
       progress.firstElementChild.animate([{transform:`scaleX(${previous/100})`},{transform:`scaleX(${value/100})`}],{duration:220,easing:'ease-out'});
     const visible=filtered();
     results.innerHTML=group?list(visible):categoryTiles();

@@ -1,3 +1,4 @@
+import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { currentRoute, linkRoute, navigate, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
@@ -14,7 +15,7 @@ export function connectMobileNavigation({ nav }) {
   // has to be outside the scrolling panel to stay tappable.
   if (closeButton.parentElement !== drawer) drawer.prepend(closeButton);
   let trigger, accountMenu, accountParent, accountPosition, scroll, afterBack;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const reducedMotion = motionPreference;
   let closeTimer;
 
   function finish() {

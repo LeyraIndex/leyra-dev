@@ -180,3 +180,11 @@
   }
   #content[data-page="settings"] .settings-redesign > .settings-content { grid-area:2 / 1; }
 }
+
+.settings-redesign .settings-guest-footer { margin-block:1.15rem 0; max-width:850px; }
+.settings-guest-footer button { flex:none; }
+.settings-motion-status { margin:0; color:var(--settings-muted); font-size:.8rem; }
+.settings-motion-status:empty { display:none; }
+@media (max-width:890px) {
+  .settings-redesign .settings-guest-footer { flex-direction:row; align-items:center; }
+}
