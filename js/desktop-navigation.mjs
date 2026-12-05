@@ -14,7 +14,6 @@ const groups = {
     ['#achievements', 'Achievement Tracker', 'nav-medal'],
   ],
 };
-const caret = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
 export function connectDesktopNavigation(nav) {
   const breakpoint = matchMedia('(min-width: 891px)');
@@ -25,21 +24,21 @@ export function connectDesktopNavigation(nav) {
     hoverCloseTimer = undefined;
   };
   const setOpen = (item, expanded) => {
-    item.toggle.setAttribute('aria-expanded', String(expanded));
+    item.link.setAttribute('aria-expanded', String(expanded));
     item.panel.hidden = !expanded;
     item.group.toggleAttribute('data-open', expanded);
   };
   const close = (item = opened, restoreFocus = false) => {
     if (!item || opened !== item) return;
     cancelHoverClose();
-    if (restoreFocus && item.group.contains(document.activeElement)) item.toggle.focus();
+    if (restoreFocus && item.group.contains(document.activeElement)) item.link.focus();
     setOpen(item, false);
     opened = openMode = undefined;
   };
   const open = (item, mode) => {
     cancelHoverClose();
     if (item === opened) {
-      // A chevron click promotes a hover-open menu instead of immediately hiding it.
+      // Keyboard interaction keeps a hover-open menu open.
       if (mode === 'explicit') openMode = mode;
       return;
     }
@@ -61,30 +60,28 @@ export function connectDesktopNavigation(nav) {
   }
   function mount() {
     close();
-    for (const { group, link } of items) group.replaceWith(link);
+    for (const { group, link } of items) {
+      link.removeAttribute('aria-controls');
+      link.removeAttribute('aria-expanded');
+      group.replaceWith(link);
+    }
     items = [];
     if (!breakpoint.matches) return;
     for (const link of nav.querySelectorAll(':scope > a')) {
       const key = linkRoute(link).slice(1);
       const entries = groups[key];
       if (!entries) continue;
-      const title = link.textContent.trim();
       const group = document.createElement('div');
       group.className = 'nav-flyout';
-      const toggle = document.createElement('button');
-      toggle.type = 'button';
-      toggle.className = 'nav-flyout-toggle';
-      toggle.innerHTML = caret;
-      toggle.setAttribute('aria-label', title + ' links');
       const panel = document.createElement('ul');
       panel.className = 'nav-flyout-panel';
       panel.id = 'nav-flyout-' + key;
-      toggle.setAttribute('aria-controls', panel.id);
+      link.setAttribute('aria-controls', panel.id);
       panel.innerHTML = entries.map(([href, label, glyph]) =>
         '<li><a href="' + routeHref(href) + '">' + icon(glyph, 18) + '<span>' + label + '</span></a></li>').join('');
       link.before(group);
-      group.append(link, toggle, panel);
-      const item = { group, toggle, panel, link };
+      group.append(link, panel);
+      const item = { group, panel, link };
       items.push(item);
       setOpen(item, false);
       group.addEventListener('pointerenter', event => {
@@ -106,12 +103,11 @@ export function connectDesktopNavigation(nav) {
       group.addEventListener('click', event => {
         if (event.target.closest('a')) close(item);
       });
-      toggle.addEventListener('click', () => {
-        if (opened === item && openMode === 'explicit') close(item);
-        else open(item, 'explicit');
+      link.addEventListener('focus', () => {
+        if (link.matches(':focus-visible')) open(item, 'explicit');
       });
       group.addEventListener('keydown', event => {
-        if (event.key !== 'ArrowDown' || ![link,toggle].includes(event.target)) return;
+        if (event.key !== 'ArrowDown' || event.target !== link) return;
         event.preventDefault();
         open(item, 'explicit');
         panel.querySelector('a').focus();
