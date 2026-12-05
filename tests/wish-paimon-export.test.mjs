@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildPaimonWishExport, readPaimonBase } from '../js/wish-paimon-export.mjs';
+import { buildPaimonWishExport, readPaimonBase, buildLeyraWishExport, readLeyraWishSnapshot } from '../js/wish-paimon-export.mjs';
 import { readPaimonExport, assignPaimonUids } from '../js/wish-paimon.mjs';
 import { wishItems } from '../js/wish-items.mjs';
 const date='2026-11-30 12:00:00';
@@ -53,4 +53,31 @@ test('rejects Leyra data or malformed base account lists instead of overwriting 
     assert.throws(()=>readPaimonBase(x));
   }
   assert.equal(buildPaimonWishExport([{uid:'477000001',pulls:account.pulls}]).total,0);
+});
+
+test('the same file restores exact Leyra IDs and all five Paimon wish types', async () => {
+  const snapshot = { format:'leyra.wishes', version:1, accounts:[{
+    uid, coverage:[{banner:'301',first:'90071992547409930',last:'90071992547409930',count:1}],
+    pulls:[{...account.pulls[0],id:'90071992547409930'}, ...account.pulls.slice(1),
+      wish(8,'301','Unknown name',5)],
+  }] };
+  const result = await buildLeyraWishExport(snapshot);
+  const downloaded = JSON.parse(JSON.stringify(result.document));
+  assert.equal(result.total,7);
+  assert.equal(result.skipped,1);
+  assert.deepEqual(await readLeyraWishSnapshot(downloaded), snapshot);
+  const paimon = assignPaimonUids(readPaimonExport(downloaded,wishItems),[]);
+  assert.equal(paimon.accounts[0].pulls.length,7);
+  downloaded['wish-counter-standard'].pulls.push(downloaded['wish-counter-standard'].pulls[0]);
+  assert.equal(await readLeyraWishSnapshot(downloaded),null);
+  assert.equal(await readLeyraWishSnapshot(snapshot),null);
+});
+test('existing Paimon backups are preserved but do not leak into Leyra restore', async () => {
+  const snapshot = {format:'leyra.wishes',version:1,accounts:[account]};
+  const base = { 'wish-uid':'777000002', server:'Europe', achievements:{checked:[3]} };
+  const {document} = await buildLeyraWishExport(snapshot,base);
+  assert.deepEqual(document.achievements,base.achievements);
+  assert.equal(document['wish-uid'],base['wish-uid']);
+  assert.equal(document['account2-wish-uid'],uid);
+  assert.deepEqual(await readLeyraWishSnapshot(document),snapshot);
 });

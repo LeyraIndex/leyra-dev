@@ -1,11 +1,9 @@
-# Export for Paimon.moe
+# Leyra wish backup
 
-Leyra's normal JSON backup is the complete copy of all stored UIDs. It retains original Wish IDs and Leyra's continuity information.
+The Wish Counter exports one file named `Leyra-wish.json`. It includes a lossless, namespaced Leyra snapshot with every UID, original Wish IDs and coverage, plus the wish keys recognized by the Paimon.moe Settings importer. Leyra restores the embedded snapshot when it matches the original export. Older Leyra-only backups still import.
 
-The Paimon.moe export runs locally in the browser. Choose which UIDs to export, then preview included and omitted records. Unknown item keys, mismatched rarity, unsupported servers and dates outside the supported Paimon.moe banner windows are reported, not silently mapped to a different item. Its compatibility metadata is pinned and may need updates when new banners or items release.
+The Paimon.moe-compatible part may omit wishes with unknown items, unknown banner windows, or unsupported servers. The preview shows what can be read by Paimon.moe; omitted entries remain in the Leyra snapshot. A later Paimon.moe backup with edited wishes is treated as a normal Paimon.moe import, not as the original Leyra export.
 
-Paimon.moe's Settings importer replaces local data. To retain an existing setup, first download its current Settings backup and select that file in Leyra's Export dialog. Leyra preserves the backup keys and appends the chosen UIDs as new, separate accounts. It does not merge or replace existing wishes and it never writes to the original backup. For a fresh Paimon.moe setup, choose the standalone file option. Import the generated file via Paimon.moe → Settings → Export & Import Data → Import Data. Keep both original backups.
+Paimon.moe replaces its local data on import. Supply a current Paimon.moe Settings backup in Leyra's export dialog to preserve that data; Leyra appends compatible histories as separate accounts, not as merges into existing accounts. Restore your unmodified Paimon.moe backup if needed. No data leaves the browser during the export.
 
-This format does not preserve original Wish IDs or prove continuous pity history. Counters only reflect the exported rows. No game files, logins, or network connections are used for conversion.
-
-Compatibility metadata source: [MadeBaruna/paimon-moe](https://github.com/MadeBaruna/paimon-moe/tree/f6b24bb174ddf1ae3a2db0539b4daf992beec529), MIT; see [license](paimon-moe-LICENSE.txt). Leyra is not affiliated with Paimon.moe.
+Paimon.moe item and banner compatibility metadata is derived from its [MIT-licensed source](https://github.com/MadeBaruna/paimon-moe/tree/f6b24bb174ddf1ae3a2db0539b4daf992beec529). See [license](./paimon-moe-LICENSE.txt).

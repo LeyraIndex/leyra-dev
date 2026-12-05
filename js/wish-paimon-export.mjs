@@ -132,3 +132,31 @@ export function buildPaimonWishExport(accounts, base = null) {
   if (names.length && total) output.accounts = names.join(',');
   return {document:output,total,skipped,reports};
 }
+
+const leyraBackupKey = 'leyra-wish-backup';
+async function wishProjectionFingerprint(document) {
+  const keys = Object.keys(document).filter(key =>
+    /^(?:accounts|(?:account\d+-)?(?:wish-uid|server|wish-counter-(?:beginners|standard|character-event|weapon-event|chronicled)))$/.test(key)
+  ).sort();
+  const bytes = new TextEncoder().encode(JSON.stringify(keys.map(key => [key, document[key]])));
+  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
+}
+
+export async function buildLeyraWishExport(snapshot, base = null) {
+  const result = buildPaimonWishExport(snapshot.accounts, base);
+  result.document[leyraBackupKey] = {
+    snapshot,
+    fingerprint: await wishProjectionFingerprint(result.document),
+  };
+  return result;
+}
+
+export async function readLeyraWishSnapshot(document) {
+  const extension = document?.[leyraBackupKey];
+  if (extension?.snapshot?.format !== 'leyra.wishes' || extension.snapshot.version !== 1 ||
+      !/^[0-9a-f]{64}$/.test(extension.fingerprint ?? '')) return null;
+  // A later Paimon.moe export may retain this key after the wish history has changed.
+  // Never silently restore the stale embedded Leyra snapshot in that case.
+  return extension.fingerprint === await wishProjectionFingerprint(document) ? extension.snapshot : null;
+}
