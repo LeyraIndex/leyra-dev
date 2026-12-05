@@ -15,6 +15,9 @@ export function eventCalendarSkeleton() {
       <p>See what’s running, what’s next, and how long you have left.</p></div>
       <label class="calendar-server">Game server <select disabled><option>Automatic · Europe</option></select></label>
     </header>
+    <section class="calendar-section"><h2>Endgame</h2><div class="calendar-grid calendar-endgame-grid">${['blue','mint','rose'].map(tone=>`<article class="calendar-card calendar-${tone} calendar-endgame-card">
+      <div class="calendar-endgame-copy">${shape('calendar-endgame-icon')}<div class="calendar-skeleton-copy">${copy()}</div></div>
+      <div class="calendar-card-foot">${shape('calendar-skeleton-line')}</div></article>`).join('')}</div></section>
     <section class="calendar-section"><h2>Event Wishes</h2><div class="calendar-grid calendar-wish-grid">${repeat(3,wishPlaceholder)}</div></section>
   </div></div>`;
 }

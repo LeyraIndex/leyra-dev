@@ -28,10 +28,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-character-icons';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-larger-icons';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-multiple-icons';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -41,7 +41,7 @@ import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
-import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.event-tabs-first';
+import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-reset-layout';
 
 const content = document.querySelector('#content');
 connectDesktopCardScale(content);
@@ -349,7 +349,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.endgame-events');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.endgame-reset-layout');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

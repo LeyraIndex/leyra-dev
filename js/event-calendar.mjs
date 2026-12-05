@@ -1,4 +1,4 @@
-import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-events';
+import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-reset-layout';
 import { icon } from './icons.mjs?v=20261205.events-calendar-icon';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
@@ -6,7 +6,7 @@ import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCach
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.event-tabs-first';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-reset-layout';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -17,10 +17,10 @@ const sections = [
   { title: 'Coming up', state: 'upcoming', empty: 'No upcoming dates confirmed in this calendar.' },
 ];
 const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
-const timerHTML = (entry, { state, target, deadline = target }) => {
+const timerHTML = (entry, { state, target, deadline = target, label }) => {
   if (state === 'archived') return `<div class="calendar-deadline calendar-archived-date"><span>Event period</span><strong>${esc(entry.dates)}</strong></div>`;
   if (target === null) return `<p class="calendar-window">${esc(entry.window)}<small>See the official notice for details.</small></p>`;
-  return `<div class="calendar-deadline"><span>${state === 'live' ? 'Ends in' : 'Starts in'}</span>
+  return `<div class="calendar-deadline"><span>${label ?? (state === 'live' ? 'Ends in' : 'Starts in')}</span>
       <span class="calendar-countdown" data-calendar-target="${target}">${timerParts(target)}</span>
       <time datetime="${new Date(deadline).toISOString()}">${esc(localDate.format(deadline))} · your time</time></div>`;
 };
@@ -84,20 +84,18 @@ function card(entry, timing) {
   </article>`;
 }
 
-const calendarDay = new Intl.DateTimeFormat('en', { dateStyle:'medium',timeZone:'UTC' });
 function endgameHTML(modes) {
   return `<section class="calendar-section" aria-labelledby="calendar-endgame-title">
     <h2 id="calendar-endgame-title">Endgame</h2>
-    <div class="calendar-grid calendar-endgame-grid">${modes.map(({title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
-      `<article class="calendar-card calendar-${tone} calendar-endgame-card">
+    <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
+      `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
         <div class="calendar-endgame-copy">
           <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
-          <div><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
+          <div><span class="calendar-endgame-eyebrow">${id === 'stygian' ? 'Limited rotation' : 'Monthly reset'}</span><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
         </div>
         <div class="calendar-card-foot">
-          ${timing ? timerHTML(entry,timing) : `<div class="calendar-deadline"><span>${fallback.label}</span>
-            ${fallback.date ? `<time datetime="${fallback.date}">${calendarDay.format(new Date(fallback.date+'T00:00:00Z'))}</time>` : ''}</div>`}
-          <a class="calendar-source" href="${esc(entry?.source || notice)}" target="_blank" rel="noopener noreferrer">${entry?.asiaOnly ? "Genshin notices" : "Official notice"} <span aria-hidden="true">↗</span></a>
+          ${timing ? timerHTML(entry ?? {},timing) : `<div class="calendar-deadline"><span>${fallback.label}</span></div>`}
+          <a class="calendar-source" href="${esc(entry?.source || notice)}" target="_blank" rel="noopener noreferrer">${entry?.asiaOnly ? "Genshin notices" : entry || id === 'stygian' ? "Official notice" : "Mode guide"} <span aria-hidden="true">↗</span></a>
         </div>
       </article>`).join('')}</div>
   </section>`;
@@ -223,14 +221,14 @@ export function showEventCalendar(root, isCurrent) {
       return;
     }
     const endgame = endgameSchedule(entries, server, now);
-    for (const mode of endgame) if (mode.fallback?.next) next = Math.min(next,mode.fallback.next);
-    list.innerHTML = sections.map((section, i) => {
+    for (const mode of endgame) if (mode.timing) next = Math.min(next,mode.timing.target);
+    list.innerHTML = endgameHTML(endgame) + sections.map((section, i) => {
       const shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && timing.state === section.state && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <h2 id="calendar-section-${i}">${section.title}</h2>
          ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
-          `<p class="calendar-empty">${section.empty}</p>`}</section>` + (i === 0 ? endgameHTML(endgame) : '');
+          `<p class="calendar-empty">${section.empty}</p>`}</section>`;
     }).join('');
   }
   page.querySelector('select').addEventListener('change', event => {

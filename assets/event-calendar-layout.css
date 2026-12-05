@@ -395,12 +395,39 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   .progress-switch a:focus-visible { outline-offset:-2px; }
 }
 
-.calendar-endgame-copy { display:flex; align-items:center; gap:.85rem; min-width:0; padding:1rem 1.05rem; }
-.calendar-endgame-copy h3 { margin:0 0 .24rem; font-size:clamp(1rem,1.55vw,1.28rem); line-height:1.15; }
-.calendar-endgame-copy p { margin:0; color:#c6d1ed; font-size:.8rem; }
-.calendar-endgame-icon {
-  display:grid; place-items:center; flex:0 0 42px; height:42px; color:var(--event-accent);
-  background:color-mix(in srgb,var(--event-accent) 11%,transparent);
-  border:1px solid color-mix(in srgb,var(--event-accent) 31%,transparent); border-radius:11px;
+
+/* Compact previews ahead of the wishes; each mode has its own accent. */
+.calendar-endgame-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.calendar-endgame-card {
+  background:radial-gradient(ellipse at 92% 5%,color-mix(in srgb,var(--event-accent) 20%,transparent),transparent 65%),#151b30;
 }
-.calendar-endgame-card .calendar-deadline time[datetime]:not([datetime*="T"]) { color:var(--event-accent); font-weight:650; }
+.calendar-endgame-copy {
+  position:relative; isolation:isolate; display:flex; align-items:center; gap:.75rem; min-width:0;
+  padding:.88rem 1rem; min-height:94px;
+}
+.calendar-endgame-copy::after {
+  content:""; position:absolute; z-index:-1; pointer-events:none; inset:-30px -14px auto auto;
+  width:118px; height:118px; border-radius:50%; opacity:.2; color:var(--event-accent);
+  background:repeating-radial-gradient(circle,transparent 0 16px,currentColor 17px,transparent 18px 22px);
+  mask-image:radial-gradient(ellipse,#000 22%,transparent 73%);
+}
+.calendar-endgame-eyebrow {
+  display:block; color:var(--event-accent); font-size:.62rem; font-weight:750;
+  letter-spacing:.09em; text-transform:uppercase;
+}
+.calendar-endgame-card .calendar-endgame-copy h3 { margin:.18rem 0 .22rem; font-size:clamp(1rem,1.55vw,1.23rem); line-height:1.15; }
+.calendar-endgame-copy p { margin:0; color:#c6d1ed; font-size:.77rem; }
+.calendar-endgame-icon {
+  display:grid; place-items:center; flex:0 0 44px; height:44px; color:var(--event-accent);
+  background:color-mix(in srgb,var(--event-accent) 11%,#141930);
+  border:1px solid color-mix(in srgb,var(--event-accent) 38%,transparent); border-radius:12px;
+}
+.calendar-endgame-card .calendar-card-foot { padding:.65rem 1rem; min-height:83px; }
+.calendar-endgame-card .calendar-countdown > span { font-size:1rem; padding:3px 4px; }
+.calendar-endgame-card .calendar-source { font-size:.7rem; }
+.calendar-endgame-copy .calendar-skeleton-copy { flex:1; padding:0; }
+@media (max-width:760px) {
+  .calendar-endgame-grid { grid-template-columns:1fr; gap:9px; }
+  .calendar-endgame-copy { min-height:78px; padding-block:.7rem; }
+  .calendar-endgame-card .calendar-card-foot { min-height:76px; }
+}

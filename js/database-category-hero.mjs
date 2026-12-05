@@ -69,23 +69,23 @@ function installCategoryStyles() {
   background:color-mix(in srgb,var(--catalog-base) 82%,transparent);
 }
 .database-category-emblem {
-  width:clamp(61px,6.6vw,102px); aspect-ratio:1; left:50%; top:50%; transform:translate(-50%,-50%);
+  width:clamp(68px,7.6vw,116px); aspect-ratio:1; left:50%; top:50%; transform:translate(-50%,-50%);
   box-shadow:0 0 2.2rem color-mix(in srgb,var(--catalog-ink) 21%,transparent),inset 0 0 1.4rem color-mix(in srgb,var(--catalog-glow) 60%,transparent);
 }
 .database-category-emblem img {
-  width:82%; height:82%; object-fit:contain; filter:drop-shadow(0 0 .5rem color-mix(in srgb,var(--catalog-ink) 48%,transparent));
+  width:87%; height:87%; object-fit:contain; filter:drop-shadow(0 0 .5rem color-mix(in srgb,var(--catalog-ink) 48%,transparent));
   user-select:none;
 }
 .database-category-hero--characters .database-category-emblem img { border-radius:50%; }
-.database-category-badge { width:2.85rem; aspect-ratio:1; transform:translate(-50%,-50%); opacity:.95; }
-.database-category-badge img { width:82%; height:82%; object-fit:contain; }
+.database-category-badge { width:3.4rem; aspect-ratio:1; transform:translate(-50%,-50%); opacity:.95; }
+.database-category-badge img { width:87%; height:87%; object-fit:contain; }
 .database-category-badge--left { left:23%; top:68% }
 .database-category-badge--right { left:75%; top:27% }
 @media (max-width:640px) {
   .database-category-hero { grid-template-columns:minmax(0,1fr) clamp(52px,17vw,100px); gap:.45rem; border-radius:15px }
   .database-category-orbits { inset:50% auto auto 50%; width:180%; height:auto; transform:translate(-50%,-50%) }
-  .database-category-emblem { width:clamp(46px,13vw,74px) }
-  .database-category-badge { width:clamp(17px,5vw,25px); z-index:1; }
+  .database-category-emblem { width:clamp(48px,13.7vw,78px) }
+  .database-category-badge { width:clamp(19px,5.5vw,29px); z-index:1; }
   .database-category-badge--left { left:12%; top:81%; }
   .database-category-badge--right { left:88%; top:19%; }
   .database-category-kicker { font-size:.64rem; letter-spacing:.105em }

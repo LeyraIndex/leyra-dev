@@ -12,21 +12,32 @@ test('Endgame recognizes the three modes, not similarly titled unrelated events'
   assert.equal(endgameMode({kind:'event',title:'Complete Spiral Abyss'}),null);
 });
 
-test('Endgame shows exact verified Stygian timing and confirmed dates without inventing hours', () => {
-  const now=Date.parse('2026-12-05T05:00Z');
-  const stygian=calendar.find(x=>x.id==='stygian');
-  const current=endgameSchedule([{entry:stygian,timing:eventTiming(stygian,'europe',now)}],'europe',now);
-  assert.equal(current[0].fallback.date,'2026-12-16');
-  assert.equal(current[0].timing,undefined);
-  assert.equal(current[1].fallback.date,'2026-12-01');
-  assert.equal(current[2].timing.target,Date.parse('2026-12-15T03:00Z'));
-  const january=endgameSchedule([],'europe',Date.parse('2027-01-03T05:00Z'));
-  assert.ok(january.every(x=>x.fallback.label==='Next rotation not confirmed'));
+const ts = Date.parse;
+const mode = (id,server,stamp) => endgameSchedule([],server,ts(stamp)).find(x=>x.id===id);
+
+test('Monthly reset uses 04:00 server time and rolls at the exact boundary', () => {
+  for (const [server, abyss, theater] of [
+    ['europe','2026-12-16T03:00Z','2027-01-01T03:00Z'],
+    ['america','2026-12-16T09:00Z','2027-01-01T09:00Z'],
+    ['asia','2026-12-15T20:00Z','2026-12-31T20:00Z'],
+    ['tw','2026-12-15T20:00Z','2026-12-31T20:00Z'],
+  ]) {
+    assert.equal(mode('abyss',server,'2026-12-05T05:00Z').timing.target,ts(abyss));
+    assert.equal(mode('theater',server,'2026-12-05T05:00Z').timing.target,ts(theater));
+  }
+  assert.equal(mode('theater','asia','2026-12-31T19:59:59Z').timing.target,ts('2026-12-31T20:00Z'));
+  assert.equal(mode('theater','asia','2026-12-31T20:00Z').timing.target,ts('2027-01-31T20:00Z'));
+  assert.equal(mode('abyss','europe','2026-12-16T03:00Z').timing.target,ts('2027-01-16T03:00Z'));
+  assert.equal(mode('theater','europe','2028-02-29T21:00Z').timing.target,ts('2028-03-01T03:00Z'));
 });
 
-test('A source that only confirms Asia never sets another server’s Endgame timer', () => {
-  const now=Date.parse('2026-12-05T05:00Z');
-  const remote={entry:{kind:'event',title:'Spiral Abyss',asiaOnly:true},timing:{state:'live',target:now+1}};
-  assert.equal(endgameSchedule([remote],'europe',now)[0].timing,undefined);
-  assert.equal(endgameSchedule([remote],'asia',now)[0].timing.target,now+1);
+test('Stygian retains its verified rotating schedule, separate from monthly resets', () => {
+  const now=ts('2026-12-05T05:00Z');
+  const stygian=calendar.find(x=>x.id==='stygian');
+  const current=endgameSchedule([{entry:stygian,timing:eventTiming(stygian,'europe',now)}],'europe',now);
+  assert.equal(current[2].timing.target,ts('2026-12-15T03:00Z'));
+  assert.equal(mode('stygian','europe','2027-01-03T05:00Z').fallback.label,'Next rotation not confirmed');
+  const remote={entry:{kind:'event',title:'Stygian Onslaught: Imported',asiaOnly:true},timing:{state:'live',target:now+1}};
+  assert.equal(endgameSchedule([remote],'europe',now)[2].timing,undefined);
+  assert.equal(endgameSchedule([remote],'asia',now)[2].timing.target,now+1);
 });
