@@ -11,7 +11,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-four-weeks';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-compact-breakdown';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-labels';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -67,6 +67,18 @@ const wishCount = (status, imported, empty) => {
 };
 const estimateLabel = status => status.kind === 'estimate' ?
   '<span class="wish-estimate">Estimated</span>' : '';
+function pityMetric(rank, banner, status, imported, empty) {
+  const cap=rank===5 ? (banner==='302' ? '80 wishes' : '90 wishes') : '10 wishes for 4★+';
+  const source=empty ? 'No history' : imported!==null ? 'Imported' :
+    status.kind==='recorded' ? 'Recorded only' : status.kind==='unavailable' ? 'Not enough data' :
+      rank===4 ? 'Since last 4★' : '';
+  return `<span class="wish-pity-metric"><span class="wish-pity-copy">
+    <small class="wish-pity-label">${rank}★ Pity</small>
+    <small class="wish-pity-caption">Guarantee: ${cap}</small>
+    ${source ? `<small class="wish-pity-source">${source}</small>` : estimateLabel(status)}
+  </span><strong class="wish-metric-${rank===5?'gold':'purple'}">${wishCount(status, imported, empty)}</strong></span>`;
+}
+
 
 const countFormat = new Intl.NumberFormat('en-GB');
 function itemIcon(wish) {
@@ -361,8 +373,8 @@ export function showWishCounter(root, active) {
         </span>
         <span class="wish-metrics">
           <span><small>Recorded pulls</small><strong>${row.pulls.length.toLocaleString('en-GB')}</strong></span>
-          <span><small>${row.fiveStatus.kind === 'recorded' ? 'Since recorded 5★' : '5★ pity'}${estimateLabel(row.fiveStatus)}</small><strong class="wish-metric-gold">${wishCount(row.fiveStatus, row.importedPity, !row.pulls.length)}</strong></span>
-          <span><small>${row.importedFour !== null ? '4★ Pity' : row.fourStatus.kind === 'recorded' ? 'Since recorded 4★' : 'Since last 4★'}${estimateLabel(row.fourStatus)}</small><strong class="wish-metric-purple">${wishCount(row.fourStatus, row.importedFour, !row.pulls.length)}</strong></span>
+          ${pityMetric(5, key, row.fiveStatus, row.importedPity, !row.pulls.length)}
+          ${pityMetric(4, key, row.fourStatus, row.importedFour, !row.pulls.length)}
         </span>
         <span class="wish-last"><small>Latest 5★</small><span class="wish-last-item">${itemIcon(row.lastFive)}<strong>${e(displayName(row.lastFive))}</strong></span></span>
       </button>`;

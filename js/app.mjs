@@ -36,7 +36,7 @@ import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } f
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-big-icons';
 
 import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-compact-breakdown';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-labels';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-card-copy';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
@@ -389,7 +389,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-scroll-drops');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-pity-labels');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

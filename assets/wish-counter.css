@@ -558,3 +558,11 @@
 .wish-breakdown-scroll[tabindex] { scrollbar-gutter:stable; }
 .wish-breakdown-scroll:focus-visible { outline:2px solid var(--wish-break-accent); outline-offset:2px; }
 .wish-breakdown-scroll .wish-breakdown-drops li { content-visibility:auto; contain-intrinsic-block-size:auto 1.45rem; }
+
+/* Keep the banner rules distinct from each account's imported progress. */
+.wish-metrics > .wish-pity-metric { align-items:center; min-height:3.8rem; }
+.wish-pity-copy { display:grid; gap:.10rem; min-width:0; }
+.wish-banner .wish-pity-label { color:#f0e9fa; font-size:.84rem; font-weight:690; }
+.wish-banner .wish-pity-caption { color:#cabed8; font-weight:450; line-height:1.2; }
+.wish-banner .wish-pity-source { color:#cab3e8; font-size:.67rem; line-height:1.2; }
+.wish-pity-copy .skeleton-shape { max-width:100%; }
