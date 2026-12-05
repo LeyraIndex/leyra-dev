@@ -162,7 +162,7 @@ function connectHeroArtwork(hero) {
     clearTimeout(timer);
     if (!connected || paused || document.hidden) return;
     timer = setTimeout(() => {
-      if (hero.contains(document.activeElement)) return schedule();
+      if (document.activeElement !== toggle && hero.contains(document.activeElement)) return schedule();
       void select((target + 1) % scenes.length);
     }, landscapeInterval);
   }
