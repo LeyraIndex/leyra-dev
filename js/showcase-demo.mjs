@@ -26,6 +26,11 @@ const fixture = profiles.map((name, i) => Object.freeze({
   achievements: 200 + Math.floor(rand() * 1301),
   region: servers[Math.floor(rand() * servers.length)],
   demoAvatar: avatars[Math.floor(rand() * avatars.length)],
+  stats: Object.freeze({
+    abyss: Object.freeze({ floor: 9 + (i % 4), chamber: 1 + ((i + 2) % 3) }),
+    theater: Object.freeze({ act: 3 + ((i * 3 + 6) % 8) }),
+    stygian: Object.freeze({ difficulty: 2 + ((i * 3 + 2) % 5), seconds: 104 + ((i * 23) % 184) }),
+  }),
 }));
 
 export function showcaseDemoRows(query = '', offset = 0) {

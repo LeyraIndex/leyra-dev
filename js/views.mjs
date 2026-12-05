@@ -1,3 +1,4 @@
+import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-endgame';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -31,8 +32,18 @@ function serverTag(region) {
   return `<span class="region-tag region-tag--${escapeText(region)}">${escapeText(regionLabel(region))}</span>`;
 }
 
-const directoryStatIcons = Object.freeze({ rank: 'Adventure_EXP', achievements: 'Achievement' });
-const directoryStatValue = (stat, value) => `<span class="showcase-stat-value"><img src="assets/icons/profile/Icon_Profile_${directoryStatIcons[stat]}.webp" width="18" height="18" alt="" aria-hidden="true">${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</span>`;
+const directoryAchievements = value => `<span class="showcase-stat-value"><img src="assets/icons/profile/Icon_Profile_Achievement.webp" width="18" height="18" alt="" aria-hidden="true">${escapeText(value == null ? '—' : new Intl.NumberFormat('en-GB').format(value))}</span>`;
+
+export function showcaseEndgameResults(stats) {
+  const modes = showcaseEndgame(stats);
+  if (!modes.some(mode => mode.value || mode.detail)) return '<p class="showcase-endgame-status">No public Endgame data available.</p>';
+  return `<dl class="showcase-endgame-grid" aria-label="Endgame">
+    ${modes.map(({label,name,icon,value,detail}) => `<div class="showcase-endgame-mode" title="${name}">
+      <dt><img src="assets/event-art/${icon}" width="22" height="22" alt="" loading="lazy"><span>${label}</span></dt>
+      <dd>${escapeText(value ?? detail)}${value && detail ? ` <small>${escapeText(detail)}</small>` : ''}</dd>
+    </div>`).join('')}
+  </dl>`;
+}
 
 function playerGrid(players, demo) {
   return `<ul class="showcase-directory-grid" role="list" aria-label="${demo ? 'Demo profiles' : 'Player directory'}">
@@ -50,10 +61,13 @@ function playerGrid(players, demo) {
       </div>`;
       const body = `${heading}<div class="showcase-card-meta">${serverTag(player.region)}
         ${demo ? '<span class="showcase-demo-badge">Demo</span>' : '<span class="showcase-card-arrow" aria-hidden="true">↗</span>'}</div>
-        <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${directoryStatValue('rank', player.rank)}</dd></div>
-        <div><dt>Achievements</dt><dd>${directoryStatValue('achievements', player.achievements)}</dd></div></dl>`;
+        <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
+        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl>`;
       const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
-      return `<li>${demo ? `<article ${cls}>${body}</article>` : `<a ${cls} href="${profile}">${body}</a>`}</li>`;
+      const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
+        `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
+          <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
+      return `<li><article ${cls}>${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}</article></li>`;
     }).join('')}
   </ul>`;
 }

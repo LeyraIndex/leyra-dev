@@ -54,7 +54,6 @@
 .showcase-player-card[data-region="america"] { --card-accent: #c1eaa6; }
 .showcase-player-card[data-region="asia"] { --card-accent: #ffba97; }
 .showcase-player-card[data-region="tw-hk-mo"] { --card-accent: #deb0fe; }
-a.showcase-player-card:hover { color: var(--text); border-color: var(--card-accent); text-decoration: none; }
 .showcase-card-heading { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 52px; }
 .showcase-card-heading .avatar {
   box-sizing: border-box; width: 52px; height: 52px; object-fit: cover; border-radius: 12px;
@@ -91,4 +90,26 @@ a.showcase-player-card:hover { color: var(--text); border-color: var(--card-acce
   .showcase-card-profile small { font-size: .65rem; }
   .showcase-card-stats { grid-template-columns: 1fr 1.8fr; gap: 3px; }
   .showcase-card-stats dt { font-size: .65rem; }
+}
+.showcase-profile-link { display: block; color: inherit; }
+.showcase-profile-link:hover { color: inherit; text-decoration: none; }
+.showcase-player-card:has(.showcase-profile-link:hover) { border-color: var(--card-accent); }
+.showcase-endgame { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 5px; font-size: .75rem; }
+.showcase-endgame summary { width: fit-content; color: var(--muted); cursor: pointer; min-height: 27px; padding-block: 4px; }
+.showcase-endgame summary:hover { color: var(--text); }
+[data-endgame-result], .showcase-endgame-status { color: var(--muted); font-size: .75rem; }
+.showcase-endgame-grid {
+  display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px;
+  margin: 7px 0 0; padding-top: 7px; border-top: 1px solid var(--line);
+}
+.showcase-endgame .showcase-endgame-grid { border-top: 0; margin-top: 1px; }
+.showcase-endgame-mode { min-width: 0; text-align: center; padding: 3px 1px; border-radius: 6px; background: #100e1640; }
+.showcase-endgame-mode dt { display: grid; justify-items: center; gap: 2px; color: var(--muted); font-size: .68rem; }
+.showcase-endgame-mode dt img { object-fit: contain; }
+.showcase-endgame-mode dd { margin: 2px 0 0; color: var(--text); font-size: .76rem; font-weight: 650; overflow-wrap: anywhere; }
+.showcase-endgame-mode dd small { color: var(--muted); font-size: .85em; font-weight: 400; white-space: nowrap; }
+@media (max-width: 430px) {
+  .showcase-endgame-mode dt { font-size: .55rem; }
+  .showcase-endgame-mode dd { font-size: .62rem; }
+  .showcase-endgame-mode dt img { width: 18px; height: 18px; }
 }

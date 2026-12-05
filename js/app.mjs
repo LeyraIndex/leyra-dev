@@ -1,4 +1,4 @@
-import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-overview';
+import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-endgame';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -24,7 +24,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-stat-icons';
+import * as views from './views.mjs?v=20261205.showcase-endgame';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
@@ -625,8 +625,29 @@ function connectPlayers(isCurrent, demo) {
     }
   }
 
+  const result = content.querySelector('#player-results');
+  if (!demo) result.addEventListener('toggle', async event => {
+    const disclosure = event.target;
+    if (!(disclosure instanceof HTMLDetailsElement) || !disclosure.open || !disclosure.matches('[data-endgame-profile]') || disclosure.dataset.loadState) return;
+    const id = disclosure.dataset.endgameProfile;
+    if (!isPublicId(id)) return;
+    const target = disclosure.querySelector('[data-endgame-result]');
+    disclosure.dataset.loadState = 'loading';
+    target.textContent = 'Loading public Endgame stats…';
+    try {
+      const player = await api('profile', { id });
+      if (!isCurrent() || !result.contains(disclosure)) return;
+      target.innerHTML = views.showcaseEndgameResults(player?.stats);
+      disclosure.dataset.loadState = 'loaded';
+    } catch {
+      if (!isCurrent() || !result.contains(disclosure)) return;
+      target.textContent = 'Endgame stats are unavailable right now. Reopen to retry.';
+      delete disclosure.dataset.loadState;
+    }
+  }, true);
+
   connectDirectory({
-    form, result: content.querySelector('#player-results'), isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
+    form, result, isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
     onSubmit: () => {
       if (lookingUp) return true;
       const query = form.elements.search.value.trim();
