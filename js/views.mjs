@@ -102,13 +102,13 @@ function showcaseShelves(demo) {
   const badge = demo ? ' <span class="showcase-demo-badge">Demo</span>' : '';
   return {
     favorites: demo ? `<section class="panel showcase-shelf showcase-favorites-header" aria-labelledby="showcase-favorites-title">
-      <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1"><span>${icon('star')} Favorites</span>${badge}</h2>
+      <h2 id="showcase-favorites-title" class="sr-only" data-favorites-heading tabindex="-1">Favorites</h2>
       <ul class="showcase-shelf-list showcase-demo-shelf-list showcase-favorites-row" aria-label="Demo favorite profiles" data-showcase-shelf-scroll tabindex="0">${samples.map(row => `<li>
         <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="24" height="24" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
       </li>`).join('')}</ul>
     </section>` : `<div class="showcase-shelves">
       <section class="panel player-favorites showcase-shelf showcase-favorites-header" data-player-favorites data-showcase-shelf aria-labelledby="showcase-favorites-title">
-        <h2 id="showcase-favorites-title" data-favorites-heading tabindex="-1"><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></h2>
+        <h2 id="showcase-favorites-title" class="sr-only" data-favorites-heading tabindex="-1">Favorites<span data-favorites-count hidden></span></h2>
         <p data-favorites-empty>Favorite a real player profile to see it here.</p>
         <ul class="player-favorites-list showcase-shelf-list showcase-favorites-row" data-favorites-list role="list" aria-label="Favorite profiles" data-showcase-shelf-scroll tabindex="0" hidden></ul>
       </section>
