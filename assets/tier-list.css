@@ -356,3 +356,7 @@
   #content[data-page="tier-list"] .tier-controls > .tier-rarity-filter { grid-row: 3; grid-column: 1; }
   #content[data-page="tier-list"] .tier-rarity-filter .team-element-option { width: auto; min-width: 44px; }
 }
+
+.tier-meta-index{display:inline-flex;align-items:center;gap:.4rem;color:var(--muted);font-weight:650}
+.tier-meta-index svg{color:var(--accent)}
+.tier-board-meta-teams{justify-content:flex-end}

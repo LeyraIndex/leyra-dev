@@ -28,16 +28,16 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome } from './database-home.mjs?v=20261205.reference-hero';
+import { databaseHome, databaseSwitch } from './database-home.mjs?v=20261205.section-switches';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
-import { progressHome } from './progress-home.mjs?v=20261205.progress-hub';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.event-wish-details';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
 import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.news-art';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.meta-index-footer';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -214,6 +214,26 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   document.body.dataset.sky = skyForRoute(section, rawId);
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
   const gamePage = Object.hasOwn(gameCategories, page);
+  const databasePage = section === 'database' || gamePage;
+  const progressSection = section === 'my-collection' ? 'collection' : section === 'achievements' ? 'achievements' :
+    section !== 'tools' ? '' : !rawId ? 'progress' :
+    ['wish','wish-counter'].includes(rawId) ? 'wish' : rawId;
+  const sectionNav = (loading = false) => databasePage ? databaseSwitch(page, Boolean(rawId), loading) :
+    progressSection ? progressSwitch(progressSection, section === 'achievements' && Boolean(rawId), loading) : '';
+  const attachSectionNav = () => {
+    if (!databasePage && !progressSection) return;
+    let switcher = content.querySelector(':scope > .section-switch');
+    if (!switcher) {
+      content.insertAdjacentHTML('afterbegin', sectionNav());
+      switcher = content.firstElementChild;
+    }
+    const selected = switcher.querySelector('[aria-current]');
+    if (selected && switcher.scrollWidth > switcher.clientWidth) {
+      const rail = switcher.getBoundingClientRect();
+      const tab = selected.getBoundingClientRect();
+      if (tab.right > rail.right - 4) switcher.scrollLeft += tab.right - rail.right + 4;
+    }
+  };
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
@@ -249,7 +269,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
   const standaloneOverview = playerDirectory || section === 'events' || section === 'tier-list' || section === 'database' ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
+  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
     section==='tools' && !rawId ? progressHome(true) :
@@ -259,6 +279,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
     pageSkeleton(section === 'settings' && rawId !== 'profile' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage), {withBack:!standaloneOverview});
+  const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
   content.setAttribute('aria-busy','true');
   if (!holdContent) content.innerHTML = placeholder;
@@ -289,8 +310,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
         const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
-        if (isCurrent()) await showMaterialPlanner(content, isCurrent,
-          reader => readLinkedPreview(reader, isCurrent));
+        if (isCurrent()) {
+          const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent));
+          attachSectionNav();
+          await loaded;
+        }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
         const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-activity-ranges');
@@ -310,6 +334,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if(rawId)backTo='#achievements';
       const loadingAchievements = showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
       showBackLink(backTo);
+      attachSectionNav();
       const cleanup = await loadingAchievements;
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
@@ -318,8 +343,10 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'my-collection') {
       const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
       if (!isCurrent()) return;
-      await showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
+      const loaded = showCollection(content,{user:null,currentUser:()=>null,active:isCurrent,
         loadTraveler:reader=>readLinkedPreview(reader,isCurrent)});
+      attachSectionNav();
+      await loaded;
     } else if (section === 'announcements') {
       const offset = Math.min(10000, Math.max(0, Math.floor((Number(params.get('offset')) || 0) / 20) * 20));
       const data = await api('announcements', rawId ? { id:rawId } : { offset });
@@ -458,6 +485,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     else if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
     else if (section === 'build-score') showBackLink(backTo, true);
     else if (section && section !== 'home' && !((keepTierShell || section === 'achievements') && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    attachSectionNav();
+    const switcher = content.querySelector(':scope > .section-switch');
+    if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
     if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
     const title = content.querySelector('h1')?.textContent;

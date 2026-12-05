@@ -1,5 +1,7 @@
 import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 
+import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
+
 const cards = [
   { key:'collection', title:'My Collection', label:'Organize', glyph:'bookmark', to:'#my-collection',
     text:'Keep track of the characters and weapons you own.', tags:['Characters','Weapons'],
@@ -16,6 +18,12 @@ const cards = [
 ];
 const arrow='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>';
 const placeholder = key => `<span class="skeleton-shape skeleton-${key}"></span>`;
+
+export function progressSwitch(current, detail = false, loading = false) {
+  const titles = { collection:'Collection', calculator:'Calculator', wish:'Wish Counter', achievements:'Achievements' };
+  const tabs = [{key:'progress',title:'Progress',to:'#tools'}, ...cards.map(({key,to}) => ({key,title:titles[key],to}))];
+  return sectionSwitch('Progress',tabs,current,detail,loading);
+}
 
 export function progressHome(loading = false) {
   return `<div class="progress-hub${loading ? ' progress-hub-loading skeleton-shell' : ''}"${loading ? ' aria-hidden="true" inert' : ''}>

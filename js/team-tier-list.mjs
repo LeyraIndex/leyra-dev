@@ -15,12 +15,15 @@ for (const [name,element] of [['Illuga','Geo'],['Valeriy','Electro'],['Alyosha',
 export function tierListHeading(title, subtitle, version, date) {
   return `<div class="page-heading tier-heading">
     <div class="tier-heading-copy">
-      <div class="eyebrow">${icon('spark')} Leyra Meta Index</div>
       <h1>${e(title)}</h1>
       <p>${e(subtitle)}</p>
     </div>
     <div class="tier-patch"><span class="tier-version">Version ${e(version)}</span><small>${e(date)}</small></div>
   </div>`;
+}
+
+export function tierMetaIndex() {
+  return `<span class="tier-meta-index">${icon('spark',14)} Leyra Meta Index</span>`;
 }
 
 const tierElementAssets = { Anemo:'Wind', Geo:'Rock', Electro:'Electric', Dendro:'Grass', Hydro:'Water', Pyro:'Fire', Cryo:'Ice' };
@@ -155,6 +158,7 @@ export function teamTierList(root, skeleton = false) {
     <div class="team-pager" aria-label="Team pages">
       <button type="button" class="button" data-team-prev>Previous</button><span data-team-page></span><button type="button" class="button" data-team-next>Next</button>
     </div>
+    <div class="tier-board-meta tier-board-meta-teams">${tierMetaIndex()}</div>
     <p class="team-tier-benchmark-note"><strong>Dummy DPS, not a C0R0 comparison.</strong> ${ranked.length} characters, one measured team each. Element groups follow the lead character. Weapon investment and constellations vary; untested estimates and extra comparisons are excluded. Alternatives do not share the listed DPS. Tap a portrait for available loadout details and the source. <a href="${e(benchmarkSource)}">Source: Jello Impact</a></p>
     <dialog class="team-loadout-dialog" aria-labelledby="team-loadout-title"><div class="team-loadout-dialog-head"><h2 id="team-loadout-title"></h2>
       <form method="dialog"><button class="button" type="submit" autofocus>Close</button></form></div><div data-team-loadout-body></div></dialog>`;

@@ -96,12 +96,15 @@
   display:flex; flex-wrap:wrap; gap:5px; width:fit-content; max-width:100%;
   margin:0 0 clamp(10px,1.3vw,16px); padding:4px; background:#14172a; border:1px solid #aebfe02c; border-radius:12px;
 }
-.calendar-switch button {
+.calendar-switch :is(button,a) {
   min-height:38px; padding:0 12px; border:1px solid transparent; border-radius:8px;
   color:#c6d1ed; background:none; font:inherit; font-size:.84rem; font-weight:650; cursor:pointer;
 }
-.calendar-switch button[aria-pressed="true"] { color:#f4f6ff; border-color:#a9c5ff57; background:#344375 }
-.calendar-switch button:focus-visible { outline:2px solid #adc9ff; outline-offset:2px }
+.calendar-switch :is(button[aria-pressed="true"],a[aria-current]) { color:#f4f6ff; border-color:#a9c5ff57; background:#344375 }
+.calendar-switch :is(button,a):focus-visible { outline:2px solid #adc9ff; outline-offset:2px }
+.database-switch { --switch-sections:4 }
+.calendar-switch a { display:grid; place-items:center; text-decoration:none; text-align:center; min-width:0 }
+.section-switch a:hover:not([aria-current]) { color:#f4f6ff; background:#242d4b }
 .calendar-intro { color:var(--muted,#bbc7e4); font-size:.88rem; margin:-5px 0 15px }
 .calendar-history-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:14px }
 .calendar-history {
@@ -284,8 +287,8 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
   .calendar-news-columns { grid-template-columns:repeat(2,minmax(0,1fr)) }
 }
 @media (max-width:560px) {
-  .calendar-switch { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100% }
-  .calendar-switch button { font-size:clamp(.65rem,2.95vw,.82rem); padding-inline:4px; white-space:nowrap }
+  .calendar-switch { display:grid; grid-template-columns:repeat(var(--switch-sections,3),minmax(0,1fr)); width:100% }
+  .calendar-switch :is(button,a) { font-size:clamp(.65rem,2.95vw,.82rem); padding-inline:4px; white-space:nowrap }
 }
 
 /* Keep both featured weapons and all five four-stars together on wide cards. */
@@ -380,3 +383,14 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 .calendar-wish-preview .ranking-preview-content { padding: .65rem .75rem; }
 .calendar-wish-preview .ranking-preview-icon { width: 38px; height: 38px; flex-basis: 38px; }
 .calendar-wish-preview .ranking-preview-stats { gap: .22rem; margin: .52rem 0 0; padding: .45rem 0 0; border-bottom: 0; font-size: .79rem; }
+
+@media (max-width: 700px) {
+  .calendar-switch.progress-switch {
+    display:flex; flex-wrap:nowrap; width:100%; overflow-x:auto; scrollbar-width:thin;
+    scroll-padding-inline:4px;
+  }
+  .progress-switch a {
+    flex:1 0 auto; padding-inline:8px; white-space:nowrap; font-size:clamp(.65rem,2.95vw,.82rem);
+  }
+  .progress-switch a:focus-visible { outline-offset:-2px; }
+}
