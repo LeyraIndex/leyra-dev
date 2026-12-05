@@ -566,3 +566,6 @@
 .wish-banner .wish-pity-caption { color:#cabed8; font-weight:450; line-height:1.2; }
 .wish-banner .wish-pity-source { color:#cab3e8; font-size:.67rem; line-height:1.2; }
 .wish-pity-copy .skeleton-shape { max-width:100%; }
+
+.wish-pity-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:.1rem .5rem; }
+.wish-pity-line > strong { line-height:1; }
