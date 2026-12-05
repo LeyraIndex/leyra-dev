@@ -200,19 +200,30 @@
 .home-account-band li p { margin:0; color:var(--home-muted); font-size:.76rem; line-height:1.4; }
 .home-updates #home-news .home-news-card { background:#21182c; border:1px solid #3c2d50; }
 .home-updates #home-news a.home-news-card:hover { border-color:#9c77c2; }
-/* Keep the first paint in the real hero and editorial grid. No artwork is downloaded here. */
+/* Preserve live text metrics, but draw a narrow stripe within each line box
+   so adjacent lines never merge into one tall loading shape. */
 .skeleton-home .home-skeleton-text {
-  color: transparent;
-  background: #392b49;
-  border-radius: .22em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  color:transparent;
+  background:linear-gradient(transparent 23%,#392d49 23% 77%,transparent 77%);
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+}
+.skeleton-home :is(.home-hero h1,.home-featured-copy h3) .home-skeleton-text {
+  background:linear-gradient(transparent 27%,#403250 27% 73%,transparent 73%);
 }
 .skeleton-home .home-skeleton-art {
-  position: absolute;
-  z-index: -1;
-  inset: 5% 3% 3% 49%;
-  background: radial-gradient(ellipse at 63% 45%, #73a4b449, transparent 70%);
+  background:radial-gradient(ellipse at 73% 41%,#5b45764f 0%,#34264948 39%,transparent 74%);
+}
+.skeleton-home .home-skeleton-controls {
+  width:min(385px,45%); height:38px; min-height:0;
+  background:#251b36; border-color:#61497854;
+}
+.skeleton-home .home-skeleton-wish::before {
+  content:""; width:80%; height:86%; border-radius:50%;
+  background:radial-gradient(ellipse,#ad86d025,transparent 71%);
+}
+.skeleton-home .home-featured-cta.home-skeleton-text {
+  background:#392b49; border-color:#75589460;
 }
 .skeleton-home .home-skeleton-input { height: 46px; }
 .skeleton-home .home-skeleton-search {
@@ -225,8 +236,8 @@
 }
 .skeleton-home .home-tile-icon { height: auto; }
 .skeleton-home .home-skeleton-arrow { width: 17px; height: 10px; }
-@media (max-width: 768px) {
-  .skeleton-home .home-skeleton-art { inset: 0 0 auto; height: var(--mobile-art-height); }
+@media (max-width:768px) {
+  .skeleton-home .home-skeleton-controls { width:46px; height:46px; }
 }
 @media (max-width: 1130px) {
   .home-directory-progress .home-directory-items { grid-template-columns:minmax(0,1fr); }
