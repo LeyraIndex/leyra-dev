@@ -50,6 +50,7 @@ const statsBanners = bannerOrder.filter(key => key !== '100');
 const bannerIcons = { '301': 'users', '302': 'sword', '200': 'star', '500': 'clock', '100': 'spark' };
 const bannerFates = {
   '301': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
+  '302': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
   '500': new URL('../assets/currency-icons/wishes/intertwined-fate.webp', import.meta.url).href,
   '200': new URL('../assets/currency-icons/wishes/acquaint-fate.webp', import.meta.url).href,
 };
@@ -391,7 +392,7 @@ export function showWishCounter(root, active) {
     historyDialog.dataset.bannerPool = banner;
     historyDialog.innerHTML = `<header class="wish-history-top">
       <div class="wish-history-heading">
-        <span class="wish-history-emblem" aria-hidden="true">${icon(bannerIcons[banner],22)}</span>
+        <span class="wish-history-emblem" aria-hidden="true">${banner === '302' ? bannerTileIcon(banner) : icon(bannerIcons[banner],22)}</span>
         <div class="wish-history-title-block">
           <h2 id="wish-history-title">${banners[banner]} pulls</h2>
           <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
