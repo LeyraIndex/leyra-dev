@@ -1,4 +1,4 @@
-import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-endgame';
+import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.endgame-badges';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -38,8 +38,8 @@ export function showcaseEndgameResults(stats) {
   const modes = showcaseEndgame(stats);
   if (!modes.some(mode => mode.value || mode.detail)) return '<p class="showcase-endgame-status">No public Endgame data available.</p>';
   return `<dl class="showcase-endgame-grid" aria-label="Endgame">
-    ${modes.map(({label,name,icon,value,detail}) => `<div class="showcase-endgame-mode" title="${name}">
-      <dt><img src="assets/event-art/${icon}" width="22" height="22" alt="" loading="lazy"><span>${label}</span></dt>
+    ${modes.map(({label,name,icon,value,detail,badge}) => `<div class="showcase-endgame-mode" title="${name}">
+      <dt><img src="${badge ?? `assets/event-art/${icon}`}" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback><span>${label}</span></dt>
       <dd>${escapeText(value ?? detail)}${value && detail ? ` <small>${escapeText(detail)}</small>` : ''}</dd>
     </div>`).join('')}
   </dl>`;
@@ -100,11 +100,11 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
-      <form class="showcase-directory-search" id="player-filters">
-        <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
-        <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
-      </form>
     </section>
+    <form class="showcase-directory-search" id="player-filters">
+      <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
+      <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
+    </form>
     <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
       <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'Browse indexed Genshin Impact showcases.'}</p></div>${tabs}</div>
     ${demo ? '' : `<details class="panel player-favorites" data-player-favorites open hidden>
