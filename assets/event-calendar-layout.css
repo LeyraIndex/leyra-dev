@@ -465,3 +465,19 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 @media (max-width:760px) {
   .calendar-endgame-art { width:min(42%,166px); opacity:.62; }
 }
+
+.calendar-endgame-card { grid-template-rows:auto 1fr auto; }
+.calendar-endgame-media {
+  position:relative; isolation:isolate; overflow:hidden; aspect-ratio:3;
+  background:radial-gradient(ellipse at 60% 10%,color-mix(in srgb,var(--event-accent) 26%,transparent),transparent),#151b30;
+  border-bottom:1px solid color-mix(in srgb,var(--event-accent) 24%,transparent);
+}
+.calendar-endgame-media img,.calendar-endgame-media .calendar-skeleton-image {
+  position:absolute; inset:0; display:block; width:100%; height:100%; object-fit:cover;
+}
+.calendar-endgame-media::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(0deg,#10152748,transparent 36%);
+}
+.calendar-endgame-card[data-endgame="stygian"] .calendar-endgame-media { background:#1b1d2b; }
+.calendar-endgame-media img.calendar-endgame-banner { object-fit:contain; }

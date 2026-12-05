@@ -7,7 +7,7 @@ import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCach
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.calendar-constellation';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-original-art';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -90,6 +90,9 @@ function endgameHTML(modes) {
     <h2 id="calendar-endgame-title">Endgame</h2>
     <div class="calendar-grid calendar-endgame-grid">${modes.map(({id,title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
       `<article class="calendar-card calendar-${tone} calendar-endgame-card" data-endgame="${id}">
+        <div class="calendar-endgame-media" aria-hidden="true">
+          ${id === 'stygian' ? '<img class="calendar-endgame-banner" src="assets/event-art/endgame-stygian-banner.webp" width="587" height="234" alt="" draggable="false" decoding="async">' : `<img src="assets/event-art/endgame-${id}-game.webp" width="840" height="280" alt="" draggable="false" decoding="async">`}
+        </div>
         <div class="calendar-endgame-copy">
           <img class="calendar-endgame-art" src="assets/event-art/endgame-${id}.svg" width="216" height="128" alt="" draggable="false" decoding="async">
           <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
