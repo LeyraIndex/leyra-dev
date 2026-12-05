@@ -3,7 +3,7 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
 
 const entries = [
-  { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'assets/database-rotation/furina.webp' },
+  { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'assets/database-rotation/furina-icon.webp' },
   { key:'weapons', title:'Weapons', glyph:'sword', label:'The arsenal', description:'Compare weapon stats, passives and refinement effects.', tags:['Weapon types','Rarity','Refinement'], image:'assets/database-rotation/moonshard.webp' },
   { key:'artifacts', title:'Artifacts', glyph:'builds', label:'The sets', description:'Find artifact pieces and see what each set bonus does.', tags:['Set bonuses','Pieces','Rarity'], image:'assets/database-rotation/whimsy.webp' },
 ];
@@ -11,13 +11,13 @@ const entries = [
 // The characters and weapons are 5★. The set images represent their 5★ drops.
 const alternates = {
   characters: [
-    'assets/database-rotation/raiden.webp',
-    'assets/database-rotation/nahida.webp',
-    'assets/database-rotation/ayaka.webp',
-    'assets/database-rotation/kazuha.webp',
-    'assets/database-rotation/mavuika.webp',
-    'assets/database-rotation/skirk.webp',
-    'assets/database-rotation/columbina.webp',
+    'assets/database-rotation/raiden-icon.webp',
+    'assets/database-rotation/nahida-icon.webp',
+    'assets/database-rotation/ayaka-icon.webp',
+    'assets/database-rotation/kazuha-icon.webp',
+    'assets/database-rotation/mavuika-icon.webp',
+    'assets/database-rotation/skirk-icon.webp',
+    'assets/database-rotation/columbina-icon.webp',
   ],
   weapons: [
     'assets/database-rotation/homa.webp',

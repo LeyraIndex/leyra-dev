@@ -233,7 +233,9 @@
   display:block; pointer-events:none; position:absolute; z-index:1; width: min(82%,280px); height:91%; object-fit:contain;
   filter:drop-shadow(0 10px 18px #070615b0);
 }
-.database-atlas-characters .database-atlas-scene img { width:100%; height:104%; object-fit:contain; object-position:center 65%; }
+.database-atlas-characters .database-atlas-scene img {
+  width:auto; height:78%; max-width:76%; aspect-ratio:1; object-fit:contain; object-position:center;
+}
 .database-atlas-index {
   position:absolute; inset:auto .78rem .75rem auto; border:1px solid #fff3; border-radius:999px;
   color:var(--catalogue-accent); padding:.18rem .46rem; background:#14101dd1; font-size:.71rem; letter-spacing:.09em;
