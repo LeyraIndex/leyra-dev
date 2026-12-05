@@ -275,7 +275,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-weapon-names');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-count-grid');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

@@ -183,7 +183,7 @@ export function showEventCalendar(root, isCurrent) {
         .sort(sortByTarget);
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <h2 id="calendar-section-${i}">${section.title}</h2>
-         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}">${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
+         ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
           `<p class="calendar-empty">${section.empty}</p>`}</section>`;
     }).join('');
   }
