@@ -1,4 +1,5 @@
-import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-demo-shelves';
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-namecards';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
@@ -64,11 +65,13 @@ function playerGrid(players, demo) {
       const body = `<div class="showcase-card-main">${heading}
         <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
         <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl></div>`;
+      const namecard = showcaseNamecard(player.namecard);
+      const artwork = namecard ? `<img class="showcase-card-art" src="${escapeText(namecard)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '';
       const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
       const endgame = demo ? showcaseEndgameResults(player.stats) : isPublicId(player.id) ?
         `<details class="showcase-endgame" data-endgame-profile="${escapeText(player.id)}">
           <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
-      return `<li><article ${cls}>${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}</article></li>`;
+      return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}</article></li>`;
     }).join('')}
   </ul>`;
 }

@@ -1,3 +1,4 @@
+import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { routeHref } from './routes.mjs?v=20261205.event-gallery';
 
 const key = 'leyra:showcase-recent:v1';
@@ -5,7 +6,8 @@ export const recentShowcaseLimit = 8;
 function record(player) {
   if (!/^p-[a-f0-9]{32}$/i.test(player?.id ?? '')) return null;
   const name = typeof player.name === 'string' ? player.name.trim().slice(0, 100) : '';
-  return { id: player.id, name: name || 'Player profile' };
+  const namecard = showcaseNamecard(player.namecard);
+  return { id: player.id, name: name || 'Player profile', ...(namecard ? { namecard } : {}) };
 }
 
 export function recentShowcases(storage) {

@@ -166,3 +166,12 @@
   .showcase-card-main .showcase-card-stats dt { font-size: .71rem; }
   .showcase-card-main .showcase-card-stats dd { font-size: .99rem; }
 }
+.showcase-player-card { position: relative; isolation: isolate; overflow: hidden; }
+.showcase-card-art {
+  position: absolute; z-index: -2; inset: -10px; width: calc(100% + 20px); height: calc(100% + 20px);
+  object-fit: cover; filter: blur(7px); opacity: .43; pointer-events: none;
+}
+.showcase-player-card:has(> .showcase-card-art)::before {
+  content: ''; position: absolute; z-index: -1; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, #171320aa, #17132041 62%, #171320ad), linear-gradient(0deg,#18132259,transparent 58%);
+}

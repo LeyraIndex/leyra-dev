@@ -5,6 +5,8 @@ const profiles = ['Asterwind', 'Moonlace', 'Glazebloom', 'Velvet Comet', 'Echofe
   'Sable Sky', 'Moon Harbor', 'Amber Dawn', 'Starpetal', 'Birchglow', 'Violet Rill',
   'Mistral', 'Dewglass', 'Blossom Veil', 'Aubade', 'Arcstone', 'Crescent Vale'];
 const avatars = ['raiden','kazuha','furina','skirk','ayaka','mavuika','columbina','nahida'];
+const namecards = { raiden:'Shougun', kazuha:'Kazuha', furina:'Furina', skirk:'SkirkNew',
+  ayaka:'Ayaka', mavuika:'Mavuika', columbina:'Columbina', nahida:'Nahida' };
 const servers = ['europe','america','asia','tw-hk-mo'];
 const hints = { europe:'Europe', america:'America', asia:'Asia', 'tw-hk-mo':'TW/HK/MO' };
 
@@ -20,18 +22,22 @@ export function isShowcaseDemoHost({ hostname = '', pathname = '' } = {}) {
 }
 
 const rand = random(50218);
-const fixture = profiles.map((name, i) => Object.freeze({
+const fixture = profiles.map((name, i) => {
+  const rank = 45 + Math.floor(rand() * 16);
+  const achievements = 200 + Math.floor(rand() * 1301);
+  const region = servers[Math.floor(rand() * servers.length)];
+  const demoAvatar = avatars[Math.floor(rand() * avatars.length)];
+  return Object.freeze({
   demoId: 'DEMO-' + String(i + 1).padStart(3, '0'),
-  name, rank: 45 + Math.floor(rand() * 16),
-  achievements: 200 + Math.floor(rand() * 1301),
-  region: servers[Math.floor(rand() * servers.length)],
-  demoAvatar: avatars[Math.floor(rand() * avatars.length)],
+  name, rank, achievements, region, demoAvatar,
+  namecard: `https://enka.network/ui/UI_NameCardPic_${namecards[demoAvatar]}_P.jpg`,
   stats: Object.freeze({
     abyss: Object.freeze({ floor: 9 + (i % 4), chamber: 1 + ((i + 2) % 3) }),
     theater: Object.freeze({ act: 3 + ((i * 3 + 6) % 8) }),
     stygian: Object.freeze({ difficulty: 2 + ((i * 3 + 2) % 5), seconds: 104 + ((i * 23) % 184) }),
   }),
-}));
+  });
+});
 
 export function showcaseDemoRows(query = '', offset = 0) {
   const needle = query.trim().toLowerCase();

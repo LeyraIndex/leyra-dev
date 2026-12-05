@@ -1,5 +1,6 @@
-import { connectRecentShowcases, rememberShowcase } from './showcase-recent.mjs?v=20261205.showcase-shelves';
-import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-demo-shelves';
+import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-namecards';
+import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-namecards';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -25,7 +26,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-card-align';
+import * as views from './views.mjs?v=20261205.showcase-namecards';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';
@@ -642,6 +643,7 @@ function connectPlayers(isCurrent, demo) {
       const player = await api('profile', { id });
       if (!isCurrent() || !result.contains(disclosure)) return;
       target.innerHTML = views.showcaseEndgameResults(player?.stats);
+      paintShowcaseNamecard(disclosure.closest('.showcase-player-card'), player?.namecard);
       disclosure.dataset.loadState = 'loaded';
     } catch {
       if (!isCurrent() || !result.contains(disclosure)) return;
@@ -664,7 +666,13 @@ function connectPlayers(isCurrent, demo) {
       return false;
     },
     fetchRows: offset => demo ? showcaseDemoRows(directoryQuery, offset) : api('players', { query: directoryQuery, sort: 'achievements', offset }),
-    render: (result, offset) => views.playerResults(result, offset, demo),
+    render: (result, offset) => {
+      if (demo) return views.playerResults(result, offset, true);
+      const knownCards = new Map(recentShowcases().map(player => [player.id, player.namecard]));
+      return views.playerResults({ ...result, rows: result.rows.map(player => ({
+        ...player, namecard: player.namecard ?? knownCards.get(player.id),
+      })) }, offset);
+    },
   });
 }
 
