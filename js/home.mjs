@@ -1,4 +1,4 @@
-import { release } from './data.mjs?v=20261202.209';
+import { release } from './data.mjs?v=20261205.alpha-030';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 

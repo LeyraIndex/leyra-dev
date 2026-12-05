@@ -113,7 +113,7 @@ export const databaseRelease = {
   },
 };
 
-export const release = {
+export const achievementsRelease = {
   version:'0.2.8 Alpha',
   date:'2026-12-02',
   title:'The Achievements Update',
@@ -122,5 +122,16 @@ export const release = {
     Tracking:['Browse original categories and stages, track Primogems and keep progress synced across devices.'],
     'Quick actions':['Complete or reset categories, filtered results or selected achievements in batches with confirmation and Undo.'],
     Portability:['Import progress from Leyra JSON or local Paimon.moe exports and export a Leyra backup.'],
+  },
+};
+
+export const release = {
+  version:'0.3.0 Alpha',
+  date:'2026-12-05',
+  title:'The Teyvat Homepage Update',
+  summary:'Explore Teyvat through rotating landscapes and preview the featured Event Wish characters on the Leyra homepage.',
+  changes:{
+    Homepage:['Seven regional panoramas with individually framed desktop views and compact mobile playback controls.'],
+    'Events & Banners':['Featured wish characters use official artwork where available, rotating every five seconds with a soft crossfade.'],
   },
 };
