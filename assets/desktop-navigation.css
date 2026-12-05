@@ -38,11 +38,16 @@
   .site-header #account-toggle { max-inline-size:100%; }
   .site-header #header-account-name { min-width:0; }
 }
-@media (min-width:891px) and (max-width:1160px) {
+@media (min-width:891px) and (max-width:1439px) {
   .site-header .header-layout {
     --header-actions-slot:clamp(126px, calc(100vw - 755px), 185px);
     grid-template-columns:auto minmax(0,1fr) var(--header-actions-slot);
   }
+}
+@media (min-width:1241px) and (max-width:1439px) {
+  .site-header .header-layout { --header-actions-slot:clamp(185px, calc(55vw - 497px), 245px); }
+}
+@media (min-width:891px) and (max-width:1160px) {
   .site-header #navigation { gap:.25rem; }
   .site-header #navigation > a, .site-header #navigation .nav-flyout > a { padding-inline:.42rem; }
 }
