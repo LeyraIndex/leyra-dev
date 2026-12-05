@@ -96,6 +96,7 @@ export function connectMobileNavigation({ nav }) {
     history.pushState({ ...history.state, leyraMobileDrawer:true },'');
     drawer.dataset.placement = placement;
     drawer.showModal();
+    title.focus({ preventScroll:true });
     trigger=control;
     trigger.setAttribute('aria-expanded','true');
     document.documentElement.style.setProperty('--mobile-scroll-offset',`-${scroll}px`);
@@ -112,11 +113,15 @@ export function connectMobileNavigation({ nav }) {
   }
 
   function buildMenu(menu) {
+    const accountSection = document.createElement('section');
+    accountSection.className = 'mobile-menu-account';
+    accountSection.setAttribute('aria-labelledby','mobile-menu-account-label');
+    accountSection.innerHTML = '<h3 id="mobile-menu-account-label">Account &amp; site</h3>';
     if (menu) {
       accountMenu=menu;
       accountParent=menu.parentNode;
       accountPosition=menu.nextSibling;
-      body.append(menu);
+      accountSection.append(menu);
       menu.hidden=false;
     } else {
       const guest = document.createElement('div');
@@ -130,10 +135,11 @@ export function connectMobileNavigation({ nav }) {
       const signIn = document.createElement('button');
       signIn.type = 'button';
       signIn.disabled = login.disabled;
-      signIn.innerHTML = icon('discord', 18) + '<span>Sign in with Discord</span>';
+      signIn.setAttribute('aria-label','Sign in with Discord');
+      signIn.innerHTML = icon('discord', 18) + '<span>Sign in</span>';
       signIn.onclick = () => dismiss(()=>login.click());
       guest.append(signIn);
-      body.append(guest);
+      accountSection.append(guest);
     }
     const links=document.createElement('nav');
     links.className='mobile-page-links mobile-menu-group';
@@ -145,6 +151,7 @@ export function connectMobileNavigation({ nav }) {
       const group = navigationGroups[key.slice(1)];
       const clone = original.cloneNode(true);
       if (!group) {
+        if (key === '#home') clone.classList.add('mobile-nav-home');
         decorate(clone);
         links.append(clone);
         continue;
@@ -173,7 +180,8 @@ export function connectMobileNavigation({ nav }) {
     share.type='button';
     share.innerHTML=icon('share',18) + '<span>Share Leyra</span>';
     share.onclick=()=>dismiss(()=>document.querySelector('#share-site').click());
-    body.append(share);
+    (accountSection.querySelector('.mobile-guest-actions') ?? accountSection).append(share);
+    body.append(accountSection);
   }
 
   menuButton.addEventListener('click',() => {
