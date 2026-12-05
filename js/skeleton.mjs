@@ -137,9 +137,10 @@ function endgameSkeleton() {
 }
 
 function uidProfileSkeleton() {
-  return shell('skeleton-uid-page', `<div class="uid-profile-toolbar skeleton-uid-toolbar">${block('back')}${block('updated')}</div>
+  return shell('skeleton-uid-page', `<div class="uid-profile-toolbar skeleton-uid-toolbar">${block('updated')}</div>
     <section class="panel details">
       <div class="uid-banner has-namecard skeleton-player">
+        <span class="uid-namecard-back skeleton-uid-back skeleton-shape"></span>
         <div class="skeleton-uid-actions">${block('dot')}${block('dot')}</div>
         <div class="uid-profile-header"><div class="uid-profile-identity">${block('profile-avatar')}<div class="skeleton-copy">${block('title')}${block('short')}${block()}</div></div></div>
         <div class="uid-profile-stats">${repeat(4, () => `<div><span class="uid-stat-icon skeleton-shape"></span><strong class="skeleton-uid-label">&nbsp;</strong><span class="skeleton-uid-label">&nbsp;</span></div>`)}</div>

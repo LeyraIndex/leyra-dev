@@ -324,3 +324,20 @@ a.calendar-wish-character:focus-visible { outline:2px solid #c1d6ff; outline-off
 @media (min-width:1280px) {
   .calendar-wish-grid[data-banner-count="4"] { grid-template-columns:repeat(4,minmax(0,1fr)) }
 }
+
+/* A crowded roster must not dictate the height of every card in the row. */
+.calendar-wish-grid[data-banner-count="4"] { align-items:start }
+.calendar-wish-characters[data-wish-count="5"] {
+  display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:5px; align-items:start;
+}
+.calendar-wish-characters[data-wish-count="5"] > li { width:100%; min-width:0; max-width:86px }
+.calendar-wish-grid[data-banner-count="4"] .calendar-wish-weapons[data-wish-count="7"] {
+  display:grid; grid-template-columns:repeat(10,minmax(0,1fr)); gap:7px var(--wish-portrait-gap);
+}
+.calendar-wish-grid[data-banner-count="4"] .calendar-wish-weapons[data-wish-count="7"] > li {
+  grid-column:span 2; justify-self:center; width:100%; max-width:66px;
+}
+.calendar-wish-grid[data-banner-count="4"] .calendar-wish-weapons[data-wish-count="7"] > li:nth-child(-n+2) {
+  grid-column:span 5; max-width:78px;
+}
+.calendar-wish-weapons .calendar-wish-name { overflow-wrap:break-word; hyphens:auto }

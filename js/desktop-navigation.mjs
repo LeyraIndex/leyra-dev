@@ -19,7 +19,11 @@ const caret = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" strok
 export function connectDesktopNavigation(nav) {
   const breakpoint = matchMedia('(min-width: 891px)');
   const hover = matchMedia('(any-hover: hover)');
-  let items = [], opened;
+  let items = [], opened, openMode, hoverCloseTimer;
+  const cancelHoverClose = () => {
+    clearTimeout(hoverCloseTimer);
+    hoverCloseTimer = undefined;
+  };
   const setOpen = (item, expanded) => {
     item.toggle.setAttribute('aria-expanded', String(expanded));
     item.panel.hidden = !expanded;
@@ -27,14 +31,21 @@ export function connectDesktopNavigation(nav) {
   };
   const close = (item = opened, restoreFocus = false) => {
     if (!item || opened !== item) return;
+    cancelHoverClose();
     if (restoreFocus && item.group.contains(document.activeElement)) item.toggle.focus();
     setOpen(item, false);
-    opened = undefined;
+    opened = openMode = undefined;
   };
-  const open = item => {
-    if (item === opened) return;
+  const open = (item, mode) => {
+    cancelHoverClose();
+    if (item === opened) {
+      // A chevron click promotes a hover-open menu instead of immediately hiding it.
+      if (mode === 'explicit') openMode = mode;
+      return;
+    }
     close();
     opened = item;
+    openMode = mode;
     setOpen(item, true);
   };
   function updateActive() {
@@ -77,10 +88,17 @@ export function connectDesktopNavigation(nav) {
       items.push(item);
       setOpen(item, false);
       group.addEventListener('pointerenter', event => {
-        if (hover.matches && event.pointerType !== 'touch' && !opened?.panel.contains(document.activeElement)) open(item);
+        if (!hover.matches || event.pointerType === 'touch') return;
+        if (opened === item) cancelHoverClose();
+        else if (!opened?.panel.contains(document.activeElement)) open(item, 'hover');
       });
       group.addEventListener('pointerleave', () => {
-        if (!group.contains(document.activeElement)) close(item);
+        if (opened !== item || openMode !== 'hover' || panel.contains(document.activeElement)) return;
+        cancelHoverClose();
+        // Keep the panel reachable while crossing diagonally to its outer links.
+        hoverCloseTimer = setTimeout(() => {
+          if (openMode === 'hover' && !panel.contains(document.activeElement)) close(item);
+        }, 180);
       });
       group.addEventListener('focusout', event => {
         if (!group.contains(event.relatedTarget)) close(item);
@@ -89,13 +107,13 @@ export function connectDesktopNavigation(nav) {
         if (event.target.closest('a')) close(item);
       });
       toggle.addEventListener('click', () => {
-        if (opened === item) close(item);
-        else open(item);
+        if (opened === item && openMode === 'explicit') close(item);
+        else open(item, 'explicit');
       });
       group.addEventListener('keydown', event => {
         if (event.key !== 'ArrowDown' || ![link,toggle].includes(event.target)) return;
         event.preventDefault();
-        open(item);
+        open(item, 'explicit');
         panel.querySelector('a').focus();
       });
     }

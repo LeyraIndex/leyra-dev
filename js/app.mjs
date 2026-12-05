@@ -21,7 +21,7 @@ import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar 
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.event-gallery';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.event-gallery';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.desktop-flyouts';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.desktop-flyout-pointer';
 import * as views from './views.mjs?v=20261205.event-credits';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
@@ -30,7 +30,7 @@ import { home, connectHomepage, announcementPage, announcementList } from './hom
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.news-art';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.showcase-namecard-back';
 
 import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
@@ -147,8 +147,10 @@ function showBackLink(fallback, direct = false, goBackInHistory = false) {
       history.back();
     }
   });
-  const toolbar = content.querySelector('[data-profile-toolbar]') ?? content;
-  toolbar.prepend(link);
+  const toolbar = content.querySelector('[data-profile-toolbar]');
+  const namecard = toolbar && content.querySelector('.uid-banner.has-namecard');
+  if (namecard) link.classList.add('uid-namecard-back');
+  (namecard ?? toolbar ?? content).prepend(link);
 }
 const setDirty = value => { dirtyPage = value; };
 
@@ -242,7 +244,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   let keptRankingShell = false;
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
-  const standaloneOverview = section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = playerDirectory || section === 'events' || section === 'tier-list' || section === 'database' ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const placeholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
@@ -275,7 +277,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-tabs-first');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-compact-four');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {

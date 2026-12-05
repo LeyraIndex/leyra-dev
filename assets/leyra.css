@@ -1328,3 +1328,14 @@ html:has(dialog.character-filter-dialog[open]) body { overflow:hidden; overscrol
 @media (max-width: 890px) {
   #account-menu .desktop-menu-extra, .site-header .desktop-menu-extra, .site-header .desktop-menu-icon { display: none !important; }
 }
+
+/* Profile navigation floats on the namecard without shifting the identity block. */
+.uid-banner > .uid-namecard-back {
+  position: absolute; z-index: 3; inset: 12px auto auto 12px; margin: 0;
+  display: inline-flex; align-items: center; gap: .38rem; min-height: 42px; padding: 0 .78rem;
+  color: #f1e8ff; background: #171126db; border: 1px solid #e4d7ff54; border-radius: 999px;
+  font-size: .82rem; font-weight: 680; text-decoration: none; backdrop-filter: blur(8px);
+}
+.uid-banner > a.uid-namecard-back:hover { color: #fff; background: #35264c; }
+.uid-banner > a.uid-namecard-back:focus-visible { outline: 2px solid #d6b7ff; outline-offset: 3px; }
+.uid-banner > .skeleton-uid-back { width: 76px; background: #ac9bd133; }
