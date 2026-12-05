@@ -59,8 +59,11 @@ export function connectEventWishPreview(page) {
     ].filter(Boolean).join(' · ')));
     heading.append(text);
     body.append(heading);
+    const level90 = Array.isArray(item?.detail?.levels) ? item.detail.levels.find(row => String(row.label) === '90') : null;
+    const atk = Number.isFinite(level90?.atk) ? ['Base ATK · Lv. 90', String(Math.round(level90.atk))] :
+      ['Base ATK · Lv. 1', Number.isFinite(item?.baseAtk) ? String(Math.round(item.baseAtk)) : ''];
     const facts = weapon
-      ? [['Base ATK', Number.isFinite(item?.baseAtk) ? String(item.baseAtk) : ''], ['Secondary stat',item?.secondary]]
+      ? [atk, ['Secondary stat',item?.secondary]]
       : [['Element',item?.element], ['Region',item?.region]];
     const stats = el('dl',null,'ranking-preview-stats');
     for (const [label,value] of facts) {

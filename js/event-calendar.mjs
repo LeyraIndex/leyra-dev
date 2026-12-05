@@ -1,4 +1,4 @@
-import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-details';
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
 import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
