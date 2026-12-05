@@ -1,0 +1,94 @@
+/* Only the public directory shell; individual UID profile pages are separate. */
+#content.shell[data-page="players-directory"] {
+  width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
+}
+@media (max-width: 1050px) {
+  #content.shell[data-page="players-directory"] { width: calc(100% - 28px); }
+}
+.showcase-directory { display: grid; gap: 20px; }
+.showcase-directory-hero {
+  isolation: isolate; overflow: hidden; position: relative; display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, .75fr); align-items: center;
+  gap: clamp(18px, 4vw, 60px); padding: clamp(22px, 3.2vw, 50px);
+  border: 1px solid #bca3ee35; border-radius: 20px; background: #211a34;
+}
+.showcase-directory-hero::before {
+  content: ''; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(90deg, #211932 4%, #251b36ee 30%, #261937bf 68%, #271b38dc),
+    url('home/official-mondstadt.webp') center 53% / cover no-repeat;
+}
+.showcase-directory-intro .eyebrow {
+  display: inline-flex; gap: 7px; align-items: center; margin: 0 0 7px; color: #decafa;
+}
+.showcase-directory-intro svg { width: 18px; height: 18px; }
+.showcase-directory-intro h1 { margin: 0; font-size: clamp(2.15rem, 3.8vw, 3.55rem); line-height: 1.06; }
+.showcase-directory-intro p { margin: .55rem 0 0; color: #ddd1eb; }
+.showcase-directory-search { min-width: 0; }
+.showcase-search-controls { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 8px; align-items: stretch; }
+.showcase-search-controls .input-wrap { min-width: 0; background: #171121e8; }
+.showcase-search-controls input { min-width: 0; }
+.showcase-directory-search .form-status { margin: 7px 0 0; color: #e2d5ee; min-height: 1.5em; font-size: .79rem; }
+.showcase-directory-header { display: flex; justify-content: space-between; align-items: end; gap: 10px 24px; flex-wrap: wrap; }
+.showcase-directory-header h2 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.55rem); }
+.showcase-directory-header p { color: var(--muted); margin: 3px 0 0; font-size: .83rem; }
+.showcase-directory-switch {
+  display: inline-flex; max-width: 100%; padding: 3px; gap: 3px;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 11px;
+}
+.showcase-directory-switch a { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; border-radius: 8px; padding: 4px 12px; color: var(--muted); font-size: .84rem; font-weight: 650; }
+.showcase-directory-switch a[aria-current] { color: var(--text); background: #7d58bc44; }
+.showcase-directory-switch a:hover { color: var(--text); }
+.showcase-directory-grid {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+  list-style: none; margin: 0; padding: 0;
+}
+.showcase-directory-grid > li { display: grid; min-width: 0; }
+.showcase-player-card {
+  --card-accent: #bb9de3;
+  box-sizing: border-box; display: block; min-width: 0; color: var(--text);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--card-accent) 15%, var(--raised)), var(--raised) 70%);
+  border: 1px solid color-mix(in srgb, var(--card-accent) 24%, var(--line));
+  border-radius: 14px; padding: 13px;
+}
+.showcase-player-card[data-region="europe"] { --card-accent: #85baff; }
+.showcase-player-card[data-region="america"] { --card-accent: #c1eaa6; }
+.showcase-player-card[data-region="asia"] { --card-accent: #ffba97; }
+.showcase-player-card[data-region="tw-hk-mo"] { --card-accent: #deb0fe; }
+a.showcase-player-card:hover { color: var(--text); border-color: var(--card-accent); text-decoration: none; }
+.showcase-card-heading { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 52px; }
+.showcase-card-heading .avatar {
+  box-sizing: border-box; width: 52px; height: 52px; object-fit: cover; border-radius: 12px;
+  background: color-mix(in srgb, var(--card-accent) 22%, var(--raised)); border: 1px solid color-mix(in srgb, var(--card-accent) 36%, transparent);
+}
+.showcase-card-profile { min-width: 0; }
+.showcase-card-profile strong { font-size: .98rem; overflow-wrap: anywhere; color: var(--text); }
+.showcase-card-profile .uid-verified { display: inline-flex; vertical-align: middle; margin-inline-start: .25rem; }
+.showcase-card-profile small { display: block; margin-top: 3px; color: var(--muted); font-size: .73rem; }
+.showcase-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 25px; margin: 8px 0; }
+.showcase-demo-badge { padding: 2px 6px; font-size: .64rem; font-weight: 650; color: #e1cff6; border: 1px solid #b58cde55; border-radius: 6px; white-space: nowrap; }
+.showcase-card-arrow { color: var(--card-accent); }
+.showcase-card-stats { display: grid; grid-template-columns: 1fr 1.3fr; min-height: 44px; column-gap: 8px; margin: 0; padding-top: 7px; border-top: 1px solid var(--line); }
+.showcase-card-stats dt { color: var(--muted); font-size: .72rem; }
+.showcase-card-stats dd { margin: 2px 0 0; font-size: .84rem; font-weight: 650; }
+.showcase-stat-value { display: flex; align-items: center; gap: 4px; }
+.showcase-stat-value svg { width: 15px; height: 15px; color: var(--card-accent); }
+.showcase-sk-name { width: 78%; height: 14px; }
+.showcase-sk-id { width: 50%; height: 9px; margin-top: 7px; }
+.showcase-sk-pill { width: 64px; height: 18px; }
+.showcase-sk-stat { width: 56%; height: 22px; align-self: center; }
+@media (max-width: 1080px) { .showcase-directory-grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+@media (max-width: 750px) {
+  .showcase-directory-hero { grid-template-columns: minmax(0,1fr); }
+  .showcase-directory-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 430px) {
+  .showcase-directory-hero { padding: 16px; }
+  .showcase-directory-grid { gap: 7px; }
+  .showcase-player-card { padding: 8px; }
+  .showcase-card-heading { grid-template-columns: 35px minmax(0,1fr); min-height: 43px; gap: 5px; }
+  .showcase-card-heading .avatar { width: 35px; height: 35px; border-radius: 8px; }
+  .showcase-card-profile strong { font-size: .81rem; line-height: 1.15; display: inline-block; }
+  .showcase-card-profile small { font-size: .65rem; }
+  .showcase-card-stats { grid-template-columns: 1fr 1.8fr; gap: 3px; }
+  .showcase-card-stats dt { font-size: .65rem; }
+}

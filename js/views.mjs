@@ -31,47 +31,39 @@ function serverTag(region) {
   return `<span class="region-tag region-tag--${escapeText(region)}">${escapeText(regionLabel(region))}</span>`;
 }
 
-const directoryAchievements = count => `<span class="player-achievement-count"><img src="https://leyraindex.vercel.app/assets/icons/profile/Icon_Profile_Achievement.webp" alt="" width="18" height="18" aria-hidden="true">${escapeText(count == null ? '—' : new Intl.NumberFormat('en-GB').format(count))}</span>`;
+const directoryAchievements = count => `<span class="showcase-stat-value">${icon('nav-checklist')}${escapeText(count == null ? '—' : new Intl.NumberFormat('en-GB').format(count))}</span>`;
 
-function playerRows(players) {
-  if (!players.length) return '';
-  return players.map(player => `
-    <tr>
-      <td><a class="identity" href="${uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id)}">${image(player.avatar, 'avatar')}<span class="directory-player-name">${escapeText(player.name)}</span>${verifiedBadge(player.verified)}</a></td>
-      <td class="mono">${publicUid(player.uid)}</td>
-      <td>${serverTag(player.region)}</td><td class="directory-wide-column">${escapeText(player.rank)}</td>
-      <td class="directory-wide-column">${directoryAchievements(player.achievements)}</td>
-    </tr>`).join('');
-}
-
-function playerTable(id, players = []) {
-  return `<div class="table-wrap player-directory-table" role="region" aria-label="Player directory" tabindex="0">
-    <table><thead><tr><th scope="col">Player</th><th scope="col">UID</th><th scope="col">Server</th><th class="directory-wide-column" scope="col" title="Adventure Rank">AR</th><th class="directory-wide-column" scope="col">Achievements</th></tr></thead>
-    <tbody id="${id}">${playerRows(players)}</tbody></table>
-  </div>`;
-}
-
-function playerGrid(players) {
-  return `<ul class="player-directory-grid" role="list" aria-label="Player directory">
-    ${players.map((player, index) => `<li>
-      <a class="player-directory-card" href="${uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id)}" aria-labelledby="directory-card-identity-${index}">
-        <div class="directory-card-heading">
-          ${image(player.avatar, 'avatar')}
-          <div class="directory-card-profile">
-            <span class="identity" id="directory-card-identity-${index}">
-              <strong class="directory-player-name">${escapeText(player.name)}</strong>${verifiedBadge(player.verified)}
-            </span>
-            <dl class="directory-card-uid"><dt>UID</dt><dd class="mono">${publicUid(player.uid)}</dd></dl>
-          </div>
-          <dl class="directory-card-region"><dt class="sr-only">Server</dt><dd>${serverTag(player.region)}</dd></dl>
+function playerGrid(players, demo) {
+  return `<ul class="showcase-directory-grid" role="list" aria-label="${demo ? 'Demo profiles' : 'Player directory'}">
+    ${players.map(player => {
+      const knownRegion = Object.hasOwn(regions, player.region) ? player.region : 'global';
+      const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
+      const avatar = demo
+        ? `<img class="avatar" width="52" height="52" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
+        : image(player.avatar, 'avatar');
+      const heading = `<div class="showcase-card-heading">
+        ${avatar}
+        <div class="showcase-card-profile"><strong>${escapeText(player.name)}</strong>${demo ? '' : verifiedBadge(player.verified)}
+          <small class="mono">${demo ? escapeText(player.demoId) : 'UID ' + publicUid(player.uid)}</small>
         </div>
-        <dl class="directory-card-stats">
-          <div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
-          <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div>
-        </dl>
-      </a>
-    </li>`).join('')}
+      </div>`;
+      const body = `${heading}<div class="showcase-card-meta">${serverTag(player.region)}
+        ${demo ? '<span class="showcase-demo-badge">Demo</span>' : '<span class="showcase-card-arrow" aria-hidden="true">↗</span>'}</div>
+        <dl class="showcase-card-stats"><div><dt title="Adventure Rank">AR</dt><dd>${escapeText(player.rank)}</dd></div>
+        <div><dt>Achievements</dt><dd>${directoryAchievements(player.achievements)}</dd></div></dl>`;
+      const cls = `class="showcase-player-card" data-region="${knownRegion}"`;
+      return `<li>${demo ? `<article ${cls}>${body}</article>` : `<a ${cls} href="${profile}">${body}</a>`}</li>`;
+    }).join('')}
   </ul>`;
+}
+
+export function showcaseResultSkeleton() {
+  const parts = `<div class="showcase-card-heading"><span class="avatar skeleton-shape"></span><div class="showcase-card-profile">
+    <span class="skeleton-shape showcase-sk-name"></span><span class="skeleton-shape showcase-sk-id"></span>
+    </div></div><div class="showcase-card-meta"><span class="skeleton-shape showcase-sk-pill"></span></div>
+    <div class="showcase-card-stats"><span class="skeleton-shape showcase-sk-stat"></span><span class="skeleton-shape showcase-sk-stat"></span></div>`;
+  return `<div class="showcase-directory-grid" aria-hidden="true">${Array.from({length: 12}, () =>
+    `<div class="showcase-player-card">${parts}</div>`).join('')}</div>`;
 }
 
 export function status(message) {
@@ -82,21 +74,31 @@ export function errorPage(message) {
   return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Browse showcases or import by UID</a>`;
 }
 
-export function players() {
-  return `${heading('Showcases', 'Find a Genshin Impact showcase by UID or player name.')}
-    <details class="panel player-favorites" data-player-favorites open hidden>
+export function players({ demo = false, demoAvailable = false, loading = false } = {}) {
+  const tabs = demoAvailable ? `<nav class="showcase-directory-switch" aria-label="Profile source">
+    <a href="#players" ${demo ? 'aria-current="page"' : ''}>Demo profiles</a>
+    <a href="#players?view=live" ${!demo ? 'aria-current="page"' : ''}>Real profiles</a>
+  </nav>` : '';
+  const label = demo ? 'Search demo name, ID, or server' : 'Search UID or player name';
+  return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
+    <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
+      <div class="showcase-directory-intro"><span class="eyebrow">${icon('nav-portrait')} Genshin Impact</span>
+      <h1 id="showcase-directory-title">Showcases</h1>
+      <p>Find players and explore their character builds.</p></div>
+      <form class="showcase-directory-search" id="player-filters">
+        <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
+        <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
+      </form>
+    </section>
+    <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
+      <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'Browse indexed Genshin Impact showcases.'}</p></div>${tabs}</div>
+    ${demo ? '' : `<details class="panel player-favorites" data-player-favorites open hidden>
       <summary><span>Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
       <ul class="player-favorites-list" data-favorites-list role="list"></ul>
     </details>
-    <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
-    <section class="panel directory">
-      <form class="filters" id="player-filters">
-        ${search('Search UID or player name', 'Search UID or player name')}
-        <button class="button primary" type="submit">Search UID</button>
-        <p class="form-status" id="player-search-status" role="status">New public profiles are added to Leyra when searched by UID.</p>
-      </form>
-      <div id="player-results" aria-live="polite"></div>
-    </section>`;
+    <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>`}
+    <div id="player-results" aria-live="polite">${showcaseResultSkeleton()}</div>
+  </div>`;
 }
 
 function pagination(total, offset) {
@@ -106,9 +108,9 @@ function pagination(total, offset) {
     <button class="button" data-offset="${offset + 20}" ${offset + 20 >= total ? 'disabled' : ''}>Next</button></div>`;
 }
 
-export function playerResults({ rows, hasMore, total }, offset) {
-  return (rows.length ? playerTable('player-rows', rows) + playerGrid(rows) :
-    empty('users', 'No matching profiles', 'Try another player name or search a full Genshin UID.')) +
+export function playerResults({ rows, hasMore, total }, offset, demo = false) {
+  return (rows.length ? playerGrid(rows, demo) :
+    empty('users', 'No matching profiles', demo ? 'Try another demo name, ID, or server.' : 'Try another player name or search a full Genshin UID.')) +
     (offset || (hasMore ?? total > offset + rows.length) ? `<div class="pager">
       <button class="button" data-offset="${Math.max(0,offset-20)}" ${offset ? '' : 'disabled'}>Previous</button>
       <button class="button" data-offset="${offset+20}" ${(hasMore ?? total > offset + rows.length) ? '' : 'disabled'}>Next</button></div>` : '');

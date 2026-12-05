@@ -1,3 +1,4 @@
+import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-overview';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -23,7 +24,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.yelan-leaderboard';
+import * as views from './views.mjs?v=20261205.showcase-overview';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
@@ -257,6 +258,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   if (progressSection === 'wish' && !extra) content.dataset.tool = 'wish';
   else delete content.dataset.tool;
   const playerDirectory = section === 'players' && rawId === undefined;
+  const demoAvailable = playerDirectory && isShowcaseDemoHost(location);
+  const demoShowcases = demoAvailable && params.get('view') !== 'live';
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
@@ -307,6 +310,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
     section==='tools' && !rawId ? progressHome(true) :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton(params.get('demo') === '1') :
+    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,loading:true}) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -335,7 +339,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -511,9 +515,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       connectImport(content.querySelector('#home-search'), isCurrent, content.querySelector('.home-import-status'));
       disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
     } else if (page === 'players') {
-      content.innerHTML = views.players();
-      disconnectFavorites = connectPlayerFavorites(content);
-      connectPlayers(isCurrent);
+      content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
+      if (!demoShowcases) disconnectFavorites = connectPlayerFavorites(content);
+      connectPlayers(isCurrent, demoShowcases);
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
@@ -558,14 +562,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   }
 }
 
-function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, skeletonKind = 'rows' }) {
+function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, skeletonKind = 'rows', renderSkeleton = () => listSkeleton(skeletonKind) }) {
   let request = 0;
   let offset = 0;
   const update = async (reset = true) => {
     if (reset) offset = 0;
     const token = ++request;
     result.setAttribute('aria-busy','true');
-    result.innerHTML = listSkeleton(skeletonKind);
+    if (renderSkeleton) result.innerHTML = renderSkeleton();
     try {
       const rows = await fetchRows(offset);
       if (isCurrent() && token === request) result.innerHTML = render(rows, offset);
@@ -589,7 +593,7 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
   return update;
 }
 
-function connectPlayers(isCurrent) {
+function connectPlayers(isCurrent, demo) {
   const form = content.querySelector('#player-filters');
   const message = form.querySelector('#player-search-status');
   const button = form.querySelector('button[type="submit"]');
@@ -622,11 +626,11 @@ function connectPlayers(isCurrent) {
   }
 
   connectDirectory({
-    form, result: content.querySelector('#player-results'), isCurrent, skeletonKind: 'cards',
+    form, result: content.querySelector('#player-results'), isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
     onSubmit: () => {
       if (lookingUp) return true;
       const query = form.elements.search.value.trim();
-      if (looksLikeUid(query)) {
+      if (!demo && looksLikeUid(query)) {
         void searchUid(query);
         return true;
       }
@@ -634,8 +638,8 @@ function connectPlayers(isCurrent) {
       message.textContent = hint;
       return false;
     },
-    fetchRows: offset => api('players', { query: directoryQuery, sort: 'achievements', offset }),
-    render: views.playerResults,
+    fetchRows: offset => demo ? showcaseDemoRows(directoryQuery, offset) : api('players', { query: directoryQuery, sort: 'achievements', offset }),
+    render: (result, offset) => views.playerResults(result, offset, demo),
   });
 }
 

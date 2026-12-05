@@ -1,0 +1,35 @@
+const profiles = ['Asterwind', 'Moonlace', 'Glazebloom', 'Velvet Comet', 'Echofern', 'Dawnweaver',
+  'Pearl Mist', 'Frost Ember', 'Cinderlark', 'Silver Kite', 'Lotus Halo', 'Cloudberry',
+  'Thistlemoon', 'Starling', 'Jade Lantern', 'Solstice', 'Lilac Tide', 'Snowveil',
+  'Aurora Finch', 'Sunshard', 'Quiet Nova', 'Rainpetal', 'Amethyst Drift', 'Opal Fox',
+  'Sable Sky', 'Moon Harbor', 'Amber Dawn', 'Starpetal', 'Birchglow', 'Violet Rill',
+  'Mistral', 'Dewglass', 'Blossom Veil', 'Aubade', 'Arcstone', 'Crescent Vale'];
+const avatars = ['raiden','kazuha','furina','skirk','ayaka','mavuika','columbina','nahida'];
+const servers = ['europe','america','asia','tw-hk-mo'];
+const hints = { europe:'Europe', america:'America', asia:'Asia', 'tw-hk-mo':'TW/HK/MO' };
+
+function random(seed) {
+  return () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+export function isShowcaseDemoHost({ hostname = '', pathname = '' } = {}) {
+  return hostname === 'leyraindex.github.io' && (pathname === '/leyra-dev' || pathname.startsWith('/leyra-dev/'));
+}
+
+const rand = random(50218);
+const fixture = profiles.map((name, i) => Object.freeze({
+  demoId: 'DEMO-' + String(i + 1).padStart(3, '0'),
+  name, rank: 45 + Math.floor(rand() * 16),
+  achievements: 200 + Math.floor(rand() * 1301),
+  region: servers[Math.floor(rand() * servers.length)],
+  demoAvatar: avatars[Math.floor(rand() * avatars.length)],
+}));
+
+export function showcaseDemoRows(query = '', offset = 0) {
+  const needle = query.trim().toLowerCase();
+  const matches = fixture.filter(row => [row.name, row.demoId, hints[row.region]].some(value => value.toLowerCase().includes(needle)));
+  return { rows: matches.slice(offset, offset + 20), total: matches.length, hasMore: offset + 20 < matches.length };
+}
