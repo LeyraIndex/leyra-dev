@@ -44,3 +44,24 @@ test('feed override is scoped to the current edition; valid future entries are a
   assert.equal(merged.find(item => item.feedId === 500).asiaOnly,true);
   assert.ok(merged.find(item => item.id === 'long-night'));
 });
+
+test('feed accepts event covers only from known image hosts', () => {
+  const events = [
+    {id: 1,name:'Photo challenge',start_time:1797380000,end_time:1797500000,
+     image_url:'https://static.wikia.nocookie.net/gensin-impact/images/d/da/Frames.png/revision/latest?cb=123'},
+    {id: 2,name:'Unknown image',start_time:1797380000,end_time:1797500000,
+     image_url:'https://example.com/tracking.png'},
+  ];
+  const entries = parseCalendarFeed({banners:[],events});
+  assert.equal(entries[0].cover,'https://static.wikia.nocookie.net/gensin-impact/images/d/da/Frames.png/revision/latest/scale-to-width-down/800');
+  assert.equal(entries[1].cover,'');
+});
+
+test('legacy Progress links map to standalone Events with the query retained', async () => {
+  globalThis.location = new URL('https://leyraindex.github.io/leyra-dev/');
+  const { currentRoute, routeHref } = await import('../js/routes.mjs');
+  assert.equal(routeHref('#tools/events?keep=1'),'/leyra-dev/events?keep=1');
+  assert.equal(routeHref('#progress/events?keep=1'),'/leyra-dev/events?keep=1');
+  assert.equal(currentRoute(new URL('https://leyraindex.github.io/leyra-dev/events?keep=1')),'#events?keep=1');
+  assert.equal(routeHref('#tools'),'/leyra-dev/progress');
+});

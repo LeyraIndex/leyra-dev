@@ -1,5 +1,5 @@
-import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-calendar';
-import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.event-calendar';
+import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-gallery';
+import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.event-gallery';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -20,8 +20,16 @@ function timerParts(target, now = Date.now()) {
   const words = ['days','hours','minutes','seconds'];
   return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
 }
+function eventMedia(entry) {
+  if (entry.kind !== 'event') return '';
+  return `<div class="calendar-event-media" aria-hidden="true">
+    <span>✦</span>${entry.cover ? `<img src="${esc(entry.cover)}" alt="" width="800" height="320"
+      loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+  </div>`;
+}
 function card(entry, timing) {
-  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork ? ' calendar-card-with-art' : ''}">
+  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork ? ' calendar-card-with-art' : ''}${entry.kind === 'event' ? ' calendar-event-card' : ''}">
+    ${eventMedia(entry)}
     ${entry.artwork ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
     <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
     <h3>${esc(entry.title)}</h3>
@@ -58,6 +66,9 @@ export function showEventCalendar(root, isCurrent) {
   const list = page.querySelector('[data-calendar-list]');
   const syncStatus = page.querySelector('[data-calendar-sync]');
   let feed = readCalendarCache(storage);
+  list.addEventListener('load', event => {
+    if (event.target.matches?.('.calendar-event-media img')) event.target.classList.add('is-loaded');
+  }, true);
   let request;
   let nextRefreshAt = feed ? feed.cachedAt + refreshMs : 0;
   let next = Infinity;

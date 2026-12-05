@@ -1,5 +1,5 @@
 import { isPublicId } from './data.mjs?v=20261202.209';
-import { routeHref } from './routes.mjs?v=20261204.progress-routes';
+import { routeHref } from './routes.mjs?v=20261205.event-gallery';
 
 const storageKey = 'leyra:player-favorites:v1';
 const fallbackName = 'Player profile';

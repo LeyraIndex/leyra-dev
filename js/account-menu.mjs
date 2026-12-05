@@ -1,4 +1,4 @@
-import { navigate } from './routes.mjs?v=20261204.progress-routes';
+import { navigate } from './routes.mjs?v=20261205.event-gallery';
 import { icon } from './icons.mjs?v=20261201.2';
 
 function renderAvatar(target, avatar) {

@@ -4,7 +4,7 @@ const sections = new Set([
   'home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements',
   'build-score', 'tier-list', 'leaderboards', 'about', 'builds', 'saved',
   'users', 'myprofile', 'profileedit', 'settings', 'announcements', 'changelog',
-  'admin', 'support', 'my-collection', 'tools',
+  'admin', 'support', 'my-collection', 'tools', 'events',
 ]);
 
 const pagesRoot = '/leyra-dev';
@@ -18,6 +18,7 @@ const routeKey = value => cleanRoute(value)
   .replace(/^progress\/collection(?=\?|$)/, 'my-collection')
   .replace(/^progress\/achievements(?=\/|\?|$)/, 'achievements')
   .replace(/^progress(?=\/|\?|$)/, 'tools')
+  .replace(/^tools\/events(?=\?|$)/, 'events')
   .replace(/^tools\/material-planner(?=\?|$)/, 'tools/calculator')
   .replace(/^tools\/wish-counter(?=\?|$)/, 'tools/wish')
   .replace(/^collection(?=\?|$)/, 'my-collection')

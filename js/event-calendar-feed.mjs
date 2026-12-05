@@ -1,4 +1,4 @@
-import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.event-calendar';
+import { calendar, calendarTime } from './event-calendar-data.mjs?v=20261205.event-gallery';
 export const feedURL = 'https://api.ennead.cc/mihoyo/genshin/calendar?lang=en-us';
 export const refreshMs = 30 * 60 * 1000;
 const maxAge = 48 * 60 * 60 * 1000;
@@ -6,6 +6,18 @@ const cacheKey = 'leyra.events.feed.v1';
 const isStamp = value => Number.isSafeInteger(value) && value >= 1e9 && value < 3e9;
 const plain = (value, limit = 105) => typeof value === 'string' ? value.trim().slice(0, limit) : '';
 const news = 'https://www.hoyolab.com/official/2/news';
+
+function eventCoverURL(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== 'https:' || url.username || url.password) return '';
+    if (url.origin === 'https://sdk.hoyoverse.com' && /^\/upload\/ann\/[\w/.-]+\.(?:png|webp|jpe?g)$/i.test(url.pathname))
+      return url.origin + url.pathname;
+    if (url.origin === 'https://static.wikia.nocookie.net' && /^\/gensin-impact\/images\/[\w/%.-]+\.(?:png|webp|jpe?g)(?:\/revision\/latest)?$/i.test(url.pathname))
+      return url.origin + url.pathname.replace(/\/revision\/latest$/, '') + '/revision/latest/scale-to-width-down/800';
+  } catch { /* Missing or invalid image URL. */ }
+  return '';
+}
 
 function iconURL(value) {
   try {
@@ -35,7 +47,7 @@ export function parseCalendarFeed(payload) {
         featured: participants.slice(character ? 1 : 0, character ? 7 : 6).map(p => plain(p.name)),
         start: new Date(row.start_time*1000).toISOString(),
         end: new Date((row.end_time+1)*1000).toISOString(),
-        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, asiaOnly: true });
+        tone: character ? 'gold' : kind === 'banner' ? 'rose' : 'blue', source: news, artwork, cover: kind === 'event' ? eventCoverURL(row.image_url) : '', asiaOnly: true });
     }
   }
   if (!results.length) throw new Error('No dated calendar entries');
@@ -55,8 +67,8 @@ export function mergeCalendar(remote) {
     ...calendar,
     ...remote.filter(item => !calendar.some(entry => matches(entry, item))),
   ].map(item => {
-    const art = item.feedId && remote.find(feed => matches(item, feed))?.artwork;
-    return art ? { ...item, artwork: art } : item;
+    const match = item.feedId && remote.find(feed => matches(item, feed));
+    return match ? { ...item, artwork: item.artwork || match.artwork, cover: item.cover || match.cover } : item;
   });
 }
 export function readCalendarCache(storage, now = Date.now()) {

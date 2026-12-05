@@ -1,5 +1,5 @@
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261204.traveler-ranking-and-collection';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261204.progress-routes';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261203.sky1';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -9,7 +9,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.desktop-leyra-name';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.event-gallery';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -17,23 +17,23 @@ import { icon } from './icons.mjs?v=20261204.progress-icon';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261204.leyra-dev-own-element-bonus';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261204.progress-routes';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-back';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.event-gallery';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.event-gallery';
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261204.progress-routes';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.event-gallery';
 import * as views from './views.mjs?v=20261205.username-characters';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261204.progress-routes';
+import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261204.leyra-dev-showcase-path';
 
 import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-layout';
 
-import { showAchievements } from './achievements.mjs?v=20261204.achievement-geometry';
+import { showAchievements } from './achievements.mjs?v=20261205.event-gallery';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261204.progress-routes';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.event-gallery';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -53,7 +53,7 @@ content.addEventListener('contextmenu', event => {
 });
 const refreshToast = createRefreshToast(document.querySelector('#refresh-toast'));
 const nav = document.querySelector('#navigation');
-const pages = ['home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools'];
+const pages = ['home', 'players', 'database', 'characters', 'weapons', 'artifacts', 'achievements', 'build-score', 'tier-list', 'leaderboards', 'about', 'my-collection', 'tools', 'events'];
 let routeVersion = 0;
 let renderedHash;
 let renderedUser;
@@ -208,7 +208,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const gamePage = Object.hasOwn(gameCategories, page);
   const playerDirectory = section === 'players' && rawId === undefined;
   content.dataset.page = playerDirectory ? 'players-directory' :
-    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin'].includes(section) ? section : '');
+    (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
   let backTo = gamePage ? '#database' : ['achievements','my-collection'].includes(section) ? '#tools' : '#home';
   if (section === 'build-score') {
@@ -256,7 +256,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (section !== 'tools' && !reuseTierAvailability && !reuseRankingAvailability) {
+    if (!['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability) {
       await authReady;
       const state = await api('availability').catch(() => null);
       if (!isCurrent()) return;
@@ -268,12 +268,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const adminEntry = document.querySelector('#admin-menu-entry');
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
-    if (section === 'tools') {
-      if (rawId === 'events' && !extra) {
-        backTo = '#tools';
-        const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-calendar');
-        if (isCurrent()) showEventCalendar(content, isCurrent);
-      } else if (rawId === 'calculator' && !extra) {
+    if (section === 'events') {
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-gallery');
+      if (isCurrent()) showEventCalendar(content, isCurrent);
+    } else if (section === 'tools') {
+      if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
         const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
         if (isCurrent()) await showMaterialPlanner(content, isCurrent,
@@ -308,14 +307,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
             <div class="tools-home-card-copy">
               <h2>Wish Counter</h2>
               <p>Import your history, check pity, and back up your pulls locally.</p>
-            </div>
-            <span class="tools-home-card-end" aria-hidden="true">→</span>
-          </a>
-          <a class="panel tools-home-card" href="#tools/events">
-            <span class="tools-home-card-icon">${icon('spark', 28)}</span>
-            <div class="tools-home-card-copy">
-              <h2>Events &amp; Banners</h2>
-              <p>See live wishes, events, and their countdowns.</p>
             </div>
             <span class="tools-home-card-end" aria-hidden="true">→</span>
           </a>
@@ -1165,7 +1156,7 @@ const updateHeaderHeight = () => document.documentElement.style.setProperty(
 );
 updateHeaderHeight();
 new ResizeObserver(updateHeaderHeight).observe(siteHeader);
-const headerIcons = { home:'star', database:'nav-book', tools:'nav-progress', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
+const headerIcons = { home:'star', database:'nav-book', tools:'nav-progress', events:'spark', players:'nav-portrait', 'build-score':'trophy', 'tier-list':'nav-tiers', 'my-collection':'bookmark' };
 for (const link of nav.querySelectorAll(':scope > a')) {
   const glyph = headerIcons[linkRoute(link).slice(1)];
   if (glyph) link.insertAdjacentHTML('afterbegin',icon(glyph, 18));

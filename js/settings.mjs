@@ -1,7 +1,7 @@
-import { linkRoute, navigate } from './routes.mjs?v=20261204.progress-routes';
+import { linkRoute, navigate } from './routes.mjs?v=20261205.event-gallery';
 import { escapeText } from './views.mjs?v=20261202.209';
 import { connectPrivacy } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
-import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261204.progress-routes';
+import { userEditor, connectUserEditor, connectFeatured, connectFeaturedTeam } from './user-profile.mjs?v=20261205.event-gallery';
 
 import { icon } from './icons.mjs?v=20261201.2';
 

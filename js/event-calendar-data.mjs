@@ -7,6 +7,8 @@ export const servers = {
   asia: { name: 'Asia', offset: 8, zone: 'UTC+8' },
   tw: { name: 'TW / HK / MO', offset: 8, zone: 'UTC+8' },
 };
+// HoYoverse CDN banners from the linked in-game notices.
+const artRoot = "https://sdk.hoyoverse.com/upload/ann/";
 const wishNotice = 'https://genshin.hoyoverse.com/en/news/detail/167370';
 const phaseTwo = { version: '7.2', phase: 'Phase II', source: wishNotice, start: '2026-11-24T18:00', end: '2026-12-15T14:59' };
 export const calendar = [
@@ -19,23 +21,23 @@ export const calendar = [
   { ...phaseTwo, id: 'chronicled', feedId: 245, kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
     featured: ['Varesa', 'Chasca', 'Xilonen', 'Mualani', 'Kinich'], tone: 'rose', mark: '✧' },
   { ...phaseTwo, id: 'test-run', kind: 'event', tag: 'In-game', title: 'Test Run', subtitle: 'Try the featured characters', tone: 'blue' },
-  { id: 'frames', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
+  { id: 'frames', cover: artRoot + '2026/11/10/bd067e18ac1d6203eba38a07fc477863_6235007342202945544_transformed.png', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
     start: '2026-11-27T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47558481', tone: 'mint' },
-  { id: 'heated', feedId: 469, kind: 'event', tag: 'In-game', title: 'Sprinting Stratagems', subtitle: 'Genius Invokation TCG',
+  { id: 'heated', cover: artRoot + '2024/08/15/84e7290fb24b81ac89b7e1809c4b26ed_1559196153906586455.jpg', feedId: 469, kind: 'event', tag: 'In-game', title: 'Sprinting Stratagems', subtitle: 'Genius Invokation TCG',
     start: '2026-11-21T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47493297', tone: 'blue' },
-  { id: 'stygian', feedId: 466, kind: 'event', tag: 'In-game', title: 'Stygian Onslaught',
+  { id: 'stygian', cover: artRoot + '2025/10/23/40da7ab1ce17afd008e7a10c6ee6e67b_3372052251159312794_transformed.jpg', feedId: 466, kind: 'event', tag: 'In-game', title: 'Stygian Onslaught',
     subtitle: 'Challenge the Disturbance-affected Ley Lines', start: '2026-11-11T10:00', end: '2026-12-15T03:59',
     source: 'https://www.hoyolab.com/article/47375132', tone: 'rose' },
-  { id: 'archon', kind: 'event', tag: 'In-game', title: 'Hour of Ruin', subtitle: 'Limited-time Archon Quest rewards',
+  { id: 'archon', cover: artRoot + '2026/10/22/087457d4e71c622ef4310ac47ceaefbd_37499916569621753_transformed.png', kind: 'event', tag: 'In-game', title: 'Hour of Ruin', subtitle: 'Limited-time Archon Quest rewards',
     end: '2026-12-15T14:59', source: 'https://www.hoyolab.com/article/47284167', tone: 'gold' },
-  { id: 'defense', feedId: 465, kind: 'event', tag: 'In-game', title: 'The Grand Defense: Defy the Unjust Judgment',
+  { id: 'defense', cover: artRoot + '2026/10/22/24d48be1e7998ca6e5f43f6771aedff5_2455336246588177925_transformed.png', feedId: 465, kind: 'event', tag: 'In-game', title: 'The Grand Defense: Defy the Unjust Judgment',
     subtitle: 'Play relief operations and invite a 4★ character', window: 'Available throughout Version 7.2',
     source: 'https://genshin.hoyoverse.com/en/news/detail/167148', tone: 'gold' },
-  { id: 'moments', kind: 'event', tag: 'Web event', title: 'Moments to Treasure', subtitle: 'Miliastra Wonderland',
+  { id: 'moments', cover: artRoot + '2026/11/26/09f8bbc31a68840a209ce8d30e838cd0_7082059181795738566_transformed.png', kind: 'event', tag: 'Web event', title: 'Moments to Treasure', subtitle: 'Miliastra Wonderland',
     end: '2026-12-08T03:59:59+08:00', source: 'https://www.hoyolab.com/article/47579095', tone: 'mint' },
-  { id: 'long-night', kind: 'event', tag: 'Web event', title: 'Long Night',
+  { id: 'long-night', cover: artRoot + '2026/11/30/1cfbf849463e6454c765d4a8976774d4_5731592269549850896_transformed.jpg', kind: 'event', tag: 'Web event', title: 'Long Night',
     end: '2026-12-15T23:59+08:00', source: 'https://www.hoyolab.com/article/47654973', tone: 'blue' },
-  { id: 'ley-lines', feedId: 464, kind: 'event', tag: 'In-game', title: 'Ley Line Overflow', subtitle: 'Double Blossom rewards',
+  { id: 'ley-lines', cover: artRoot + '2022/12/07/d76cdab75f5f952a213e564f6b0a5a51_4833124728348338813.jpg', feedId: 464, kind: 'event', tag: 'In-game', title: 'Ley Line Overflow', subtitle: 'Double Blossom rewards',
     start: '2026-12-07T04:00', end: '2026-12-14T03:59',
     source: 'https://www.hoyolab.com/article/47654970', tone: 'mint' },
 ];
