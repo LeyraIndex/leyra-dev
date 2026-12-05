@@ -2,7 +2,7 @@ import { release } from './data.mjs?v=20261202.209';
 import { escapeText as e } from './views.mjs?v=20261202.209';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { connectHomeWishes } from './home-wishes.mjs?v=20261205.home-wishes';
+import { connectHomeWishes } from './home-wishes.mjs?v=20261205.home-wishes-portrait';
 
 export const elements = ['Pyro','Hydro','Dendro','Electro','Anemo','Cryo','Geo'];
 const landscapes = [

@@ -2,7 +2,7 @@ import { servers } from './event-calendar-data.mjs?v=20261205.reward-event-art';
 import { calendarEntriesForServer, calendarVisibleOnServer, fetchCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.reward-event-art';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
 
-const interval = 2000;
+const interval = 3000;
 
 export function currentWishLeads(remote, server, now) {
   const seen = new Set();

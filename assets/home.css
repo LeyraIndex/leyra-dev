@@ -282,12 +282,12 @@
 .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:min(36ch,59%); }
 .home-featured-tile:has(.home-wish-art:not([hidden])) .home-orbit { opacity:.28; }
 .home-wish-art {
-  position:absolute; z-index:-1; inset:0 0 0 auto; width:45%; pointer-events:none;
+  position:absolute; z-index:-1; inset:0 4% 0 auto; width:45%; pointer-events:none;
   display:grid; justify-items:center; align-content:center; gap:.3rem;
 }
 .home-wish-art[hidden],.home-wish-pause[hidden] { display:none; }
 .home-wish-portraits {
-  position:relative; width:min(73%,180px); aspect-ratio:1; isolation:isolate;
+  position:relative; width:min(82%,220px); aspect-ratio:1; isolation:isolate;
 }
 .home-wish-portraits::before {
   content:""; position:absolute; inset:1%; border-radius:50%;
@@ -308,7 +308,11 @@
   cursor:pointer;
 }
 .home-wish-pause:hover,.home-wish-pause:focus-visible { border-color:#e0c3ff; }
-@media (max-width:740px) { .home-wish-portraits { width:min(78%,138px); } }
+@media (max-width:740px) {
+  .home-wish-art { inset-inline-end:2%; }
+  .home-wish-portraits { width:min(88%,158px); }
+  .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:56%; }
+}
 @media (prefers-reduced-motion:reduce) { .home-wish-crossfade .home-wish-portraits img { transition:none; } }
 
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
