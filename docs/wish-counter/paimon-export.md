@@ -4,6 +4,6 @@ The Wish Counter exports one file named `Leyra-wish.json`. It includes a lossles
 
 The Paimon.moe-compatible part may omit wishes with unknown items, unknown banner windows, or unsupported servers. The preview shows what can be read by Paimon.moe; omitted entries remain in the Leyra snapshot. A later Paimon.moe backup with edited wishes is treated as a normal Paimon.moe import, not as the original Leyra export.
 
-Paimon.moe replaces its local data on import. Supply a current Paimon.moe Settings backup in Leyra's export dialog to preserve that data; Leyra appends compatible histories as separate accounts, not as merges into existing accounts. Restore your unmodified Paimon.moe backup if needed. No data leaves the browser during the export.
+The Leyra export dialog only offers the Leyra backup and processes the file locally. If you choose to import it in Paimon.moe, keep a separate copy of your existing Paimon.moe data first: importing there replaces that browser's saved data.
 
 Paimon.moe item and banner compatibility metadata is derived from its [MIT-licensed source](https://github.com/MadeBaruna/paimon-moe/tree/f6b24bb174ddf1ae3a2db0539b4daf992beec529). See [license](./paimon-moe-LICENSE.txt).

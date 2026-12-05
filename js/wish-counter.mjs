@@ -678,7 +678,7 @@ export function showWishCounter(root, active) {
       <h3>Read your stats</h3>
       <p>Click a banner to see its pulls and filter by stars. The breakdown shows your recorded drop rates and gaps between drops. Gaps are not exact pity if wishes are missing.</p>
       <h3>Back up or delete</h3>
-      <p>Wishes stay in this browser. <strong>Export</strong> saves one Leyra backup that can also be opened in Paimon.moe. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
+      <p>Wishes stay in this browser. <strong>Export</strong> saves a complete Leyra backup. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
@@ -743,72 +743,29 @@ export function showWishCounter(root, active) {
     if (dialog.open || historyDialog.open || !await refreshStorage() || !active() ||
         dialog.open || historyDialog.open || !saved.document.accounts.length) return;
     const snapshot = saved.document;
-    dialog.innerHTML = `<h2 id="wish-import-title">Export wishes</h2>
-      <form class="wish-import-route wish-paimon-export">
-        <p><strong>Leyra-wish.json</strong> backs up every UID, including original Wish IDs and recorded history. Paimon.moe can also read compatible wishes from the same file.</p>
-        <p class="wish-delete-warning"><strong>Importing a file in Paimon.moe replaces its local data.</strong>
-          If you already use Paimon.moe, add a fresh Settings backup below. Leyra keeps that data and adds compatible wishes as separate accounts.</p>
-        <label class="wish-paimon-field">Existing Paimon.moe backup (optional)
-          <input type="file" name="paimon-base" accept=".json,application/json">
-        </label>
-        <p>Files are processed locally.</p>
-        <p data-paimon-export-status role="status"></p>
-        <div data-paimon-export-preview></div>
-        <button type="submit" class="button" data-paimon-prepare>Preview export</button>
-      </form>
-      <button type="button" class="button" data-close-export>Close</button>`;
-    const form = dialog.querySelector('.wish-paimon-export');
-    const status = form.querySelector('[data-paimon-export-status]');
-    const preview = form.querySelector('[data-paimon-export-preview]');
-    const prepare = form.querySelector('[data-paimon-prepare]');
-    const file = form.elements.namedItem('paimon-base');
-    let revision = 0;
-    const invalidate = () => {
-      revision++;
-      status.textContent = '';
-      preview.replaceChildren();
-    };
-    form.addEventListener('change', invalidate);
-    dialog.querySelector('[data-close-export]').onclick = () => dialog.close();
-    form.onsubmit = async event => {
-      event.preventDefault();
-      if (prepare.disabled) return;
-      invalidate();
-      const request = revision;
-      const base = file.files?.[0];
-      if (base?.size > maxWishFileBytes) {
-        status.textContent = 'Choose a Paimon.moe backup up to 40 MiB.';
-        return;
-      }
-      prepare.disabled = true;
-      status.textContent = 'Checking format compatibility…';
-      try {
-        const input = base ? JSON.parse((await base.text()).replace(/^\uFEFF/,'')) : null;
-        if (base && (input === null || typeof input !== 'object')) throw new Error('Choose a Paimon.moe Settings backup.');
-        const result = await buildLeyraWishExport(snapshot, input);
-        if (!active() || !dialog.open || !form.isConnected || revision !== request) return;
-        status.textContent = 'All wishes are backed up for Leyra. Paimon.moe can read ' + countFormat.format(result.total) +
-          (result.skipped ? ' wishes; ' + countFormat.format(result.skipped) + ' can only be restored in Leyra.' : ' wishes.');
-        const summary = document.createElement('p');
-        summary.textContent = !result.total ? 'Use this file to restore Leyra. No Leyra wishes matched the Paimon.moe format.' :
-          base ? 'Your existing Paimon.moe backup is included.' :
-          'No existing Paimon.moe backup was added. Only import this into Paimon.moe if you do not need to keep its current data.';
-        const download = document.createElement('button');
-        download.type = 'button';
-        download.className = 'button primary';
-        download.textContent = 'Download Leyra-wish.json';
-        preview.replaceChildren(summary, download);
-        download.onclick = () => {
-          if (revision !== request || !form.isConnected || !dialog.open) return;
-          downloadWishJson(result.document, 'Leyra-wish.json');
-        };
-      } catch (error) {
-        if (active() && dialog.open && form.isConnected && revision === request) {
-          status.textContent = error instanceof SyntaxError ? 'The selected backup is not valid JSON.' : error.message;
-        }
-      } finally { prepare.disabled = false; }
-    };
+    dialog.innerHTML = `<h2 id="wish-import-title">Export Leyra backup</h2>
+      <section class="wish-import-route">
+        <p><strong>Leyra-wish.json</strong> saves all your imported accounts, original Wish IDs and recorded history. You can import the file later to restore your wishes.</p>
+        <p role="status" data-export-status></p>
+        <div class="wish-actions">
+          <button type="button" class="button primary" data-download-leyra autofocus>Download Leyra-wish.json</button>
+          <button type="button" class="button" data-close-export>Close</button>
+        </div>
+      </section>`;
     dialog.oncancel = null;
+    const download = dialog.querySelector('[data-download-leyra]');
+    const status = dialog.querySelector('[data-export-status]');
+    dialog.querySelector('[data-close-export]').onclick = () => dialog.close();
+    download.onclick = async () => {
+      download.disabled = true;
+      status.textContent = '';
+      try {
+        const { document } = await buildLeyraWishExport(snapshot);
+        if (active() && dialog.open && download.isConnected) downloadWishJson(document, 'Leyra-wish.json');
+      } catch {
+        if (status.isConnected) status.textContent = 'Could not create the backup. Try again.';
+      } finally { download.disabled = false; }
+    };
     dialog.showModal();
   };
 
