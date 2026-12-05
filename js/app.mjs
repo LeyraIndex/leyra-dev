@@ -498,8 +498,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
     if (holdContent && moveFocus && !keepTierShell && !keptRankingShell) window.scrollTo(0, 0);
-    const title = content.querySelector('h1')?.textContent;
-    document.title = section === 'home' || !section ? 'Leyra · Beyond your build.' : `${title ?? 'Leyra'} · Leyra`;
+    const title = content.querySelector('h1')?.textContent?.trim().replace(/\s+/g, ' ');
+    document.title = section === 'home' || !section ? 'Leyra · Beyond your build.' :
+      title ? `Leyra · ${title}` : 'Leyra';
   }
 }
 
