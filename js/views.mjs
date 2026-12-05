@@ -135,6 +135,7 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
   const label = 'Search by name or UID';
   const shelves = showcaseShelves(demo);
   return `<div class="showcase-directory"${loading ? ' inert aria-hidden="true"' : ''}>
+    ${tabs}
     <section class="showcase-directory-hero" aria-labelledby="showcase-directory-title">
       <div class="showcase-hero-art" aria-hidden="true">
         <img src="assets/home/official-mondstadt.webp" data-showcase-hero-frame data-visible alt="" draggable="false">
@@ -144,7 +145,6 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
-    ${tabs}
     ${favoritesTab ? shelves.favorites : `
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
