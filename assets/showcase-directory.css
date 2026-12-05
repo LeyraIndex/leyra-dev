@@ -332,3 +332,11 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-search-help li + li { margin-top: .35rem; }
 .showcase-search-help .showcase-help-note { padding-top: .6rem; border-top: 1px solid var(--line); font-size: .82rem; }
 .showcase-search-help form { display: flex; justify-content: flex-end; margin-top: 1rem; }
+
+/* Keep the help button separate from the input and its focus ring. */
+.showcase-search-row { display: grid; grid-template-columns: minmax(0,1fr) max-content; gap: 8px; align-items: center; }
+.showcase-search-row > .showcase-search-help-trigger {
+  width: 43px; min-height: 43px; border: 1px solid var(--line); background: var(--surface); border-radius: 10px;
+}
+.showcase-search-row > .showcase-search-help-trigger:hover,
+.showcase-search-row > .showcase-search-help-trigger:focus-visible { background: #9064bd33; border-color: #bca3ee55; }

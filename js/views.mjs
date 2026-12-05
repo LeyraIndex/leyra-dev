@@ -145,15 +145,17 @@ export function players({ demo = false, demoAvailable = false, loading = false }
     ${shelves.favorites}
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
+      <div class="showcase-search-row">
       <div class="showcase-search-controls">
         <div class="showcase-search-entry">
           ${icon('search',22)}
-          <button type="button" class="showcase-search-help-trigger" data-showcase-help-open aria-label="How Showcase works" aria-haspopup="dialog" aria-controls="showcase-help" title="How it works">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 16.4h.01"/></svg>
-          </button>
           <label class="input-wrap"><span class="sr-only">${label}</span><input name="search" type="search" placeholder="${label}" autocomplete="off" spellcheck="false"></label>
         </div>
         <button class="button primary showcase-uid-submit" type="submit" hidden>Open UID <span aria-hidden="true">↵</span></button>
+      </div>
+          <button type="button" class="showcase-search-help-trigger" data-showcase-help-open aria-label="How Showcase works" aria-haspopup="dialog" aria-controls="showcase-help" title="How it works">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9a2.5 2.5 0 0 1 4.9.4c0 1.8-2.5 2.1-2.5 3.8"/><path d="M12 16.4h.01"/></svg>
+          </button>
       </div>
       <p class="form-status" id="player-search-status" role="status"></p>
     </form>
