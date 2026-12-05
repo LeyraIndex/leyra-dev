@@ -49,8 +49,8 @@ export function showcaseEndgameResults(stats) {
   </dl>`;
 }
 
-export function showcaseCards(players, demo = false, { recent = false } = {}) {
-  return players.map(player => {
+export function showcaseCards(players, demo = false, { recent = false, flowRowSize = 0 } = {}) {
+  return players.map((player, index) => {
       const knownRegion = Object.hasOwn(regions, player.region) ? player.region : 'global';
       const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
       const avatar = demo
@@ -74,11 +74,17 @@ export function showcaseCards(players, demo = false, { recent = false } = {}) {
           <summary>Endgame</summary><div data-endgame-result aria-live="polite"></div></details>` : '';
       const recentKey = demo ? player.demoId : player.id;
       const remove = recent ? `<button class="showcase-recent-remove" type="button" data-recent-remove="${escapeText(recentKey)}" aria-label="Remove ${escapeText(player.name)} from recently viewed" title="Remove from recently viewed">×</button>` : '';
-      return `<li><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}${remove}</article></li>`;
+      const row = flowRowSize ? Math.floor(index / flowRowSize) : 0;
+      const duration = [58, 68, 63][row];
+      const delay = flowRowSize ? -duration * ((index % flowRowSize + 1 + row * .24) / flowRowSize % 1) : 0;
+      const flow = flowRowSize ? `${row === 1 ? ' data-flow-reverse' : ''} style="--flow-row:${row + 1};--flow-cycle:${duration}s;--flow-delay:${delay}s"` : '';
+      return `<li${flow}><article ${cls}>${artwork}${demo ? body : `<a class="showcase-profile-link" href="${profile}">${body}</a>`}${endgame}${remove}</article></li>`;
     }).join('');
 }
 
-function playerGrid(players, demo) {
+function playerGrid(players, demo, animate) {
+  const size = animate && players.length >= 9 ? Math.floor(players.length / 3) : 0;
+  if (size) return `<ul class="showcase-directory-grid showcase-list-limited" data-showcase-flow="${size}" role="list" aria-label="Player directory">${showcaseCards(players.slice(0, size * 3), demo, {flowRowSize:size})}</ul>`;
   return `<ul class="showcase-directory-grid showcase-list-limited" role="list" aria-label="Player directory">${showcaseCards(players, demo)}</ul>`;
 }
 
@@ -170,7 +176,8 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
     ${favoritesTab ? `<div data-showcase-favorites-content>${shelves.favorites}</div>` : `
     ${shelves.recent}
     <div class="showcase-directory-header"><div><h2>Player directory</h2>
-      <p>A rotating selection of Genshin Impact showcases.</p></div></div>
+      <p>A rotating selection of Genshin Impact showcases.</p></div>
+      <button class="button showcase-flow-control" type="button" data-showcase-flow-toggle>Pause profiles</button></div>
     `}
     <div id="player-results" aria-live="polite"${favoritesTab ? ' hidden' : ''}>${favoritesTab ? '' : showcaseResultSkeleton()}</div>
   </div>`;
@@ -183,13 +190,13 @@ function pagination(total, offset) {
     <button class="button" data-offset="${offset + 20}" ${offset + 20 >= total ? 'disabled' : ''}>Next</button></div>`;
 }
 
-export function playerResults({ rows, hasMore }, demo = false, searching = false) {
+export function playerResults({ rows, hasMore }, demo = false, searching = false, { animate = false } = {}) {
   if (!rows.length) return empty('users', searching ? 'No matching profiles' : 'No profiles available',
     !searching ? 'Try searching for a player.' : 'Try entering the player’s full Genshin UID.');
   const shown = rows.slice(0, showcaseCardLimit);
   const hint = searching && shown.length > 3
     ? `<p class="showcase-narrow-hint" data-result-count="${shown.length}"${hasMore || rows.length > showcaseCardLimit ? ' data-more-matches' : ''}>Use a more specific name or a full UID to narrow your search.</p>` : '';
-  return playerGrid(shown, demo) + hint;
+  return playerGrid(shown, demo, animate && !searching) + hint;
 }
 
 

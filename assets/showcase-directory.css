@@ -349,3 +349,54 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 .showcase-sections-switch { --switch-sections: 2; }
 
 .showcase-favorites-header > [data-favorites-empty] { color: var(--muted); }
+
+/* Move the original cards, so links and Endgame controls never need clones. */
+.showcase-directory > #player-results { min-width: 0; }
+.showcase-flow-control { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-leyra-reduce-motion]) .showcase-directory-header:has(+ #player-results > [data-showcase-flow]) .showcase-flow-control {
+    display: inline-flex; min-height: 36px; padding: 5px 11px; font-size: .79rem;
+  }
+  :root:not([data-leyra-reduce-motion]) .showcase-directory:not([data-flow-static]) [data-showcase-flow]:not(:has(:focus-visible)) {
+    --flow-gap: 12px;
+    --flow-width: calc((100% - var(--flow-gap) * 2) / 3);
+    --flow-spans: 3;
+    grid-template-columns: minmax(0,1fr);
+    gap: var(--flow-gap) 0;
+    overflow: hidden;
+    overflow: clip;
+  }
+  :root:not([data-leyra-reduce-motion]) .showcase-directory:not([data-flow-static]) [data-showcase-flow="3"]:not(:has(:focus-visible)) {
+    --flow-width: calc((100% - var(--flow-gap)) / 2);
+    --flow-spans: 2;
+  }
+  :root:not([data-leyra-reduce-motion]) .showcase-directory:not([data-flow-static]) [data-showcase-flow]:not(:has(:focus-visible)) > li {
+    display: grid;
+    grid-column: 1;
+    grid-row: var(--flow-row);
+    width: var(--flow-width);
+    animation: showcase-profile-sweep var(--flow-cycle) linear var(--flow-delay) infinite var(--flow-direction, normal);
+  }
+  [data-showcase-flow]:has(:focus-visible) > li { display: grid; }
+  [data-showcase-flow] > li[data-flow-reverse] { --flow-direction: reverse; }
+  [data-flow-offscreen] [data-showcase-flow] > li,
+  [data-showcase-flow]:has(details[open]) > li { animation-play-state: paused !important; }
+
+  @media (hover: hover) {
+    [data-showcase-flow]:hover > li { animation-play-state: paused !important; }
+  }
+  @media (max-width: 930px) {
+    :root:not([data-leyra-reduce-motion]) .showcase-directory:not([data-flow-static]) [data-showcase-flow="4"]:not(:has(:focus-visible)) {
+      --flow-width: calc((100% - var(--flow-gap)) / 2);
+    }
+  }
+  @media (max-width: 620px) {
+    :root:not([data-leyra-reduce-motion]) .showcase-directory:not([data-flow-static]) [data-showcase-flow]:not(:has(:focus-visible)) {
+      --flow-width: 87%;
+    }
+  }
+}
+@keyframes showcase-profile-sweep {
+  from { transform: translateX(calc(-100% - var(--flow-gap))); }
+  to { transform: translateX(calc((100% + var(--flow-gap)) * var(--flow-spans))); }
+}
