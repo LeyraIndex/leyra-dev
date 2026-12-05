@@ -11,7 +11,7 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs?v=20261205.wish-item-ids';
 import { collectWishActivity, emptyWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-empty-dashboard';
-import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-breakdown';
+import { wishAccountSkeleton, wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-ledger';
 import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
@@ -183,7 +183,7 @@ export function showWishCounter(root, active) {
 
   function accountIdentityMarkup(uid) {
     const id = identityFor(uid);
-    const name = uid ? (id?.name || 'Genshin account') : 'No account imported';
+    const name = id?.name || 'Genshin account';
     const region = uid ? uidRegion(uid) : null;
     return `${id?.namecard ? `<img class="wish-account-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
       <span class="wish-account-identity">
@@ -191,9 +191,8 @@ export function showWishCounter(root, active) {
           `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
         <span class="wish-account-copy"><span class="wish-account-kicker">Wish history</span>
           <strong class="wish-account-name">${e(name)}</strong>
-          <span class="wish-identity-meta">${uid ? `<span class="wish-uid-chip">UID ${uid}</span>${region ?
-            `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}` :
-            '<span class="wish-uid-chip">Import wishes to get started</span>'}</span>
+          <span class="wish-identity-meta"><span class="wish-uid-chip">UID ${uid}</span>${region ?
+            `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}</span>
         </span>
       </span>`;
   }
@@ -221,15 +220,6 @@ export function showWishCounter(root, active) {
   function renderAccounts(accounts) {
     accountsObserver?.disconnect();
     accountHost.removeAttribute('aria-busy');
-    accountHost.toggleAttribute('data-multiple-accounts', accounts.length > 1);
-    accountHost.replaceChildren();
-    if (!accounts.length) {
-      const card = document.createElement('div');
-      card.className = 'wish-account-card';
-      paintAccountIdentity(card, null);
-      accountHost.append(card);
-      return;
-    }
     const cards = accounts.map(({uid}) => {
       const card = document.createElement('button');
       card.className = 'wish-account-card wish-account-option';
@@ -238,7 +228,16 @@ export function showWishCounter(root, active) {
       paintAccountIdentity(card, uid);
       return card;
     });
-    accountHost.append(...cards);
+    const emptySlots = Array.from({length:Math.max(0, 3 - cards.length)}, () => {
+      const slot = document.createElement('div');
+      slot.className = 'wish-account-card wish-account-empty';
+      slot.innerHTML = `<span class="wish-account-identity">
+        <span class="wish-account-portrait" aria-hidden="true">${icon('users', 34)}</span>
+        <strong class="wish-account-name">No account imported</strong>
+      </span>`;
+      return slot;
+    });
+    accountHost.replaceChildren(...cards, ...emptySlots);
     showSelectedAccount(true);
     if (typeof IntersectionObserver === 'function') {
       accountsObserver = new IntersectionObserver((entries, observer) => {
@@ -334,31 +333,47 @@ export function showWishCounter(root, active) {
     const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
     page = Math.min(page, pageCount - 1);
     const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
-    historyDialog.innerHTML = `<div class="wish-history-heading">
-      <div><h2 id="wish-history-title">${banners[banner]} pulls</h2>
-        <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
-        ${statuses.includes('estimate') ? '<p>Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.</p>' : ''}
-        ${statuses.includes('recorded') ? '<p>Counts since a recorded drop use only the wishes in your import; uninterrupted history was not confirmed.</p>' : ''}
-        ${importedPity !== null || importedFour !== null ? '<p>Imported pity values are from your Paimon.moe backup.</p>' : ''}
-        ${pulls.length && statuses.includes('unavailable') ? '<p>— means there is not enough reliable history to show this count.</p>' : ''}
+    const notes = [
+      statuses.includes('estimate') && 'Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.',
+      statuses.includes('recorded') && 'Gaps count recorded wishes only. Your import has not been confirmed as continuous.',
+      (importedPity !== null || importedFour !== null) && 'Imported pity values are from your Paimon.moe backup.',
+      pulls.length && statuses.includes('unavailable') && '— means there is not enough reliable history to show this count.',
+    ].filter(Boolean);
+    const notesOpen = historyDialog.querySelector('.wish-history-notes')?.open;
+    historyDialog.dataset.bannerPool = banner;
+    historyDialog.innerHTML = `<header class="wish-history-top">
+      <div class="wish-history-heading">
+        <span class="wish-history-emblem" aria-hidden="true">${icon(bannerIcons[banner],22)}</span>
+        <div class="wish-history-title-block">
+          <h2 id="wish-history-title">${banners[banner]} pulls</h2>
+          <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
+        </div>
+        <button class="button wish-history-close" type="button" data-close-banner-history autofocus aria-label="Close" title="Close">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
       </div>
-      <button class="button wish-history-close" type="button" data-close-banner-history autofocus>Close</button>
+      <div class="wish-history-toolbar">
+        <div class="wish-history-filter" role="group" aria-label="Filter pulls by rarity">
+          <span class="wish-history-filter-label" aria-hidden="true">Rarity</span>
+          ${filters.map(rank => `<button class="button wish-star-filter" type="button" data-wish-rarity="${rank ?? 'unknown'}"
+            aria-pressed="${historyRarities.has(rank)}">${rank ? rank + '★' : 'Unknown'}</button>`).join('')}
+        </div>
+        ${pageCount > 1 ? `<div class="wish-pagination" role="group" aria-label="History pagination">
+          <button class="button" type="button" data-page-step="-1" aria-label="Previous" title="Previous" ${page === 0 ? 'disabled' : ''}><span aria-hidden="true">‹</span></button>
+          <span aria-live="polite">${page + 1} / ${pageCount}</span>
+          <button class="button" type="button" data-page-step="1" aria-label="Next" title="Next" ${page + 1 === pageCount ? 'disabled' : ''}><span aria-hidden="true">›</span></button>
+        </div>` : ''}
+      </div>
+    </header>
+    <div class="wish-history-scroll" ${list.length ? 'role="region" aria-label="Recorded pulls" tabindex="0"' : ''}>
+      ${list.length ? `<div class="wish-history-columns" aria-hidden="true"><span>Item</span><span>Rarity</span><span>Gap</span><span>Time</span></div><ul class="wish-pulls wish-pulls-with-gap">${list.map(wish => `<li data-pull-rarity="${wish.rank ?? ''}">
+        <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span>
+        <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
+        <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner)}</span>
+        <time>${e(wish.time)}</time>
+      </li>`).join('')}</ul>` : `<p class="wish-history-empty">${pulls.length ? 'No pulls match the selected rarities.' : 'No wishes for this banner.'}</p>`}
     </div>
-    <div class="wish-history-filter" role="group" aria-label="Filter pulls by rarity">
-      <span class="wish-history-filter-label" aria-hidden="true">Rarity</span>
-      ${filters.map(rank => `<button class="button wish-star-filter" type="button" data-wish-rarity="${rank ?? 'unknown'}"
-        aria-pressed="${historyRarities.has(rank)}">${rank ? rank + '★' : 'Unknown'}</button>`).join('')}
-    </div>
-    ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
-        <button class="button" type="button" data-page-step="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
-        <span aria-live="polite">${page + 1} / ${pageCount}</span>
-        <button class="button" type="button" data-page-step="1" ${page + 1 === pageCount ? 'disabled' : ''}>Next</button>
-      </div>` : ''}
-    ${list.length ? `<div class="wish-history-columns" aria-hidden="true"><span>Rarity</span><span>Gap</span><span>Item</span><span>Time</span></div><ul class="wish-pulls wish-pulls-with-gap">${list.map(wish => `<li>
-      <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
-      <span class="wish-history-gap">${wishGapBadge(gaps.get(wish.id),wish.rank,banner)}</span>
-      <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span><time>${e(wish.time)}</time>
-    </li>`).join('')}</ul>` : pulls.length ? '<p>No pulls match the selected rarities.</p>' : '<p>No wishes for this banner.</p>'}`;
+    ${notes.length ? `<details class="wish-history-notes" ${notesOpen ? 'open' : ''}><summary>About these counts</summary>${notes.map(note => `<p>${note}</p>`).join('')}</details>` : ''}`;
     if (rarity !== undefined) {
       historyDialog.querySelector(`[data-wish-rarity="${rarity}"]`)?.focus({ preventScroll:true });
     }
@@ -366,7 +381,7 @@ export function showWishCounter(root, active) {
       (historyDialog.querySelector(`[data-page-step="${step}"]:not(:disabled)`) ??
         historyDialog.querySelector('[data-page-step]:not(:disabled)') ??
         historyDialog.querySelector('[data-close-banner-history]'))?.focus({ preventScroll:true });
-      historyDialog.scrollTop = 0;
+      historyDialog.querySelector('.wish-history-scroll').scrollTop = 0;
     }
   }
 

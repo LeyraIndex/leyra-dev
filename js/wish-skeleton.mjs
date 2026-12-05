@@ -2,8 +2,8 @@ const bar = (width, height) => `<span class="skeleton-shape" style="width:${widt
 const repeat = (count, f) => Array.from({ length:count }, (_, i) => f(i)).join('');
 
 export function wishAccountSkeleton() {
-  return `<div class="wish-account-card skeleton-shell wish-account-placeholder" aria-hidden="true"><div class="wish-account-identity">${bar('clamp(3.65rem, 7vw, 6rem)','clamp(3.65rem, 7vw, 6rem)')}
-    <div class="wish-skeleton-copy">${bar('6rem','.75rem')}${bar('min(13rem, 45vw)','1.8rem')}${bar('8rem','1.35rem')}</div></div></div>`;
+  return repeat(3, () => `<div class="wish-account-card skeleton-shell wish-account-placeholder" aria-hidden="true"><div class="wish-account-identity">${bar('clamp(3.65rem, 7vw, 6rem)','clamp(3.65rem, 7vw, 6rem)')}
+    <div class="wish-skeleton-copy">${bar('6rem','.75rem')}${bar('min(13rem, 45vw)','1.8rem')}${bar('8rem','1.35rem')}</div></div></div>`);
 }
 
 export function wishDashboardSkeleton() {
