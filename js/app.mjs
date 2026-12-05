@@ -29,7 +29,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-align-favorites';
+import * as views from './views.mjs?v=20261205.showcase-favorites-search';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-align-favorites';
@@ -529,7 +529,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, demoShowcases, {recent:true}),
         {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
-      const stopPlayers = favoritesTab ? null : connectPlayers(isCurrent, demoShowcases);
+      const stopPlayers = connectPlayers(isCurrent, demoShowcases, favoritesTab);
       const stopShowcaseHero = connectShowcaseHero(content);
       disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); stopShowcaseEndgame?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
@@ -576,7 +576,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   }
 }
 
-function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, skeletonKind = 'rows', renderSkeleton = () => listSkeleton(skeletonKind) }) {
+function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit, loadOnConnect = true, skeletonKind = 'rows', renderSkeleton = () => listSkeleton(skeletonKind) }) {
   let request = 0;
   let offset = 0;
   const update = async (reset = true, showSkeleton = true) => {
@@ -604,7 +604,7 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
     void update(false);
   });
   update.invalidate = () => { request++; result.removeAttribute('aria-busy'); };
-  void update();
+  if (loadOnConnect) void update();
   return update;
 }
 
@@ -635,7 +635,7 @@ function connectShowcaseEndgame(root, isCurrent) {
   return () => directory.removeEventListener('toggle', toggle, true);
 }
 
-function connectPlayers(isCurrent, demo) {
+function connectPlayers(isCurrent, demo, favoritesTab = false) {
   const form = content.querySelector('#player-filters');
   const message = form.querySelector('#player-search-status');
   const button = form.querySelector('button[type="submit"]');
@@ -679,12 +679,19 @@ function connectPlayers(isCurrent, demo) {
 
   const result = content.querySelector('#player-results');
   const directory = form.closest('.showcase-directory');
+  const favorites = directory.querySelector('[data-showcase-favorites-content]');
+  const setSearchView = query => {
+    if (!favorites) return;
+    favorites.hidden = Boolean(query);
+    result.hidden = !query;
+    if (!query) result.replaceChildren();
+  };
   const help = directory.querySelector('#showcase-help');
   directory.querySelector('[data-showcase-help-open]').addEventListener('click', () => {
     if (!help.open) help.showModal();
   });
   const update = connectDirectory({
-    form, result, isCurrent, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
+    form, result, isCurrent, loadOnConnect: !favoritesTab, renderSkeleton: demo ? null : views.showcaseResultSkeleton,
     onSubmit: () => {
       if (lookingUp) return true;
       clearTimeout(searchTimer);
@@ -696,6 +703,11 @@ function connectPlayers(isCurrent, demo) {
       }
       directoryQuery = query;
       message.textContent = hint;
+      setSearchView(query);
+      if (favoritesTab && !query) {
+        update.invalidate();
+        return true;
+      }
       return false;
     },
     fetchRows: () => {
@@ -719,10 +731,20 @@ function connectPlayers(isCurrent, demo) {
     clearTimeout(searchTimer);
     queuedQuery = null;
     if (looksLikeUid(query)) {
+      if (favoritesTab) {
+        update.invalidate();
+        setSearchView('');
+      }
       message.textContent = '';
       return; // A full UID only opens or imports a profile after an explicit submit.
     }
     message.textContent = hint;
+    setSearchView(query);
+    if (favoritesTab && !query) {
+      directoryQuery = '';
+      update.invalidate();
+      return;
+    }
     if (demo) {
       directoryQuery = query;
       void update(true, false);

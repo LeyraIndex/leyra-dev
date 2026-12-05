@@ -138,7 +138,6 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       <h1 id="showcase-directory-title">Showcases</h1>
       <p>Find players and explore their character builds.</p></div>
     </section>
-    ${favoritesTab ? shelves.favorites : `
     <form class="showcase-directory-search" id="player-filters" role="search" aria-labelledby="showcase-search-heading">
       <h2 class="sr-only" id="showcase-search-heading">Find a player</h2>
       <div class="showcase-search-row">
@@ -168,10 +167,12 @@ export function players({ demo = false, demoAvailable = false, favoritesTab = fa
       ${demoAvailable ? '<p class="showcase-help-note">This site can open UIDs already listed on Leyra.</p>' : ''}
       <form method="dialog"><button class="button primary" autofocus>Got it</button></form>
     </dialog>
+    ${favoritesTab ? `<div data-showcase-favorites-content>${shelves.favorites}</div>` : `
     ${shelves.recent}
     <div class="showcase-directory-header"><div><h2>Player directory</h2>
       <p>A rotating selection of Genshin Impact showcases.</p></div></div>
-    <div id="player-results" aria-live="polite">${showcaseResultSkeleton()}</div>`}
+    `}
+    <div id="player-results" aria-live="polite"${favoritesTab ? ' hidden' : ''}>${favoritesTab ? '' : showcaseResultSkeleton()}</div>
   </div>`;
 }
 
