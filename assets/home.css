@@ -294,10 +294,15 @@
   filter:drop-shadow(0 8px 13px #130a1f88);
 }
 .home-wish-portraits img.is-current { opacity:1; }
-.home-wish-crossfade .home-wish-portraits img { transition:opacity .28s ease-in-out; }
+.home-wish-crossfade :is(.home-wish-portraits img,.home-wish-label strong) {
+  transition:opacity .52s ease-in-out,transform .52s cubic-bezier(.25,.7,.25,1);
+}
+.home-wish-portraits img:not(.is-current) { transform:translateX(5px) scale(.985); }
 .home-wish-caption { display:grid; gap:.15rem; text-align:center; width:100%; padding-inline:.25rem; }
 .home-wish-caption span { color:#f0d7a1; font-weight:750; font-size:.65rem; letter-spacing:.12em; text-transform:uppercase; }
-.home-wish-label { color:#faf0ff; font-size:clamp(.85rem,1.3vw,1.2rem); overflow-wrap:anywhere; }
+.home-wish-label { display:grid; color:#faf0ff; font-size:clamp(.85rem,1.3vw,1.2rem); overflow-wrap:anywhere; }
+.home-wish-label strong { grid-area:1/1; opacity:0; transform:translateX(5px); }
+.home-wish-label strong.is-current { opacity:1; transform:none; }
 .home-wish-pause {
   position:absolute; inset:auto .6rem .6rem auto; width:30px; height:30px; display:grid; place-items:center;
   border:1px solid #d5b6ff55; border-radius:50%; color:#f8eaff; background:#221634; font:inherit; font-size:.75rem;
@@ -309,7 +314,7 @@
   .home-wish-portraits { width:min(88%,158px); }
   .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:56%; }
 }
-@media (prefers-reduced-motion:reduce) { .home-wish-crossfade .home-wish-portraits img { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .home-wish-crossfade :is(.home-wish-portraits img,.home-wish-label strong) { transition:none; } }
 
 /* Top/bottom anchored zoom nudges the landmarks past the full-bleed crop limits. */
 @media (min-width:769px) {
@@ -326,4 +331,8 @@
 
 @media (min-width:1100px) {
   .home-wish-art { inset-inline-end:calc(4% + clamp(0px,14vw - 154px,48px)); }
+}
+
+@media (min-width:741px) and (max-width:1190px) {
+  .home-featured-tile:has(.home-wish-art:not([hidden])) .home-featured-copy { max-width:min(36ch,53%); }
 }

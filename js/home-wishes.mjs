@@ -49,11 +49,12 @@ export function connectHomeWishes(tile) {
   }
   function display(index, animate = false) {
     selection = index;
-    [...art.querySelectorAll('img')].forEach((image,i) => {
-      image.classList.toggle('is-current',i===index);
-    });
     art.classList.toggle('home-wish-crossfade',animate && !motion.matches);
-    label.textContent = live[index]?.name ?? '';
+    const portraits = art.querySelector('.home-wish-portraits').children;
+    for (let i=0; i<portraits.length; i++) {
+      portraits[i].classList.toggle('is-current',i===index);
+      label.children[i].classList.toggle('is-current',i===index);
+    }
   }
   async function render() {
     const leads = currentWishLeads(feed?.entries ?? [],server,Date.now());
@@ -90,6 +91,11 @@ export function connectHomeWishes(tile) {
     if (!available.length) return;
     live = available.map(item=>item.lead);
     art.querySelector('.home-wish-portraits').replaceChildren(...available.map(item=>item.image));
+    label.replaceChildren(...live.map(({name}) => {
+      const caption = document.createElement('strong');
+      caption.textContent = name;
+      return caption;
+    }));
     assistive.textContent = 'Current featured characters: ' + live.map(item=>item.name).join(', ') + '.';
     art.hidden = false;
     toggle.hidden = live.length < 2;
