@@ -71,7 +71,7 @@ a.showcase-player-card:hover { color: var(--text); border-color: var(--card-acce
 .showcase-card-stats dt { color: var(--muted); font-size: .72rem; }
 .showcase-card-stats dd { margin: 2px 0 0; font-size: .84rem; font-weight: 650; }
 .showcase-stat-value { display: flex; align-items: center; gap: 4px; }
-.showcase-stat-value svg { width: 15px; height: 15px; color: var(--card-accent); }
+.showcase-stat-value img { width: 18px; height: 18px; object-fit: contain; flex: none; }
 .showcase-sk-name { width: 78%; height: 14px; }
 .showcase-sk-id { width: 50%; height: 9px; margin-top: 7px; }
 .showcase-sk-pill { width: 64px; height: 18px; }
