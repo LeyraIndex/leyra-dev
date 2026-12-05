@@ -252,3 +252,7 @@
   .database-atlas-grid { grid-template-columns:minmax(0,1fr); }
   .database-atlas-scene { min-height:148px; }
 }
+
+.database-atlas-motion { display:flex; justify-content:flex-end; margin-top:.75rem; }
+.database-atlas-motion .button { font-size:.76rem; min-height:32px; padding:.28rem .7rem; color:var(--muted); }
+.database-atlas-motion [hidden] { display:none; }

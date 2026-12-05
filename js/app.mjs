@@ -28,10 +28,10 @@ import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.event-gallery';
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
-import { databaseHome, databaseSwitch } from './database-home.mjs?v=20261205.section-switches';
-import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.database-art-rotation';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.progress-no-back';
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.section-switches';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.category-hero-genshin';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-reference-dimensions';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -68,6 +68,7 @@ let disconnectRefresh;
 let disconnectPortraitConstellations;
 let disconnectAchievements;
 let disconnectHomepage;
+let disconnectDatabaseArt;
 let disconnectFavorites;
 let disconnectLeaderboardFavorites;
 let disconnectBannerActions;
@@ -173,6 +174,8 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   }
   refreshToast.hide();
   document.querySelector('#ranking-card-dialog')?.close();
+  disconnectDatabaseArt?.();
+  disconnectDatabaseArt = undefined;
   disconnectHomepage?.();
   disconnectHomepage = undefined;
   disconnectFavorites?.();
@@ -271,6 +274,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const requestedSkeletonCharacter = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || gamePage && moveFocus;
   const standaloneOverview = playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
+    ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking ? '' :
     section==='events' ? eventCalendarSkeleton() :
@@ -337,13 +341,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'achievements') {
       if(rawId)backTo='#achievements';
       const loadingAchievements = showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
-      showBackLink(backTo);
       attachSectionNav();
       const cleanup = await loadingAchievements;
       if(isCurrent()) disconnectAchievements=cleanup;
       else cleanup?.();
     } else if (section === 'database') {
       content.innerHTML = databaseHome();
+      disconnectDatabaseArt = connectDatabaseArt(content, isCurrent);
     } else if (section === 'my-collection') {
       const { showCollection } = await import('./collection.mjs?v=20261204.collection-weapon-icons2');
       if (!isCurrent()) return;
@@ -488,7 +492,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     if (section === 'settings') showBackLink(backTo, true, Boolean(activeHistory?.leyraSettingsHistoryBack) && isSettingsOrigin(activeHistory?.leyraSettingsOrigin));
     else if (standaloneOverview) content.querySelector(':scope > a.back')?.remove();
     else if (section === 'build-score') showBackLink(backTo, true);
-    else if (section && section !== 'home' && !((keepTierShell || section === 'achievements') && content.querySelector(':scope > a.back'))) showBackLink(backTo);
+    else if (section && section !== 'home' && !(keepTierShell && content.querySelector(':scope > a.back'))) showBackLink(backTo);
     attachSectionNav();
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);

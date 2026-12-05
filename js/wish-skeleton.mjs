@@ -23,8 +23,7 @@ export function wishDashboardSkeleton(demo = false) {
 }
 
 export function wishPageSkeleton(demo) {
-  return `<div class="skeleton-shell skeleton-back" aria-hidden="true">${bar('100%','100%')}</div>
-    <header class="page-heading game-heading wish-heading" aria-hidden="true"><div><h1>Wish Counter</h1>
+  return `<header class="page-heading game-heading wish-heading" aria-hidden="true"><div><h1>Wish Counter</h1>
       <p>${demo ? 'Demo · Fictional pulls, not saved' : 'Your Genshin wish history stays in this browser.'}</p></div>
       <div class="wish-actions skeleton-shell">${repeat(demo ? 1 : 3, () => bar('7.2rem','2.3rem'))}</div></header>
     ${wishDashboardSkeleton(demo)}`;

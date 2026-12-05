@@ -4,7 +4,7 @@ import { gameAsset, isGameAsset } from './game.mjs';
 import { escapeText as e } from './views.mjs?v=20261202.110';
 import { icon } from './icons.mjs?v=20261201.2';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261205.category-hero-genshin';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261205.database-reference-dimensions';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};
