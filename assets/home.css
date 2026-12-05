@@ -360,3 +360,10 @@
   .home-wish-portraits img[data-official="zibai"] { --wish-anchor:-40%; }
   .home-wish-portraits img[data-official="linnea"] { --wish-anchor:-57%; }
 }
+
+@media (min-width:769px) and (max-width:1249px) {
+  .home-wish-art:has(img[data-official]) { inset-inline-end:1%; }
+}
+@media (min-width:1250px) {
+  .home-wish-art:has(img[data-official]) { inset-inline-end:22%; }
+}
