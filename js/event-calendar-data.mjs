@@ -1,0 +1,69 @@
+// The calendar is curated from official announcements. Server timestamps are
+// wall time on fixed game clocks; UTC+8 web deadlines do not follow the picker.
+export const calendarVerified = '2026-12-05';
+export const servers = {
+  europe: { name: 'Europe', offset: 1, zone: 'UTC+1' },
+  america: { name: 'America', offset: -5, zone: 'UTC−5' },
+  asia: { name: 'Asia', offset: 8, zone: 'UTC+8' },
+  tw: { name: 'TW / HK / MO', offset: 8, zone: 'UTC+8' },
+};
+const wishNotice = 'https://genshin.hoyoverse.com/en/news/detail/167370';
+const phaseTwo = { version: '7.2', phase: 'Phase II', source: wishNotice, start: '2026-11-24T18:00', end: '2026-12-15T14:59' };
+export const calendar = [
+  { ...phaseTwo, id: 'zibai', feedId: 242, kind: 'banner', tag: 'Character wish', title: 'Zibai',
+    subtitle: 'Harmonious Abundance', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'gold', mark: '✦' },
+  { ...phaseTwo, id: 'linnea', feedId: 243, kind: 'banner', tag: 'Character wish', title: 'Linnea',
+    subtitle: 'Ya-hoho! Compendium', featured: ['Illuga', 'Aino', 'Ningguang'], tone: 'mint', mark: '✦' },
+  { ...phaseTwo, id: 'epitome', feedId: 244, kind: 'banner', tag: 'Weapon wish', title: 'Epitome Invocation',
+    featured: ['Lightbearing Moonshard', 'Golden Frostbound Oath'], tone: 'blue', mark: '◇' },
+  { ...phaseTwo, id: 'chronicled', feedId: 245, kind: 'banner', tag: 'Chronicled Wish', title: 'Names Forged Beneath Blazing Skies',
+    featured: ['Varesa', 'Chasca', 'Xilonen', 'Mualani', 'Kinich'], tone: 'rose', mark: '✧' },
+  { ...phaseTwo, id: 'test-run', kind: 'event', tag: 'In-game', title: 'Test Run', subtitle: 'Try the featured characters', tone: 'blue' },
+  { id: 'frames', feedId: 468, kind: 'event', tag: 'In-game', title: 'Frames of Fierce Splendor', subtitle: 'Photography challenge',
+    start: '2026-11-27T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47558481', tone: 'mint' },
+  { id: 'heated', feedId: 469, kind: 'event', tag: 'In-game', title: 'Sprinting Stratagems', subtitle: 'Genius Invokation TCG',
+    start: '2026-11-21T10:00', end: '2026-12-07T03:59', source: 'https://www.hoyolab.com/article/47493297', tone: 'blue' },
+  { id: 'stygian', feedId: 466, kind: 'event', tag: 'In-game', title: 'Stygian Onslaught',
+    subtitle: 'Challenge the Disturbance-affected Ley Lines', start: '2026-11-11T10:00', end: '2026-12-15T03:59',
+    source: 'https://www.hoyolab.com/article/47375132', tone: 'rose' },
+  { id: 'archon', kind: 'event', tag: 'In-game', title: 'Hour of Ruin', subtitle: 'Limited-time Archon Quest rewards',
+    end: '2026-12-15T14:59', source: 'https://www.hoyolab.com/article/47284167', tone: 'gold' },
+  { id: 'defense', feedId: 465, kind: 'event', tag: 'In-game', title: 'The Grand Defense: Defy the Unjust Judgment',
+    subtitle: 'Play relief operations and invite a 4★ character', window: 'Available throughout Version 7.2',
+    source: 'https://genshin.hoyoverse.com/en/news/detail/167148', tone: 'gold' },
+  { id: 'moments', kind: 'event', tag: 'Web event', title: 'Moments to Treasure', subtitle: 'Miliastra Wonderland',
+    end: '2026-12-08T03:59:59+08:00', source: 'https://www.hoyolab.com/article/47579095', tone: 'mint' },
+  { id: 'long-night', kind: 'event', tag: 'Web event', title: 'Long Night',
+    end: '2026-12-15T23:59+08:00', source: 'https://www.hoyolab.com/article/47654973', tone: 'blue' },
+  { id: 'ley-lines', feedId: 464, kind: 'event', tag: 'In-game', title: 'Ley Line Overflow', subtitle: 'Double Blossom rewards',
+    start: '2026-12-07T04:00', end: '2026-12-14T03:59',
+    source: 'https://www.hoyolab.com/article/47654970', tone: 'mint' },
+];
+export function calendarTime(value, server) {
+  if (!value) return null;
+  if (/(?:Z|[+-]\d{2}:\d{2})$/i.test(value)) return Date.parse(value);
+  return Date.parse(value + 'Z') - (servers[server] ?? servers.europe).offset * 3600000;
+}
+function inclusiveEnd(value) {
+  // Notices publishing a last minute are inclusive through its last second.
+  if (!value) return 0;
+  if (/T\d{2}:\d{2}(?:[+-]\d{2}:\d{2})?$/.test(value)) return 60000;
+  if (/T\d{2}:\d{2}:59\+/.test(value)) return 1000;
+  return 0;
+}
+export function eventTiming(entry, server, now) {
+  const starts = calendarTime(entry.start, server);
+  const deadline = calendarTime(entry.end, server);
+  const ends = deadline === null ? null : deadline + inclusiveEnd(entry.end);
+  // A version-long event without a confirmed cutoff never shows a guessed
+  // countdown or stays marked live after the verified phase window.
+  const windowEnd = entry.window ? calendarTime(phaseTwo.end, server) + 60000 : null;
+  if (ends !== null && now >= ends) return { state: 'ended', target: ends };
+  if (starts !== null && now < starts) return { state: 'upcoming', target: starts };
+  if (entry.window && now >= windowEnd) return { state: 'check', target: null };
+  return { state: 'live', target: ends, deadline };
+}
+export function timeLeft(target, now) {
+  const seconds = Math.max(0, Math.ceil((target - now) / 1000));
+  return [Math.floor(seconds / 86400), Math.floor(seconds / 3600) % 24, Math.floor(seconds / 60) % 60, seconds % 60];
+}

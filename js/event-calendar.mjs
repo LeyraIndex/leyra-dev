@@ -1,0 +1,137 @@
+import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.event-calendar';
+import { fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.event-calendar';
+const key = 'leyra.events.server';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
+const sections = [
+  { title: 'Current banners', kind: 'banner', state: 'live', empty: 'No active banners in the verified schedule.' },
+  { title: 'Ongoing events', kind: 'event', state: 'live', empty: 'No ongoing events in the verified schedule.' },
+  { title: 'Coming up', state: 'upcoming', empty: 'No upcoming dates confirmed in this calendar.' },
+];
+const sortByTarget = (a, b) => (a.timing.target ?? Infinity) - (b.timing.target ?? Infinity);
+const timerHTML = (entry, { state, target, deadline = target }) => {
+  if (target === null) return `<p class="calendar-window">${esc(entry.window)}<small>See the official notice for details.</small></p>`;
+  return `<div class="calendar-deadline"><span>${state === 'live' ? 'Ends in' : 'Starts in'}</span>
+      <span class="calendar-countdown" data-calendar-target="${target}">${timerParts(target)}</span>
+      <time datetime="${new Date(deadline).toISOString()}">${esc(localDate.format(deadline))} · your time</time></div>`;
+};
+function timerParts(target, now = Date.now()) {
+  const values = timeLeft(target, now);
+  const words = ['days','hours','minutes','seconds'];
+  return values.map((value, i) => `<span><b data-calendar-unit="${i}">${String(value).padStart(2, '0')}</b><small aria-label="${words[i]}">${words[i][0]}</small></span>`).join('');
+}
+function card(entry, timing) {
+  return `<article class="calendar-card calendar-${esc(entry.tone)}${entry.artwork ? ' calendar-card-with-art' : ''}">
+    ${entry.artwork ? `<img class="calendar-card-art" src="${esc(entry.artwork)}" alt="" width="96" height="96" loading="lazy" decoding="async" referrerpolicy="no-referrer" draggable="false">` : ''}
+    <div class="calendar-card-copy"><div class="calendar-kicker">${esc(entry.tag)}${entry.version ? ` <span>· ${esc(entry.version)} ${esc(entry.phase)}</span>` : ''}${entry.asiaOnly ? ' <span>· Asia schedule</span>' : ''}</div>
+    <h3>${esc(entry.title)}</h3>
+    ${entry.subtitle ? `<p>${esc(entry.subtitle)}</p>` : ''}
+    ${entry.featured ? `<ul aria-label="Featured" class="calendar-featured">${entry.featured.map(name => `<li>${esc(name)}</li>`).join('')}</ul>` : ''}
+    </div><span class="calendar-card-mark" aria-hidden="true">${esc(entry.mark ?? '✧')}</span>
+    <div class="calendar-card-foot">${timerHTML(entry, timing)}
+    <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>
+  </article>`;
+}
+
+export function showEventCalendar(root, isCurrent) {
+  if (!isCurrent()) return;
+  let server = 'europe';
+  let storage;
+  try {
+    storage = window.localStorage;
+    const saved = storage.getItem(key);
+    if (Object.hasOwn(servers, saved)) server = saved;
+  } catch { /* The calendar works without storage. */ }
+  root.innerHTML = `<div class="calendar-page"><header class="calendar-hero">
+    <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
+    <p>See what’s running, what’s next, and how long you have left.</p></div>
+    <label class="calendar-server">Game server <select>
+     ${Object.entries(servers).map(([id, region]) => `<option value="${id}"${server === id ? ' selected' : ''}>${esc(region.name)} · ${region.zone}</option>`).join('')}
+    </select></label>
+  </header><div data-calendar-list></div><footer class="calendar-note">
+    <p data-calendar-sync role="status">Checking for updates…</p>
+    Local times appear below each countdown. Web deadlines are global.
+    Entries marked “Asia schedule” have no confirmed dates for other servers here.
+    <a href="https://github.com/torikushiii/hoyoverse-api#event-calendar" target="_blank" rel="noopener noreferrer">Calendar feed ↗</a>
+  </footer></div>`;
+  const page = root.querySelector('.calendar-page');
+  const list = page.querySelector('[data-calendar-list]');
+  const syncStatus = page.querySelector('[data-calendar-sync]');
+  let feed = readCalendarCache(storage);
+  let request;
+  let nextRefreshAt = feed ? feed.cachedAt + refreshMs : 0;
+  let next = Infinity;
+  function paint(now) {
+    const entries = mergeCalendar(feed?.entries ?? []).map(entry => ({ entry, timing: eventTiming(entry, server, now) }));
+    next = Infinity;
+    for (const {entry, timing} of entries) {
+      if (timing.state === 'upcoming' || timing.state === 'live' && timing.target !== null) next = Math.min(next, timing.target);
+      if (entry.window && timing.state === 'live') {
+        const phase = entries.find(item => item.entry.id === 'zibai');
+        if (phase?.timing.state === 'live') next = Math.min(next, phase.timing.target);
+      }
+    }
+    list.innerHTML = sections.map((section, i) => {
+      const shown = entries.filter(({entry, timing}) => timing.state === section.state && (!section.kind || section.kind === entry.kind))
+        .sort(sortByTarget);
+      return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
+        <h2 id="calendar-section-${i}">${section.title}</h2>
+        ${shown.length ? `<div class="calendar-grid">${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
+          `<p class="calendar-empty">${section.empty}</p>`}</section>`;
+    }).join('');
+  }
+  page.querySelector('select').addEventListener('change', event => {
+    const value = event.currentTarget.value;
+    if (!Object.hasOwn(servers, value)) return;
+    server = value;
+    try { storage?.setItem(key, server); } catch { /* Storage is optional. */ }
+    paint(Date.now());
+  });
+  const cleanUp = () => {
+    clearInterval(clock);
+    request?.abort();
+    window.removeEventListener('leyra:routechange', cleanUp);
+    document.removeEventListener('visibilitychange', tick);
+  };
+  function tick() {
+    if (!isCurrent() || !page.isConnected) return cleanUp();
+    if (document.hidden) return;
+    const now = Date.now();
+    if (now >= next) paint(now);
+    if (now >= nextRefreshAt) void refresh();
+    for (const timer of list.querySelectorAll('[data-calendar-target]')) {
+      const values = timeLeft(Number(timer.dataset.calendarTarget), now);
+      for (const unit of timer.querySelectorAll('[data-calendar-unit]')) {
+        const value = String(values[Number(unit.dataset.calendarUnit)]).padStart(2, '0');
+        if (unit.textContent !== value) unit.textContent = value;
+      }
+    }
+  }
+  function setStatus(state) {
+    syncStatus.textContent = state === 'live' ? `Calendar synced · ${localDate.format(feed.cachedAt)}` :
+      feed ? `Feed unavailable · showing last sync from ${localDate.format(feed.cachedAt)}` :
+      `Feed unavailable · showing official dates checked ${calendarVerified}`;
+  }
+  async function refresh() {
+    if (request || !isCurrent()) return;
+    const controller = new AbortController();
+    request = controller;
+    nextRefreshAt = Date.now() + refreshMs;
+    const timeout = setTimeout(() => controller.abort(), 9000);
+    try {
+      const updated = await fetchCalendar(storage, controller.signal);
+      if (!isCurrent() || !page.isConnected) return;
+      feed = updated;
+      setStatus('live');
+      paint(Date.now());
+    } catch {
+      if (isCurrent() && page.isConnected) setStatus('fallback');
+    } finally { clearTimeout(timeout); request = undefined; }
+  }
+  paint(Date.now());
+  if (nextRefreshAt <= Date.now()) void refresh();
+  else setStatus('live');
+  const clock = setInterval(tick, 1000);
+  window.addEventListener('leyra:routechange', cleanUp);
+  document.addEventListener('visibilitychange', tick);
+}

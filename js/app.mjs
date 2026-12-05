@@ -269,7 +269,11 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'tools') {
-      if (rawId === 'calculator' && !extra) {
+      if (rawId === 'events' && !extra) {
+        backTo = '#tools';
+        const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-calendar');
+        if (isCurrent()) showEventCalendar(content, isCurrent);
+      } else if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
         const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261204.upgrade-calculator');
         if (isCurrent()) await showMaterialPlanner(content, isCurrent,
@@ -304,6 +308,14 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
             <div class="tools-home-card-copy">
               <h2>Wish Counter</h2>
               <p>Import your history, check pity, and back up your pulls locally.</p>
+            </div>
+            <span class="tools-home-card-end" aria-hidden="true">→</span>
+          </a>
+          <a class="panel tools-home-card" href="#tools/events">
+            <span class="tools-home-card-icon">${icon('spark', 28)}</span>
+            <div class="tools-home-card-copy">
+              <h2>Events &amp; Banners</h2>
+              <p>See live wishes, events, and their countdowns.</p>
             </div>
             <span class="tools-home-card-end" aria-hidden="true">→</span>
           </a>
