@@ -137,8 +137,8 @@
 @media (max-width: 750px) { .showcase-shelf-list:not([hidden]) { grid-auto-columns: calc((100% - 8px) / 2); } }
 /* Identity and key stats share one line; leave Endgame beneath both. */
 .showcase-card-main { display: grid; grid-template-columns: minmax(0, 1fr) max-content; column-gap: 9px; align-items: center; }
-.showcase-card-heading { grid-template-columns: var(--directory-avatar, 64px) minmax(0,1fr); min-height: var(--directory-avatar, 64px); }
-.showcase-card-heading .avatar { width: var(--directory-avatar, 64px); height: var(--directory-avatar, 64px); }
+.showcase-card-heading { grid-template-columns: var(--directory-avatar, 78px) minmax(0,1fr); min-height: var(--directory-avatar, 78px); }
+.showcase-card-heading .avatar { width: var(--directory-avatar, 78px); height: var(--directory-avatar, 78px); }
 .showcase-card-profile strong { font-size: 1.04rem; line-height: 1.15; display: inline-block; }
 .showcase-card-main .showcase-card-stats {
   grid-template-columns: max-content max-content; gap: clamp(7px, 1vw, 15px); align-items: center;
@@ -148,12 +148,16 @@
 .showcase-card-main .showcase-card-stats dd { font-size: .91rem; }
 .showcase-card-main .showcase-sk-stat { width: 35px; min-width: 20px; }
 @media (min-width: 751px) and (max-width: 1230px) {
-  .showcase-card-heading { --directory-avatar: 53px; gap: 5px; }
+  .showcase-card-heading { --directory-avatar: 61px; gap: 5px; }
   .showcase-card-profile strong { font-size: .87rem; }
 }
 @media (max-width: 585px) {
   .showcase-directory-grid { grid-template-columns: minmax(0,1fr); }
   .showcase-player-card { padding: 11px; }
-  .showcase-card-heading { --directory-avatar: 57px; gap: 8px; }
+  .showcase-card-heading { --directory-avatar: 68px; gap: 8px; }
   .showcase-card-profile strong { font-size: .98rem; }
 }
+
+.showcase-shelf-example { display: flex; min-width: 0; min-height: 44px; align-items: center; gap: 8px; padding: 5px 9px; font-size: .84rem; }
+.showcase-shelf-example img { border-radius: 6px; background: var(--dim-accent); object-fit: cover; flex: none; }
+.showcase-shelf-example span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }

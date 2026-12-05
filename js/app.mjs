@@ -1,5 +1,5 @@
 import { connectRecentShowcases, rememberShowcase } from './showcase-recent.mjs?v=20261205.showcase-shelves';
-import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-endgame';
+import { isShowcaseDemoHost, showcaseDemoRows } from './showcase-demo.mjs?v=20261205.showcase-demo-shelves';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
 import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.event-gallery';
@@ -25,7 +25,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-shelves';
+import * as views from './views.mjs?v=20261205.showcase-demo-shelves';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-shelves';

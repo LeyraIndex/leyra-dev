@@ -1,4 +1,5 @@
-import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.endgame-badges';
+import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-demo-shelves';
+import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
 import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
 import { leaderboardsEnabled } from './features.mjs';
@@ -36,11 +37,11 @@ const directoryAchievements = value => `<span class="showcase-stat-value"><img s
 
 export function showcaseEndgameResults(stats) {
   const modes = showcaseEndgame(stats);
-  if (!modes.some(mode => mode.value || mode.detail)) return '<p class="showcase-endgame-status">No public Endgame data available.</p>';
+  if (!modes.some(mode => mode.value)) return '<p class="showcase-endgame-status">No public Endgame data available.</p>';
   return `<dl class="showcase-endgame-grid" aria-label="Endgame">
-    ${modes.map(({label,name,icon,value,detail,badge}) => `<div class="showcase-endgame-mode" title="${name}">
+    ${modes.map(({label,name,icon,value,badge}) => `<div class="showcase-endgame-mode" title="${name}">
       <dt><img src="${badge ?? `assets/event-art/${icon}`}" width="24" height="24" alt="" loading="lazy" referrerpolicy="no-referrer" data-fallback><span>${label}</span></dt>
-      <dd>${escapeText(value ?? detail)}${value && detail ? ` <small>${escapeText(detail)}</small>` : ''}</dd>
+      <dd>${escapeText(value)}</dd>
     </div>`).join('')}
   </dl>`;
 }
@@ -51,7 +52,7 @@ function playerGrid(players, demo) {
       const knownRegion = Object.hasOwn(regions, player.region) ? player.region : 'global';
       const profile = uidRegion(player.uid) ? '#players/' + player.uid : url('players', player.id);
       const avatar = demo
-        ? `<img class="avatar" width="64" height="64" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
+        ? `<img class="avatar" width="78" height="78" src="assets/database-rotation/${escapeText(player.demoAvatar)}-icon.webp" alt="" loading="lazy">`
         : image(player.avatar, 'avatar');
       const heading = `<div class="showcase-card-heading">
         ${avatar}
@@ -90,6 +91,21 @@ export function errorPage(message) {
   return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Browse showcases or import by UID</a>`;
 }
 
+function previewShowcaseShelves() {
+  const { favorites, recent } = showcaseDemoShelves();
+  const tiles = (rows, label) => `<ul class="showcase-shelf-list showcase-demo-shelf-list" aria-label="${label}">${rows.map(row => `<li>
+    <span class="showcase-shelf-example"><img src="assets/database-rotation/${escapeText(row.demoAvatar)}-icon.webp" width="28" height="28" loading="lazy" alt=""><span>${escapeText(row.name)}</span></span>
+  </li>`).join('')}</ul>`;
+  const badge = '<span class="showcase-demo-badge">Demo</span>';
+  return `<div class="showcase-shelves" data-demo-shelves>
+    <details class="panel showcase-shelf" open><summary><span>${icon('star')} Favorites</span> ${badge}</summary>
+      ${tiles(favorites, 'Demo favorite profiles')}</details>
+    <section class="panel showcase-shelf" aria-labelledby="showcase-demo-recent-heading">
+      <h2 id="showcase-demo-recent-heading">${icon('clock')} Recently viewed ${badge}</h2>
+      ${tiles(recent, 'Demo recently viewed profiles')}</section>
+  </div>`;
+}
+
 export function players({ demo = false, demoAvailable = false, loading = false } = {}) {
   const tabs = demoAvailable ? `<nav class="showcase-directory-switch" aria-label="Profile source">
     <a href="#players" ${demo ? 'aria-current="page"' : ''}>Demo profiles</a>
@@ -106,7 +122,7 @@ export function players({ demo = false, demoAvailable = false, loading = false }
       <div class="showcase-search-controls">${search(label,label)}<button class="button primary" type="submit">Search</button></div>
       <p class="form-status" id="player-search-status" role="status">${demo ? 'Try a sample name, server, or DEMO-001.' : 'Search a full UID to open or import a public profile.'}</p>
     </form>
-    <div class="showcase-shelves">
+    ${demo ? previewShowcaseShelves() : `<div class="showcase-shelves">
       <details class="panel player-favorites showcase-shelf" data-player-favorites data-showcase-shelf open>
         <summary><span>${icon('star')} Favorites</span><span class="player-favorites-count" data-favorites-count></span></summary>
         <p data-favorites-empty>Favorite a real player profile to see it here.</p>
@@ -118,7 +134,7 @@ export function players({ demo = false, demoAvailable = false, loading = false }
         <ul class="showcase-shelf-list" role="list" aria-label="Recently viewed profiles" hidden></ul>
       </section>
       <p class="favorite-feedback" data-favorite-feedback role="status" aria-atomic="true"></p>
-    </div>
+    </div>`}
     <div class="showcase-directory-header"><div><h2>${demo ? 'Demo profiles' : 'Player directory'}</h2>
       <p>${demo ? 'Fictional players for testing. No real accounts or UIDs.' : 'Browse indexed Genshin Impact showcases.'}</p></div>${tabs}</div>
     <div id="player-results" aria-live="polite">${showcaseResultSkeleton()}</div>

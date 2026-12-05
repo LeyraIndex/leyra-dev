@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isShowcaseDemoHost, showcaseDemoRows } from '../js/showcase-demo.mjs';
+import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoShelves } from '../js/showcase-demo.mjs';
 
 test('Demo mode is scoped to the Dev Pages project', () => {
   assert.equal(isShowcaseDemoHost({hostname:'leyraindex.github.io',pathname:'/leyra-dev/showcase'}), true);
@@ -27,4 +27,12 @@ test('The local search matches name, demo ID and server but never a live UID', (
   assert(showcaseDemoRows('europe').rows.length > 0);
   assert(showcaseDemoRows('europe').rows.every(row => row.region === 'europe'));
   assert.equal(showcaseDemoRows('742000001').total, 0);
+});
+
+test('Demo shelves have four favorites and eight recent entries without real ids', () => {
+  const {favorites,recent} = showcaseDemoShelves();
+  assert.equal(favorites.length,4);
+  assert.equal(recent.length,8);
+  assert.equal(new Set(recent.map(row=>row.demoId)).size,8);
+  assert([...favorites,...recent].every(row=>row.demoId.startsWith('DEMO-') && !row.uid && !row.id));
 });

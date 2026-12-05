@@ -38,3 +38,9 @@ export function showcaseDemoRows(query = '', offset = 0) {
   const matches = fixture.filter(row => [row.name, row.demoId, hints[row.region]].some(value => value.toLowerCase().includes(needle)));
   return { rows: matches.slice(offset, offset + 20), total: matches.length, hasMore: offset + 20 < matches.length };
 }
+
+// Fixed, fictional entries for previewing the two personal rows, never persisted.
+export function showcaseDemoShelves() {
+  const pick = indices => indices.map(index => fixture[index]);
+  return { favorites: pick([1, 4, 7, 11]), recent: pick([0, 8, 3, 5, 2, 12, 9, 6]) };
+}
