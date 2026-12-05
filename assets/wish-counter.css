@@ -103,7 +103,7 @@
 .wish-account-card {
   position: relative; isolation: isolate; overflow: hidden;
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
-  min-height: 9.5rem; gap: .85rem 1.5rem; padding: clamp(1rem, 3vw, 2rem);
+  min-height: 7rem; gap: .55rem 1.5rem; padding: clamp(.85rem, 2vw, 1.35rem);
   border: 1px solid var(--line); border-radius: 1rem; color: #faf6ff;
   background: radial-gradient(ellipse at 82% 10%, #634c8f, transparent 70%), linear-gradient(120deg, #20172d, #302642);
 }
@@ -111,7 +111,6 @@
   content: ""; z-index: -1; position: absolute; inset: 0;
   background: linear-gradient(90deg, #160f26ed 0%, #160f269e 52%, #160f2666 100%);
 }
-.wish-namecard { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .wish-account-identity { display: flex; align-items: center; gap: clamp(.7rem, 1.6vw, 1.15rem); min-width: 0; }
 .wish-account-portrait {
   position: relative; flex: 0 0 auto; display: grid; place-items: center; overflow: hidden;
@@ -124,15 +123,10 @@
 .wish-account-copy h2 { margin: .15rem 0 .42rem; font-size: clamp(1.3rem, 3vw, 2rem); line-height: 1.16; overflow-wrap: anywhere; }
 .wish-identity-meta { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
 .wish-uid-chip { border: 1px solid #ded0f75c; border-radius: 999px; padding: .2rem .55rem; background: #170f26bc; font-size: .78rem; font-variant-numeric: tabular-nums; }
-.wish-account-art-action { display: grid; justify-items: start; gap: .4rem; }
-.wish-account-art-action small { max-width: 30ch; color: #eee5fa; font-size: .76rem; line-height: 1.35; }
-.wish-identity-status { margin: .5rem 0 0; color: var(--muted); font-size: .85rem; }
-.wish-identity-status:empty { display: none; }
 .wish-account-section .wish-account-row { margin: .6rem 0 0; padding: .55rem 0; gap: .65rem 1rem; }
 .wish-account-switch { display: flex; flex-wrap: wrap; align-items: center; gap: .38rem .55rem; min-width: 0; max-width: 100%; }
 .wish-account-switch select { max-width: min(100%, 22rem); min-width: 0; text-overflow: ellipsis; }
 @media (max-width: 520px) {
-  .wish-account-card { min-height: 8rem; }
   .wish-account-switch { flex-basis: 100%; }
   .wish-account-switch select { width: auto; }
 }

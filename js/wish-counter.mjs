@@ -24,13 +24,16 @@ const maxIdentityAge = 7 * 86400_000;
 function publicIdentity(profile) {
   const avatar = isGameAsset(profile?.avatar) ? profile.avatar.replace(/UI_AvatarIcon_Side_Xiao\.png$/, 'UI_AvatarIcon_Xiao.png') : '';
   return { name: typeof profile?.name === 'string' ? profile.name.trim().slice(0, 80) : '',
-    avatar, namecard: isGameAsset(profile?.namecard) ? profile.namecard : '' };
+    avatar };
 }
 function cachedIdentity(uid) {
   try {
     const cached = JSON.parse(localStorage.getItem(identityKey(uid)));
     const age = Date.now() - cached?.at;
-    if (Number.isFinite(age) && age >= 0 && age < maxIdentityAge) return publicIdentity(cached);
+    if (Number.isFinite(age) && age >= 0 && age < maxIdentityAge) {
+      const identity = publicIdentity(cached);
+      if (identity.name || identity.avatar) return identity;
+    }
   } catch { /* Optional display metadata must never block local wishes. */ }
   return null;
 }
@@ -90,7 +93,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   let saved;
   let selected, banner = '301', page = 0;
   let importRequest = 0;
-  const identities = new Map(), pendingIdentities = new Map(), identityMessages = new Map();
+  const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
     if (demo) return null;
     if (!identities.has(uid)) identities.set(uid, cachedIdentity(uid));
@@ -104,10 +107,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     const id = identityFor(selected);
     const name = demo ? 'Demo profile ' + (accountIndex + 1) : id?.name || 'Genshin account';
     const region = demo ? null : uidRegion(selected);
-    const pending = pendingIdentities.has(selected);
-    const canLoad = !demo && Boolean(region);
     host.innerHTML = `<div class="wish-account-card">
-        ${id?.namecard ? `<img class="wish-namecard" src="${e(id.namecard)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
         <div class="wish-account-identity">
           <span class="wish-account-portrait" aria-hidden="true">${icon('users', 28)}${id?.avatar ?
             `<img src="${e(id.avatar)}" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}</span>
@@ -117,43 +117,28 @@ export function showWishCounter(root, active, {demo = false} = {}) {
               `<span class="region-tag region-tag--${e(region)}">${e(regionLabel(region))}</span>` : ''}`}</div>
           </div>
         </div>
-        ${canLoad && !id ? `<div class="wish-account-art-action">
-          <button type="button" class="button" data-load-wish-identity ${pending ? 'disabled' : ''}>${pending ? 'Loading Showcase…' : 'Load Showcase artwork'}</button>
-          <small>Looks up this UID in Leyra’s public Showcases. Pulls stay local.</small>
-        </div>` : ''}
-      </div>
-      <p class="wish-identity-status" role="status">${e(identityMessages.get(selected) ?? '')}</p>`;
+      </div>`;
     for (const img of host.querySelectorAll('img')) {
       img.addEventListener('error', () => img.remove(), { once: true });
     }
+    void loadIdentity();
   }
 
   async function loadIdentity() {
     const uid = selected;
-    if (demo || !uidRegion(uid) || pendingIdentities.has(uid) || identityFor(uid)) return;
+    if (demo || !uidRegion(uid) || attemptedIdentities.has(uid) || identityFor(uid)) return;
+    attemptedIdentities.add(uid);
     const requested = Symbol('showcase');
     pendingIdentities.set(uid, requested);
-    identityMessages.delete(uid);
-    renderAccount();
     try {
-      // Only a user click reaches the anonymous, read-only public directory.
+      // Only the active account uses the anonymous public directory. Pulls never leave the browser.
       const profile = await resolveIndexedUid((action, options) => api(action, options, ''), uid);
       if (!active() || pendingIdentities.get(uid) !== requested) return;
-      if (!profile) {
-        identityMessages.set(uid, 'No public Leyra Showcase was found for this UID.');
-        return;
-      }
       const identity = publicIdentity(profile);
-      if (!identity.avatar && !identity.namecard) {
-        identityMessages.set(uid, 'This public Showcase has no available profile artwork.');
-        return;
-      }
+      if (!identity.avatar && !identity.name) return;
       identities.set(uid, identity);
       try { localStorage.setItem(identityKey(uid), JSON.stringify({ ...identity, at: Date.now() })); } catch {}
-      identityMessages.set(uid, 'Showcase artwork loaded.');
-    } catch {
-      if (active() && pendingIdentities.get(uid) === requested)
-        identityMessages.set(uid, 'Showcase artwork could not be loaded. Try again in a moment.');
+    } catch { /* Leave the UID and region available if the directory cannot be reached. */
     } finally {
       if (pendingIdentities.get(uid) === requested) {
         pendingIdentities.delete(uid);
@@ -259,10 +244,6 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     renderBanner();
   });
   dashboard.addEventListener('click', event => {
-    if (event.target.closest('[data-load-wish-identity]')) {
-      void loadIdentity();
-      return;
-    }
     if (!demo && event.target.closest('[data-delete-wishes]')) {
       void confirmDelete();
       return;
@@ -322,14 +303,14 @@ export function showWishCounter(root, active, {demo = false} = {}) {
         saved = { revision, document };
         identities.delete(uid);
         pendingIdentities.delete(uid);
-        identityMessages.delete(uid);
+        attemptedIdentities.delete(uid);
         try { localStorage.removeItem(identityKey(uid)); } catch {}
         selected = document.accounts[0]?.uid;
         page = 0;
         dialog.close();
         status.textContent = 'Wish history deleted for UID ' + uid + '.';
         render();
-        (dashboard.querySelector('[data-wish-account]') ?? dashboard.querySelector('[data-load-wish-identity]') ?? importButton).focus();
+        (dashboard.querySelector('[data-wish-account]') ?? importButton).focus();
       } catch {
         if (active()) form.querySelector('[data-preview-status]').textContent =
           'Nothing was deleted. Close this dialog and reopen it to review the latest saved data.';

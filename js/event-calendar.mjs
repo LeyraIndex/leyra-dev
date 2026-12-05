@@ -35,7 +35,7 @@ function eventMedia(entry) {
   </div>`;
 }
 export function wishRosterHTML(roster, weapons = false) {
-  return `<ul class="calendar-wish-roster" aria-label="${weapons ? 'Featured weapons' : 'Featured characters'}">${roster.map(({id,name,rarity,icon})=>{
+  return `<ul class="calendar-wish-roster${weapons ? ' calendar-wish-weapons' : ''}"${weapons ? ` data-wish-count="${roster.length}"` : ''} aria-label="${weapons ? 'Featured weapons' : 'Featured characters'}">${roster.map(({id,name,rarity,icon})=>{
     const tag = id ? 'a' : 'span';
     const href = id ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
     return `<li><${tag} class="calendar-wish-character" data-rarity="${rarity}" title="${esc(name)}${rarity ? ' · ' + rarity + '★' : ''}"${href}>

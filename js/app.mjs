@@ -274,7 +274,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-weapons');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-weapon-fit');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -284,7 +284,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           reader => readLinkedPreview(reader, isCurrent));
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-paimon-stats');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-no-namecard');
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = `<header class="page-heading game-heading tools-home-heading">
