@@ -1,3 +1,4 @@
+import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-details';
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
 import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
@@ -36,9 +37,10 @@ function eventMedia(entry) {
 }
 export function wishRosterHTML(roster, weapons = false, rarityLabel = '') {
   return `<ul class="calendar-wish-roster ${weapons ? 'calendar-wish-weapons' : 'calendar-wish-characters'}" data-wish-count="${roster.length}" aria-label="${rarityLabel || (weapons ? 'Featured weapons' : 'Featured characters')}">${roster.map(({id,name,rarity,icon})=>{
-    const tag = id ? 'a' : 'span';
-    const href = id ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
-    return `<li><${tag} class="calendar-wish-character" data-rarity="${rarity}" title="${esc(name)}${rarity ? ' · ' + rarity + '★' : ''}"${href}>
+    const hasId = /^\d{1,10}(?:-\d{1,10})?$/.test(id ?? '');
+    const tag = hasId ? 'a' : 'span';
+    const href = hasId ? ` href="#${weapons ? 'weapons/' : 'characters/c-'}${esc(id)}" data-event-wish-id="${esc(id)}" data-event-wish-category="${weapons ? 'weapons' : 'characters'}" aria-label="Open ${esc(name)} in Database${rarity ? ', ' + rarity + ' stars' : ''}"` : '';
+    return `<li><${tag} class="calendar-wish-character" data-rarity="${rarity}" ${hasId ? '' : `title="${esc(name)}"`}${href}>
       <span class="calendar-wish-portrait" aria-hidden="true"><span class="calendar-wish-initial">${esc(name.slice(0,1))}</span>
         ${icon ? `<img src="${esc(icon)}" width="64" height="64" loading="lazy" decoding="async" alt="" referrerpolicy="no-referrer" draggable="false">` : ''}
         ${rarity ? `<span class="calendar-wish-rarity">${rarity}★</span>` : ''}</span>
@@ -141,6 +143,7 @@ export function showEventCalendar(root, isCurrent) {
   const page = root.querySelector('.calendar-page');
   const list = page.querySelector('[data-calendar-list]');
   const syncStatus = page.querySelector('[data-calendar-sync]');
+  const disconnectWishPreview = connectEventWishPreview(page);
   let feed = readCalendarCache(storage);
   list.addEventListener('load', event => {
     if (event.target.matches?.('.calendar-event-media img, .calendar-wish-portrait img')) event.target.classList.add('is-loaded');
@@ -233,6 +236,7 @@ export function showEventCalendar(root, isCurrent) {
   });
   const cleanUp = () => {
     clearInterval(clock);
+    disconnectWishPreview();
     request?.abort();
     newsRequest?.abort();
     window.removeEventListener('leyra:routechange', cleanUp);

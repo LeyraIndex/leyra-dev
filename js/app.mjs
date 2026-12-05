@@ -29,8 +29,9 @@ import { connectProfileFavorite, connectPlayerFavorites } from './player-favorit
 import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.home-editorial';
 
 import { databaseHome } from './database-home.mjs?v=20261205.reference-hero';
+import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
 import { progressHome } from './progress-home.mjs?v=20261205.progress-hub';
-import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261204.leyra-dev-rv-set-bonus';
+import { categories as gameCategories, gameDirectory, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.event-wish-details';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.home-editorial';
 
@@ -252,6 +253,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
     section==='tools' && !rawId ? progressHome(true) :
+    section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton(params.get('demo') === '1') :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -281,7 +283,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.wish-tiered-cards');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.event-wish-details');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
@@ -291,7 +293,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
           reader => readLinkedPreview(reader, isCurrent));
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-six-month-estimates');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261205.wish-activity-ranges');
         if (isCurrent()) showWishCounter(content, isCurrent, { demo: params.get('demo') === '1' });
       } else if (!rawId) {
         content.innerHTML = progressHome();

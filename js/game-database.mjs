@@ -356,7 +356,7 @@ export async function linkBuildDatabase(container,build,card){
 
 // Compact leaderboard details use the same published data as the full database pages.
 const rankingDetailCache = new Map();
-async function rankingDetail(category,id) {
+export async function rankingDetail(category,id) {
   const key=category+':'+id;
   let entry=rankingDetailCache.get(key);
   if (!entry || entry.until<Date.now()) {

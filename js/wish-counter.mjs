@@ -9,6 +9,9 @@ import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimo
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { wishItems } from './wish-items.mjs';
 import { demoWishes } from './wish-demo.mjs';
+import { collectWishActivity, wishActivityPeriod } from './wish-activity.mjs?v=20261205.wish-activity-ranges';
+import { wishDashboardSkeleton } from './wish-skeleton.mjs?v=20261205.wish-activity-ranges';
+import { wishItemPosition, wishIconColumns, wishIconRows } from './wish-item-icons.mjs?v=20261205.wish-activity-ranges';
 
 function downloadWishBackup(documentSnapshot) {
   const snapshot = mergeWishFile({ accounts: [] }, documentSnapshot).document;
@@ -49,28 +52,35 @@ const wishCount = (status, imported) => {
 const estimateLabel = status => status.kind === 'estimate' ?
   '<span class="wish-estimate">Estimated</span>' : '';
 
-function activityMarkup(pulls) {
-  const months = new Map();
-  for (const {time} of pulls) {
-    const month=time.slice(0,7);
-    months.set(month, (months.get(month) ?? 0) + 1);
-  }
-  const last=[...months.keys()].sort().at(-1);
-  if (!last) return '';
-  const [year,month]=last.split('-').map(Number);
-  const label=new Intl.DateTimeFormat('en-GB',{month:'short',timeZone:'UTC'});
-  const recent=Array.from({length:6},(_,i)=>{
-    const date=new Date(Date.UTC(year,month-6+i,1));
-    const key=date.toISOString().slice(0,7);
-    return {key,label:label.format(date),total:months.get(key)??0};
-  });
-  const peak=Math.max(1,...recent.map(x=>x.total));
-  return `<section class="panel wish-activity"><h2>Wish activity</h2><p>Six months through the latest imported pull.</p>
-    <ol aria-label="Monthly pull counts">${recent.map(({key,label,total})=>`<li aria-label="${key}: ${total} pulls" title="${key}: ${total} pulls">
-      <span class="wish-chart-count" aria-hidden="true">${total}</span>
-      <span class="wish-chart-track" aria-hidden="true"><span style="--wish-bar:${Math.round(total/peak*100)}%"></span></span>
-      <span aria-hidden="true">${label}</span>
-    </li>`).join('')}</ol></section>`;
+const countFormat = new Intl.NumberFormat('en-GB');
+function itemIcon(wish) {
+  const match = wishItemPosition(wish);
+  if (!match) return '';
+  const column = match % wishIconColumns;
+  const row = Math.floor(match / wishIconColumns);
+  return `<span class="wish-item-icon" data-rarity="${wish.rank ?? ''}" aria-hidden="true"
+     style="--wish-icon-x:${100 * column / (wishIconColumns - 1)}%;--wish-icon-y:${100 * row / (wishIconRows - 1)}%;--wish-icon-columns:${100 * wishIconColumns}%;--wish-icon-rows:${100 * wishIconRows}%"></span>`;
+}
+
+function activityMarkup(activity, chosen) {
+  const view = wishActivityPeriod(activity, chosen);
+  if (!view) return '';
+  const { range, buckets, total } = view;
+  const peak = Math.max(1, ...buckets.map(bucket => bucket.total));
+  const chartLabel = "Pulls from " + buckets[0].dates.split(" – ")[0] + " to " + buckets.at(-1).dates.split(" – ").at(-1);
+  return `<section class="panel wish-activity"><div class="wish-activity-heading"><div>
+    <h2>Wish activity</h2><p aria-live="polite">${countFormat.format(total)} recorded ${total === 1 ? 'wish' : 'wishes'} · Through your latest recorded pull</p>
+    </div><label class="game-filter wish-activity-filter"><span>Time range</span><select data-wish-range>
+    ${activity.ranges.map(({ id,label }) => `<option value="${id}"${range.id === id ? ' selected' : ''}>${label}</option>`).join('')}
+    </select></label></div>
+    <div class="wish-chart-scroll" tabindex="0" role="region" aria-label="Wish activity chart">
+      <ol class="wish-chart" aria-label="${chartLabel}" style="--wish-buckets:${buckets.length}">
+      ${buckets.map(({ dates,label,total }) => `<li aria-label="${dates}: ${total} pulls" title="${dates}: ${total} pulls">
+        <span class="wish-chart-count" aria-hidden="true">${countFormat.format(total)}</span>
+        <span class="wish-chart-track" aria-hidden="true"><span style="--wish-bar:${total ? Math.max(2, Math.round(total/peak*100)) : 0}%"></span></span>
+        <span class="wish-chart-label" aria-hidden="true">${label}</span>
+      </li>`).join('')}</ol>
+    </div></section>`;
 }
 
 export function showWishCounter(root, active, {demo = false} = {}) {
@@ -84,7 +94,7 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       </div>
     </header>
     <p role="status" data-wish-status></p>
-    <div data-wish-dashboard></div>
+    <div data-wish-dashboard aria-busy="true">${wishDashboardSkeleton(demo)}</div>
     <dialog class="wish-dialog" aria-labelledby="wish-import-title"></dialog>`;
   const dashboard = root.querySelector('[data-wish-dashboard]');
   const dialog = root.querySelector('.wish-dialog');
@@ -94,6 +104,8 @@ export function showWishCounter(root, active, {demo = false} = {}) {
   const exportButton = root.querySelector('[data-export-wishes]');
   let saved;
   let selected, banner = '301', page = 0;
+  let chartAccount, activity;
+  const rangesByUid = new Map();
   let importRequest = 0;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
@@ -164,12 +176,14 @@ export function showWishCounter(root, active, {demo = false} = {}) {
       return true;
     } catch {
       status.textContent = 'Saved wishes could not be read. Browser data has been preserved.';
+      if (!saved) { dashboard.replaceChildren(); dashboard.removeAttribute('aria-busy'); }
       return false;
     }
   }
 
   function render(focus) {
     const accounts = saved.document.accounts;
+    dashboard.removeAttribute('aria-busy');
     exportButton.disabled = demo || !accounts.length;
     dashboard.innerHTML = accounts.length ? `
       <section class="wish-account-section" aria-label="Active wish account">
@@ -201,6 +215,10 @@ export function showWishCounter(root, active, {demo = false} = {}) {
 
   function renderBanner(focus) {
     const account = saved.document.accounts.find(account => account.uid === selected);
+    if (chartAccount !== account) {
+      chartAccount = account;
+      activity = collectWishActivity(account.pulls);
+    }
     const summaries = new Map(statsBanners.map(key => [key, bannerSummary(account, key)]));
     dashboard.querySelector('.wish-banners').innerHTML = statsBanners.map(key => {
       const row = summaries.get(key);
@@ -211,9 +229,9 @@ export function showWishCounter(root, active, {demo = false} = {}) {
           <span><small>${row.fiveStatus.kind === 'recorded' ? 'Since recorded 5★' : '5★ pity'}${estimateLabel(row.fiveStatus)}</small><strong class="wish-metric-gold">${wishCount(row.fiveStatus, row.importedPity)}</strong></span>
           <span><small>${row.importedFour !== null ? '4★ Pity' : row.fourStatus.kind === 'recorded' ? 'Since recorded 4★' : 'Since last 4★'}${estimateLabel(row.fourStatus)}</small><strong class="wish-metric-purple">${wishCount(row.fourStatus, row.importedFour)}</strong></span>
         </span>
-        <span class="wish-last"><small>Latest 5★</small><strong>${e(displayName(row.lastFive))}</strong></span>
+        <span class="wish-last"><small>Latest 5★</small><span class="wish-last-item">${itemIcon(row.lastFive)}<strong>${e(displayName(row.lastFive))}</strong></span></span>
       </button>`;
-    }).join('') + activityMarkup(account.pulls);
+    }).join('') + activityMarkup(activity, rangesByUid.get(selected));
     const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summaries.get(banner);
     const statuses = [fiveStatus.kind, fourStatus.kind];
     const list = pulls.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
@@ -233,12 +251,23 @@ export function showWishCounter(root, active, {demo = false} = {}) {
     </div>
     ${list.length ? `<ul class="wish-pulls">${list.map(wish => `<li>
       <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
-      <strong>${e(itemName(wish))}</strong><time>${e(wish.time)}</time>
+      <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span><time>${e(wish.time)}</time>
     </li>`).join('')}</ul>` : '<p>No wishes for this banner.</p>'}`;
     if (focus) dashboard.querySelector(focus)?.focus();
   }
 
   dashboard.addEventListener('change', event => {
+    if (event.target.matches('[data-wish-range]')) {
+      const current = event.target.closest('.wish-activity');
+      const replacement = document.createElement('template');
+      rangesByUid.set(selected, event.target.value);
+      replacement.innerHTML = activityMarkup(activity, event.target.value);
+      const next = replacement.content.firstElementChild;
+      current.querySelector('.wish-activity-heading p').textContent = next.querySelector('.wish-activity-heading p').textContent;
+      current.querySelector('.wish-chart').replaceWith(next.querySelector('.wish-chart'));
+      current.querySelector('.wish-chart-scroll').scrollLeft = 0;
+      return;
+    }
     if (!event.target.matches('[data-wish-account]')) return;
     selected = event.target.value;
     page = 0;
