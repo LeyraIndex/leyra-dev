@@ -16,6 +16,10 @@
   width: min(var(--leyra-wide-page-max, 1800px), calc(100% - 40px));
   margin: 0 auto clamp(35px, 7vw, 88px);
 }
+@media (min-width: 891px) {
+  /* The shell already provides the same outer gutters as Tier List. */
+  #content[data-page="events"] .calendar-page { width:100%; }
+}
 .calendar-hero {
   isolation:isolate; display:flex; align-items:flex-end; justify-content:space-between; flex-wrap:wrap;
   gap:20px; padding:clamp(20px,4vw,48px); border-radius:20px; border:1px solid #85a9de42;
@@ -27,6 +31,22 @@
   background-image:radial-gradient(circle,#fff 0 1px,transparent 1.8px),radial-gradient(circle,#a7c7ff 0 1px,transparent 1.8px);
   background-size:137px 121px,179px 157px; background-position:22px 18px,79px 87px;
   mask-image:linear-gradient(90deg,transparent 22%,#000);
+}
+/* Pure decoration. Paint behind the copy and server picker at any width. */
+.calendar-hero-art {
+  position:absolute; z-index:-1; pointer-events:none; top:50%; right:14%;
+  width:clamp(310px,39vw,580px); height:auto; transform:translateY(-50%);
+  color:#bed1ff; opacity:.83; filter:drop-shadow(0 0 17px #9caeff4d);
+}
+.calendar-hero:has(.calendar-hero-art) {
+  background:radial-gradient(ellipse at 68% 28%,#4e4c887b,transparent 58%),
+    radial-gradient(ellipse at 92% 70%,#25497966,transparent 52%),linear-gradient(120deg,#15182e,#181e3b);
+}
+@media (max-width:1050px) {
+  .calendar-hero-art { opacity:.58; right:12%; mask-image:linear-gradient(90deg,transparent 8%,#000 46%); }
+}
+@media (max-width:700px) {
+  .calendar-hero-art { right:-105px; top:40%; opacity:.38; mask-image:linear-gradient(90deg,transparent 3%,#000 56%); }
 }
 .calendar-hero h1 { margin:5px 0 8px; color:inherit; font-size:clamp(1.85rem,4vw,3.8rem); line-height:1.04; letter-spacing:-.04em }
 .calendar-hero p { margin:0; color:#c6d1ed }

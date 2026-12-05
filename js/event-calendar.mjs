@@ -1,3 +1,4 @@
+import { eventHeroArtwork } from './event-calendar-hero.mjs?v=20261205.calendar-constellation';
 import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-reset-layout';
 import { icon } from './icons.mjs?v=20261205.events-calendar-icon';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
@@ -6,7 +7,7 @@ import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCach
 import { buildArchives, compareVersions } from './event-calendar-archive.mjs?v=20261205.wish-weapons';
 import { fetchPatchNews, groupNews, patchNewsTtl, readPatchNews } from './event-patch-news.mjs?v=20261205.wish-roster';
 import { browserCalendarServer } from './event-calendar-server.mjs?v=20261205.events-auto-server';
-import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.endgame-reset-layout';
+import { patchNewsSkeleton } from './event-calendar-skeleton.mjs?v=20261205.calendar-constellation';
 const key = 'leyra.events.server';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const localDate = new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' });
@@ -149,6 +150,7 @@ export function showEventCalendar(root, isCurrent) {
     <button type="button" aria-pressed="false" data-calendar-view="news">Patch news</button>
   </div>
   <header class="calendar-hero">
+      ${eventHeroArtwork}
     <div><p class="calendar-kicker">TEYVAT CALENDAR</p><h1>Events &amp; Banners</h1>
     <p>See what’s running, what’s next, and how long you have left.</p></div>
     <label class="calendar-server">Game server <select>
