@@ -365,3 +365,12 @@
   .wish-account-toolbar .wish-account-card { flex-basis:100%; }
   .wish-account-actions { width:100%; }
 }
+
+/* The history filters do not change totals, pity, or activity. */
+.wish-history-filter { display:flex; flex-wrap:wrap; align-items:center; gap:.4rem; margin-block:0 .7rem; }
+.wish-history-filter-label { margin-inline-end:.2rem; color:var(--muted); font-size:.86rem; }
+.wish-star-filter.button { min-width:2.9rem; color:var(--muted); }
+.wish-star-filter[data-wish-rarity="5"] { --wish-star-accent:#f6cb82; }
+.wish-star-filter[data-wish-rarity="4"] { --wish-star-accent:#d5b6fb; }
+.wish-star-filter[data-wish-rarity="3"] { --wish-star-accent:#ade0fa; }
+.wish-star-filter[aria-pressed="true"] { color:var(--wish-star-accent,#eee6fb); border-color:currentColor; background:#392a50; }

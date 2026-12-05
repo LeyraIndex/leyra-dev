@@ -115,6 +115,7 @@ export function showWishCounter(root, active) {
   let saved;
   let selected, banner, page = 0, historyTrigger;
   let summaries = new Map();
+  const historyRarities = new Set([5,4]);
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
@@ -265,22 +266,30 @@ export function showWishCounter(root, active) {
     }).join('') + activityMarkup(activity, rangesByUid.get(selected));
   }
 
-  function renderHistory(step) {
+  function renderHistory({ step, rarity } = {}) {
     const summary = summaries.get(banner);
     if (!summary) return;
     const { pulls, fiveStatus, fourStatus, importedPity, importedFour } = summary;
     const statuses = [fiveStatus.kind, fourStatus.kind];
-    const list = pulls.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
-    const pageCount = Math.max(1, Math.ceil(pulls.length / pageSize));
+    const filters = pulls.some(wish => wish.rank == null) ? [5,4,3,null] : [5,4,3];
+    const visible = pulls.filter(wish => historyRarities.has(wish.rank ?? null));
+    const pageCount = Math.max(1, Math.ceil(visible.length / pageSize));
+    page = Math.min(page, pageCount - 1);
+    const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     historyDialog.innerHTML = `<div class="wish-history-heading">
       <div><h2 id="wish-history-title">${banners[banner]} pulls</h2>
-        <p>${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
+        <p aria-live="polite">Showing ${countFormat.format(visible.length)} of ${countFormat.format(pulls.length)} recorded ${pulls.length === 1 ? 'wish' : 'wishes'}</p>
         ${statuses.includes('estimate') ? '<p>Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.</p>' : ''}
         ${statuses.includes('recorded') ? '<p>Counts since a recorded drop use only the wishes in your import; uninterrupted history was not confirmed.</p>' : ''}
         ${importedPity !== null || importedFour !== null ? '<p>Imported pity values are from your Paimon.moe backup.</p>' : ''}
         ${pulls.length && statuses.includes('unavailable') ? '<p>— means there is not enough reliable history to show this count.</p>' : ''}
       </div>
       <button class="button wish-history-close" type="button" data-close-banner-history autofocus>Close</button>
+    </div>
+    <div class="wish-history-filter" role="group" aria-label="Filter pulls by rarity">
+      <span class="wish-history-filter-label" aria-hidden="true">Rarity</span>
+      ${filters.map(rank => `<button class="button wish-star-filter" type="button" data-wish-rarity="${rank ?? 'unknown'}"
+        aria-pressed="${historyRarities.has(rank)}">${rank ? rank + '★' : 'Unknown'}</button>`).join('')}
     </div>
     ${pageCount > 1 ? `<div class="wish-pagination" aria-label="History pagination">
         <button class="button" type="button" data-page-step="-1" ${page === 0 ? 'disabled' : ''}>Previous</button>
@@ -290,7 +299,10 @@ export function showWishCounter(root, active) {
     ${list.length ? `<ul class="wish-pulls">${list.map(wish => `<li>
       <span class="wish-rarity" data-rarity="${wish.rank ?? ''}">${wish.rank ? wish.rank + '★' : 'Unknown'}</span>
       <span class="wish-pull-item">${itemIcon(wish)}<strong>${e(itemName(wish))}</strong></span><time>${e(wish.time)}</time>
-    </li>`).join('')}</ul>` : '<p>No wishes for this banner.</p>'}`;
+    </li>`).join('')}</ul>` : pulls.length ? '<p>No pulls match the selected rarities.</p>' : '<p>No wishes for this banner.</p>'}`;
+    if (rarity !== undefined) {
+      historyDialog.querySelector(`[data-wish-rarity="${rarity}"]`)?.focus({ preventScroll:true });
+    }
     if (step) {
       (historyDialog.querySelector(`[data-page-step="${step}"]:not(:disabled)`) ??
         historyDialog.querySelector('[data-page-step]:not(:disabled)') ??
@@ -336,11 +348,21 @@ export function showWishCounter(root, active) {
       historyDialog.close();
       return;
     }
+    const filter = event.target.closest('[data-wish-rarity]');
+    if (filter && historyDialog.open) {
+      const rarity = filter.dataset.wishRarity;
+      const rank = rarity === 'unknown' ? null : Number(rarity);
+      if (historyRarities.has(rank)) historyRarities.delete(rank);
+      else historyRarities.add(rank);
+      page = 0;
+      renderHistory({ rarity });
+      return;
+    }
     const button = event.target.closest('[data-page-step]:not(:disabled)');
     if (!button || !historyDialog.open) return;
     const step = Number(button.dataset.pageStep);
     page += step;
-    renderHistory(step);
+    renderHistory({ step });
   });
   historyDialog.addEventListener('close', () => {
     if (active() && historyTrigger?.isConnected) historyTrigger.focus({ preventScroll:true });
