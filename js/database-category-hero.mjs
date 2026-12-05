@@ -3,17 +3,17 @@ import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
 const categories = {
   characters: {
     title:'Characters', subtitle:'Explore elements, talents and constellations.', art:'traveler',
-    glyph:'nav-portrait', left:'spark', right:'globe', theme:'The Roster',
+    glyph:'nav-portrait', left:'furina-icon', right:'raiden-icon', theme:'The Roster',
     trace:'<path d="M37 106 86 55l106 84 78-97m-233 64 66 44 89-11m0 0 62 22"/><circle cx="86" cy="55" r="3"/><circle cx="103" cy="150" r="2"/><circle cx="270" cy="42" r="3"/><circle cx="254" cy="161" r="2"/>',
   },
   weapons: {
     title:'Weapons', subtitle:'Compare weapon stats and refinements.', art:'aquila-favonia',
-    glyph:'sword', left:'shield', right:'spark', theme:'The Arsenal',
+    glyph:'sword', left:'homa', right:'mistsplitter', theme:'The Arsenal',
     trace:'<path d="M31 123 119 35m-75 126L192 13M148 172 271 49M207 177l69-69m-205 29 22 22m132-116 26 26"/><circle cx="119" cy="35" r="2"/><circle cx="276" cy="108" r="2"/>',
   },
   artifacts: {
     title:'Artifacts', subtitle:'Explore artifact sets and their bonuses.', art:'harmonic-whimsy',
-    glyph:'builds', left:'spark', right:'nav-medal', theme:'The Collection',
+    glyph:'builds', left:'golden-troupe', right:'emblem', theme:'The Collection',
     trace:'<path d="m160 13 113 79-113 79L47 92Zm0 20 85 59-85 59-85-59Zm-113 59h226M160 13v158"/><circle cx="160" cy="13" r="2"/><circle cx="273" cy="92" r="3"/><circle cx="160" cy="171" r="2"/>',
   },
 };
@@ -77,14 +77,17 @@ function installCategoryStyles() {
   user-select:none;
 }
 .database-category-hero--characters .database-category-emblem img { border-radius:50%; }
-.database-category-badge { width:2.35rem; aspect-ratio:1; transform:translate(-50%,-50%); opacity:.82 }
+.database-category-badge { width:2.85rem; aspect-ratio:1; transform:translate(-50%,-50%); opacity:.95; }
+.database-category-badge img { width:82%; height:82%; object-fit:contain; }
 .database-category-badge--left { left:23%; top:68% }
 .database-category-badge--right { left:75%; top:27% }
 @media (max-width:640px) {
   .database-category-hero { grid-template-columns:minmax(0,1fr) clamp(52px,17vw,100px); gap:.45rem; border-radius:15px }
   .database-category-orbits { inset:50% auto auto 50%; width:180%; height:auto; transform:translate(-50%,-50%) }
   .database-category-emblem { width:clamp(46px,13vw,74px) }
-  .database-category-badge { display:none }
+  .database-category-badge { width:clamp(17px,5vw,25px); z-index:1; }
+  .database-category-badge--left { left:12%; top:81%; }
+  .database-category-badge--right { left:88%; top:19%; }
   .database-category-kicker { font-size:.64rem; letter-spacing:.105em }
 }
 /* During a Pages rollout, the previous shell could still add a directory Back button. */
@@ -112,9 +115,9 @@ export function databaseCategoryHero(key) {
       <svg width="320" height="184" viewBox="0 0 320 184" class="database-category-orbits" fill="none">
         <g stroke="currentColor">${trace}<circle cx="160" cy="92" r="63" stroke-dasharray="2 6"/><circle cx="160" cy="92" r="76" opacity=".5"/></g>
       </svg>
-      <span class="database-category-badge database-category-badge--left">${icon(left,23)}</span>
+      <span class="database-category-badge database-category-badge--left"><img src="assets/database-rotation/${left}.webp" width="36" height="36" alt="" draggable="false" decoding="async"></span>
       <span class="database-category-emblem"><img src="assets/database-category/${art}.webp" width="82" height="82" alt="" draggable="false" decoding="async"></span>
-      <span class="database-category-badge database-category-badge--right">${icon(right,21)}</span>
+      <span class="database-category-badge database-category-badge--right"><img src="assets/database-rotation/${right}.webp" width="36" height="36" alt="" draggable="false" decoding="async"></span>
     </div>
   </header>`;
 }

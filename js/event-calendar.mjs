@@ -1,3 +1,5 @@
+import { endgameMode, endgameSchedule } from './event-endgame.mjs?v=20261205.endgame-events';
+import { icon } from './icons.mjs?v=20261205.events-calendar-icon';
 import { connectEventWishPreview } from './event-wish-preview.mjs?v=20261205.event-wish-detail-stats';
 import { calendarVerified, eventTiming, servers, timeLeft } from './event-calendar-data.mjs?v=20261205.wish-weapons';
 import { calendarVisibleOnServer, fetchCalendar, mergeCalendar, readCalendarCache, refreshMs } from './event-calendar-feed.mjs?v=20261205.wish-weapons';
@@ -80,6 +82,25 @@ function card(entry, timing) {
     <div class="calendar-card-foot">${timerHTML(entry, timing)}
     <a class="calendar-source" href="${esc(entry.source)}" target="_blank" rel="noopener noreferrer" aria-label="${entry.asiaOnly ? 'Genshin notices' : 'Official notice'}: ${esc(entry.title)}">${entry.asiaOnly ? 'Genshin notices' : 'Official notice'} <span aria-hidden="true">↗</span></a></div>
   </article>`;
+}
+
+const calendarDay = new Intl.DateTimeFormat('en', { dateStyle:'medium',timeZone:'UTC' });
+function endgameHTML(modes) {
+  return `<section class="calendar-section" aria-labelledby="calendar-endgame-title">
+    <h2 id="calendar-endgame-title">Endgame</h2>
+    <div class="calendar-grid calendar-endgame-grid">${modes.map(({title,tone,icon:glyph,summary,notice,fallback,entry,timing}) =>
+      `<article class="calendar-card calendar-${tone} calendar-endgame-card">
+        <div class="calendar-endgame-copy">
+          <span class="calendar-endgame-icon" aria-hidden="true">${icon(glyph,23)}</span>
+          <div><h3>${title}</h3><p>${summary}${entry?.asiaOnly ? ' <small>· Asia schedule</small>' : ''}</p></div>
+        </div>
+        <div class="calendar-card-foot">
+          ${timing ? timerHTML(entry,timing) : `<div class="calendar-deadline"><span>${fallback.label}</span>
+            ${fallback.date ? `<time datetime="${fallback.date}">${calendarDay.format(new Date(fallback.date+'T00:00:00Z'))}</time>` : ''}</div>`}
+          <a class="calendar-source" href="${esc(entry?.source || notice)}" target="_blank" rel="noopener noreferrer">${entry?.asiaOnly ? "Genshin notices" : "Official notice"} <span aria-hidden="true">↗</span></a>
+        </div>
+      </article>`).join('')}</div>
+  </section>`;
 }
 
 function newsCard(entry, featured = false) {
@@ -201,13 +222,15 @@ export function showEventCalendar(root, isCurrent) {
         ${newsSettled ? `<div class="calendar-news-columns">${groupNews(news?.rows,version,now).map(newsGroup).join('')}</div>` : patchNewsSkeleton()}</section>`;
       return;
     }
+    const endgame = endgameSchedule(entries, server, now);
+    for (const mode of endgame) if (mode.fallback?.next) next = Math.min(next,mode.fallback.next);
     list.innerHTML = sections.map((section, i) => {
-      const shown = entries.filter(({entry, timing}) => calendarVisibleOnServer(entry, server) && timing.state === section.state && (!section.kind || section.kind === entry.kind))
+      const shown = entries.filter(({entry, timing}) => !endgameMode(entry) && calendarVisibleOnServer(entry, server) && timing.state === section.state && (!section.kind || section.kind === entry.kind))
         .sort(sortByTarget);
       return `<section class="calendar-section" aria-labelledby="calendar-section-${i}">
         <h2 id="calendar-section-${i}">${section.title}</h2>
          ${shown.length ? `<div class="calendar-grid${section.kind === 'banner' ? ' calendar-wish-grid' : ''}"${section.kind === 'banner' ? ` data-banner-count="${shown.length}"` : ''}>${shown.map(({entry,timing}) => card(entry,timing)).join('')}</div>` :
-          `<p class="calendar-empty">${section.empty}</p>`}</section>`;
+          `<p class="calendar-empty">${section.empty}</p>`}</section>` + (i === 0 ? endgameHTML(endgame) : '');
     }).join('');
   }
   page.querySelector('select').addEventListener('change', event => {
