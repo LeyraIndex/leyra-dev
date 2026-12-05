@@ -232,22 +232,22 @@
 [data-showcase-shelf-scroll]::-webkit-scrollbar { display: none; }
 [data-showcase-shelf-scroll][data-dragging] { scroll-snap-type: none; cursor: grabbing; user-select: none; }
 .showcase-recent-shell { position: relative; }
-.showcase-recent-shell > details > summary { padding-inline-end: 78px; }
+.showcase-recent-shell > .showcase-recent-section > h2 { padding-inline-end: 78px; }
 .showcase-recent-clear, .showcase-recent-remove {
   border: 1px solid transparent; border-radius: 6px; background: transparent; color: var(--muted); cursor: pointer;
 }
 .showcase-recent-clear { position: absolute; inset: 9px 13px auto auto; padding: 4px 8px; font-size: .78rem; }
-.showcase-recent-clear[hidden], .showcase-recent-shell:has(> details:not([open])) > .showcase-recent-clear { display: none; }
+.showcase-recent-clear[hidden] { display: none; }
 .showcase-recent-card-list > li { grid-template-rows: 1fr auto; }
 .showcase-recent-remove { justify-self: end; line-height: 1; padding: 3px 8px 4px; font-size: 1.15rem; }
 .showcase-recent-clear:hover, .showcase-recent-remove:hover { color: var(--text); border-color: var(--line); background: var(--surface); }
 .showcase-narrow-hint[data-more-matches] { display: block; }
 
 /* Keep the history controls and cards, without a second panel behind them. */
-.showcase-recent-shell > details.showcase-shelf {
+.showcase-recent-shell > .showcase-recent-section {
   background: transparent; border: 0; border-radius: 0; padding: 0; box-shadow: none;
 }
-.showcase-recent-shell > details > summary { min-height: 34px; }
+.showcase-recent-shell > .showcase-recent-section > h2 { min-height: 34px; }
 .showcase-recent-shell > .showcase-recent-clear { inset: 3px 0 auto auto; }
 .showcase-recent-shell .showcase-recent-card-list { margin-top: 6px; }
 
@@ -345,3 +345,5 @@ span.showcase-favorite-portrait { display: grid; place-items: center; color: var
 #content[data-page="players-directory"] img:not(.png-preview-image) {
   -webkit-user-select: none; user-select: none; -webkit-user-drag: none; -webkit-touch-callout: none;
 }
+
+.showcase-directory > .showcase-sections-switch { justify-self: start; max-width: 100%; margin: 0; }

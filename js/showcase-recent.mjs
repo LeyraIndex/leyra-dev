@@ -35,18 +35,6 @@ export function rememberShowcase(player, storage) {
   } catch { /* Optional, browser-local history. */ }
 }
 
-const openKey = 'leyra:showcase-recent-open:v1';
-
-export function recentlyViewedOpen(storage) {
-  try { return (storage ?? globalThis.localStorage)?.getItem(openKey) !== 'false'; }
-  catch { return true; }
-}
-
-export function setRecentlyViewedOpen(open, storage) {
-  try { (storage ?? globalThis.localStorage)?.setItem(openKey, String(Boolean(open))); }
-  catch { /* Optional, browser-local preference. */ }
-}
-
 export function removeRecentShowcase(id, storage) {
   const local = storage ?? globalThis.localStorage;
   if (!/^p-[a-f0-9]{32}$/i.test(id ?? '')) return;
@@ -61,13 +49,12 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null } = 
   const shell = root.querySelector('[data-showcase-history]');
   if (!shell) return;
   const shelf = shell.querySelector('[data-showcase-recent]');
-  const summary = shelf.querySelector('summary');
+  const heading = shelf.querySelector('[data-recent-heading]');
   const list = shelf.querySelector('ul');
   const empty = shelf.querySelector('[data-recent-empty]');
   const clear = shell.querySelector('[data-recent-clear]');
   const demo = Array.isArray(demoRows);
   let rows = demo ? [...demoRows] : recentShowcases();
-  shelf.open = recentlyViewedOpen();
   const controller = new AbortController();
   const options = { signal: controller.signal };
   function paint() {
@@ -77,7 +64,6 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null } = 
     clear.hidden = !rows.length;
     list.innerHTML = renderCards(rows);
   }
-  shelf.addEventListener('toggle', () => setRecentlyViewedOpen(shelf.open), options);
   shell.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
@@ -87,7 +73,7 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null } = 
         if (demo) rows = [];
         else clearRecentShowcases();
         paint();
-        summary.focus();
+        heading.focus();
       } catch { /* Keep the previous rows when the browser blocks storage. */ }
       return;
     }
@@ -100,11 +86,10 @@ export function connectRecentShowcases(root, renderCards, { demoRows = null } = 
       else removeRecentShowcase(id);
       paint();
       const remaining = list.querySelectorAll('[data-recent-remove]');
-      (remaining[Math.min(index, remaining.length - 1)] ?? summary).focus();
+      (remaining[Math.min(index, remaining.length - 1)] ?? heading).focus();
     } catch { /* Keep the previous rows when the browser blocks storage. */ }
   }, options);
   window.addEventListener('storage', event => {
-    if (event.key === openKey || event.key === null) shelf.open = recentlyViewedOpen();
     if (!demo && (event.key === key || event.key === null)) paint();
   }, options);
   paint();

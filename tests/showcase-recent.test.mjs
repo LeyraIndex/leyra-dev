@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rememberShowcase, recentShowcases, recentShowcaseLimit, recentlyViewedOpen, setRecentlyViewedOpen, removeRecentShowcase, clearRecentShowcases } from '../js/showcase-recent.mjs';
+import { rememberShowcase, recentShowcases, recentShowcaseLimit, removeRecentShowcase, clearRecentShowcases } from '../js/showcase-recent.mjs';
 
 const profile = n => ({id:'p-'+n.toString(16).padStart(32,'0'), name:`Fictional test ${n}`});
 const browserStorage = () => {
@@ -25,15 +25,12 @@ test('Demos and unrelated data are not stored', () => {
   assert.deepEqual(recentShowcases(storage),[profile(1)]);
 });
 
-test('Recently viewed opens by default and stores the collapse preference separately', () => {
+test('History entries can be removed individually or cleared', () => {
   const storage=browserStorage();
-  assert.equal(recentlyViewedOpen(storage),true);
-  setRecentlyViewedOpen(false,storage);
   rememberShowcase(profile(1),storage);
   rememberShowcase(profile(2),storage);
   removeRecentShowcase(profile(1).id,storage);
   assert.deepEqual(recentShowcases(storage),[profile(2)]);
   clearRecentShowcases(storage);
   assert.deepEqual(recentShowcases(storage),[]);
-  assert.equal(recentlyViewedOpen(storage),false);
 });

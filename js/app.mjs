@@ -2,7 +2,7 @@ import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-hel
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-discover';
+import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-favorites-tab';
 import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
@@ -29,7 +29,7 @@ import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.set
 import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261205.admin-settings-layout';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.reduce-motion';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.mobile-polish';
-import * as views from './views.mjs?v=20261205.showcase-favorites-label';
+import * as views from './views.mjs?v=20261205.showcase-favorites-tab';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
 import { connectProfileFavorite, connectPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-favorites-open';
@@ -266,6 +266,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const playerDirectory = section === 'players' && rawId === undefined;
   const demoAvailable = playerDirectory && isShowcaseDemoHost(location);
   const demoShowcases = demoAvailable && params.get('view') !== 'live';
+  const favoritesTab = playerDirectory && params.get('tab') === 'favorites';
   content.dataset.page = playerDirectory ? 'players-directory' :
     (gamePage || ['database','build-score','tier-list','achievements','my-collection','tools','settings','admin','events'].includes(section) ? section : '');
   const id = routeKey(rawId, extra);
@@ -316,7 +317,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
     section==='tools' && !rawId ? progressHome(true) :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton(params.get('demo') === '1') :
-    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,loading:true}) :
+    playerDirectory ? views.players({demo:demoShowcases,demoAvailable,favoritesTab,loading:true}) :
     section==='tier-list' ? tierListSkeleton(params.get('view')) :
     section==='build-score' ? buildScoreSkeleton(Boolean(requestedSkeletonCharacter),
       !requestedSkeletonCharacter || isBuildScoreCharacter(requestedSkeletonCharacter) ?
@@ -522,12 +523,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       connectImport(content.querySelector('#home-search'), isCurrent, content.querySelector('.home-import-status'));
       disconnectHomepage = connectHomepage(content, { api, active:isCurrent });
     } else if (page === 'players') {
-      content.innerHTML = views.players({demo:demoShowcases,demoAvailable});
+      content.innerHTML = views.players({demo:demoShowcases,demoAvailable,favoritesTab});
       const stopFavorites = connectPlayerFavorites(content);
       const stopRecent = connectRecentShowcases(content, rows => views.showcaseCards(rows, demoShowcases, {recent:true}),
         {demoRows:demoShowcases ? showcaseDemoShelves().recent : null});
       const stopDragging = [...content.querySelectorAll('[data-showcase-shelf-scroll]')].map(connectShowcaseShelfDrag);
-      const stopPlayers = connectPlayers(isCurrent, demoShowcases);
+      const stopPlayers = favoritesTab ? null : connectPlayers(isCurrent, demoShowcases);
       const stopShowcaseHero = connectShowcaseHero(content);
       disconnectFavorites = () => { stopFavorites?.(); stopRecent?.(); stopDragging.forEach(stop => stop?.()); stopPlayers?.(); stopShowcaseHero?.(); };
     } else if (Object.hasOwn(gameCategories,page)) {
@@ -682,7 +683,7 @@ function connectPlayers(isCurrent, demo) {
       clearTimeout(searchTimer);
       queuedQuery = null;
       const query = field.value.trim();
-      if (!demo && looksLikeUid(query)) {
+      if (looksLikeUid(query)) {
         void searchUid(query);
         return true;
       }
@@ -706,11 +707,11 @@ function connectPlayers(isCurrent, demo) {
   const input = event => {
     if (event.isComposing || lookingUp) return;
     const query = field.value.trim();
-    button.hidden = demo || !uidRegion(query);
+    button.hidden = !uidRegion(query);
     if (query === queuedQuery) return;
     clearTimeout(searchTimer);
     queuedQuery = null;
-    if (!demo && looksLikeUid(query)) {
+    if (looksLikeUid(query)) {
       message.textContent = '';
       return; // A full UID only opens or imports a profile after an explicit submit.
     }
