@@ -131,8 +131,12 @@ function paimonCountersWithin(pulls, groups) {
 export function parseWishFile(value) {
   const own = value?.format === 'leyra.wishes' && value.version === 1;
   const uigf = /^v?4\.[0-2]$/.test(value?.info?.version ?? '') && Array.isArray(value?.hk4e);
-  if (!own && !uigf) throw new Error('Choose a Leyra backup, a Paimon.moe Settings export, or a UIGF v4 JSON file.');
-  const source = own ? value.accounts : value.hk4e;
+  const history = !own && !uigf && value !== null && typeof value === 'object' &&
+    Object.hasOwn(value, 'uid') && Array.isArray(value.wishes);
+  if (!own && !uigf && !history) {
+    throw new Error('Choose a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export, or UIGF v4 file.');
+  }
+  const source = own ? value.accounts : uigf ? value.hk4e : [{ uid: value.uid, list: value.wishes }];
   if (!Array.isArray(source) || source.length > 100) throw new Error('Invalid account list.');
   const seen = new Set();
   return { ...empty(), accounts: source.map(account => {

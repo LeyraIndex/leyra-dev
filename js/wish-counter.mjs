@@ -5,7 +5,7 @@ import { api } from './api.mjs';
 import { isGameAsset } from './game.mjs';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261205.wish-ingame-item-ids';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.leyra-wish-history-import';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
@@ -671,7 +671,7 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import your history</h3>
       <ol>
-        <li>Have a Leyra backup, Paimon.moe Settings export or UIGF v4 JSON ready.</li>
+        <li>Have a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export or UIGF v4 JSON ready.</li>
         <li>Click <strong>Import</strong>, choose the file, check the UID and pull counts, then apply. Supported reimports skip duplicates.</li>
       </ol>
       <p>Leyra reads only the file you choose. It does not open Genshin, scan your PC or ask for a HoYoverse login.</p>

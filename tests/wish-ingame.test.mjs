@@ -41,3 +41,25 @@ test('UIGF item IDs resolve omitted names and rarities without guessing unknown 
   assert.equal(unresolved.rank, null);
   assert.equal(unresolved.name, null);
 });
+
+test('Leyra Wish History accepts all banners and does not cut off older wishes', () => {
+  const uid = '777000001';
+  const types = ['100','200','301','400','302','500'];
+  const wishes = types.map((type, i) => ({
+    ...pull(uid, '179595000000000001' + i, type),
+    item_id: undefined, name: 'Keqing', time: i === 0 ? '2021-01-02 12:00:00' : '2026-11-29 12:00:00',
+  }));
+  const incoming = parseWishFile({ uid, wishes });
+  const first = mergeWishFile({ accounts: [] }, incoming);
+  assert.deepEqual(first.document.accounts[0].pulls.map(row => row.banner), ['100','200','301','301','302','500']);
+  assert.equal(first.document.accounts[0].pulls[0].time, '2021-01-02 12:00:00');
+  const repeated = mergeWishFile(first.document, parseWishFile({ uid, wishes }));
+  assert.deepEqual(repeated.preview.map(row => [row.added,row.duplicates]), [[0,6]]);
+});
+
+test('Leyra Wish History rejects conflicting UIDs and numeric wish IDs', () => {
+  const uid = '777000001';
+  const item = pull(uid, '1795950000000000010', '200');
+  assert.throws(() => parseWishFile({ uid, wishes: [{ ...item, uid: '777000002' }] }), /does not match/);
+  assert.throws(() => parseWishFile({ uid, wishes: [{ ...item, id: Number(item.id) }] }), /invalid ID/);
+});
