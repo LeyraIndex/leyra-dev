@@ -1,3 +1,4 @@
+import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
 import { listSkeleton } from './skeleton.mjs?v=20261203.skeleton1';
 import { connectGameAdmin } from './game-admin.mjs?v=20261202.202';
 import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261202.107';
@@ -61,14 +62,27 @@ const formatOutcome = value => value ? String(value).replaceAll('_',' ') : 'Unav
 function panel(title,content) {
   return `<section class="panel details admin-card"><h3>${e(title)}</h3>${content}</section>`;
 }
-function dashboard(data) {
-  return `<div class="admin-metrics">${Object.entries(data.metrics).map(([label,count]) =>
-    panel(label,`<strong>${e(count)}</strong>`)).join('')}</div>
-    ${panel('System health',`<p>Supabase · Connected</p><p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p><p>Last successful synchronization · ${date(data.lastSync)}</p>`)}
-    <div class="admin-columns">
-    ${panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile pending')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.'))}
-    ${panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.'))}
-    ${panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'))}</div>`;
+function overviewLayout(metrics, links, sidebar) {
+  return `<div class="admin-overview-metrics admin-metrics">${metrics}</div>
+    <div class="admin-overview-layout">
+      <section class="admin-overview-section" aria-labelledby="admin-overview-shortcuts">
+        <h3 id="admin-overview-shortcuts">Workspace shortcuts</h3>${links}
+      </section>
+      <aside class="admin-overview-section" aria-labelledby="admin-overview-activity">
+        <h3 id="admin-overview-activity">Activity &amp; status</h3><div class="admin-overview-activity">${sidebar}</div>
+      </aside>
+    </div>`;
+}
+
+function dashboard(data,owner) {
+  const metrics = Object.entries(data.metrics).map(([label,count])=>panel(label,`<strong>${e(count)}</strong>`)).join('');
+  const activity = panel('System health',`<p>Supabase · Connected</p>
+    <p>Enka · ${data.enkaPause ? 'Cooldown until '+date(data.enkaPause) : data.imports.length ? 'Latest recorded attempt: '+e(formatOutcome(data.imports[0].outcome)) : 'Unavailable'}</p>
+    <p>Last successful synchronization · ${date(data.lastSync)}</p>`) +
+    panel('Recent registrations',data.recentUsers.map(x=>`<p>${e(x.display_name??x.username??'Profile pending')} · ${date(x.created_at)}</p>`).join('') || empty('No registrations.')) +
+    panel('Recent administration',data.recentActivity.map(x=>`<p>${e(x.action)} · ${date(x.created_at)}</p>`).join('') || empty('No activity recorded.')) +
+    panel('Recent import attempts',data.imports.map(x=>`<p>${link('players',x.profile_id,formatOutcome(x.outcome))} · ${date(x.created_at)}</p>`).join('') || empty('Import history unavailable.'));
+  return overviewLayout(metrics,quickAdminLinks(false,owner),activity);
 }
 function system(data) {
   return panel('Maintenance Mode',`<p>${data.maintenance?'Enabled':'Disabled'} · ${e(data.message)}</p>
@@ -203,11 +217,12 @@ const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
 function adminSwitcher(section,{preview=false,owner=false}={}) {
   const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>id!=='system'||owner||preview)]);
   const group = groups.find(([,ids])=>ids.includes(section)) ?? groups[0];
-  return `<nav class="admin-switcher" aria-label="Admin areas">${groups.map(([label,ids])=>
-    `<a href="${adminHref(ids[0],preview)}"${group[0]===label?' aria-current="true"':''}>${icon(sectionAppearance[ids[0]][0],17)}<span>${label}</span></a>`).join('')}</nav>
-    ${group[1].length > 1 ? `<nav class="admin-section-switcher" aria-label="${group[0]} sections">${group[1].map(id=>
-      `<a href="${adminHref(id,preview)}"${id===section?' aria-current="page"':''}>${sections[id]}</a>`).join('')}</nav>` : ''}`;
+  const mainTabs=groups.map(([label,ids])=>({key:label,title:label,to:adminHref(ids[0],preview)}));
+  const subTabs=group[1].map(id=>({key:id,title:sections[id],to:adminHref(id,preview)}));
+  return sectionSwitch('Console',mainTabs,group[0],false,false,'console')+
+    (subTabs.length>1 ? sectionSwitch(group[0],subTabs,section,false,false,`console-sub console-sub-${subTabs.length}`) : '');
 }
+
 function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
   return `${adminSwitcher(section,{preview,owner})}<header class="admin-workspace-hero">
     <div><p class="admin-kicker">ADMIN WORKSPACE</p><h1>Leyra Console</h1>
@@ -248,7 +263,12 @@ export function showAdminPreview(root, route) {
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
     : section === 'dashboard'
-      ? `<div class="admin-metrics">${[['Example users','4'],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join('')}</div>${quickAdminLinks(true)}`
+      ? overviewLayout(
+        [['Example accounts','4'],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join(''),
+        quickAdminLinks(true),
+        panel('Preview session','<p>Read only · No live services are queried by this dashboard.</p>')+
+        panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
+        panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are shown in User Management.</p>'))
       : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
   const [glyph,description]=sectionAppearance[section];
   root.innerHTML=`${adminHeading(section,{preview:true})}
@@ -321,7 +341,7 @@ export async function showAdmin(root,route,api,active) {
       const current=await api('admin',{operation:'read',section:readSection,...filter,offset});
       if(!active()||version!==requestId)return;
       data=current;
-      results.innerHTML=section==='dashboard'?quickAdminLinks(false,account.role==='Owner')+dashboard(data):section==='system'?system(data):
+      results.innerHTML=section==='dashboard'?dashboard(data,account.role==='Owner'):section==='system'?system(data):
         (data.rows.slice(0,20).map(item=>row(section,item,account.role,expandedUsers.has(item.id))).join('')||empty('No results.'));
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');

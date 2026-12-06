@@ -1,12 +1,6 @@
 /* Same shell and breakpoints as the Tier List. */
 #content[data-page="admin"] { width: min(var(--leyra-wide-page-max,1800px),calc(100% - 40px)); }
 @media (max-width:1050px) { #content[data-page="admin"] { width: calc(100% - 28px); } }
-.admin-switcher,.admin-section-switcher { display:flex; flex-wrap:wrap; align-items:center; gap:.3rem; padding:.3rem; margin-bottom:.65rem; }
-.admin-switcher { border:1px solid var(--line); background:var(--raised); border-radius:14px; }
-.admin-switcher a,.admin-section-switcher a { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; color:var(--muted); font-weight:650; text-decoration:none; padding:.48rem .7rem; border-radius:9px; min-height:40px; }
-.admin-switcher a[aria-current],.admin-section-switcher a[aria-current] { color:var(--text); background:color-mix(in srgb,var(--accent) 18%,var(--raised)); }
-.admin-section-switcher { padding:0; }
-.admin-section-switcher a { min-height:34px; font-size:.86rem; }
 .admin-workspace-hero { display:flex; flex-wrap:wrap; align-items:end; justify-content:space-between; gap:1rem; padding:clamp(.85rem,2.4vw,1.6rem); margin-block:.55rem 1rem; border:1px solid var(--line); border-radius:15px; background:radial-gradient(ellipse at 92% 8%,#9870d536,transparent 58%),var(--raised); }
 .admin-workspace-hero h1,.admin-workspace-hero p { margin:0; }
 .admin-workspace-hero h1 { font-size:clamp(1.7rem,3vw,2.5rem); line-height:1.15; margin-block:.25rem; }
@@ -26,8 +20,25 @@
 .admin-user-grid .admin-card { min-width:0; overflow-wrap:anywhere; }
 .admin-workspace-shell .admin-search label { min-width:0; }
 @media(max-width:600px) {
-  .admin-switcher { flex-wrap:nowrap; overflow-x:auto; }
-  .admin-switcher a { flex:none; }
   .admin-workspace-hero { align-items:start; }
   .admin-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+.console-switch { --switch-sections:5; }
+.console-sub-2-switch { --switch-sections:2; }
+.console-sub-3-switch { --switch-sections:3; }
+.admin-workspace-hero { min-block-size:clamp(7.5rem,10vw,11rem); align-items:center; }
+.admin-overview-metrics .admin-card { min-block-size:5.8rem; align-content:center; }
+.admin-overview-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); align-items:start; gap:clamp(.65rem,1.2vw,1.15rem); }
+.admin-overview-section { display:grid; gap:.7rem; min-width:0; }
+.admin-overview-section > h3 { margin:.3rem 0 0; font-size:1.04rem; }
+.admin-overview-section .admin-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
+.admin-overview-section .admin-quick-card { min-block-size:5.5rem; align-content:center; overflow-wrap:anywhere; }
+.admin-overview-activity { display:grid; gap:.65rem; min-width:0; }
+.admin-overview-activity .admin-card { min-width:0; overflow-wrap:anywhere; }
+@media (max-width:760px) {
+  .admin-overview-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:400px) {
+  .console-switch a { white-space:normal; overflow-wrap:anywhere; font-size:.65rem; }
 }
