@@ -98,7 +98,6 @@ function row(section,x,role,linksOpen=false) {
   const owner = role==='Owner';
   const canManage = canManageAccount(role, x.role);
   if (section==='users' || section==='roles') {
-    const auditLinks = `<a href="#admin/reports?query=${encodeURIComponent(x.id)}">Reports</a>`;
     const linkedAccounts = section==='users'
       ? `<details class="admin-user-links" data-user-links="${e(x.id)}"${linksOpen?' open':''}>
           <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
@@ -112,14 +111,19 @@ function row(section,x,role,linksOpen=false) {
           </div>
         </details>`
       : '';
-    return panel(x.display_name??x.username??'Profile pending',`<div class="admin-row-avatar">${avatar(x.avatar)}
-      <p>${e(x.username)} · Discord ${e(x.discord)} · ${e(x.role)} · ${x.suspended ? 'Suspended' : 'Active'}</p></div>
-      <p>Joined ${date(x.created_at)} · ${e(x.accounts)} verified accounts${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
-      <div class="actions">${x.is_public?link('users',x.username,'Public profile'):''}${auditLinks}
-      ${owner && canManage ? button('role',x.id,x.role==='Member'?'Promote to Developer':'Revoke Developer',x.role==='Member'?'Developer':'Member'):''}
-      ${section==='users' && canManage ? button(x.suspended?'restore':'suspend',x.id,x.suspended?'Lift suspension':'Suspend')+
-        button('moderate',x.id,'Moderate profile')+button('hide-profile',x.id,'Hide public profile'):''}</div>${linkedAccounts}${cloudWishes}`);
+    const display=x.display_name??x.username??'Profile pending';
+    return `<article class="panel details admin-card admin-person-card">
+      <button class="admin-person-heading admin-profile-trigger" type="button" aria-haspopup="dialog" data-console-user="${e(x.id)}">
+        ${profilePortrait(display,x.avatar)}
+        <span class="admin-person-name"><strong>${e(display)}</strong><small>@${e(x.username??'unknown')}</small></span>
+        <span class="admin-person-status" data-status="${x.suspended?'suspended':'active'}">${x.suspended?'Suspended':'Active'}</span>
+      </button>
+      <div class="admin-person-meta"><span class="admin-person-role">${icon('shield',14)} ${e(x.role)}</span>
+        <span>${icon('builds',14)} ${e(x.accounts)} verified accounts</span></div>
+      <p>Joined ${date(x.created_at)}${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
+      ${linkedAccounts}${cloudWishes}</article>`;
   }
+
   if (section==='linked' || section==='data') {
     const permitted = section==='data' || canManage;
     return panel(x.display_name??'Showcase unavailable',`<div class="admin-row-avatar">${avatar(x.avatar)}
@@ -340,14 +344,65 @@ const demoPanels = {
   system:['Maintenance mode','Preview of site-wide settings. Nothing can be changed here.','Toggle maintenance'],
 };
 
-function demoConsoleUserCard(item) {
-  const initials=item.name.split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('');
-  return `<article class="panel details admin-card admin-person-card" data-tone="${e(item.role.toLowerCase())}">
-    <header class="admin-person-heading">
-      <span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>
-      <div><h3>${e(item.name)}</h3><span>@${e(item.tag)}</span></div>
-      <span class="admin-person-status" data-status="${e(item.state.toLowerCase())}">${e(item.state)}</span>
+function profilePortrait(name, source) {
+  const initials=String(name??'').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('') || 'L';
+  return avatar(source) || `<span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>`;
+}
+
+function consoleProfileActions(section,user,role) {
+  const publicLink=user.is_public && user.username ? link('users',user.username,'Open public profile') : '';
+  const review = `<a href="#admin/reports?query=${encodeURIComponent(user.id)}">View reports</a>`;
+  const canManage=canManageAccount(role,user.role);
+  const management=canManage
+    ? (role==='Owner' && ['Member','Developer'].includes(user.role)
+        ? button('role',user.id,user.role==='Member'?'Promote to Developer':'Revoke Developer',user.role==='Member'?'Developer':'Member') : '')+
+      (section==='users' ? button(user.suspended?'restore':'suspend',user.id,user.suspended?'Lift suspension':'Suspend account')+
+        button('moderate',user.id,'Moderate profile')+button('hide-profile',user.id,'Hide public profile') : '')
+    : '';
+  return {navigation:publicLink+review, management};
+}
+
+function openConsoleProfile(root,user,actions,{preview=false,onAction}={}) {
+  const name=user.display_name??user.name??user.username??'Profile pending';
+  const displayTag=user.username??user.tag??'unknown';
+  const state=user.state??(user.suspended?'Suspended':'Active');
+  const presentDate=value=>value&&Number.isFinite(Date.parse(value))?date(value):'Not available';
+  const dialog=document.createElement('dialog');
+  dialog.className='admin-dialog admin-profile-dialog';
+  dialog.setAttribute('aria-labelledby','console-user-dialog-title');
+  dialog.innerHTML=`<header class="admin-profile-dialog-header">
+      ${profilePortrait(name,user.avatar)}
+      <div><h2 id="console-user-dialog-title">${e(name)}</h2><p>@${e(displayTag)}</p>
+        <div class="admin-profile-badges"><span>${e(user.role)}</span><span>${e(state)}</span></div></div>
+      <button type="button" class="button admin-profile-close" aria-label="Close profile actions" data-console-profile-close autofocus>×</button>
     </header>
+    <div class="admin-profile-dialog-body">
+      ${preview?'<p class="admin-profile-preview-note">Fictional account and activity. Actions are shown for preview only.</p>':''}
+      <dl class="admin-profile-facts"><div><dt>Registered</dt><dd>${e(presentDate(user.created_at))}</dd></div>
+        <div><dt>Last seen</dt><dd>${e(presentDate(user.last_seen_at))}</dd></div></dl>
+      <section><h3>Profile</h3><div class="admin-profile-actions">${actions.navigation||'<p>No public profile is available.</p>'}</div></section>
+      <section><h3>Manage account</h3><div class="admin-profile-actions">${actions.management||'<p>No actions available for your role.</p>'}</div></section>
+    </div>`;
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.querySelector('[data-console-profile-close]').onclick=()=>dialog.close();
+  dialog.addEventListener('click',event=>{
+    const trigger=event.target.closest('button[data-operation],a[href]');
+    if(!trigger||trigger.disabled||preview)return;
+    if(trigger.tagName==='A'){dialog.close();return;}
+    dialog.close();
+    onAction?.(trigger);
+  });
+  root.append(dialog);
+  dialog.showModal();
+}
+
+function demoConsoleUserCard(item) {
+  return `<article class="panel details admin-card admin-person-card" data-tone="${e(item.role.toLowerCase())}">
+    <button class="admin-person-heading admin-profile-trigger" type="button" aria-haspopup="dialog" data-demo-console-user="${e(item.tag)}">
+      ${profilePortrait(item.name)}
+      <span class="admin-person-name"><strong>${e(item.name)}</strong><small>@${e(item.tag)}</small></span>
+      <span class="admin-person-status" data-status="${e(item.state.toLowerCase())}">${e(item.state)}</span>
+    </button>
     <div class="admin-person-meta">
       <span class="admin-person-role">${icon('shield',14)} ${e(item.role)}</span>
       <span>${icon('builds',14)} ${item.accounts} linked ${item.accounts === 1 ? 'UID' : 'UIDs'}</span>
@@ -362,6 +417,13 @@ function demoConsoleUserCard(item) {
   </article>`;
 }
 
+function userRoleFilter(name,roles) {
+  return `<fieldset class="admin-status-filter admin-role-filter" data-admin-role-filter><legend>Role</legend>
+    <div>${[['','All roles'],...roles.map(role=>[role,role])].map(([value,label])=>
+      `<label><input type="radio" name="${name}" value="${e(value)}"${value?'':' checked'}><span>${e(label)}</span></label>`).join('')}</div>
+  </fieldset>`;
+}
+
 function userStatusFilter() {
   return `<fieldset class="admin-status-filter"><legend>Account status</legend>
     <div><label><input type="radio" name="userStatus" value="" checked><span>All accounts</span></label>
@@ -372,7 +434,8 @@ function userStatusFilter() {
 function readUserFilter(form, roleName) {
   const suspended=form.elements.userStatus?.value==='Suspended';
   const role=form.elements[roleName];
-  if(role)role.disabled=suspended;
+  const fieldset=form.querySelector('[data-admin-role-filter]');
+  if(fieldset)fieldset.disabled=suspended;
   return {query:form.elements.query.value.trim(),filter:suspended?'Suspended':role?.value||''};
 }
 
@@ -381,7 +444,7 @@ export function showAdminPreview(root, route) {
   const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
   const content = section === 'users'
     ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
-        ${picker('role','Role',[['','All roles'],...displayRoleHierarchy])}${userStatusFilter()}
+        ${userRoleFilter('role',displayRoleHierarchy)}${userStatusFilter()}
       </form><div class="admin-user-grid" data-demo-admin-results aria-live="polite"></div>`
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
@@ -409,6 +472,18 @@ export function showAdminPreview(root, route) {
       (!searchTerm||[item.name,item.tag].some(field=>field.toLowerCase().includes(searchTerm)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
   };
   target.addEventListener('click',event=>{
+    const open=event.target.closest('[data-demo-console-user]');
+    if(open){
+      const index=demoAdminUsers.findIndex(row=>row.tag===open.dataset.demoConsoleUser);
+      if(index<0)return;
+      const item=demoAdminUsers[index];
+      const fakeProfile={...item,created_at:new Date(Date.UTC(2026,10,4+index,13)).toISOString(),
+        last_seen_at:item.state==='Pending'?null:new Date(Date.UTC(2026,11,5-index%4,19)).toISOString()};
+      const disabled=label=>`<button type="button" class="button" disabled>${label}</button>`;
+      openConsoleProfile(root,fakeProfile,{navigation:disabled('Open public profile')+disabled('View reports'),
+        management:disabled('Change role')+disabled(item.state==='Suspended'?'Lift suspension':'Suspend account')+disabled('Moderate profile')},{preview:true});
+      return;
+    }
     const trigger=event.target.closest('[data-preview-cloud-delete]');
     const account=trigger && demoAdminUsers.find(item=>item.tag===trigger.dataset.previewCloudDelete);
     if(account)confirmCloudWishDeletion(root,{name:account.name,uid:'Demo',preview:true});
@@ -444,7 +519,7 @@ export async function showAdmin(root,route,api,active) {
   let filter={query:new URLSearchParams(search??'').get('query')??''};
   if(!['dashboard','system'].includes(section)){
     main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search${section==='users'?' admin-user-filter':''}"><label>Search <input name="query" type="search" maxlength="80" value="${e(filter.query)}"></label>
-      ${section==='users'?picker('filter','Role',[['','All roles'],...filters.users.filter(role=>role!=='Suspended')])+userStatusFilter():filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
+      ${section==='users'?userRoleFilter('filter',filters.users.filter(role=>role!=='Suspended'))+userStatusFilter():filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
       ${section==='audit'?'<label>Action<input name="filter"></label><label>Administrator<input name="admin"></label><label>From<input type="date" name="dateFrom"></label><label>To<input type="date" name="dateTo"></label>':''}
       <button class="button">Search</button></form>`;
     const filterForm=main.querySelector('.admin-search');
@@ -497,6 +572,13 @@ export async function showAdmin(root,route,api,active) {
   main.addEventListener('click',async event=>{
     const trigger=event.target.closest('button');
     if(!trigger)return;
+    if(trigger.dataset.consoleUser && ['users','roles'].includes(section)){
+      const user=data?.rows?.find(item=>item.id===trigger.dataset.consoleUser);
+      if(user)openConsoleProfile(root,user,consoleProfileActions(section,user,account.role),{
+        onAction: action=>{if(active())adminForm(root,action,data,api,load);},
+      });
+      return;
+    }
     if(trigger.dataset.page){offset+=20*Number(trigger.dataset.page);void load();return;}
     const {operation,id}=trigger.dataset;
     if(!operation)return;
