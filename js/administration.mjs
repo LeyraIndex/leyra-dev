@@ -153,6 +153,27 @@ const filters = {
   data:[...Object.entries(regions).filter(([id])=>id!=='global'),'Removal requests'],reports:reportStates,support:ticketStates,
 };
 
+function confirmCloudWishDeletion(root,{name,uid,preview=false},remove) {
+  const title=preview?'Delete cloud wishes? · Preview':'Delete cloud wishes?';
+  const fields=`<p><strong>${e(name)}</strong> · UID <strong>${e(uid)}</strong></p>
+    <p>This permanently removes the selected UID’s Wish history stored on Leyra.org. Local browser history and other UIDs are not affected.</p>
+    ${preview?'<p>This is a demo. No data will be deleted.</p>':
+      `<label>Type the UID to confirm<input name="confirmation" inputmode="numeric" autocomplete="off" maxlength="10" required></label>`}`;
+  const form=openForm(root,title,fields,async data=>{
+    if(preview)return;
+    if(data.confirmation!==uid)throw new Error('Type the selected UID exactly.');
+    await remove(data.confirmation);
+  });
+  const button=form.querySelector('button[type="submit"]');
+  button.textContent='Permanently delete cloud wishes';
+  button.classList.remove('primary');
+  button.classList.add('destructive');
+  button.disabled=true;
+  const input=form.elements.namedItem('confirmation');
+  if(input)input.oninput=()=>{button.disabled=input.value!==uid;};
+  return form;
+}
+
 function openForm(root,title,fields,submit) {
   const dialog = document.createElement('dialog');
   dialog.className = 'admin-dialog';
@@ -320,7 +341,7 @@ function demoConsoleUserCard(item) {
     <details class="admin-user-links admin-person-details">
       <summary>Cloud Wish history</summary>
       <div><p>No real Wish histories are loaded in this preview.</p>
-        <div class="actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></div>
+        <div class="actions"><button type="button" class="button destructive" data-preview-cloud-delete="${e(item.tag)}">Preview delete dialog</button></div></div>
     </details>
   </article>`;
 }
@@ -358,6 +379,11 @@ export function showAdminPreview(root, route) {
     target.innerHTML=demoAdminUsers.filter(item=>(!role||item.role===role)&&
       (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
   };
+  target.addEventListener('click',event=>{
+    const trigger=event.target.closest('[data-preview-cloud-delete]');
+    const account=trigger && demoAdminUsers.find(item=>item.tag===trigger.dataset.previewCloudDelete);
+    if(account)confirmCloudWishDeletion(root,{name:account.name,uid:'Demo',preview:true});
+  });
   form.addEventListener('input',renderUsers);
   form.onsubmit=event=>{event.preventDefault();renderUsers();};
   renderUsers();

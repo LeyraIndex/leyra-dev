@@ -26,7 +26,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-profile-cards';
+import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-delete-confirmation-dev';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-console-menu';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
@@ -308,7 +308,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
   const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
-  const standaloneOverview = ['settings','profileedit'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
+  const standaloneOverview = ['settings','profileedit','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
   const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
