@@ -210,7 +210,7 @@ function adminSwitcher(section,{preview=false,owner=false}={}) {
 }
 function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
   return `${adminSwitcher(section,{preview,owner})}<header class="admin-workspace-hero">
-    <div><p class="admin-kicker">LEYRA ADMIN</p><h1>Admin Panel</h1>
+    <div><p class="admin-kicker">ADMIN WORKSPACE</p><h1>Leyra Console</h1>
       <p>${preview?'Dev preview only. All records are fictional and actions are disabled.':'Manage accounts, content and site settings in one workspace.'}</p></div>
     <div class="admin-workspace-identity">${avatar(accountAvatar)||`<span class="settings-section-icon">${icon('shield',20)}</span>`}
       <div><strong>${e(preview?'Dev preview':name??'Administrator')}</strong><span>${e(preview?'Read only':role)}</span></div></div>
