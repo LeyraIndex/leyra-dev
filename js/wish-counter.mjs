@@ -691,11 +691,7 @@ export function showWishCounter(root, active) {
         <li>Check the UID and banner counts, then select <strong>Apply import</strong>. Repeat imports skip wishes already saved for that UID.</li>
       </ol>
       <p>Only choose the JSON with your wishes. Do not share private history links or access keys. If there is no file yet, Leyra cannot fetch it from the game.</p>
-      <h3>Other supported files</h3>
-      <ol>
-        <li>Have a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export or UIGF v4 JSON ready.</li>
-        <li>Click <strong>Import</strong>, choose the file, check the UID and pull counts, then apply. Supported reimports skip duplicates.</li>
-      </ol>
+      <p>You can also import a JSON backup exported from <strong>Paimon.moe Settings</strong>.</p>
       <p>Leyra reads only the file you choose. It does not open Genshin, scan your PC or ask for a HoYoverse login.</p>
       <h3>Read your stats</h3>
       <p>Click a banner to see its pulls and filter by stars. The breakdown shows your recorded drop rates and gaps between drops. Gaps are not exact pity if wishes are missing.</p>
