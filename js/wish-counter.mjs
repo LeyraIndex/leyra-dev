@@ -681,23 +681,22 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import a Leyra Wish Export file</h3>
       <div class="wish-help-link-marker">
-        <span><small>Link placeholder</small><br><code data-wish-help-marker>iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/main/LeyraWishExport.ps1"</code></span>
+        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <p class="wish-help-copy-status" role="status" data-wish-help-copy-status></p>
-      <p>Once the export is complete, <strong>Leyra-Wish-History.json</strong> is saved in <strong>Documents → Leyra</strong>.</p>
+      <p>Your export is saved as <strong>Leyra-Wish-History.json</strong> in <strong>Documents → Leyra</strong>.</p>
       <ol>
-        <li>Click <strong>Import</strong> and select the file.</li>
-        <li>Check your UID and the pulls listed under each banner.</li>
-        <li>Click <strong>Apply import</strong> to save your wishes. Leyra skips pulls you already imported.</li>
+        <li>Click <strong>Import</strong> and select the JSON file.</li>
+        <li>Check your UID and the number of pulls for each banner.</li>
+        <li>Click <strong>Apply import</strong>. Wishes you’ve already imported will be skipped.</li>
       </ol>
-      <p>Only choose the JSON with your wishes. Do not share private history links or access keys. If there is no file yet, Leyra cannot fetch it from the game.</p>
-      <p>You can also import a JSON backup exported from <strong>Paimon.moe Settings</strong>.</p>
-      <p>Leyra reads only the file you choose. It does not open Genshin, scan your PC or ask for a HoYoverse login.</p>
+      <p>You can also import a JSON backup from <strong>Paimon.moe Settings</strong>.</p>
+      <p>Leyra reads only the file you choose. Never share private history links or access keys.</p>
       <h3>Read your stats</h3>
-      <p>Click a banner to see its pulls and filter by stars. The breakdown shows your recorded drop rates and gaps between drops. Gaps are not exact pity if wishes are missing.</p>
+      <p>Click a banner to see its pulls and filter by stars. Missing wishes can affect the pity count.</p>
       <h3>Back up or delete</h3>
-      <p>Wishes stay in this browser. <strong>Export</strong> saves a complete Leyra backup. <strong>Delete</strong> removes only the selected UID, after you confirm. Make a backup first.</p>
+      <p>Wishes stay in this browser. <strong>Export</strong> saves a backup. <strong>Delete</strong> removes only the selected UID, after you confirm.</p>
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
