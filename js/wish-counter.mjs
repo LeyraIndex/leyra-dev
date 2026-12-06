@@ -675,6 +675,34 @@ export function showWishCounter(root, active) {
     else cancel.focus();
   }
 
+  function bindWishLinkCopy() {
+    const linkMarker = dialog.querySelector('[data-wish-help-marker]');
+    const copyMarker = dialog.querySelector('[data-copy-wish-help-marker]');
+    const toast = dialog.querySelector('[data-wish-help-copy-toast]');
+    const toastIcon = dialog.querySelector('[data-wish-help-toast-icon]');
+    const copyStatus = dialog.querySelector('[data-wish-help-copy-status]');
+    let toastTimer;
+    const showCopyToast = (state, message) => {
+      if (!dialog.open || !toast.isConnected) return;
+      clearTimeout(toastTimer);
+      toastIcon.textContent = state === 'success' ? '✓' : '!';
+      toast.dataset.state = state;
+      copyStatus.textContent = message;
+      toastTimer = setTimeout(() => {
+        delete toast.dataset.state;
+        copyStatus.textContent = '';
+      }, state === 'success' ? 2400 : 4800);
+    };
+    copyMarker.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(linkMarker.textContent);
+        showCopyToast('success', 'Copied to clipboard');
+      } catch {
+        showCopyToast('error', 'Could not copy. Select and copy the text instead.');
+      }
+    };
+  }
+
   root.querySelector('[data-wish-help]').onclick = () => {
     if (dialog.open || historyDialog.open || !active()) return;
     dialog.innerHTML = `<form method="dialog" class="wish-help">
@@ -703,37 +731,51 @@ export function showWishCounter(root, active) {
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
-    const linkMarker = dialog.querySelector('[data-wish-help-marker]');
-    const copyMarker = dialog.querySelector('[data-copy-wish-help-marker]');
-    const toast = dialog.querySelector('[data-wish-help-copy-toast]');
-    const toastIcon = dialog.querySelector('[data-wish-help-toast-icon]');
-    const copyStatus = dialog.querySelector('[data-wish-help-copy-status]');
-    let toastTimer;
-    const showCopyToast = (state, message) => {
-      if (!dialog.open || !toast.isConnected) return;
-      clearTimeout(toastTimer);
-      toastIcon.textContent = state === 'success' ? '✓' : '!';
-      toast.dataset.state = state;
-      copyStatus.textContent = message;
-      toastTimer = setTimeout(() => {
-        delete toast.dataset.state;
-        copyStatus.textContent = '';
-      }, state === 'success' ? 2400 : 4800);
-    };
-    copyMarker.onclick = async () => {
-      try {
-        await navigator.clipboard.writeText(linkMarker.textContent);
-        showCopyToast('success', 'Copied to clipboard');
-      } catch {
-        showCopyToast('error', 'Could not copy. Select and copy the text instead.');
-      }
-    };
+    bindWishLinkCopy();
     dialog.showModal();
   };
 
   importButton.onclick = () => {
     if (dialog.open || historyDialog.open || !active()) return;
-    fileInput.click();
+    dialog.innerHTML = `<form method="dialog" class="wish-import-dialog">
+      <h2 id="wish-import-title">Import wishes</h2>
+      <section class="wish-import-route" aria-label="Export guide placeholder">
+        <h3>Export guide</h3>
+      <div class="wish-help-link-marker">
+        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
+        <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
+      </div>
+      <div class="wish-help-copy-toast" data-wish-help-copy-toast>
+        <span class="wish-help-toast-icon" data-wish-help-toast-icon aria-hidden="true">✓</span>
+        <span role="status" aria-atomic="true" data-wish-help-copy-status></span>
+      </div>
+        <ol>
+          <li>Test</li>
+          <li>Test 2</li>
+          <li>Test 3</li>
+        </ol>
+      </section>
+      <section class="wish-import-route" aria-label="Import a JSON file">
+        <h3>Import your JSON file</h3>
+        <ol>
+          <li>Click <strong>Choose JSON file</strong> and select <strong>Leyra-Wish-History.json</strong> from <strong>Documents → Leyra</strong>. A Leyra or Paimon.moe JSON backup works too.</li>
+          <li>Check your UID and the pull counts by banner, then click <strong>Apply import</strong>.</li>
+        </ol>
+        <p>Your file is read in this browser. Nothing is uploaded.</p>
+      </section>
+      <div class="wish-actions">
+        <button class="button" type="submit">Close</button>
+        <button class="button primary" type="button" data-choose-wish-json autofocus>Choose JSON file</button>
+      </div>
+    </form>`;
+    dialog.oncancel = null;
+    bindWishLinkCopy();
+    dialog.querySelector('[data-choose-wish-json]').onclick = () => {
+      if (!active()) return;
+      dialog.close();
+      fileInput.click();
+    };
+    dialog.showModal();
   };
   fileInput.onchange = async () => {
     const [file] = fileInput.files;

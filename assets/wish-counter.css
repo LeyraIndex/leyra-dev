@@ -641,3 +641,7 @@
 @media (prefers-reduced-motion: reduce) {
   .wish-help-copy-toast { transform: none; transition: none; }
 }
+
+.wish-dialog .wish-import-dialog > .wish-import-route { padding-block: .75rem; }
+.wish-import-dialog .wish-import-route ol { margin-bottom: .45rem; }
+.wish-import-dialog .wish-import-route ol:last-child { margin-bottom: 0; }
