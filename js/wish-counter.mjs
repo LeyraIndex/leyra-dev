@@ -685,10 +685,11 @@ export function showWishCounter(root, active) {
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <p class="wish-help-copy-status" role="status" data-wish-help-copy-status></p>
+      <p>Once the export is complete, <strong>Leyra-Wish-History.json</strong> is saved in <strong>Documents → Leyra</strong>.</p>
       <ol>
-        <li>On Windows, open <strong>Documents → Leyra</strong> and look for <strong>Leyra-Wish-History.json</strong>.</li>
-        <li>In the Wish Counter, select <strong>Import</strong> and choose that JSON file.</li>
-        <li>Check the UID and banner counts, then select <strong>Apply import</strong>. Repeat imports skip wishes already saved for that UID.</li>
+        <li>Click <strong>Import</strong> and select the file.</li>
+        <li>Check your UID and the pulls listed under each banner.</li>
+        <li>Click <strong>Apply import</strong> to save your wishes. Leyra skips pulls you already imported.</li>
       </ol>
       <p>Only choose the JSON with your wishes. Do not share private history links or access keys. If there is no file yet, Leyra cannot fetch it from the game.</p>
       <p>You can also import a JSON backup exported from <strong>Paimon.moe Settings</strong>.</p>
