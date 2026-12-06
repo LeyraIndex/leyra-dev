@@ -686,6 +686,11 @@ export function showWishCounter(root, active) {
         <li>Check the UID and banner counts, then select <strong>Apply import</strong>. Repeat imports skip wishes already saved for that UID.</li>
       </ol>
       <p>Only choose the JSON with your wishes. Do not share private history links or access keys. If there is no file yet, Leyra cannot fetch it from the game.</p>
+      <details class="wish-help-export-folder">
+        <summary>Open the export folder with PowerShell</summary>
+        <p>After the JSON has already been saved, run this in PowerShell to open its folder. This command does not run an exporter.</p>
+        <pre><code>Invoke-Item -LiteralPath (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Leyra')</code></pre>
+      </details>
       <h3>Other supported files</h3>
       <ol>
         <li>Have a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export or UIGF v4 JSON ready.</li>

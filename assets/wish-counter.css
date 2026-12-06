@@ -597,3 +597,7 @@
 }
 .wish-import-banner-counts dt { font-size: .78rem; min-width: 0; overflow-wrap: anywhere; }
 .wish-import-banner-counts dd { margin: 0; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.wish-help-export-folder { margin: .55rem 0 .85rem; }
+.wish-help-export-folder summary { cursor: pointer; color: var(--accent); }
+.wish-help-export-folder pre { overflow-x: auto; max-width: 100%; padding: .5rem; border: 1px solid var(--line); border-radius: .4rem; }
