@@ -4,6 +4,10 @@ Temporary frontend-only layout copy of Leyra. Production remains at [Leyra](http
 
 The preview is served from https://leyra-org.github.io/leyra-dev/. Sign-in and API reads only work there if that origin is allowed in Supabase (Auth → URL Configuration → Redirect URLs, plus any origin allowlist in the `leyra` edge function). Host checks for preview-only behaviour live in `js/dev-host.mjs`.
 
+## Leaderboard scoring v2
+
+`js/scoring-v2.mjs` scores artifacts against a realistic top build (score 100). Profiles per character and mode live in `js/ranking-profiles-v2.mjs` (starting values) and are edited in Console › Content › Leaderboards. On this preview, saves stay as browser drafts and can be exported as JSON. Server setup: `docs/rankings-server.md`.
+
 ## Tests
 
 Run all unit tests with `node --test tests/*.test.mjs` (passing the `tests/` folder alone does not work). GitHub Actions runs a syntax check and the same tests on every push and pull request.
