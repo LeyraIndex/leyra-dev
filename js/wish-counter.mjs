@@ -200,6 +200,7 @@ export function showWishCounter(root, active) {
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
+  let exportInFlight = false;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
     if (!uid) return null;
@@ -348,7 +349,7 @@ export function showWishCounter(root, active) {
   function render() {
     const accounts = saved.document.accounts;
     dashboard.removeAttribute('aria-busy');
-    exportButton.disabled = !accounts.length;
+    exportButton.disabled = exportInFlight || !accounts.length;
     deleteButton.disabled = !accounts.length;
     renderAccounts(accounts);
     dashboard.innerHTML = '<div class="wish-banners" aria-label="Banner overview"></div><div data-wish-breakdown></div><div data-wish-activity></div>';
@@ -740,33 +741,26 @@ export function showWishCounter(root, active) {
     }
   };
   exportButton.onclick = async () => {
-    if (dialog.open || historyDialog.open || !await refreshStorage() || !active() ||
-        dialog.open || historyDialog.open || !saved.document.accounts.length) return;
-    const snapshot = saved.document;
-    dialog.innerHTML = `<h2 id="wish-import-title">Export Leyra backup</h2>
-      <section class="wish-import-route">
-        <p><strong>Leyra-wish.json</strong> saves all your imported accounts, original Wish IDs and recorded history. You can import the file later to restore your wishes.</p>
-        <p role="status" data-export-status></p>
-        <div class="wish-actions">
-          <button type="button" class="button primary" data-download-leyra autofocus>Download Leyra-wish.json</button>
-          <button type="button" class="button" data-close-export>Close</button>
-        </div>
-      </section>`;
-    dialog.oncancel = null;
-    const download = dialog.querySelector('[data-download-leyra]');
-    const status = dialog.querySelector('[data-export-status]');
-    dialog.querySelector('[data-close-export]').onclick = () => dialog.close();
-    download.onclick = async () => {
-      download.disabled = true;
-      status.textContent = '';
-      try {
-        const { document } = await buildLeyraWishExport(snapshot);
-        if (active() && dialog.open && download.isConnected) downloadWishJson(document, 'Leyra-wish.json');
-      } catch {
-        if (status.isConnected) status.textContent = 'Could not create the backup. Try again.';
-      } finally { download.disabled = false; }
-    };
-    dialog.showModal();
+    if (exportInFlight || dialog.open || historyDialog.open) return;
+    exportInFlight = true;
+    exportButton.disabled = true;
+    status.textContent = '';
+    try {
+      if (!await refreshStorage() || !active() || dialog.open || historyDialog.open) return;
+      if (!saved.document.accounts.length) {
+        status.textContent = 'No wish history to export.';
+        return;
+      }
+      const { document } = await buildLeyraWishExport(saved.document);
+      if (!active() || dialog.open || historyDialog.open) return;
+      downloadWishJson(document, 'Leyra-wish.json');
+      status.textContent = 'Backup download started.';
+    } catch {
+      if (active()) status.textContent = 'Could not create the backup. Try again.';
+    } finally {
+      exportInFlight = false;
+      if (active()) exportButton.disabled = !saved?.document.accounts.length;
+    }
   };
 
   void refreshStorage().then(ready => {
