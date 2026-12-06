@@ -681,7 +681,7 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import a Leyra Wish Export file</h3>
       <div class="wish-help-link-marker">
-        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
+        <span><small>Link placeholder</small><br><code data-wish-help-marker>iex (irm "https://raw.githubusercontent.com/Leyra-org/LeyraWishExport/main/LeyraWishExport.ps1"</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
       <p class="wish-help-copy-status" role="status" data-wish-help-copy-status></p>
