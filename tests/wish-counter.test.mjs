@@ -47,12 +47,12 @@ test('Character Event and Event-2 share pity, the four other pools are independe
   for (const key of ['200', '500', '100']) assert.equal(bannerSummary(result, key).pity, 0);
 });
 
-test('UIGF is conservative, duplicates are per UID, and native JSON round-trips', async () => {
-  const uigf = { info: { version: 'v4.2' }, hk4e: [{ uid: other, list: [
+test('Wish History remains conservative, duplicates are per UID, and native JSON round-trips', async () => {
+  const history = { uid: other, wishes: [
     { id: id(1), gacha_type: '301', item_id: '10000021', rank_type: '5', time: '2026-12-04 10:00:00' },
-  ] }] };
+  ] };
   const first = mergeWishFile(empty, data([wish(1, '301', 5), wish(2)]), confirm('301')).document;
-  const { document } = mergeWishFile(first, parseWishFile(uigf));
+  const { document } = mergeWishFile(first, parseWishFile(history));
   assert.equal(document.accounts.length, 2);
   assert.equal(account(document).pulls.length, 2);
   assert.equal(bannerSummary(document.accounts[1], '301').pity, null);

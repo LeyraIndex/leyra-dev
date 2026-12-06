@@ -5,7 +5,7 @@ import { api } from './api.mjs';
 import { isGameAsset } from './game.mjs';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.recorded-pity';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.wish-json-formats';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';

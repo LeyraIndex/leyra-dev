@@ -130,13 +130,12 @@ function paimonCountersWithin(pulls, groups) {
 
 export function parseWishFile(value) {
   const own = value?.format === 'leyra.wishes' && value.version === 1;
-  const uigf = /^v?4\.[0-2]$/.test(value?.info?.version ?? '') && Array.isArray(value?.hk4e);
-  const history = !own && !uigf && value !== null && typeof value === 'object' &&
+  const history = !own && value !== null && typeof value === 'object' &&
     Object.hasOwn(value, 'uid') && Array.isArray(value.wishes);
-  if (!own && !uigf && !history) {
-    throw new Error('Choose a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export, or UIGF v4 file.');
+  if (!own && !history) {
+    throw new Error('Choose a Leyra Wish History JSON, a Leyra backup, or a Paimon.moe Settings export.');
   }
-  const source = own ? value.accounts : uigf ? value.hk4e : [{ uid: value.uid, list: value.wishes }];
+  const source = own ? value.accounts : [{ uid: value.uid, list: value.wishes }];
   if (!Array.isArray(source) || source.length > 100) throw new Error('Invalid account list.');
   const seen = new Set();
   return { ...empty(), accounts: source.map(account => {
@@ -153,7 +152,7 @@ export function parseWishFile(value) {
       const item = Object.hasOwn(wishItemsById, String(itemId)) ? wishItemsById[String(itemId)] : null;
       const provided = (value, fallback) => value == null || value === '' ? fallback : value;
       return validPull({
-        id: row?.id, banner: row?.gacha_type ?? row?.uigf_gacha_type,
+        id: row?.id, banner: row?.gacha_type,
         rank: provided(row?.rank_type, item?.[1]), time: row?.time, itemId,
         name: provided(row?.name, item?.[0]),
       });
