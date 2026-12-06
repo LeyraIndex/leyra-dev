@@ -5,7 +5,7 @@ import { api } from './api.mjs';
 import { isGameAsset } from './game.mjs';
 import { regionLabel, uidRegion } from './regions.mjs';
 import { resolveIndexedUid } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
-import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.leyra-wish-history-import';
+import { bannerOrder, banners, bannerSummary, maxWishFileBytes, mergeWishFile, parseWishFile } from './wish-data.mjs?v=20261206.recorded-pity';
 import { loadWishes, saveWishes } from './wish-storage.mjs?v=20261205.wish-paimon-stats';
 import { assignPaimonUids, readPaimonExport } from './wish-paimon.mjs?v=20261205.wish-paimon-stats';
 import { buildLeyraWishExport, readLeyraWishSnapshot } from './wish-paimon-export.mjs?v=20261205.leyra-wish-export';
@@ -395,7 +395,7 @@ export function showWishCounter(root, active) {
     const list = visible.slice().reverse().slice(page * pageSize, (page + 1) * pageSize);
     const notes = [
       statuses.includes('estimate') && 'Estimated: the last recorded drop is more than six months before the latest wish in this banner history. Missing wishes can change the true count.',
-      statuses.includes('recorded') && 'Gaps count recorded wishes only. Your import has not been confirmed as continuous.',
+      statuses.includes('recorded') && 'Recorded only: missing pulls or a missing 5★ can change the true pity.',
       (importedPity !== null || importedFour !== null) && 'Imported pity values are from your Paimon.moe backup.',
       pulls.length && statuses.includes('unavailable') && '— means there is not enough reliable history to show this count.',
     ].filter(Boolean);
@@ -617,16 +617,9 @@ export function showWishCounter(root, active) {
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
       ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged. Available pity counters are kept for matching histories.</p>' : ''}
-      <ul class="wish-preview-accounts">${preview.map((row, i) => {
-        const account = incoming.accounts[i];
-        const available = statsBanners.filter(key => account.pulls.some(wish => wish.banner === key));
-        return `<li><strong>UID ${row.uid}</strong>
-          <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
-          ${available.length ? `<details><summary>Confirm continuous banner history</summary>
-            <p>Select only banners where this file contains every wish between its first and last record.</p>
-            ${available.map(key => `<label class="wish-coverage"><input type="checkbox" name="complete" value="${row.uid}:${key}"> ${bannerLabel(key)}</label>`).join('')}
-          </details>` : ''}</li>`;
-      }).join('')}</ul>
+      <ul class="wish-preview-accounts">${preview.map(row => `<li><strong>UID ${row.uid}</strong>
+        <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
+      </li>`).join('')}</ul>
       ${needsTargetConfirmation ? `<label class="wish-coverage"><input type="checkbox" name="confirm-targets" required>
         I checked the listed destination UIDs. My currently displayed UID is ${selected}.</label>` : ''}
       <p role="status" data-preview-status></p>
@@ -643,10 +636,9 @@ export function showWishCounter(root, active) {
     form.onsubmit = async event => {
       event.preventDefault();
       if (!active() || apply.disabled) return;
-      const complete = new Set(new FormData(form).getAll('complete'));
       apply.disabled = cancel.disabled = true;
       try {
-        const { document } = mergeWishFile(saved.document, incoming, complete);
+        const { document } = mergeWishFile(saved.document, incoming);
         const revision = await saveWishes(saved.revision, document);
         if (!active()) return;
         saved = { revision, document };

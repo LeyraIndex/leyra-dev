@@ -172,10 +172,10 @@ test('six calendar months are banner-local, month-end clamped, and strict at the
   assert.deepEqual(bannerSummary(snapshot, '301').fourStatus, {kind:'estimate',count:1});
   assert.deepEqual(bannerSummary(snapshot, '302').fiveStatus, {kind:'recorded',count:1});
   assert.deepEqual(bannerSummary(snapshot, '200').fourStatus, {kind:'recorded',count:0});
-  assert.deepEqual(bannerSummary(snapshot, '200').fiveStatus, {kind:'unavailable',count:null});
+  assert.deepEqual(bannerSummary(snapshot, '200').fiveStatus, {kind:'recorded',count:1});
 });
 
-test('unknown tail, no reset, or old unconfirmed counts reaching hard pity cannot be estimated', () => {
+test('unknown tail or old unconfirmed counts reaching hard pity cannot be estimated', () => {
   const reset = (banner, count) => [withTime(1, banner, 5, '2025-01-01 10:00:00'),
     ...Array.from({ length: count }, (_, n) => withTime(2+n, banner, 3, '2026-01-01 10:00:00'))];
   const five = (banner, count) => bannerSummary(importedAccount(reset(banner, count)), banner).fiveStatus;
@@ -204,4 +204,17 @@ test('confirmed ranges and valid Paimon snapshot counters retain exact status', 
   const stale = bannerSummary(account(after),'301');
   assert.deepEqual(stale.fiveStatus,{kind:'estimate',count:1});
   assert.deepEqual(stale.fourStatus,{kind:'unavailable',count:null});
+});
+
+test('5-star pity shows the recorded pull count when no 5-star is in the import', () => {
+  const snapshot = count => importedAccount(Array.from({ length:count }, (_, n) => wish(n+1, '301', n % 10 === 0 ? 4 : 3)));
+  const summary = bannerSummary(snapshot(50), '301');
+  assert.equal(summary.pity, null);
+  assert.deepEqual(summary.fiveStatus, {kind:'recorded',count:50});
+  assert.deepEqual(bannerSummary(snapshot(50), '302').fiveStatus, {kind:'unavailable',count:null});
+  assert.deepEqual(bannerSummary(snapshot(90), '301').fiveStatus, {kind:'unavailable',count:null});
+  const after = importedAccount([wish(1, '301', 5), ...Array.from({ length:4 }, (_, n) => wish(n+2, '301', 3))]);
+  assert.deepEqual(bannerSummary(after, '301').fiveStatus, {kind:'recorded',count:4});
+  const unknown = importedAccount([wish(1, '301', null), wish(2, '301', 3)]);
+  assert.deepEqual(bannerSummary(unknown, '301').fiveStatus, {kind:'unavailable',count:null});
 });

@@ -236,11 +236,19 @@ export function bannerSummary(account, banner) {
   const sinceFour = lastFour >= start ? recordedSinceFour : null;
   const importedPity = account.paimonCounters?.[banner]?.legendary ?? null;
   const importedFour = account.paimonCounters?.[banner]?.rare ?? null;
+  const hardPity = banner === '302' ? 80 : 90;
+  // No recorded reset: a known-rarity history below hard pity can be shown as
+  // a recorded count, but never as exact pity without the missing reset.
+  const recordedWithoutFive = lastFive < 0 && lastUnknown < 0 && pulls.length > 0 && pulls.length < hardPity;
+  const fiveStatus = importedPity === null && recordedWithoutFive
+    ? { kind: 'recorded', count: pulls.length }
+    : counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
+      anchor: pulls[lastFive], latest: pulls[latest], hardPity });
+
   return {
     pulls, lastFive: pulls[lastFive] ?? null,
     pity, sinceFour, recordedSinceFive, recordedSinceFour, importedPity, importedFour,
-    fiveStatus: counterStatus({ exact: importedPity ?? pity, recorded: recordedSinceFive,
-      anchor: pulls[lastFive], latest: pulls[latest], hardPity: banner === '302' ? 80 : 90 }),
+    fiveStatus,
     fourStatus: counterStatus({ exact: importedFour ?? sinceFour, recorded: recordedSinceFour,
       anchor: pulls[lastFour], latest: pulls[latest] }),
   };
