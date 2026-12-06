@@ -1,3 +1,4 @@
+import { isDevPreview } from './dev-host.mjs';
 const profiles = ['Asterwind', 'Moonlace', 'Glazebloom', 'Velvet Comet', 'Echofern', 'Dawnweaver',
   'Pearl Mist', 'Frost Ember', 'Cinderlark', 'Silver Kite', 'Lotus Halo', 'Cloudberry',
   'Thistlemoon', 'Starling', 'Jade Lantern', 'Solstice', 'Lilac Tide', 'Snowveil',
@@ -18,7 +19,7 @@ function random(seed) {
 }
 
 export function isShowcaseDemoHost({ hostname = '', pathname = '' } = {}) {
-  return hostname === 'leyraindex.github.io' && (pathname === '/leyra-dev' || pathname.startsWith('/leyra-dev/'));
+  return isDevPreview({ hostname, pathname });
 }
 
 const rand = random(50218);

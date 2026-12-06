@@ -1,4 +1,4 @@
-import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
+import { currentRoute, linkRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 export const navigationGroups = {

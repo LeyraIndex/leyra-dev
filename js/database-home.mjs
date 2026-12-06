@@ -1,7 +1,7 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
+import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const entries = [
   { key:'characters', title:'Characters', glyph:'nav-portrait', label:'The roster', description:'Explore character talents, constellations and ascension materials.', tags:['Elements','Talents','Ascension'], image:'assets/database-rotation/furina-icon.webp' },

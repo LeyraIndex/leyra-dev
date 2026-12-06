@@ -1,16 +1,16 @@
-import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
+import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 import { showcaseCardLimit } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { showcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
-import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
+import { showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
 import { showcaseEndgame } from './showcase-endgame.mjs?v=20261205.showcase-demo-shelves';
 import { isLeyraUsername } from './username.mjs';
-import { personalCard, characterSelector } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
+import { personalCard, characterSelector } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { characterBuildScoreLink } from './build-score.mjs?v=20261205.yelan-leaderboard';
+import { characterBuildScoreLink } from './build-score.mjs?v=20261206.dev-review';
 import { regionLabel, regions, uidRegion } from './regions.mjs';
-import { isPublicId, publicUid } from './data.mjs?v=20261202.209';
+import { isPublicId, publicUid } from './data.mjs?v=20261205.alpha-031';
 import { isGameAsset } from './game.mjs';
-import { icon } from './icons.mjs?v=20261204.uid-banner-actions1';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const escapeText = value => String(value ?? '—').replace(/[&<>"']/g, char => entities[char]);
@@ -102,12 +102,12 @@ export function showcaseResultSkeleton({ demo = false, count = showcaseCardLimit
   return `<ul class="showcase-directory-grid showcase-list-limited" aria-hidden="true">${showcaseSkeletonCards(count, { demo })}</ul>`;
 }
 
-export function status(message) {
-  return `<p class="feedback" role="status">${escapeText(message)}</p>`;
+export function status(message, { retry = false } = {}) {
+  return `<p class="feedback" role="status">${escapeText(message)}${retry ? ' <button class="button" type="button" data-retry>Try again</button>' : ''}</p>`;
 }
 
-export function errorPage(message) {
-  return `${heading('Data unavailable', escapeText(message))}<a class="button" href="#players">Browse showcases or import by UID</a>`;
+export function errorPage(message, { retry = false } = {}) {
+  return `${heading('Data unavailable', escapeText(message))}${retry ? '<button class="button primary" type="button" data-retry-route>Try again</button> ' : ''}<a class="button" href="#players">Browse showcases or import by UID</a>`;
 }
 
 function showcaseShelves(demo, { loading, favoriteCount, recentCount }) {

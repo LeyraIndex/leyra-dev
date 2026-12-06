@@ -1,13 +1,13 @@
-import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
-import { listSkeleton } from './skeleton.mjs?v=20261203.skeleton1';
-import { connectGameAdmin } from './game-admin.mjs?v=20261202.202';
-import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261202.107';
-import { escapeText as e } from './views.mjs?v=20261202.209';
+import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
+import { listSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
+import { connectGameAdmin } from './game-admin.mjs?v=20261206.dev-review';
+import { connectAnnouncementsAdmin } from './announcement-admin.mjs?v=20261206.dev-review';
+import { escapeText as e } from './views.mjs?v=20261206.dev-review';
 import { isGameAsset } from './game.mjs';
-import { maskedUid } from './data.mjs?v=20261202.209';
+import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regions, regionLabel } from './regions.mjs';
 
-import { icon } from './icons.mjs?v=20261201.2';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);

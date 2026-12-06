@@ -1,8 +1,8 @@
 import { genshinStatIcon } from './genshin-stat-icons.mjs?v=20261202.329';
 import { artifactCV, artifactRating, totalArtifactCV, totalCVRating, slots } from './cv.mjs?v=20261204.leyra-dev-total-cv-colors';
-import { publicUid } from './data.mjs?v=20261202.209';
+import { publicUid } from './data.mjs?v=20261205.alpha-031';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { icon } from './icons.mjs?v=20261201.9';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const themes = {
   Anemo: ['#b2ffe5', '#257963', '#102f2e'],
@@ -162,6 +162,6 @@ export function personalCard(build, settings, interactive = false, titleId = 'pe
           ${!showCv || cv === null ? '' : `<span class="card-artifact-cv" data-rating="${cardText(rating)}" title="CV-based rating: ${cardText(rating)}">${cv.toFixed(1)}<span class="card-artifact-cv-label"> CV · ${rating}</span></span>`}</div>`
         : `<p class="card-unavailable">${slot} · No artifact reported</p>`}</section>`).join('')}
     </div>
-    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyraindex.github.io'}</span></footer>
+    <span class="card-footer-brand"><img draggable="false" src="assets/leyra.svg" alt=""> Leyra.</span><footer class="personal-card-foot"><span>${displayName ? `<span class="card-owner-name">${cardText(displayName)}</span>` : ''}${displayName && displayUid ? '<span class="card-owner-divider"> · </span>' : ''}${displayUid ? `<span class="card-owner-uid">${cardText(displayUid)}</span>` : ''}</span><span>${stamp ? `Updated ${cardText(stamp)}` : 'leyra-org.github.io'}</span></footer>
   </article></div>${data.incomplete && build.playerId && !build.savedName ? `<p class="card-refresh-note">This snapshot is missing artifact values. <a href="#players/${encodeURIComponent(build.playerId)}">Refresh the player profile</a> to retrieve the latest showcase.</p>` : ''}`;
 }

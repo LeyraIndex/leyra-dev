@@ -1,10 +1,10 @@
-import { routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
+import { routeHref } from './routes.mjs?v=20261206.dev-review';
 import { bannerImageUrl } from './banner-image.mjs';
-import { escapeText } from './views.mjs?v=20261202.209';
-import { maskedUid } from './data.mjs?v=20261202.209';
+import { escapeText } from './views.mjs?v=20261206.dev-review';
+import { maskedUid } from './data.mjs?v=20261205.alpha-031';
 import { regionLabel } from './regions.mjs';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { icon } from './icons.mjs?v=20261201.2';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const imagePattern = /^data:image\/webp;base64,[A-Za-z0-9+/]+={0,2}$/;
 const discordAvatar = /^https:\/\/cdn\.discordapp\.com\/(?:avatars\/\d+\/[a-z0-9_]+|embed\/avatars\/\d+)\.(?:png|webp|jpe?g|gif)$/i;

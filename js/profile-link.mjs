@@ -1,4 +1,4 @@
-import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261204.leyra-dev-discord1';
+import { connectPrivacy, pendingVerificationFor } from './account-privacy.mjs?v=20261206.dev-review';
 
 import { readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 

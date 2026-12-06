@@ -1,5 +1,5 @@
-import { navigate } from './routes.mjs?v=20261205.showcase-favourites-path';
-import { icon } from './icons.mjs?v=20261201.2';
+import { navigate } from './routes.mjs?v=20261206.dev-review';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 function renderAvatar(target, avatar) {
   if (target.dataset.url === (avatar ?? '')) return;

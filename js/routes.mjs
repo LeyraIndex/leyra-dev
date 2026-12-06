@@ -1,3 +1,4 @@
+import { isDevPreviewHost } from './dev-host.mjs';
 // Route keys stay hash-shaped for compatibility with existing navigation.
 import { uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 const sections = new Set([
@@ -8,8 +9,8 @@ const sections = new Set([
 ]);
 
 const pagesRoot = '/leyra-dev';
-const pagesHost = url => ['leyra-org.github.io','leyraindex.github.io'].includes(url.hostname);
-export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ['leyra-org.github.io','leyraindex.github.io'].includes(hostname);
+const pagesHost = url => isDevPreviewHost(url.hostname);
+export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || isDevPreviewHost(hostname);
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');

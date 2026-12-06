@@ -1,6 +1,12 @@
 # Leyra Dev
 
-Temporary frontend-only layout copy of Leyra. Production remains at [Leyra](https://leyraindex.vercel.app/). No private Git history, database, backend files, or credentials are included. Discord sign-in uses Leyra's existing account service; the preview permits reads but not writes to production data. Its OAuth return URL is https://leyraindex.github.io/leyra-dev/.
+Temporary frontend-only layout copy of Leyra. Production remains at [Leyra](https://leyraindex.vercel.app/). No private Git history, database, backend files, or credentials are included. Discord sign-in uses Leyra's existing account service; the preview permits reads but not writes to production data. Its OAuth return URL is https://leyra-org.github.io/leyra-dev/.
+
+The preview is served from https://leyra-org.github.io/leyra-dev/. Sign-in and API reads only work there if that origin is allowed in Supabase (Auth → URL Configuration → Redirect URLs, plus any origin allowlist in the `leyra` edge function). Host checks for preview-only behaviour live in `js/dev-host.mjs`.
+
+## Tests
+
+Run all unit tests with `node --test tests/*.test.mjs` (passing the `tests/` folder alone does not work). GitHub Actions runs a syntax check and the same tests on every push and pull request.
 
 When moving approved layout changes back to the production repository, apply the frontend design diff only. Do not copy the Pages base path, noindex rules, external asset substitutions, or preview-only auth and API rules back to production.
 

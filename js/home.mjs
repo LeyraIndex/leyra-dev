@@ -1,6 +1,6 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { release } from './data.mjs?v=20261205.alpha-031';
-import { escapeText as e } from './views.mjs?v=20261202.209';
+import { escapeText as e } from './views.mjs?v=20261206.dev-review';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 import { connectHomeWishes } from './home-wishes.mjs?v=20261205.reduce-motion';
@@ -31,7 +31,7 @@ const databaseLinks = [
   ['builds', 'Artifacts', 'Set bonuses and piece details', '#artifacts'],
 ];
 const progressLinks = [
-  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.png'],
+  ['nav-checklist', 'Achievement Tracker', 'Mark achievements and track completion', '#achievements', 'iris', 'assets/achievement-icons/UI_AchievementIcon_O001.webp'],
   ['spark', 'Wish Counter', 'Import and review your wish history', '#tools/wish', 'iris', 'assets/event-art/hero-fate.webp'],
   ['notes', 'Upgrade Calculator', 'Plan levels, talents and materials', '#tools/calculator', 'iris', 'assets/home/progress/heros-wit.webp'],
   ['bookmark', 'My Collection', 'Organize your characters and weapons', '#my-collection', 'iris', 'assets/home/progress/collection-chest.webp'],

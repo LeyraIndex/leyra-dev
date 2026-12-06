@@ -1,12 +1,14 @@
-import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261205.showcase-favourites-path';
-import { api } from './api.mjs?v=20261204.leyra-dev-discord1';
-import { connectAccountMenu } from './account-menu.mjs?v=20261206.mobile-account-tiles';
-import { icon } from './icons.mjs';
+import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
+import { api } from './api.mjs?v=20261204.planner-linked-read';
+import { connectAccountMenu } from './account-menu.mjs?v=20261206.dev-review';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
+import { isDevPreviewHost } from './dev-host.mjs';
 import { forgetVerification, readVerification } from './uid-verification.mjs?v=20261203.uid-resume1';
 
 const project = 'https://rtofktdkjdblvwozdwil.supabase.co';
 const publishableKey = 'sb_publishable_pL8gRoB-DmRjBh4dZOBFDg_mZKKVvay';
-const redirectTo = 'https://leyraindex.github.io/leyra-dev/';
+// Return to whichever preview host started sign-in; both must be allowed in Supabase Auth.
+const redirectTo = new URL('/leyra-dev/', isDevPreviewHost(location.hostname) ? location.origin : 'https://leyra-org.github.io').href;
 const returnKey = 'leyra-dev.discord.return';
 const callbackFields = ['code', 'error', 'error_code', 'error_description', 'error_uri'];
 
@@ -79,7 +81,7 @@ export async function connectAccount(mobile) {
   accountSettings = {
     currentUser: () => user?.id,
     identity: () => user ? { ...accountIdentity(user), joinedAt: user.created_at, headerName: user.user_metadata?.leyra_show_header_name !== false } : null,
-    leaderboardSyncEnabled: new URL(redirectTo).origin !== 'https://leyraindex.github.io',
+    leaderboardSyncEnabled: !isDevPreviewHost(new URL(redirectTo).hostname),
     async fetchLeaderboardFavorites(owner) {
       if (!user || owner !== user.id) throw new Error('Sign in again to sync favorites.');
       const { data, error } = await auth.getUser();

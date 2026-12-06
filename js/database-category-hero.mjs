@@ -1,4 +1,4 @@
-import { icon } from './icons.mjs?v=20261204.leyra-dev-nav-medal';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
 const categories = {
   characters: {

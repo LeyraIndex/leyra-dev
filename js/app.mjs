@@ -1,50 +1,51 @@
+import { isDevPreview } from './dev-host.mjs';
 import { connectShowcaseHero } from './showcase-hero.mjs?v=20261205.showcase-help';
 import { createShowcaseDiscovery } from './showcase-discovery.mjs?v=20261205.showcase-discover';
 import { connectShowcaseShelfDrag } from './showcase-shelf-drag.mjs?v=20261205.showcase-live-search';
 import { paintShowcaseNamecard } from './showcase-namecard.mjs?v=20261205.showcase-namecards';
 import { connectRecentShowcases, rememberShowcase, recentShowcases } from './showcase-recent.mjs?v=20261205.showcase-favorites-tab';
-import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
+import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261206.dev-review';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.console-fast-tabs';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.dev-review';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
-import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
-import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261205.yelan-leaderboard';
-import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261204.leyra-dev-discord1';
-import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-element-bonus';
+import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261206.dev-review';
+import { buildScorePage, isBuildScoreCharacter, connectCharacterFilter, replaceRankingResults } from './build-score.mjs?v=20261206.dev-review';
+import { clearShowcase, loadBuild, loadShowcase } from './showcase-cache.mjs?v=20261206.dev-review';
+import { personalCard } from './personal-card.mjs?v=20261206.dev-review';
 import { leaderboardsEnabled } from './features.mjs';
-import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
+import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261206.dev-review';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.mobile-account-tiles';
-import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
-import { isPublicId } from './data.mjs?v=20261202.209';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.dev-review';
+import { api, setApiSessionProvider } from './api.mjs?v=20261204.planner-linked-read';
+import { isPublicId } from './data.mjs?v=20261205.alpha-031';
 import { catalogue } from './game.mjs';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { downloadCard } from './card.mjs?v=20261204.leyra-dev-talents-right30';
 import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-dev-weapon-inset';
-import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
-import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
-import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { consoleAccessTtl, consolePageSkeleton, showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-fast-tabs';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-console-menu';
-import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
-import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
+import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261206.dev-review';
+import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261206.dev-review';
+import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261206.dev-review';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.dev-review';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-review';
+import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261206.dev-review';
+import * as views from './views.mjs?v=20261206.dev-review';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
 import { watchVerificationRefresh } from './signature-refresh.mjs?v=20261204.uid-auto-signature1';
-import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261205.showcase-matching-skeletons';
-import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261205.progress-big-icons';
+import { connectProfileFavorite, connectPlayerFavorites, readPlayerFavorites } from './player-favorites.mjs?v=20261206.dev-review';
+import { home, connectHomepage, announcementPage, announcementList } from './home.mjs?v=20261206.dev-review';
 
-import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261205.reduce-motion';
+import { databaseHome, databaseSwitch, connectDatabaseArt } from './database-home.mjs?v=20261206.dev-review';
 import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right';
-import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-card-copy';
-import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
+import { progressHome, progressSwitch } from './progress-home.mjs?v=20261206.dev-review';
+import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261206.dev-review';
 
 import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 
-import { showAchievements } from './achievements.mjs?v=20261205.local-achievement-icons';
+import { showAchievements } from './achievements.mjs?v=20261206.dev-review';
 
-import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261205.showcase-favourites-path';
+import { tierList, switchTierListView, tierListSkeleton } from './tier-list.mjs?v=20261206.dev-review';
 
 import { connectDesktopCardScale } from './desktop-card-scale.mjs?v=20261204.leyra-dev-desktop-card-zoom';
 
@@ -52,7 +53,7 @@ import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.
 
 const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
-const isDevAdminPreview = ['leyra-org.github.io','leyraindex.github.io'].includes(location.hostname) && (location.pathname === '/leyra-dev' || location.pathname.startsWith('/leyra-dev/'));
+const isDevAdminPreview = isDevPreview(location);
 const guestConsoleEntry = document.querySelector('[data-dev-console-entry]');
 if (guestConsoleEntry) guestConsoleEntry.hidden = !isDevAdminPreview;
 // Use the same markup before and after the app starts, including on return to Home.
@@ -395,12 +396,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     adminEntry.hidden = !isDevAdminPreview && !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
-      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.teyvat-relic-hero');
+      const { showEventCalendar } = await import('./event-calendar.mjs?v=20261206.dev-review');
       if (isCurrent()) showEventCalendar(content, isCurrent);
     } else if (section === 'tools') {
       if (rawId === 'calculator' && !extra) {
         backTo = '#tools';
-        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261205.uid-collections');
+        const { showMaterialPlanner } = await import('./material-planner.mjs?v=20261206.dev-review');
         if (isCurrent()) {
           const loaded = showMaterialPlanner(content, isCurrent, reader => readLinkedPreview(reader, isCurrent),
             {collectionOwner:()=>accountSettings?.currentUser()});
@@ -409,7 +410,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.wish-import-destinations');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.dev-review');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();
@@ -443,7 +444,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       databaseView.innerHTML = databaseHome();
       disconnectDatabaseArt = connectDatabaseArt(databaseView, isCurrent);
     } else if (section === 'my-collection') {
-      const { showCollection } = await import('./collection.mjs?v=20261205.uid-collections');
+      const { showCollection } = await import('./collection.mjs?v=20261206.dev-review');
       if (!isCurrent()) return;
       const loaded = showCollection(content,{active:isCurrent,collectionOwner:()=>accountSettings?.currentUser(),
         loadLinked:reader=>readLinkedPreview(reader,isCurrent)});
@@ -481,7 +482,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'build-score') {
       const requested = params.get('character') === 'Arlecchino Vaporize' ? 'Arlecchino' : params.get('character');
       // This deterministic fixture is only available by explicit opt-in on GitHub Pages.
-      const showPreviewInPicker = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
+      const showPreviewInPicker = isDevPreview(location);
       const demo = showPreviewInPicker && params.get('demo') === 'vodyanitsa' && requested === 'Vodyanitsa' ?
         await import('./vodyanitsa-demo.mjs?v=20261204.leyra-dev-role-set-rv') : null;
       let selected = demo?.demoVodyanitsa.name ?? (isBuildScoreCharacter(requested) ? requested : '');
@@ -586,7 +587,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       if (section === 'about' && params.has('privacy')) content.querySelector('#privacy-information')?.scrollIntoView();
     }
   } catch (error) {
-    if (isCurrent()) (databaseView ?? content).innerHTML = views.errorPage(error.message);
+    if (isCurrent()) (databaseView ?? content).innerHTML = views.errorPage(error.message, { retry: true });
   }
   clearTimeout(loadingTimer);
   if (isCurrent()) {
@@ -620,7 +621,10 @@ function connectDirectory({ form, result, fetchRows, render, isCurrent, onSubmit
       const rows = await fetchRows(offset);
       if (isCurrent() && token === request) result.innerHTML = render(rows, offset);
     } catch (error) {
-      if (isCurrent() && token === request) result.innerHTML = views.status(error.message);
+      if (isCurrent() && token === request) {
+        result.innerHTML = views.status(error.message, { retry: true });
+        result.querySelector('[data-retry]')?.addEventListener('click', () => void update(reset, showSkeleton), { once: true });
+      }
     } finally {
       if (isCurrent() && token === request) result.removeAttribute('aria-busy');
     }
@@ -1138,7 +1142,7 @@ function connectRankingCards(isCurrent, demoBuild) {
 
 function connectBuild(build, isCurrent, embedded = false) {
   connectArtifactAnalyzer(content, () => build.savedName || build.id?.startsWith('s-') ?
-    savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true, githubSetScoring: location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/') }), isCurrent);
+    savedRequest('get', { id:build.id, analysis:true }) : api('build', { id:build.id, analysis:true, githubSetScoring: isDevPreview(location) }), isCurrent);
   let disconnectCard = connectRankingDetails(content.querySelector('#build-card-view'));
   disconnectTooltips = () => { disconnectCard?.(); };
   const card = content.querySelector('#build-card-view');
@@ -1429,6 +1433,10 @@ window.addEventListener('leyra:routechange', () => {
   }
   setDirty(false);
   void route(true);
+});
+// "Try again" on a failed page load re-runs the current route.
+document.addEventListener('click', event => {
+  if (event.target.closest?.('[data-retry-route]')) void route(true);
 });
 window.addEventListener('beforeunload', event => {
   if (!dirtyPage) return;

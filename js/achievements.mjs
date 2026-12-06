@@ -1,14 +1,14 @@
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
-import { publicUid } from './data.mjs?v=20261202.209';
-import { escapeText as e } from './views.mjs?v=20261202.209';
+import { publicUid } from './data.mjs?v=20261205.alpha-031';
+import { escapeText as e } from './views.mjs?v=20261206.dev-review';
 import { isGameAsset } from './game.mjs';
-import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261204.achievement-geometry';
+import { achievementPageSkeleton, achievementSkeletonParts } from './skeleton.mjs?v=20261206.console-fast-tabs';
 import { achievementStats, completionPercent, versionCompare, achievementImportSources, previewAchievementImport, almostDoneCategories } from './achievement-data.mjs?v=20261203.almostdone1';
-import { routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
+import { routeHref } from './routes.mjs?v=20261206.dev-review';
 
 function img(file) {
   const local = /^(?:UI_AchievementIcon_[A-Za-z0-9_]+|UI_ItemIcon_201)$/.test(file ?? '');
-  const source = local ? `assets/achievement-icons/${file}.png` : 'assets/leyra.svg';
+  const source = local ? `assets/achievement-icons/${file}.webp` : 'assets/leyra.svg';
   return `<img src="${source}" alt="" width="24" height="24" loading="lazy" decoding="async" data-fallback>`;
 }
 const gems = count => `<span class="achievement-gems">${img('UI_ItemIcon_201')} ${count.toLocaleString('en-GB')}</span>`;
@@ -61,7 +61,7 @@ export async function showAchievements(root, categoryId, {api, userId, active, i
     accounts=account?.owned??[];
     groups=data.groups;
     achievements=data.achievements;
-  }catch(error){if(active()){main.classList.remove('skeleton-shell');main.removeAttribute('aria-hidden');main.textContent=error.message;};return;}
+  }catch(error){if(active()){main.classList.remove('skeleton-shell');main.removeAttribute('aria-hidden');main.innerHTML=`<p class="feedback" role="status">${e(error.message)} <button class="button" type="button" data-retry-route>Try again</button></p>`;};return;}
   const linkedDefault=(accounts.find(item=>item.primary)??accounts[0])?.id;
   let hasSavedLocal=false;
   try{hasSavedLocal=Boolean(userId&&localStorage.getItem(storageKey));}catch{}

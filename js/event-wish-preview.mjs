@@ -1,4 +1,4 @@
-import { rankingDetail } from './game-database.mjs?v=20261205.event-wish-details';
+import { rankingDetail } from './game-database.mjs?v=20261206.dev-review';
 import { isGameAsset } from './game.mjs';
 
 export function connectEventWishPreview(page) {

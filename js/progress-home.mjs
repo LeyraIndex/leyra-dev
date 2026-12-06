@@ -1,11 +1,11 @@
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { sectionSwitch } from './section-switch.mjs?v=20261205.section-switches';
+import { sectionSwitch } from './section-switch.mjs?v=20261205.settings-switch';
 
 const cards = [
   { key:'achievements', title:'Achievement Tracker', to:'#achievements',
     text:'Mark achievements as completed and see what’s left by category.', tags:['Checklist','Categories'],
-    art:'assets/achievement-icons/UI_AchievementIcon_O001.png' },
+    art:'assets/achievement-icons/UI_AchievementIcon_O001.webp' },
   { key:'wish', title:'Wish Counter', to:'#tools/wish',
     text:'Import your wish history, check pity and back up your pulls as JSON.', tags:['Pity','Wish history','Local backups'],
     art:'assets/event-art/hero-fate.webp' },

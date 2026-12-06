@@ -1,9 +1,9 @@
 import { rvDisplayPoints, rvDisplayScore } from './rv-display.mjs?v=20261204.leyra-dev-rv-cap99';
 import { gameAsset, isGameAsset } from './game.mjs';
-import { escapeText as e } from './views.mjs?v=20261202.110';
-import { icon } from './icons.mjs?v=20261201.2';
+import { escapeText as e } from './views.mjs?v=20261206.dev-review';
+import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 
-import { databaseCategoryHero } from './database-category-hero.mjs?v=20261205.database-larger-icons';
+import { databaseCategoryHero } from './database-category-hero.mjs?v=20261206.dev-review';
 
 const endpoint='https://rtofktdkjdblvwozdwil.supabase.co/functions/v1/leyra-game';
 export const categories={characters:'Characters',weapons:'Weapons',artifacts:'Artifacts'};
