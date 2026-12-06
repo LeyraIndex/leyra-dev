@@ -90,12 +90,8 @@ function row(section,x,role,linksOpen=false) {
           <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
       : '';
     const cloudWishes = section==='users' && owner && canManage
-      ? `<details class="admin-user-links">
-          <summary>Cloud Wish history</summary>
-          <div>
-            <p>Cloud storage is not available yet. This action will only affect wishes stored on Leyra.org, never local browser history.</p>
-            <button type="button" class="button destructive" disabled>Delete cloud wishes</button>
-          </div>
+      ? `<details class="admin-user-links" data-admin-cloud-wishes="${e(x.id)}">
+          <summary>Cloud Wish history</summary><div data-cloud-admin-output></div>
         </details>`
       : '';
     return panel(x.display_name??x.username??'Profile pending',`<div class="admin-row-avatar">${avatar(x.avatar)}
@@ -287,6 +283,39 @@ export async function showAdmin(root,route,api,active) {
     }catch(error){if(active()&&version===requestId)results.textContent=error.message;}
     finally{if(active()&&version===requestId)results.removeAttribute('aria-busy');}
   }
+  results.addEventListener('toggle',async event=>{
+    const details=event.target;
+    if(!details.matches('[data-admin-cloud-wishes]')||!details.open||account.role!=='Owner')return;
+    const target=details.dataset.adminCloudWishes;
+    const output=details.querySelector('[data-cloud-admin-output]');
+    const reload=async()=>{
+      output.textContent='Loading cloud history…';
+      try{
+        const {rows,supporter}=await api('wish-cloud',{operation:'admin_list',target});
+        if(!active()||!details.isConnected)return;
+        const entries=rows.map(({uid,count})=>`<p><strong>UID ${e(uid)}</strong> · ${e(count)} pulls
+          <button type="button" class="button destructive" data-admin-cloud-delete="${e(uid)}">Delete cloud wishes</button></p>`).join('');
+        output.innerHTML=`<p>Changes here never affect local browser data.</p>
+          <button type="button" class="button" data-admin-cloud-supporter="${!supporter}">${supporter?'Revoke Cloud Supporter access':'Grant Cloud Supporter access'}</button>
+          ${entries||'<p>No cloud wishes stored.</p>'}<p data-admin-cloud-status role="status"></p>`;
+      }catch(error){if(active()&&details.isConnected)output.textContent=error.code==='wish_cloud_disabled'?'Cloud storage is not available yet.':error.message;}
+    };
+    output.onclick=async ev=>{
+      const button=ev.target.closest('button');
+      if(!button||button.disabled||!active())return;
+      const uid=button.dataset.adminCloudDelete;
+      const supporter=button.dataset.adminCloudSupporter;
+      if(uid&&window.prompt('Permanently delete only this UID’s cloud wishes. Type the Genshin UID to confirm.')!==uid)return;
+      if(!uid&&supporter==null)return;
+      button.disabled=true;
+      try{
+        await api('wish-cloud',uid ? {operation:'admin_delete',target,uid,confirmation:uid} : {operation:'supporter_set',target,enabled:supporter==='true'});
+        if(active()&&details.isConnected)await reload();
+      }catch(error){if(active()&&details.isConnected)output.querySelector('[data-admin-cloud-status]').textContent=error.message;}
+      finally{button.disabled=false;}
+    };
+    await reload();
+  },true);
   results.addEventListener('toggle',async event=>{
     const details=event.target;
     if(!details.matches('[data-user-links]'))return;

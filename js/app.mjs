@@ -26,7 +26,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.dev-admin-preview';
+import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.wish-cloud-draft';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.showcase-favourites-path';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
@@ -391,7 +391,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         }
       } else if (['wish','wish-counter'].includes(rawId) && !extra) {
         backTo = '#tools';
-        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.wish-import-destinations');
+        const { showWishCounter } = await import('./wish-counter.mjs?v=20261206.wish-cloud-draft');
         if (isCurrent()) showWishCounter(content, isCurrent);
       } else if (!rawId) {
         content.innerHTML = progressHome();

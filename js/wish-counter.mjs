@@ -199,6 +199,8 @@ export function showWishCounter(root, active) {
   let chartAccount, activity;
   const rangesByUid = new Map();
   let importRequest = 0;
+  let importDestination = 'local';
+  let cloudAccountRef;
   let exportInFlight = false;
   const identities = new Map(), pendingIdentities = new Map(), attemptedIdentities = new Set();
   const identityFor = uid => {
@@ -735,6 +737,86 @@ export function showWishCounter(root, active) {
     dialog.showModal();
   };
 
+  // Cloud storage is distinct from IndexedDB. Nothing is sent before review and confirmation.
+  const cloudRequest = (operation, options={}) => api('wish-cloud',{operation,...options});
+  const nativeAccount = (uid,pulls) => ({format:'leyra.wishes',version:1,accounts:[{uid,pulls}]});
+
+  function previewCloudImport(account, request, accountRef) {
+    const {uid,pulls}=account;
+    dialog.innerHTML = `<form>
+      <h2 id="wish-import-title">Review Leyra.org import</h2>
+      <p>UID <strong>${e(uid)}</strong> · ${countFormat.format(pulls.length)} recorded pulls.</p>
+      ${importBannerCounts(pulls)}
+      <p>This uploads the selected Wish history to your signed-in Leyra account. It does not update this browser’s local history.</p>
+      <label class="wish-coverage"><input type="checkbox" required> Save these wishes on Leyra.org.</label>
+      <p role="status" data-preview-status></p>
+      <div class="wish-actions"><button type="button" class="button" data-cancel>Cancel</button>
+      <button type="submit" class="button primary">Save to Leyra.org</button></div>
+    </form>`;
+    const form=dialog.querySelector('form'),submit=form.querySelector('button[type=submit]');
+    const cancel=form.querySelector('[data-cancel]');
+    cancel.onclick=()=>dialog.close();
+    dialog.oncancel=ev=>{if(submit.disabled)ev.preventDefault();};
+    form.onsubmit=async ev=>{
+      ev.preventDefault();
+      if(!active() || request!==importRequest || submit.disabled || !form.reportValidity())return;
+      const body={uid,pulls,accountRef};
+      if(new TextEncoder().encode(JSON.stringify({...body,action:'wish-cloud',operation:'import'})).length>450000) {
+        form.querySelector('[data-preview-status]').textContent='This history exceeds the cloud file limit. You can still import it locally.';
+        return;
+      }
+      submit.disabled=cancel.disabled=true;
+      try{
+        const saved=await cloudRequest('import',body);
+        if(!active()||!form.isConnected)return;
+        status.textContent=`Saved on Leyra.org: ${countFormat.format(saved.added)} new · ${countFormat.format(saved.duplicates)} duplicate.`;
+        dialog.close();
+      }catch(error){if(active()&&form.isConnected)form.querySelector('[data-preview-status]').textContent=error.message;}
+      finally{submit.disabled=cancel.disabled=false;}
+    };
+    dialog.showModal();
+  }
+
+  async function showCloudCopies() {
+    dialog.innerHTML=`<form method="dialog" class="wish-help">
+      <h2 id="wish-import-title">Wish history on Leyra.org</h2>
+      <p>These are cloud copies, separate from the wishes in this browser.</p>
+      <div data-cloud-copy-list>Loading…</div><p data-cloud-copy-status role="status"></p>
+      <div class="wish-actions"><button class="button" type="submit">Close</button></div>
+    </form>`;
+    dialog.oncancel=null;
+    const list=dialog.querySelector('[data-cloud-copy-list]'),notice=dialog.querySelector('[data-cloud-copy-status]');
+    const fetchRows=async()=>{
+      try{
+        const {rows}=await cloudRequest('list');
+        if(!active()||!list.isConnected)return;
+        list.innerHTML=rows.map(({uid,count})=>`<section class="wish-import-route"><p><strong>UID ${e(uid)}</strong> · ${countFormat.format(count)} pulls</p>
+          <div class="wish-actions"><button type="button" class="button" data-cloud-download="${e(uid)}">Download JSON</button>
+          <button type="button" class="button destructive" data-cloud-delete="${e(uid)}">Delete cloud copy</button></div></section>`).join('') || '<p>No wishes saved on Leyra.org.</p>';
+      }catch(error){if(active()&&list.isConnected)list.textContent=error.message;}
+    };
+    list.onclick=async ev=>{
+      const button=ev.target.closest('button');
+      if(!button||button.disabled||!active())return;
+      const uid=button.dataset.cloudDownload??button.dataset.cloudDelete;
+      if(!uid)return;
+      if(button.dataset.cloudDelete&&window.prompt('This only deletes the cloud copy. Type the Genshin UID to confirm.')!==uid)return;
+      button.disabled=true;
+      try{
+        if(button.dataset.cloudDownload){
+          const history=await cloudRequest('read',{uid});
+          if(active()&&list.isConnected)downloadWishJson(nativeAccount(history.uid,history.wishes),'Leyra-Cloud-Wishes.json');
+        }else{
+          await cloudRequest('delete',{uid,confirmation:uid});
+          if(active()&&list.isConnected){notice.textContent='Cloud copy removed. Local history is unchanged.';await fetchRows();}
+        }
+      }catch(error){if(active()&&list.isConnected)notice.textContent=error.message;}
+      finally{button.disabled=false;}
+    };
+    if(!dialog.open)dialog.showModal();
+    await fetchRows();
+  }
+
   importButton.onclick = () => {
     if (dialog.open || historyDialog.open || !active()) return;
     dialog.innerHTML = `<form method="dialog" class="wish-import-dialog">
@@ -767,8 +849,9 @@ export function showWishCounter(root, active) {
             <p id="wish-local-import-note">Available to everyone. Your wishes stay in this browser.</p>
           </div>
           <div class="wish-import-destination wish-import-destination-cloud">
-            <button class="button" type="button" aria-describedby="wish-cloud-import-note" disabled>Import to Leyra.org</button>
-            <p id="wish-cloud-import-note"><strong>Coming soon.</strong> Planned for Supporters, Developers and Owners.</p>
+            <button class="button" type="button" aria-describedby="wish-cloud-import-note" data-choose-cloud-json disabled>Import to Leyra.org</button>
+            <p id="wish-cloud-import-note">Cloud storage is not available yet.</p>
+            <button type="button" class="button" data-manage-cloud-wishes hidden>Manage cloud copies</button>
           </div>
         </div>
       </section>
@@ -778,15 +861,34 @@ export function showWishCounter(root, active) {
     </form>`;
     dialog.oncancel = null;
     bindWishLinkCopy();
-    dialog.querySelector('[data-choose-wish-json]').onclick = () => {
+    const local=dialog.querySelector('[data-choose-wish-json]'),cloud=dialog.querySelector('[data-choose-cloud-json]');
+    const note=dialog.querySelector('#wish-cloud-import-note'),manage=dialog.querySelector('[data-manage-cloud-wishes]');
+    const choose = destination => {
       if (!active()) return;
+      importDestination=destination;
       dialog.close();
       fileInput.click();
     };
+    local.onclick=()=>choose('local');
+    cloud.onclick=()=>{if(cloudAccountRef)choose('cloud');};
+    manage.onclick=()=>void showCloudCopies();
     dialog.showModal();
+    cloudAccountRef=undefined;
+    void cloudRequest('access').then(({eligible,accountRef})=>{
+      if(!active()||!dialog.open||!cloud.isConnected)return;
+      cloudAccountRef=accountRef;
+      cloud.disabled=eligible!==true || typeof accountRef!=='string';
+      manage.hidden=false;
+      note.textContent=eligible ? 'Private to your signed-in Leyra account.' : 'Cloud import is for Supporters, Developers and Owners.';
+    }).catch(error=>{
+      if(active()&&cloud.isConnected&&error.code==='authentication_required') note.textContent='Sign in to check whether Cloud Import is available to your account.';
+    });
   };
   fileInput.onchange = async () => {
     const [file] = fileInput.files;
+    const destination=importDestination;
+    const accountRef=cloudAccountRef;
+    importDestination='local';
     fileInput.value = '';
     if (!file) return;
     const request = ++importRequest;
@@ -798,6 +900,13 @@ export function showWishCounter(root, active) {
       const paimon = snapshot ? null : readPaimonExport(raw, wishItems);
       const incoming = paimon ? null : parseWishFile(snapshot ?? raw);
       if (!active() || request !== importRequest) return;
+      if (destination==='cloud') {
+        if (paimon?.some(account=>!account.uid)) throw new Error('Use a file with a Genshin UID, or import it locally first.');
+        const parsed=paimon ? assignPaimonUids(paimon,[]) : incoming;
+        if(parsed.accounts.length!==1 || !parsed.accounts[0].pulls.length) throw new Error('Cloud import needs one UID with at least one wish per file. Multi-UID backups can still be imported locally.');
+        previewCloudImport(parsed.accounts[0],request,accountRef);
+        return;
+      }
       if (!paimon && !incoming.accounts.some(account => account.pulls.length)) throw new Error('This file contains no Genshin wishes.');
       if (!await refreshStorage() || request !== importRequest) return;
       status.textContent = '';
