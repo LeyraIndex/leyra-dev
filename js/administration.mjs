@@ -237,10 +237,62 @@ function quickAdminLinks(preview=false,owner=false) {
     `<a class="admin-quick-card" href="${adminHref(id,preview)}">${icon(sectionAppearance[id][0],18)}<strong>${sections[id]}</strong><span>${sectionAppearance[id][1]}</span></a>`).join('')}</div>`;
 }
 const demoAdminUsers = [
-  {name:'Example member',tag:'demo-member',role:'Member',accounts:2},
-  {name:'Example supporter',tag:'demo-supporter',role:'Supporter',accounts:1},
-  {name:'Example developer',tag:'demo-dev',role:'Developer',accounts:0},
-  {name:'Example owner',tag:'demo-owner',role:'Owner',accounts:1},
+  {
+    "name": "Mira Vale",
+    "tag": "demo-mira",
+    "role": "Member",
+    "state": "Active",
+    "accounts": 2
+  },
+  {
+    "name": "Kael Orion",
+    "tag": "demo-kael",
+    "role": "Supporter",
+    "state": "Active",
+    "accounts": 1
+  },
+  {
+    "name": "Nova Ash",
+    "tag": "demo-nova",
+    "role": "Developer",
+    "state": "Active",
+    "accounts": 0
+  },
+  {
+    "name": "Ivy Sol",
+    "tag": "demo-ivy",
+    "role": "Owner",
+    "state": "Active",
+    "accounts": 1
+  },
+  {
+    "name": "Ren Frost",
+    "tag": "demo-ren",
+    "role": "Member",
+    "state": "Suspended",
+    "accounts": 0
+  },
+  {
+    "name": "Sora Finch",
+    "tag": "demo-sora",
+    "role": "Member",
+    "state": "Active",
+    "accounts": 3
+  },
+  {
+    "name": "Eli Dawn",
+    "tag": "demo-eli",
+    "role": "Supporter",
+    "state": "Active",
+    "accounts": 2
+  },
+  {
+    "name": "Lina Voss",
+    "tag": "demo-lina",
+    "role": "Member",
+    "state": "Pending",
+    "accounts": 0
+  }
 ];
 const demoPanels = {
   data:['Example showcase','Public showcase and saved-build management preview.','Delete UID profile'],
@@ -264,7 +316,7 @@ export function showAdminPreview(root, route) {
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
     : section === 'dashboard'
       ? overviewLayout(
-        [['Example accounts','4'],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join(''),
+        [['Example accounts',demoAdminUsers.length],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join(''),
         quickAdminLinks(true),
         panel('Preview session','<p>Read only · No live services are queried by this dashboard.</p>')+
         panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
@@ -285,7 +337,7 @@ export function showAdminPreview(root, route) {
     const query=form.elements.query.value.trim().toLowerCase(),role=form.elements.role.value;
     target.innerHTML=demoAdminUsers.filter(item=>(!role||item.role===role)&&
       (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(item=>
-      panel(item.name,`<p>Fictional account · ${item.role}</p><p>${item.accounts} example linked accounts</p>
+      panel(item.name,`<p>Fictional account · ${item.role} · ${item.state}</p><p>${item.accounts} example linked accounts</p>
         <details class="admin-user-links"><summary>Cloud Wish history</summary>
           <div><p>No real Wish histories are loaded in this preview.</p>${actions}</div></details>`)).join('') || empty('No examples match your search.');
   };

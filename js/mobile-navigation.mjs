@@ -104,6 +104,7 @@ export function connectMobileNavigation({ nav }) {
       const guest = document.createElement('div');
       guest.className = 'mobile-guest-actions mobile-menu-group';
       for (const item of document.querySelectorAll('.desktop-guest-actions a')) {
+        if (item.closest('li[hidden]')) continue;
         const link = item.cloneNode(true);
         if (linkRoute(item) === '#settings/privacy') link.href = routeHref('#settings/appearance');
         decorate(link);

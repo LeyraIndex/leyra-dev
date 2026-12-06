@@ -26,8 +26,8 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-dashboard';
-import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.showcase-favourites-path';
+import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.dev-console-menu';
+import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-console-menu';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
 import { connectProfileLink } from './profile-link.mjs?v=20261204.leyra-dev-discord1';
@@ -52,6 +52,9 @@ import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.
 
 const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
+const isDevAdminPreview = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
+const guestConsoleEntry = document.querySelector('[data-dev-console-entry]');
+if (guestConsoleEntry) guestConsoleEntry.hidden = !isDevAdminPreview;
 // Use the same markup before and after the app starts, including on return to Home.
 const homeBoot = content.querySelector(':scope > .skeleton-boot');
 const homeSkeleton = homeBoot?.cloneNode(true);
@@ -372,7 +375,6 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     }
     const adminEntry = document.querySelector('#admin-menu-entry');
-    const isDevAdminPreview = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
     const isAdminStaff = ['Owner','Developer'].includes(availability.role);
     adminEntry.hidden = !isDevAdminPreview && !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
