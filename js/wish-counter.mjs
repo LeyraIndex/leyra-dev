@@ -1,5 +1,4 @@
 import { wishBreakdown, wishGapTone } from './wish-breakdown.mjs?v=20261205.wish-scroll-drops';
-import { parseWishCsv } from './wish-csv.mjs?v=20261205.wish-file-import';
 import { escapeText as e } from './views.mjs?v=20261204.leyra-dev-preview-picker';
 import { icon } from './icons.mjs';
 import { api } from './api.mjs';
@@ -176,7 +175,7 @@ export function showWishCounter(root, active) {
             <circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 4.2 1.8c-1 .9-1.7 1.1-1.7 2.7m0 2.5h.01"/>
           </svg><span>Help</span>
         </button>
-        <input type="file" accept=".json,application/json,.csv,text/csv" hidden data-wish-file>
+        <input type="file" accept=".json,application/json" hidden data-wish-file>
       </div>
     </section>
     <p role="status" data-wish-status></p>
@@ -672,7 +671,7 @@ export function showWishCounter(root, active) {
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import your history</h3>
       <ol>
-        <li>Have a Leyra backup, Paimon.moe Settings export, UIGF v4 JSON, or a CSV with original Wish IDs ready.</li>
+        <li>Have a Leyra backup, Paimon.moe Settings export or UIGF v4 JSON ready.</li>
         <li>Click <strong>Import</strong>, choose the file, check the UID and pull counts, then apply. Supported reimports skip duplicates.</li>
       </ol>
       <p>Leyra reads only the file you choose. It does not open Genshin, scan your PC or ask for a HoYoverse login.</p>
@@ -687,32 +686,8 @@ export function showWishCounter(root, active) {
   };
 
   importButton.onclick = () => {
-    if (dialog.open || !active()) return;
-    dialog.innerHTML = `<h2 id="wish-import-title">Import wishes</h2>
-      <p class="wish-import-privacy">Leyra reads only the file you choose. It does not open Genshin, read its files or cache, or ask for a HoYoverse login or private history link.</p>
-      <section class="wish-import-route" aria-label="JSON backup">
-        <h3>JSON backup</h3>
-        <p>Choose a Leyra backup, a Paimon.moe Settings export or a UIGF v4 Genshin file.</p>
-        <button class="button primary" type="button" data-pick-wishes="json" autofocus>Choose JSON file</button>
-      </section>
-      <section class="wish-import-route" aria-label="CSV wish records">
-        <h3>CSV wish records</h3>
-        <p>Use an existing table with your UID, per-wish IDs, banner types and timestamps. Export it as UTF-8 CSV without rounding long Wish IDs.</p>
-        <p>Use the <a href="docs/wish-counter/leyra-wish-template.csv" download>CSV template</a> for the column names. A history file can contain every banner and any dates.</p>
-        <button class="button" type="button" data-pick-wishes="csv">Choose CSV file</button>
-      </section>
-      <p class="wish-import-privacy">Your history stays in this browser. Leyra cannot fetch new wishes from the game.</p>
-      <div class="wish-actions"><button class="button" type="button" data-cancel>Close</button></div>`;
-    dialog.oncancel = null;
-    dialog.querySelector('[data-cancel]').onclick = () => dialog.close();
-    for (const button of dialog.querySelectorAll('[data-pick-wishes]')) {
-      button.onclick = () => {
-        fileInput.accept = button.dataset.pickWishes === 'csv' ? '.csv,text/csv' : '.json,application/json';
-        dialog.close();
-        fileInput.click();
-      };
-    }
-    dialog.showModal();
+    if (dialog.open || historyDialog.open || !active()) return;
+    fileInput.click();
   };
   fileInput.onchange = async () => {
     const [file] = fileInput.files;
@@ -720,12 +695,11 @@ export function showWishCounter(root, active) {
     if (!file) return;
     const request = ++importRequest;
     try {
-      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON or CSV file up to 40 MiB.');
+      if (file.size > maxWishFileBytes) throw new Error('Choose a JSON file up to 40 MiB.');
       const contents = (await file.text()).replace(/^\uFEFF/, '');
-      const csv = /\.csv$/i.test(file.name);
-      const raw = csv ? parseWishCsv(contents) : JSON.parse(contents);
-      const snapshot = csv ? null : await readLeyraWishSnapshot(raw);
-      const paimon = csv || snapshot ? null : readPaimonExport(raw, wishItems);
+      const raw = JSON.parse(contents);
+      const snapshot = await readLeyraWishSnapshot(raw);
+      const paimon = snapshot ? null : readPaimonExport(raw, wishItems);
       const incoming = paimon ? null : parseWishFile(snapshot ?? raw);
       if (!active() || request !== importRequest) return;
       if (!paimon && !incoming.accounts.some(account => account.pulls.length)) throw new Error('This file contains no Genshin wishes.');
