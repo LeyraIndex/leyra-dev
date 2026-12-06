@@ -42,3 +42,26 @@
 @media (max-width:400px) {
   .console-switch a { white-space:normal; overflow-wrap:anywhere; font-size:.65rem; }
 }
+
+.admin-person-card {
+  --person-accent:#d0b4f7;
+  display:grid; gap:.68rem; align-content:start;
+  background:radial-gradient(ellipse at 2% 5%,color-mix(in srgb,var(--person-accent) 9%,transparent),transparent 51%),var(--settings-surface);
+}
+.admin-person-card[data-tone="supporter"] { --person-accent:#e9bb78; }
+.admin-person-card[data-tone="developer"] { --person-accent:#9cc8fc; }
+.admin-person-card[data-tone="owner"] { --person-accent:#efadd3; }
+.admin-person-heading { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:.65rem; }
+.admin-person-heading h3 { margin:0 0 .11rem; font-size:clamp(.94rem,1.3vw,1.08rem); }
+.admin-person-heading div > span { color:var(--muted); font-size:.78rem; }
+.admin-person-avatar { display:grid; place-items:center; inline-size:2.55rem; block-size:2.55rem; border-radius:50%; font-weight:750; color:var(--person-accent); background:color-mix(in srgb,var(--person-accent) 16%,var(--raised)); border:1px solid color-mix(in srgb,var(--person-accent) 30%,var(--line)); }
+.admin-person-status { justify-self:end; display:inline-flex; align-items:center; gap:.3rem; padding:.17rem .42rem; color:#b0e8c9; font-size:.72rem; white-space:nowrap; border-radius:5rem; background:#27503b66; }
+.admin-person-status::before { content:''; width:.34rem; height:.34rem; border-radius:50%; background:currentColor; }
+.admin-person-status[data-status="pending"] { color:#f3cf92; background:#59432166; }
+.admin-person-status[data-status="suspended"] { color:#ffc0bf; background:#642d3266; }
+.admin-person-meta { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem .65rem; color:var(--muted); font-size:.77rem; }
+.admin-person-meta > span { display:inline-flex; align-items:center; gap:.25rem; }
+.admin-person-meta .admin-person-role { color:var(--person-accent); border-radius:5rem; padding:.16rem .43rem; background:color-mix(in srgb,var(--person-accent) 12%,transparent); }
+.admin-person-meta .admin-person-demo { margin-inline-start:auto; }
+.admin-person-details { border-top:1px solid var(--line); padding-top:.45rem; }
+@media (max-width:380px) { .admin-person-heading { gap:.4rem; } .admin-person-avatar { inline-size:2.1rem; block-size:2.1rem; } }

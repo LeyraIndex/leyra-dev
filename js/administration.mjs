@@ -304,10 +304,30 @@ const demoPanels = {
   system:['Maintenance mode','Preview of site-wide settings. Nothing can be changed here.','Toggle maintenance'],
 };
 
+function demoConsoleUserCard(item) {
+  const initials=item.name.split(/\s+/).slice(0,2).map(part=>part.charAt(0)).join('');
+  return `<article class="panel details admin-card admin-person-card" data-tone="${e(item.role.toLowerCase())}">
+    <header class="admin-person-heading">
+      <span class="admin-person-avatar" aria-hidden="true">${e(initials)}</span>
+      <div><h3>${e(item.name)}</h3><span>@${e(item.tag)}</span></div>
+      <span class="admin-person-status" data-status="${e(item.state.toLowerCase())}">${e(item.state)}</span>
+    </header>
+    <div class="admin-person-meta">
+      <span class="admin-person-role">${icon('shield',14)} ${e(item.role)}</span>
+      <span>${icon('builds',14)} ${item.accounts} linked ${item.accounts === 1 ? 'UID' : 'UIDs'}</span>
+      <span class="admin-person-demo">Demo account</span>
+    </div>
+    <details class="admin-user-links admin-person-details">
+      <summary>Cloud Wish history</summary>
+      <div><p>No real Wish histories are loaded in this preview.</p>
+        <div class="actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div></div>
+    </details>
+  </article>`;
+}
+
 export function showAdminPreview(root, route) {
   const requested = String(route ?? '').split('?')[0];
   const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
-  const actions = '<div class="actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div>';
   const content = section === 'users'
     ? `<form class="filters admin-search" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
         ${picker('role','Role',[['','All roles'],...displayRoleHierarchy])}
@@ -336,10 +356,7 @@ export function showAdminPreview(root, route) {
   const renderUsers=()=>{
     const query=form.elements.query.value.trim().toLowerCase(),role=form.elements.role.value;
     target.innerHTML=demoAdminUsers.filter(item=>(!role||item.role===role)&&
-      (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(item=>
-      panel(item.name,`<p>Fictional account · ${item.role} · ${item.state}</p><p>${item.accounts} example linked accounts</p>
-        <details class="admin-user-links"><summary>Cloud Wish history</summary>
-          <div><p>No real Wish histories are loaded in this preview.</p>${actions}</div></details>`)).join('') || empty('No examples match your search.');
+      (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
   };
   form.addEventListener('input',renderUsers);
   form.onsubmit=event=>{event.preventDefault();renderUsers();};
