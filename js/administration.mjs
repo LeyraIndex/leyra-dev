@@ -271,6 +271,50 @@ function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar
       <div><strong>${e(preview?'Dev preview':name??'Administrator')}</strong><span>${e(preview?'Read only':role)}</span></div></div>
     </header>`;
 }
+// Keep the navigation and hero mounted while replacing a single console panel.
+
+export function consolePageSkeleton(section) {
+  const shape = (size='') => '<span class="skeleton-shape '+size+'"></span>';
+  const people = ['users','roles','linked','data'].includes(section);
+  const rows = people
+    ? '<div class="admin-user-grid">'+Array.from({length:6},()=>'<article class="admin-card admin-skeleton-card">'+shape('skeleton-short')+shape()+shape('skeleton-short')+'</article>').join('')+'</div>'
+    : listSkeleton();
+  return '<div class="console-skeleton-shell skeleton-shell" aria-hidden="true" inert>'+
+    '<div class="console-skeleton-nav">'+Array.from({length:5},()=>shape()).join('')+'</div>'+
+    '<div class="admin-workspace-hero"><div class="skeleton-copy">'+shape('skeleton-short')+shape('skeleton-title')+shape()+'</div></div>'+
+    '<div class="settings-workspace admin-skeleton-content">'+shape('skeleton-short')+rows+'</div></div>';
+}
+const consoleAccess = new WeakMap();
+export const consoleAccessTtl = 12_000;
+function mountConsole(root, section, options, panel, reuse) {
+  const mode = options.preview ? 'preview' : options.owner ? 'owner' : 'developer';
+  const shell = root.querySelector(':scope > .admin-workspace-shell');
+  for (const dialog of root.querySelectorAll(':scope > dialog')) {
+    if (dialog.open) dialog.close();
+    dialog.remove();
+  }
+  if (!reuse || !shell || shell.dataset.consoleShell !== mode) {
+    root.innerHTML = adminHeading(section, options) +
+      '<div class="settings-redesign admin-redesign admin-workspace-shell" data-console-shell="' + mode + '">' + panel + '</div>';
+    return;
+  }
+  const mainTab = adminNavigation(section, options.preview, options.owner).group[0];
+  const nav = root.querySelector(':scope > .console-switch');
+  for (const link of nav?.querySelectorAll('a') ?? []) {
+    if (link.textContent.trim() === mainTab) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
+  const old = root.ownerDocument.activeElement;
+  const wasSubtab = old && shell.contains(old) && old.matches('.admin-section-heading nav a');
+  const label = wasSubtab ? old.textContent.trim() : null;
+  shell.innerHTML = panel;
+  if (label) {
+    const next = [...shell.querySelectorAll('.admin-section-heading nav a')].find(link=>link.textContent.trim()===label)
+      ?? nav?.querySelector('[aria-current]');
+    next?.focus({preventScroll:true});
+  }
+}
+
 function quickAdminLinks(preview=false,owner=false) {
   const links=['users','reports','support','data','announcements','audit',...(owner||preview?['system']:[])];
   return `<div class="admin-quick-grid" aria-label="Quick actions">${links.map(id=>
@@ -472,7 +516,7 @@ function bindDemoShowcaseSearch(root) {
   render();
 }
 
-export function showAdminPreview(root, route) {
+export function showAdminPreview(root, route, {reuse=false} = {}) {
   const requested = String(route ?? '').split('?')[0];
   const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
   const content = section === 'users'
@@ -494,13 +538,11 @@ export function showAdminPreview(root, route) {
         panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
         panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are shown in User Management.</p>'))
       : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
-  root.innerHTML=`${adminHeading(section,{preview:true})}
-    <div class="settings-redesign admin-redesign admin-workspace-shell">
+  mountConsole(root,section,{preview:true},`
       <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
         ${adminSectionHeader(section,{preview:true})}
         <div class="admin-results">${content}</div>
-      </section>
-    </div>`;
+      </section>`,reuse);
   if(section==='data'){bindDemoShowcaseSearch(root);return;}
   if(section!=='users')return;
   const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
@@ -532,13 +574,26 @@ export function showAdminPreview(root, route) {
   renderUsers();
 }
 
-export async function showAdmin(root,route,api,active) {
+export async function showAdmin(root,route,api,active,{viewer,role,reuse=false}={}) {
   const [requested,search]=String(route??'').split('?');
   const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
-  const account=await api('admin',{operation:'read',section:'access'});
+  const cached = consoleAccess.get(root);
+  const mayReuse = reuse && viewer && cached?.viewer === viewer && cached.account.role === role
+    && Date.now() - cached.checkedAt < consoleAccessTtl;
+  let account;
+  try {
+    account = mayReuse ? cached.account : await api('admin',{operation:'read',section:'access'});
+  } catch (error) {
+    if (active()) consoleAccess.delete(root);
+    throw error;
+  }
   if(!active())return;
-  root.innerHTML=`${adminHeading(section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar})}
-    <div class="settings-redesign admin-redesign admin-workspace-shell">
+  if (!['Owner','Developer'].includes(account?.role)) {
+    consoleAccess.delete(root);
+    throw new Error('The Leyra Console is available only to authorized staff.');
+  }
+  if (viewer && !mayReuse) consoleAccess.set(root,{viewer,account,checkedAt:Date.now()});
+  mountConsole(root,section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar},`
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
     ${adminSectionHeader(section,{owner:account.role==='Owner'})}${section==='roles'?
       `<div class="admin-role-note">
@@ -547,7 +602,7 @@ export async function showAdmin(root,route,api,active) {
       Supporter has no additional permissions and is not assignable yet.
       Members have no administrative access.
     </div>`:''}
-    <div class="admin-filter"></div><div class="admin-results${['users','roles','data'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
+    <div class="admin-filter"></div><div class="admin-results${['users','roles','data'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section>`,reuse);
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
@@ -585,7 +640,12 @@ export async function showAdmin(root,route,api,active) {
         (data.rows.slice(0,20).map(item=>row(section,item,account.role,expandedUsers.has(item.id))).join('')||empty('No results.'));
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
-    }catch(error){if(active()&&version===requestId)results.textContent=error.message;}
+    }catch(error){
+      if(active()&&version===requestId){
+        consoleAccess.delete(root);
+        results.textContent=error.message;
+      }
+    }
     finally{if(active()&&version===requestId)results.removeAttribute('aria-busy');}
   }
   results.addEventListener('toggle',async event=>{

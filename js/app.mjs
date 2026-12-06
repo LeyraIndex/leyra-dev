@@ -6,7 +6,7 @@ import { connectRecentShowcases, rememberShowcase, recentShowcases } from './sho
 import { isShowcaseDemoHost, showcaseDemoRows, showcaseDemoPool, showcaseDemoShelves } from './showcase-demo.mjs?v=20261205.showcase-discover';
 import { motionPreference } from './motion-preference.mjs?v=20261205.reduce-motion';
 import { connectLeaderboardFavorites } from './leaderboard-favorites.mjs?v=20261205.yelan-leaderboard';
-import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261205.showcase-favourites-path';
+import { connectRoutes, currentRoute, isReturnRoute, linkRoute, navigate, normalizeLegacyRoute, routeHref } from './routes.mjs?v=20261206.console-fast-tabs';
 import { resolveIndexedUid, uidProfileRoute } from './uid-profile-route.mjs?v=20261204.leyra-dev-showcase-path';
 import { skyForRoute } from './page-sky.mjs?v=20261205.quiet-route-skies';
 import { connectArtifactAnalyzer } from './artifact-analyzer.mjs?v=20261204.leyra-dev-rv-set-bonus';
@@ -16,7 +16,7 @@ import { personalCard } from './personal-card.mjs?v=20261204.leyra-dev-own-eleme
 import { leaderboardsEnabled } from './features.mjs';
 import { connectProfileRefresh, createRefreshToast } from './profile-refresh.mjs?v=20261204.leyra-dev-discord1';
 import { looksLikeUid, uidRegion } from './regions.mjs';
-import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261205.showcase-favourites-path';
+import { connectAccount, accessToken, suggestedProfileAvatar, accountSettings } from './auth.mjs?v=20261206.mobile-account-tiles';
 import { api, setApiSessionProvider } from './api.mjs?v=20261204.leyra-dev-discord1';
 import { isPublicId } from './data.mjs?v=20261202.209';
 import { catalogue } from './game.mjs';
@@ -26,7 +26,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-showcase-profiles';
+import { consoleAccessTtl, consolePageSkeleton, showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.console-fast-tabs';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261206.dev-console-menu';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
@@ -40,7 +40,7 @@ import { wishPageSkeleton } from './wish-skeleton.mjs?v=20261205.wish-pity-right
 import { progressHome, progressSwitch } from './progress-home.mjs?v=20261205.progress-card-copy';
 import { categories as gameCategories, gameDirectory, gameDirectorySkeleton, gameDetail, linkBuildDatabase, connectRankingDetails, publishedCharacterOptions } from './game-database.mjs?v=20261205.database-larger-icons';
 
-import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261205.settings-matching-skeleton';
+import { listSkeleton, pageSkeleton, pageSkeletonKind, profileBuildSkeleton, buildScoreSkeleton } from './skeleton.mjs?v=20261206.console-fast-tabs';
 
 import { showAchievements } from './achievements.mjs?v=20261205.local-achievement-icons';
 
@@ -52,7 +52,7 @@ import { eventCalendarSkeleton } from './event-calendar-skeleton.mjs?v=20261205.
 
 const discovery = createShowcaseDiscovery();
 const content = document.querySelector('#content');
-const isDevAdminPreview = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
+const isDevAdminPreview = ['leyra-org.github.io','leyraindex.github.io'].includes(location.hostname) && (location.pathname === '/leyra-dev' || location.pathname.startsWith('/leyra-dev/'));
 const guestConsoleEntry = document.querySelector('[data-dev-console-entry]');
 if (guestConsoleEntry) guestConsoleEntry.hidden = !isDevAdminPreview;
 // Use the same markup before and after the app starts, including on return to Home.
@@ -308,17 +308,25 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const switchSettingsTab = section === 'settings' && !extra && rawId !== 'profile' &&
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
-  const keepAdminPreview = adminPreviewRoute && renderedHash?.startsWith('#admin') && renderedHash.includes('view=preview');
-  const holdContent = adminPreviewRoute || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
+  const adminShell = content.querySelector(':scope > .admin-workspace-shell');
+  const keepAdminPreview = adminPreviewRoute && adminShell?.dataset.consoleShell === 'preview';
+  const switchAdminTab = section === 'admin' && !adminPreviewRoute && Boolean(currentUser) &&
+    renderedUser === currentUser && /^#admin(?:[/?]|$)/.test(renderedHash ?? '') &&
+    ['owner','developer'].includes(adminShell?.dataset.consoleShell);
+  const reuseAdminStatus = switchAdminTab && availabilityCheckedUser === currentUser &&
+    Date.now() - availabilityCheckedAt < consoleAccessTtl;
+  const holdContent = adminPreviewRoute || switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
   const standaloneOverview = ['settings','profileedit','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = adminPreviewRoute || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
+  const pagePlaceholder = adminPreviewRoute || switchAdminTab || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
     page === 'home' ? homeSkeleton?.outerHTML ?? '' :
+    section==='admin' ? consolePageSkeleton(rawId) :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
     gamePage && rawId === undefined ? gameDirectorySkeleton(page) :
     section==='tools' && !rawId ? progressHome(true) :
+    section==='tools' && rawId==='calculator' && !extra ? pageSkeleton('calculator') :
     section==='tools' && ['wish','wish-counter'].includes(rawId) && !extra ? wishPageSkeleton() :
     playerDirectory ? views.players({demo:demoShowcases,demoAvailable,favoritesTab,loading:true,
       favoriteCount:!demoShowcases && favoritesTab ? readPlayerFavorites().length : 0,
@@ -329,10 +337,16 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         buildScorePage([], requestedSkeletonCharacter ?? '') : undefined) :
     pageSkeleton(section === 'profileedit' || (section === 'settings' && rawId === 'profile') ? 'profile-settings' :
       section === 'settings' ? 'settings-layout' : pageSkeletonKind(section, rawId !== undefined, gamePage),
-      {withBack:!standaloneOverview,settingsTab:rawId,settingsGuest:!currentUser});
+      {withBack:!standaloneOverview,settingsTab:rawId,settingsGuest:!currentUser,achievementsPreview:true,gameCategory:page});
   const placeholder = pagePlaceholder ? sectionNav(true) + pagePlaceholder : '';
   const previous = content.firstElementChild;
-  content.setAttribute('aria-busy','true');
+  if (switchAdminTab) {
+    const rows = adminShell.querySelector('.admin-results');
+    if (rows) {
+      rows.setAttribute('aria-busy','true');
+      rows.innerHTML = listSkeleton();
+    }
+  } else content.setAttribute('aria-busy','true');
   if (databasePage) {
     databaseView = previousDatabaseView || document.createElement('div');
     if (!previousDatabaseView) {
@@ -348,12 +362,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepAdminPreview && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
+  if (moveFocus && !switchAdminTab && !keepAdminPreview && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!adminPreviewRoute && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!adminPreviewRoute && !reuseAdminStatus && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -409,13 +423,13 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (section === 'admin') {
       const adminRoute = query ? `${rawId ?? ''}?${query}` : rawId;
       if (adminPreviewRoute || (isDevAdminPreview && !isAdminStaff)) {
-        showAdminPreview(content, adminRoute);
+        showAdminPreview(content, adminRoute, {reuse:keepAdminPreview});
       } else {
         try {
-          await showAdmin(content, adminRoute, api, isCurrent);
+          await showAdmin(content, adminRoute, api, isCurrent, {viewer:currentUser,role:availability.role,reuse:switchAdminTab});
         } catch (error) {
           if (!isDevAdminPreview) throw error;
-          if (isCurrent()) showAdminPreview(content, adminRoute);
+          if (isCurrent()) showAdminPreview(content, adminRoute, {reuse:keepAdminPreview});
         }
       }
     } else if (section === 'achievements') {
@@ -554,7 +568,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     } else if (Object.hasOwn(gameCategories,page)) {
       if (rawId === undefined) gameDirectory(databaseView, page, params, isCurrent);
       else if (!extra && /^(?:c-)?\d{1,10}(?:-\d{1,10})?$/.test(rawId)) {
-        if (!pagePlaceholder) databaseView.innerHTML = pageSkeleton('game-detail', {withBack:false});
+        if (!pagePlaceholder) databaseView.innerHTML = pageSkeleton('game-detail', {withBack:false,gameCategory:page});
         await gameDetail(databaseView,page,rawId,isCurrent);
       } else databaseView.innerHTML = views.errorPage('This game database item is unavailable.');
     } else if (page === 'leaderboards') {
@@ -585,7 +599,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !keepAdminPreview && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
+    if (holdContent && moveFocus && !switchAdminTab && !keepAdminPreview && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
     if (switchSettingsTab && moveFocus && window.scrollY > content.offsetTop) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }

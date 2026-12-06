@@ -253,3 +253,26 @@ body:has(dialog[open], #account-menu:not([hidden]), .database-nav[open], #game-t
 .settings-loading .user-editor :is(input,textarea).skeleton-settings-field { height:auto; background:#2a2335; }
 .settings-loading .user-editor .user-upload-target.skeleton-shape { background-color:#2a2335; border-style:solid; }
 .settings-loading .profile-showcase-settings .settings-sk-select { color:transparent; background:#2a2335; appearance:none; }
+
+/* These route placeholders reuse the actual page shells and responsive grids. */
+.skeleton-route-back { color: transparent; background: var(--raised); }
+.skeleton-route-title { width: min(100%, 16rem); height: .85em; }
+.skeleton-route-card-title { width: min(100%, 10rem); height: 1em; }
+.skeleton-route-short-line { width: min(100%, 6rem); }
+.skeleton-route-chip { width: 3rem; height: 1.7rem; }
+.skeleton-route-action { width: min(8.5rem, 100%); height: 40px; }
+.planner-loading .planner-portrait-trigger .planner-portrait { background-color: #2a2335; }
+.route-news-loading h3, .route-support-loading h2 { min-height: 1.45em; }
+.route-news-loading p, .route-support-loading p { min-height: 1.5em; }
+.route-news-loading h3, .route-news-loading p, .route-support-loading h2, .route-support-loading p { align-content: center; }
+.route-news-loading .home-text-link { display: block; min-height: 1.5em; align-content: center; }
+.route-support-loading p .skeleton-shape + .skeleton-shape { margin-block-start: .4rem; width: 69%; }
+.route-support-tickets .admin-results > .skeleton-list-row { margin-block-start: .5rem; }
+.route-article-loading .announcement-body { margin-block: 1rem; }
+.database-detail-loading .game-banner-art { border-radius: 12px; }
+.database-detail-loading .game-facts:empty { display: none; }
+.route-about-loading p { display: grid; gap: .55rem; margin-block: .5rem; }
+.database-detail-loading .game-facts .skeleton-short { margin-block-start: .35rem; }
+.planner-loading .planner-inputs input.skeleton-shape,
+.planner-loading .planner-presets button.skeleton-shape { color: transparent; background-color: #2a2335; }
+.planner-loading .planner-presets button.skeleton-shape { width: auto; height: auto; }

@@ -97,9 +97,11 @@ export function connectAccountMenu({ signOut, mobile }) {
       menu.querySelector('#admin-menu-entry').hidden = true;
     }
     if (!user) return;
-    menu.querySelector('#account-menu-name').textContent = identity.name;
+    // Discord's migrated usernames sometimes include the obsolete #0 discriminator.
+    const discordName = identity.name.replace(/#0$/, '').trim() || 'Discord account';
+    menu.querySelector('#account-menu-name').textContent = discordName;
     const name = nav.querySelector('#header-account-name');
-    const headerName = displayName?.trim() || (mobile.isMobile() ? identity.name : '');
+    const headerName = displayName?.trim() || (mobile.isMobile() ? discordName : '');
     name.hidden = !headerName || user.user_metadata?.leyra_show_header_name === false;
     name.textContent = name.hidden ? '' : headerName;
     name.title = name.hidden ? '' : headerName;

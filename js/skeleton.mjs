@@ -85,9 +85,9 @@ export function pageSkeletonKind(section, detail, gamePage) {
     case 'leaderboards': return detail ? 'ranking' : 'catalogue';
     case 'build-score': return 'ranking';
     case 'my-collection': return 'collection';
-    case 'announcements': case 'changelog': return detail ? 'article' : 'announcements';
+    case 'announcements': case 'changelog': return detail ? 'announcement-detail' : 'announcements';
     case 'support': return 'support';
-    case 'about': return 'article';
+    case 'about': return 'about';
     default: return 'generic';
   }
 }
@@ -313,8 +313,81 @@ function profileSettingsSkeleton() {
     </div>`);
 }
 
-export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest = true } = {}) {
+const loadingHeading = (title, className = '', subtitle = '') =>
+  `<header class="page-heading ${className}"><h1>${title}</h1>${subtitle ? `<p>${subtitle}</p>` : ''}</header>`;
+const routeBackSkeleton = () => '<span class="back skeleton-route-back"><span>←</span> Back</span>';
+
+function calculatorSkeleton() {
+  const silhouette = value => `<span class="achievement-skeleton-text">${value}</span>`;
+  const level = label => `<div><label>${label}</label><input class="skeleton-shape" type="number" disabled><p></p></div>`;
+  return `${loadingHeading('Upgrade Calculator', 'game-heading planner-page-heading', 'Pick a character and see exactly what to farm.')}
+    ${shell('planner-loading', `<div class="planner-layout" inert>
+      <form class="panel planner-inputs"><div class="planner-choice">
+        <button type="button" class="planner-portrait-trigger" disabled><span class="planner-portrait skeleton-shape"></span><span class="planner-swap">⇄</span></button>
+        <div class="planner-character-summary"><span class="planner-character-caption">Character</span>
+          <div class="planner-character-name-row"><strong class="planner-character-name">${silhouette('Choose a character')}</strong></div>
+          <p class="planner-character-hint">${silhouette('Select the portrait to switch.')}</p><p>${silhouette('Loading character data…')}</p>
+        </div></div>
+        <div class="planner-progression">${level('Current level')}<span class="planner-arrow">→</span>${level('Target level')}
+          <div class="planner-presets">${[70,80,90].map(value=>`<button type="button" class="skeleton-shape" disabled>${value}</button>`).join('')}</div></div>
+        <section class="planner-talent-plan"><h2>Talents</h2><p class="planner-talent-intro">${silhouette('Choose a character to plan talents.')}</p></section><p></p>
+      </form>
+      <section class="panel planner-result"><div class="planner-result-heading"><h2>Materials needed</h2></div>
+        <div><p class="planner-empty planner-result-empty">${silhouette('Choose a character to see what you need.')}</p></div></section>
+    </div>`)}`;
+}
+
+function announcementsSkeleton(detail, back) {
+  const meta = `<p class="home-news-meta">${block('route-short-line')}</p>`;
+  if (detail) return shell('', `${back}<section class="panel details prose route-article-loading">${meta}
+    <h1>${block('route-title')}</h1><p>${block('line')}</p><div class="announcement-body skeleton-copy">${block()} ${block()} ${block('short')}</div>
+    ${block('route-short-line')}</section>`);
+  return `${shell('',back)}${loadingHeading('Announcements')}${shell('', `<div class="home-announcement-list">
+    ${repeat(5, () => `<article class="home-news-card route-news-loading">${meta}<h3>${block('route-card-title')}</h3>
+      <p>${block('line')}</p><span class="home-text-link">${block('route-short-line')}</span></article>`)}</div>`)}`;
+}
+
+function supportPageSkeleton(guest, back) {
+  const card = (linesCount, buttons) => `<section class="panel details settings-content route-support-loading">
+    <h2>${block('route-card-title')}</h2><p>${repeat(linesCount, () => block('line'))}</p>
+    <div class="actions">${repeat(buttons, () => block('route-action'))}</div></section>`;
+  return `${shell('',back)}${loadingHeading('Support')}${shell('', guest
+    ? `<div class="guest-settings-layout">${card(2, 2)}${card(1, 1)}</div>`
+    : `<div class="route-support-tickets">${block('route-action')}<div class="admin-results">${rows(4)}</div></div>`)}`;
+}
+
+function aboutSkeleton(back) {
+  return `${shell('',back)}${loadingHeading('About Leyra', '', 'Beyond your build.')}${shell('', `
+    <section class="panel details prose route-about-loading">${repeat(3, () => `
+      <h2>${block('route-card-title')}</h2><p>${block('line')}${block('line')}${block('short')}</p>`)}</section>`)}`;
+}
+
+function publicProfileLoading(back) {
+  return shell('', `${back}<section class="user-profile">
+    <header class="panel leyra-profile-header"><div class="leyra-profile-identity">
+      <span class="user-profile-avatar skeleton-shape"></span><div class="user-identity">
+        <h1>${block('route-title')}</h1><div class="leyra-profile-badges">${block('route-chip')}</div>
+        <p class="leyra-member-since">${block('route-short-line')}</p>
+      </div><div class="actions">${block('route-action')}</div>
+    </div></header>
+  </section>`);
+}
+
+function databaseDetailLoading(back, category) {
+  return shell('database-detail-loading', `${back}<div class="game-detail">
+    <section class="game-banner"><div class="game-banner-art skeleton-shape"></div><div>
+      <p class="game-kicker">${block('route-short-line')}</p><h1>${block('route-title')}</h1>
+      <p>${block('line')}</p><p>${block('short')}</p>
+      <dl class="game-facts">${repeat(category === 'characters' ? 5 : category === 'weapons' ? 2 : 0,
+        () => `<div><dt>${block('route-short-line')}</dt><dd>${block('short')}</dd></div>`)}</dl>
+    </div></section>
+    <section class="game-section"><h2>${block('route-card-title')}</h2>
+      <div class="skeleton-copy">${block('line')}${block('short')}</div></section></div>`);
+}
+
+export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest = true, achievementsPreview = false, gameCategory } = {}) {
   const back = withBack ? block('back') : '';
+  const routeBack = withBack ? routeBackSkeleton() : '';
   switch (kind) {
     case 'player-directory':
       return shell('', `${back}${heading()}${filters(2)}<div class="skeleton-list-grid">${rows(8)}</div>`);
@@ -322,14 +395,16 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
       return shell('', `${back}${heading()}<div class="panel skeleton-build">${block('art')}<div class="skeleton-copy">${lines()}${block()}${block('short')}</div></div>${tiles(5)}`);
     case 'collection':
       return collectionPageSkeleton(back);
+    case 'calculator':
+      return calculatorSkeleton();
     case 'ranking':
       return shell('', `${back}${heading()}${filters(3)}<div class="skeleton-list">${rows(8)}</div>`);
     case 'catalogue':
       return shell('', `${back}${heading()}${filters(2)}${tiles(12)}`);
     case 'achievements':
     case 'achievement-detail':
-      return '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' +
-        achievementPageSkeleton(kind === 'achievement-detail');
+      return (withBack ? '<span class="back achievement-skeleton-back" aria-hidden="true"><span>←</span> Back</span>' : '') +
+        achievementPageSkeleton(kind === 'achievement-detail', { guest: settingsGuest, preview: achievementsPreview });
     case 'profile-settings':
       return profileSettingsSkeleton();
     case 'settings-layout':
@@ -337,18 +412,22 @@ export function pageSkeleton(kind, { withBack = true, settingsTab, settingsGuest
     case 'settings':
       return shell('', `${back}${heading()}<div class="skeleton-settings-layout"><div class="panel skeleton-story skeleton-copy">${lines()}${block('short')}</div>${story()}</div>`);
     case 'support':
+      return supportPageSkeleton(settingsGuest, routeBack);
     case 'announcements':
-      return shell('', `${back}${heading()}<div class="skeleton-list">${rows(4)}</div>`);
+    case 'announcement-detail':
+      return announcementsSkeleton(kind === 'announcement-detail', routeBack);
+    case 'about':
+      return aboutSkeleton(routeBack);
     case 'article':
       return shell('', `${back}${heading()}${story()}`);
     case 'directory':
       return shell('', `${back}<div class="page-heading game-heading">${block('title')}</div><div class="skeleton-filters">${repeat(5, () => block('filter'))}</div><div class="game-grid">${gameTiles()}</div>`);
     case 'game-detail':
-      return shell('', `${back}<div class="game-detail"><section class="game-banner">${block('art')}<div class="skeleton-copy">${lines()}${block()}${block('short')}</div></section></div>`);
+      return databaseDetailLoading(routeBack, gameCategory);
     case 'player':
       return uidProfileSkeleton();
     case 'public-profile':
-      return shell('', `${back}<div class="user-cover"><div class="user-cover-content">${block('profile-avatar')}<div class="user-identity skeleton-copy">${block('title')}${block('short')}</div></div></div>`);
+      return publicProfileLoading(routeBack);
     default:
       return shell('', `${back}${heading()}${story()}`);
   }

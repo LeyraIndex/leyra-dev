@@ -8,8 +8,8 @@ const sections = new Set([
 ]);
 
 const pagesRoot = '/leyra-dev';
-const pagesHost = url => url.hostname === 'leyraindex.github.io';
-export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || hostname === 'leyraindex.github.io';
+const pagesHost = url => ['leyra-org.github.io','leyraindex.github.io'].includes(url.hostname);
+export const usesPathRoutes = hostname => hostname.endsWith('.vercel.app') || ['leyra-org.github.io','leyraindex.github.io'].includes(hostname);
 const pathMode = () => usesPathRoutes(location.hostname);
 const siteRoot = url => pagesHost(url) ? pagesRoot : '';
 const cleanRoute = value => String(value ?? '').replace(/^#/, '').replace(/^\/+/, '');
