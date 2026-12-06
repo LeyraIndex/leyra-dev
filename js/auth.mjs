@@ -1,5 +1,5 @@
 import { currentRoute, isReturnRoute, normalizeLegacyRoute } from './routes.mjs?v=20261206.dev-review';
-import { api } from './api.mjs?v=20261204.planner-linked-read';
+import { api } from './api.mjs?v=20261206.leaderboard-editor';
 import { connectAccountMenu } from './account-menu.mjs?v=20261206.dev-review';
 import { icon } from './icons.mjs?v=20261205.achievement-checklist';
 import { isDevPreviewHost } from './dev-host.mjs';
