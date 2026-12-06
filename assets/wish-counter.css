@@ -578,3 +578,22 @@
 .wish-paimon-report { font-size:.84rem; padding-inline-start:1.15rem; overflow-wrap:anywhere; }
 .wish-paimon-export [data-paimon-export-status]:empty { display:none; }
 .wish-paimon-export [data-paimon-export-preview] { margin-block:.65rem; }
+
+.wish-dialog .wish-import-count-caption { margin-top: .65rem; }
+.wish-import-banner-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+  gap: .35rem;
+  margin: .35rem 0 0;
+}
+.wish-import-banner-counts div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .45rem;
+  padding: .35rem .5rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+}
+.wish-import-banner-counts dt { font-size: .78rem; min-width: 0; overflow-wrap: anywhere; }
+.wish-import-banner-counts dd { margin: 0; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }

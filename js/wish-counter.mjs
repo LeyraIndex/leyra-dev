@@ -611,14 +611,32 @@ export function showWishCounter(root, active) {
     dialog.showModal();
   }
 
+  function importBannerCounts(pulls) {
+    const idsByBanner = new Map(bannerOrder.map(key => [key, new Set()]));
+    for (const wish of pulls) idsByBanner.get(wish.banner)?.add(wish.id);
+    const entries = statsBanners.filter(key => idsByBanner.get(key).size);
+    const hasBeginner = idsByBanner.get('100').size > 0;
+    if (!entries.length && !hasBeginner) return '';
+    return `
+      ${entries.length ? `<p class="wish-import-count-caption">Pulls in this file</p>
+        <dl class="wish-import-banner-counts">${entries.map(key => `<div>
+          <dt>${bannerLabel(key)}</dt>
+          <dd>${countFormat.format(idsByBanner.get(key).size)}</dd>
+        </div>`).join('')}</dl>` : ''}
+      ${hasBeginner ? '<p>Beginner Wishes are imported but not shown in the banner breakdown.</p>' : ''}
+    `;
+  }
+
   function previewImport(incoming, paimon = false) {
     const { preview } = mergeWishFile(saved.document, incoming);
     const needsTargetConfirmation = Boolean(selected && preview.some(row => row.uid !== selected));
+    const pullsByUid = new Map(incoming.accounts.map(account => [account.uid, account.pulls]));
     dialog.innerHTML = `<form>
       <h2 id="wish-import-title">Review wish import</h2>
       ${paimon ? '<p>Paimon.moe does not export original wish IDs. Reimports of this format are matched by item, time and occurrence. Overlapping history with original IDs is not merged. Available pity counters are kept for matching histories.</p>' : ''}
       <ul class="wish-preview-accounts">${preview.map(row => `<li><strong>UID ${row.uid}</strong>
         <p>${row.added} new · ${row.duplicates} duplicate · ${row.previous} previously saved · ${row.total} after import</p>
+        ${importBannerCounts(pullsByUid.get(row.uid) ?? [])}
       </li>`).join('')}</ul>
       ${needsTargetConfirmation ? `<label class="wish-coverage"><input type="checkbox" name="confirm-targets" required>
         I checked the listed destination UIDs. My currently displayed UID is ${selected}.</label>` : ''}
