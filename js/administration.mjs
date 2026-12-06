@@ -90,7 +90,7 @@ function row(section,x,role,linksOpen=false) {
           <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
       : '';
     const cloudWishes = section==='users' && owner && canManage
-      ? `<details class="admin-user-links" data-admin-cloud-wishes="${e(x.id)}">
+      ? `<details class="admin-user-links" data-admin-cloud-wishes="${e(x.id)}" data-admin-cloud-name="${e(x.display_name??x.username??'Leyra account')}">
           <summary>Cloud Wish history</summary><div data-cloud-admin-output></div>
         </details>`
       : '';
@@ -134,6 +134,27 @@ const filters = {
   users:['Member','Developer','Owner','Suspended'],roles:['Member','Developer','Owner'],
   data:[...Object.entries(regions).filter(([id])=>id!=='global'),'Removal requests'],reports:reportStates,support:ticketStates,
 };
+
+function confirmCloudWishDeletion(root,{name,uid,preview=false},remove) {
+  const title=preview?'Delete cloud wishes? · Preview':'Delete cloud wishes?';
+  const fields=`<p><strong>${e(name)}</strong> · UID <strong>${e(uid)}</strong></p>
+    <p>This permanently removes the selected UID’s Wish history stored on Leyra.org. Local browser history and other UIDs are not affected.</p>
+    ${preview?'<p>This is a demo. No data will be deleted.</p>':
+      `<label>Type the UID to confirm<input name="confirmation" inputmode="numeric" autocomplete="off" maxlength="10" required></label>`}`;
+  const form=openForm(root,title,fields,async data=>{
+    if(preview)return;
+    if(data.confirmation!==uid)throw new Error('Type the selected UID exactly.');
+    await remove(data.confirmation);
+  });
+  const button=form.querySelector('button[type="submit"]');
+  button.textContent='Permanently delete cloud wishes';
+  button.classList.remove('primary');
+  button.classList.add('destructive');
+  button.disabled=true;
+  const input=form.elements.namedItem('confirmation');
+  if(input)input.oninput=()=>{button.disabled=input.value!==uid;};
+  return form;
+}
 
 function openForm(root,title,fields,submit) {
   const dialog = document.createElement('dialog');
@@ -305,11 +326,18 @@ export async function showAdmin(root,route,api,active) {
       if(!button||button.disabled||!active())return;
       const uid=button.dataset.adminCloudDelete;
       const supporter=button.dataset.adminCloudSupporter;
-      if(uid&&window.prompt('Permanently delete only this UID’s cloud wishes. Type the Genshin UID to confirm.')!==uid)return;
-      if(!uid&&supporter==null)return;
+      if(uid){
+        confirmCloudWishDeletion(root,{name:details.dataset.adminCloudName,uid},async confirmation=>{
+          if(!active()||!details.isConnected)throw new Error('Reopen the selected user before deleting.');
+          await api('wish-cloud',{operation:'admin_delete',target,uid,confirmation});
+          if(active()&&details.isConnected)await reload();
+        });
+        return;
+      }
+      if(supporter==null)return;
       button.disabled=true;
       try{
-        await api('wish-cloud',uid ? {operation:'admin_delete',target,uid,confirmation:uid} : {operation:'supporter_set',target,enabled:supporter==='true'});
+        await api('wish-cloud',{operation:'supporter_set',target,enabled:supporter==='true'});
         if(active()&&details.isConnected)await reload();
       }catch(error){if(active()&&details.isConnected)output.querySelector('[data-admin-cloud-status]').textContent=error.message;}
       finally{button.disabled=false;}
