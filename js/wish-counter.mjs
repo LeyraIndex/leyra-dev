@@ -679,7 +679,14 @@ export function showWishCounter(root, active) {
     if (dialog.open || historyDialog.open || !active()) return;
     dialog.innerHTML = `<form method="dialog" class="wish-help">
       <h2 id="wish-import-title">How Wish Counter works</h2>
-      <h3>Import your history</h3>
+      <h3>Import a Leyra Wish Export file</h3>
+      <ol>
+        <li>On Windows, open <strong>Documents → Leyra</strong> and look for <strong>Leyra-Wish-History.json</strong>.</li>
+        <li>In the Wish Counter, select <strong>Import</strong> and choose that JSON file.</li>
+        <li>Check the UID and banner counts, then select <strong>Apply import</strong>. Repeat imports skip wishes already saved for that UID.</li>
+      </ol>
+      <p>Only choose the JSON with your wishes. Do not share private history links or access keys. If there is no file yet, Leyra cannot fetch it from the game.</p>
+      <h3>Other supported files</h3>
       <ol>
         <li>Have a Leyra backup, Leyra Wish History JSON, Paimon.moe Settings export or UIGF v4 JSON ready.</li>
         <li>Click <strong>Import</strong>, choose the file, check the UID and pull counts, then apply. Supported reimports skip duplicates.</li>
