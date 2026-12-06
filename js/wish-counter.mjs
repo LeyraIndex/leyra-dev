@@ -680,6 +680,11 @@ export function showWishCounter(root, active) {
     dialog.innerHTML = `<form method="dialog" class="wish-help">
       <h2 id="wish-import-title">How Wish Counter works</h2>
       <h3>Import a Leyra Wish Export file</h3>
+      <div class="wish-help-link-marker">
+        <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
+        <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
+      </div>
+      <p class="wish-help-copy-status" role="status" data-wish-help-copy-status></p>
       <ol>
         <li>On Windows, open <strong>Documents → Leyra</strong> and look for <strong>Leyra-Wish-History.json</strong>.</li>
         <li>In the Wish Counter, select <strong>Import</strong> and choose that JSON file.</li>
@@ -699,6 +704,17 @@ export function showWishCounter(root, active) {
       <div class="wish-actions"><button class="button primary" type="submit" autofocus>Close</button></div>
     </form>`;
     dialog.oncancel = null;
+    const linkMarker = dialog.querySelector('[data-wish-help-marker]');
+    const copyMarker = dialog.querySelector('[data-copy-wish-help-marker]');
+    const copyStatus = dialog.querySelector('[data-wish-help-copy-status]');
+    copyMarker.onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(linkMarker.textContent);
+        copyStatus.textContent = 'Copied.';
+      } catch {
+        copyStatus.textContent = 'Could not copy automatically. Select and copy the text instead.';
+      }
+    };
     dialog.showModal();
   };
 
