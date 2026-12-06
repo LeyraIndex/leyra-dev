@@ -233,6 +233,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const [path, query] = currentRoute().slice(1).split('?');
   const params = new URLSearchParams(query);
   const [section, rawId, extra] = path.split('/');
+  const adminPreviewRoute = isDevAdminPreview && section === 'admin' && params.get('view') === 'preview';
   document.body.dataset.sky = skyForRoute(section, rawId, document.documentElement.dataset.skyStyle === 'classic');
   const page = pages.includes(section) ? section : ['builds', 'saved'].includes(section) ? 'players' : 'home';
   const gamePage = Object.hasOwn(gameCategories, page);
@@ -307,11 +308,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const switchSettingsTab = section === 'settings' && !extra && rawId !== 'profile' &&
     isSettingsRoute(renderedHash) && renderedUser === currentUser &&
     Boolean(content.querySelector('.settings-tabs-layout > .settings-workspace'));
-  const holdContent = samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
+  const keepAdminPreview = adminPreviewRoute && renderedHash?.startsWith('#admin') && renderedHash.includes('view=preview');
+  const holdContent = adminPreviewRoute || samePage || keepTierShell || reuseTierAvailability || switchRanking || switchSettingsTab;
   const standaloneOverview = ['settings','profileedit','admin'].includes(section) || playerDirectory || gamePage && rawId === undefined || section === 'events' || section === 'tier-list' || section === 'database' ||
     ['collection','calculator','wish','achievements'].includes(progressSection) ||
     section === 'build-score' && !requestedSkeletonCharacter || !rawId && ['tools','leaderboards'].includes(section);
-  const pagePlaceholder = samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
+  const pagePlaceholder = adminPreviewRoute || samePage || keepTierShell || reuseTierAvailability || switchRanking || reuseDatabaseAvailability || switchSettingsTab ? '' :
     page === 'home' ? homeSkeleton?.outerHTML ?? '' :
     section==='events' ? eventCalendarSkeleton() :
     section==='database' ? databaseHome(true) :
@@ -346,12 +348,12 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
   const loadingTimer = !databasePage && holdContent && !samePage && placeholder ? setTimeout(()=>{
     if(isCurrent() && previous===content.firstElementChild) content.innerHTML = placeholder;
   },160) : undefined;
-  if (moveFocus && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
+  if (moveFocus && !keepAdminPreview && !keepTierShell && !switchRanking && !preserveDatabaseTabFocus && !switchSettingsTab) {
     content.focus({ preventScroll: true });
     if (!holdContent) window.scrollTo(0, 0);
   }
   try {
-    if (!demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
+    if (!adminPreviewRoute && !demoShowcases && !['tools','events'].includes(section) && !reuseTierAvailability && !reuseRankingAvailability && !reuseDatabaseAvailability && !(switchSettingsTab && availabilityCheckedUser === currentUser && Date.now() - availabilityCheckedAt < 60_000)) {
       await authReady;
       if (!isCurrent()) return;
       const viewer = accountSettings?.currentUser();
@@ -406,7 +408,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
         <a class="button" href="#support">Support</a></section>`;
     } else if (section === 'admin') {
       const adminRoute = query ? `${rawId ?? ''}?${query}` : rawId;
-      if (isDevAdminPreview && (!isAdminStaff || params.get('view') === 'preview')) {
+      if (adminPreviewRoute || (isDevAdminPreview && !isAdminStaff)) {
         showAdminPreview(content, adminRoute);
       } else {
         try {
@@ -583,7 +585,7 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
     const switcher = content.querySelector(':scope > .section-switch');
     if (switcher && switcher !== content.firstElementChild) content.prepend(switcher);
     content.removeAttribute('aria-busy');
-    if (holdContent && moveFocus && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
+    if (holdContent && moveFocus && !keepAdminPreview && !keepTierShell && !keptRankingShell && !switchSettingsTab) window.scrollTo(0, 0);
     if (switchSettingsTab && moveFocus && window.scrollY > content.offsetTop) {
       window.scrollTo(0, Math.max(0, content.offsetTop - siteHeader.offsetHeight - 8));
     }
