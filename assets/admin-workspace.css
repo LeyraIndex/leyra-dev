@@ -76,3 +76,17 @@
   .admin-section-heading .console-sub { flex-basis:100%; }
   .admin-workspace-shell .admin-search > label:first-child { flex-basis:100%; }
 }
+
+/* Expanding one user's details must not stretch the other cards. */
+.admin-user-grid { align-items:start; }
+.admin-workspace-shell .admin-user-filter { align-items:end; gap:.68rem; }
+.admin-workspace-shell .admin-user-filter select { min-inline-size:min(100%,9rem); }
+.admin-status-filter { padding:0; margin:0; min-inline-size:0; border:0; }
+.admin-status-filter legend { margin-bottom:.28rem; font-size:.78rem; color:var(--muted); }
+.admin-status-filter > div { display:flex; flex-wrap:wrap; gap:.25rem; }
+.admin-status-filter label { position:relative; cursor:pointer; }
+.admin-status-filter input { position:absolute; inline-size:1px; block-size:1px; opacity:0; }
+.admin-status-filter span { display:block; padding:.41rem .58rem; border:1px solid var(--line); border-radius:8px; color:var(--muted); font-size:.79rem; white-space:nowrap; background:var(--raised); }
+.admin-status-filter input:checked + span { background:var(--dim-accent); border-color:var(--accent); color:var(--text); }
+.admin-status-filter input:focus-visible + span { outline:2px solid var(--accent); outline-offset:2px; }
+@media (max-width:620px) { .admin-workspace-shell .admin-user-filter { align-items:start; } }

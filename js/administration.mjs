@@ -117,7 +117,7 @@ function row(section,x,role,linksOpen=false) {
       <p>Joined ${date(x.created_at)} · ${e(x.accounts)} verified accounts${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
       <div class="actions">${x.is_public?link('users',x.username,'Public profile'):''}${auditLinks}
       ${owner && canManage ? button('role',x.id,x.role==='Member'?'Promote to Developer':'Revoke Developer',x.role==='Member'?'Developer':'Member'):''}
-      ${section==='users' && canManage ? button(x.suspended?'restore':'suspend',x.id,x.suspended?'Restore':'Suspend')+
+      ${section==='users' && canManage ? button(x.suspended?'restore':'suspend',x.id,x.suspended?'Lift suspension':'Suspend')+
         button('moderate',x.id,'Moderate profile')+button('hide-profile',x.id,'Hide public profile'):''}</div>${linkedAccounts}${cloudWishes}`);
   }
   if (section==='linked' || section==='data') {
@@ -205,6 +205,7 @@ function adminForm(root,trigger,sectionData,api,refresh) {
   if (change==='delete-uid-profile') fields='<p>This permanently deletes the public UID profile and its automatic and saved builds. The UID may be imported again.</p><label>Type DELETE<input name="deleteConfirmation" pattern="DELETE" required></label>';
   if (change==='ban-uid-profile') fields='<p>This deletes the UID profile and its builds and blocks future imports and restoration.</p><label>Type BAN<input name="deleteConfirmation" pattern="BAN" required></label>';
   if (change==='account-removal') fields='<p>The account holder requested deletion. Processing the request permanently deletes the account and follows their showcase-removal choice.</p>';
+  if (change==='restore') fields='<p>Lift this account’s Leyra suspension? This does not change Genshin UID bans or Wish data.</p>';
   if (change==='suspend') fields='<label>Expiration (optional, local time)<input type="datetime-local" name="expiresAt"></label><p>Leave empty for a permanent suspension.</p>';
   if (change==='moderate') fields=picker('value','Field to reset',[['username','Username'],['displayName','Display name'],['picture','Profile picture'],['banner','Banner'],['bio','Biography']]);
   if (change==='report-review') fields=picker('value','Status',reportStates)+assignment+textArea('Internal note',1000,false);
@@ -357,15 +358,30 @@ function demoConsoleUserCard(item) {
       <div><p>No real Wish histories are loaded in this preview.</p>
         <div class="actions"><button type="button" class="button destructive" data-preview-cloud-delete="${e(item.tag)}">Preview delete dialog</button></div></div>
     </details>
+    ${item.state==='Suspended'?'<div class="actions"><button type="button" class="button" disabled title="Preview only">Lift suspension</button></div>':''}
   </article>`;
+}
+
+function userStatusFilter() {
+  return `<fieldset class="admin-status-filter"><legend>Account status</legend>
+    <div><label><input type="radio" name="userStatus" value="" checked><span>All accounts</span></label>
+    <label><input type="radio" name="userStatus" value="Suspended"><span>Suspended</span></label></div>
+  </fieldset>`;
+}
+
+function readUserFilter(form, roleName) {
+  const suspended=form.elements.userStatus?.value==='Suspended';
+  const role=form.elements[roleName];
+  if(role)role.disabled=suspended;
+  return {query:form.elements.query.value.trim(),filter:suspended?'Suspended':role?.value||''};
 }
 
 export function showAdminPreview(root, route) {
   const requested = String(route ?? '').split('?')[0];
   const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
   const content = section === 'users'
-    ? `<form class="filters admin-search" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
-        ${picker('role','Role',[['','All roles'],...displayRoleHierarchy])}
+    ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
+        ${picker('role','Role',[['','All roles'],...displayRoleHierarchy])}${userStatusFilter()}
       </form><div class="admin-user-grid" data-demo-admin-results aria-live="polite"></div>`
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
@@ -387,9 +403,10 @@ export function showAdminPreview(root, route) {
   if(section!=='users')return;
   const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
   const renderUsers=()=>{
-    const query=form.elements.query.value.trim().toLowerCase(),role=form.elements.role.value;
-    target.innerHTML=demoAdminUsers.filter(item=>(!role||item.role===role)&&
-      (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
+    const {query,filter}=readUserFilter(form,'role');
+    const searchTerm=query.toLowerCase();
+    target.innerHTML=demoAdminUsers.filter(item=>(!filter||(filter==='Suspended'?item.state==='Suspended':item.role===filter))&&
+      (!searchTerm||[item.name,item.tag].some(field=>field.toLowerCase().includes(searchTerm)))).map(demoConsoleUserCard).join('') || empty('No examples match your search.');
   };
   target.addEventListener('click',event=>{
     const trigger=event.target.closest('[data-preview-cloud-delete]');
@@ -426,15 +443,19 @@ export async function showAdmin(root,route,api,active) {
   const expandedUsers=new Set();
   let filter={query:new URLSearchParams(search??'').get('query')??''};
   if(!['dashboard','system'].includes(section)){
-    main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search"><label>Search <input name="query" type="search" maxlength="80" value="${e(filter.query)}"></label>
-      ${filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
+    main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search${section==='users'?' admin-user-filter':''}"><label>Search <input name="query" type="search" maxlength="80" value="${e(filter.query)}"></label>
+      ${section==='users'?picker('filter','Role',[['','All roles'],...filters.users.filter(role=>role!=='Suspended')])+userStatusFilter():filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
       ${section==='audit'?'<label>Action<input name="filter"></label><label>Administrator<input name="admin"></label><label>From<input type="date" name="dateFrom"></label><label>To<input type="date" name="dateTo"></label>':''}
       <button class="button">Search</button></form>`;
-    main.querySelector('form').onsubmit=event=>{
-      event.preventDefault();
-      filter=Object.fromEntries(new FormData(event.currentTarget));
+    const filterForm=main.querySelector('.admin-search');
+    const applyFilters=()=>{
+      filter=section==='users'?readUserFilter(filterForm,'filter'):Object.fromEntries(new FormData(filterForm));
       offset=0;
       void load();
+    };
+    filterForm.onsubmit=event=>{event.preventDefault();applyFilters();};
+    if(section==='users')filterForm.onchange=event=>{
+      if(['userStatus','filter'].includes(event.target.name))applyFilters();
     };
   }
   async function load() {
