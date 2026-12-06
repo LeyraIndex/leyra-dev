@@ -89,13 +89,22 @@ function row(section,x,role,linksOpen=false) {
       ? `<details class="admin-user-links" data-user-links="${e(x.id)}"${linksOpen?' open':''}>
           <summary>Linked Genshin accounts (${e(x.accounts)})</summary><div data-linked-results></div></details>`
       : '';
+    const cloudWishes = section==='users' && owner && canManage
+      ? `<details class="admin-user-links">
+          <summary>Cloud Wish history</summary>
+          <div>
+            <p>Cloud storage is not available yet. This action will only affect wishes stored on Leyra.org, never local browser history.</p>
+            <button type="button" class="button destructive" disabled>Delete cloud wishes</button>
+          </div>
+        </details>`
+      : '';
     return panel(x.display_name??x.username??'Profile pending',`<div class="admin-row-avatar">${avatar(x.avatar)}
       <p>${e(x.username)} · Discord ${e(x.discord)} · ${e(x.role)} · ${x.suspended ? 'Suspended' : 'Active'}</p></div>
       <p>Joined ${date(x.created_at)} · ${e(x.accounts)} verified accounts${x.suspended&&x.expires_at?' · Until '+date(x.expires_at):''}</p>
       <div class="actions">${x.is_public?link('users',x.username,'Public profile'):''}${auditLinks}
       ${owner && canManage ? button('role',x.id,x.role==='Member'?'Promote to Developer':'Revoke Developer',x.role==='Member'?'Developer':'Member'):''}
       ${section==='users' && canManage ? button(x.suspended?'restore':'suspend',x.id,x.suspended?'Restore':'Suspend')+
-        button('moderate',x.id,'Moderate profile')+button('hide-profile',x.id,'Hide public profile'):''}</div>${linkedAccounts}`);
+        button('moderate',x.id,'Moderate profile')+button('hide-profile',x.id,'Hide public profile'):''}</div>${linkedAccounts}${cloudWishes}`);
   }
   if (section==='linked' || section==='data') {
     const permitted = section==='data' || canManage;
