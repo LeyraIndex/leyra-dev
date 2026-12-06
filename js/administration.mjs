@@ -195,6 +195,37 @@ function messageList(ticket) {
       <time>${date(m.created_at)}</time><p class="admin-message">${e(m.message)}</p></li>`).join('')}</ol>`;
 }
 
+export function showAdminPreview(root, route) {
+  const available = {dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions'};
+  const requested = String(route ?? '').split('?')[0];
+  const section = Object.hasOwn(available,requested) ? requested : 'users';
+  const actions = '<div class="actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div>';
+  const content = section === 'users'
+    ? panel('Example user',`<p>Fictional account · Member</p><p>No real accounts or histories are loaded.</p>
+      <details class="admin-user-links" open><summary>Cloud Wish history</summary>
+      <div><p>Example UID · Read-only layout preview</p>${actions}</div></details>`)
+    : section === 'roles'
+      ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
+      : panel('Admin preview','<p>Open User Management to preview the cloud Wish controls.</p>');
+  root.innerHTML=`<div class="page-heading settings-page-heading"><h1>Admin Panel</h1></div>
+    <div class="settings-layout settings-redesign admin-redesign">
+      <aside class="panel admin-sidebar">
+        <div class="admin-signed-in"><span class="settings-card-icon">${icon('nav-portrait',18)}</span>
+          <div><strong>Dev preview</strong><span class="settings-state">Read only</span></div></div>
+        <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Administration menu</button>
+        <nav id="admin-navigation" class="settings-sidebar" aria-label="Administration preview">${Object.entries(available).map(([id,label])=>
+          `<a href="#admin/${id}?view=preview"${section===id?' aria-current="page"':''}>${icon(sectionAppearance[id][0],18)}<span>${label}</span></a>`).join('')}</nav>
+      </aside>
+      <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
+        <header class="settings-section-heading"><span class="settings-section-icon">${icon(sectionAppearance[section][0],22)}</span>
+          <div><h2 id="admin-heading">${available[section]}</h2><p>Dev preview only. All records are fictional and actions are disabled.</p></div></header>
+        <div class="admin-results">${content}</div>
+      </section>
+    </div>`;
+  const toggle = root.querySelector('.admin-mobile-toggle');
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+}
+
 export async function showAdmin(root,route,api,active) {
   const [requested,search]=String(route??'').split('?');
   const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';

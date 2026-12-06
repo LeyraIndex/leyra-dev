@@ -26,7 +26,7 @@ import { connectWeaponTitleFit } from './weapon-title-fit.mjs?v=20261204.leyra-d
 import { connectSavedActions, connectSelector, connectPortraitConstellations, revealMobileSelection, currentFilter, paintCharacters, paintSaved } from './saved-builds.mjs?v=20261205.reduce-motion';
 import { userProfile, connectUserShare, connectProfileBuildCards, initialAvatar } from './user-profile.mjs?v=20261205.showcase-favourites-path';
 import { settingsPage, profileSettingsPage } from './settings.mjs?v=20261205.settings-skeleton-hydrate';
-import { showAdmin, showSupport, connectReport } from './administration.mjs?v=20261206.admin-wish-cloud-controls';
+import { showAdmin, showAdminPreview, showSupport, connectReport } from './administration.mjs?v=20261206.dev-admin-preview';
 import { connectMobileNavigation } from './mobile-navigation.mjs?v=20261205.showcase-favourites-path';
 import { connectDesktopNavigation } from './desktop-navigation.mjs?v=20261205.showcase-favourites-path';
 import * as views from './views.mjs?v=20261205.showcase-matching-skeletons';
@@ -372,7 +372,9 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       }
     }
     const adminEntry = document.querySelector('#admin-menu-entry');
-    adminEntry.hidden = !['Owner','Developer'].includes(availability.role);
+    const isDevAdminPreview = location.hostname === 'leyraindex.github.io' && location.pathname.startsWith('/leyra-dev/');
+    const isAdminStaff = ['Owner','Developer'].includes(availability.role);
+    adminEntry.hidden = !isDevAdminPreview && !isAdminStaff;
     const essential = section==='support' || (section==='settings' && ['linked','account'].includes(rawId));
     if (section === 'events') {
       const { showEventCalendar } = await import('./event-calendar.mjs?v=20261205.teyvat-relic-hero');
@@ -401,7 +403,17 @@ async function route(moveFocus = false, refreshedPlayerId = null) {
       (databaseView ?? content).innerHTML = `<section class="panel details maintenance-screen"><h1>Maintenance</h1><p>${views.escapeText(availability.message)}</p>
         <a class="button" href="#support">Support</a></section>`;
     } else if (section === 'admin') {
-      await showAdmin(content, query ? `${rawId ?? ''}?${query}` : rawId, api, isCurrent);
+      const adminRoute = query ? `${rawId ?? ''}?${query}` : rawId;
+      if (isDevAdminPreview && (!isAdminStaff || params.get('view') === 'preview')) {
+        showAdminPreview(content, adminRoute);
+      } else {
+        try {
+          await showAdmin(content, adminRoute, api, isCurrent);
+        } catch (error) {
+          if (!isDevAdminPreview) throw error;
+          if (isCurrent()) showAdminPreview(content, adminRoute);
+        }
+      }
     } else if (section === 'achievements') {
       if(rawId)backTo='#achievements';
       const loadingAchievements = showAchievements(content,rawId,{api,userId:accountSettings?.currentUser(),active:isCurrent,initialCompletion:params.get('completion'),preview:true});
