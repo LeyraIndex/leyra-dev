@@ -12,12 +12,12 @@ import { icon } from './icons.mjs?v=20261201.2';
 // Display order only. This catalogue does not grant or assign permissions.
 const displayRoleHierarchy = Object.freeze(['Owner','Developer','Supporter','Member']);
 const sections = { dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions',
-  data:'Data Management',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
+  data:'Showcase Profiles',reports:'Reports',support:'Support',announcements:'Announcements',game:'Game Data',audit:'Audit Logs',system:'System Settings' };
 const sectionAppearance = {
   dashboard: ['nav-tiers','Review recent activity and system health.'],
   users: ['users','Find Leyra accounts and review their linked profiles.'],
   roles: ['shield','Review account roles and administrative permissions.'],
-  data: ['builds','Inspect stored showcases and build data.'],
+  data: ['builds','Manage Genshin UID showcases and linked build data.'],
   reports: ['notes','Review and resolve submitted reports.'],
   support: ['heart','Find support conversations and requests.'],
   announcements: ['notes','Manage Leyra announcements.'],
@@ -133,7 +133,7 @@ function row(section,x,role,linksOpen=false) {
        : `<p>Current ${x.current} · Retained ${x.retained} · Public saved ${x.saved}</p><p>Refresh available · ${date(x.refresh_after)} · Last attempt: ${e(formatOutcome(x.outcome))}</p>`}
       <div class="actions">${x.updated_at ? link('players',x.id,'Open showcase') : ''}
       ${section==='data'?button('view-builds',x.id,'View builds')+button('manage-links',x.id,'Manage linked accounts')+
-        button('delete-uid-profile',x.id,'Delete UID profile')+button('ban-uid-profile',x.id,'Ban UID profile'):''}
+        '<button type="button" class="button" disabled title="Showcase visibility is not available yet">Hide public showcase</button>'+button('delete-uid-profile',x.id,'Delete UID profile')+button('ban-uid-profile',x.id,'Ban UID profile'):''}
       ${permitted && x.updated_at?button('manual-refresh',x.id,'Manual refresh'):''}
       ${section==='linked'&&canManage?button('revoke',x.id,'Revoke verification')+button('unlink',x.id,'Remove linked account')+
         `<a href="#admin/reports?query=${encodeURIComponent(x.user_id)}">Ownership reports</a>`:''}
@@ -335,7 +335,6 @@ const demoAdminUsers = [
   }
 ];
 const demoPanels = {
-  data:['Example showcase','Public showcase and saved-build management preview.','Delete UID profile'],
   reports:['Example report','Open · Profile picture · Fictional case','Review report'],
   support:['Example ticket','Awaiting response · Import issue · Fictional case','Reply'],
   announcements:['Example announcement','Draft · Site update · Fictional content','Publish announcement'],
@@ -439,6 +438,40 @@ function readUserFilter(form, roleName) {
   return {query:form.elements.query.value.trim(),filter:suspended?'Suspended':role?.value||''};
 }
 
+const demoShowcases = [
+  {name:'Mira’s showcase',tag:'demo-uid-a',region:'Europe',visibility:'Visible',builds:8},
+  {name:'Kael’s showcase',tag:'demo-uid-b',region:'America',visibility:'Hidden',builds:5},
+  {name:'Sora’s showcase',tag:'demo-uid-c',region:'Asia',visibility:'Visible',builds:11},
+  {name:'Eli’s showcase',tag:'demo-uid-d',region:'Europe',visibility:'Visible',builds:3},
+];
+
+function demoShowcaseCard(item) {
+  return `<article class="panel details admin-card admin-person-card">
+    <header class="admin-person-heading">${profilePortrait(item.name)}
+      <div><h3>${e(item.name)}</h3><span>${e(item.tag)} · ${e(item.region)}</span></div>
+      <span class="admin-person-status" data-status="${item.visibility==='Hidden'?'pending':'active'}">${e(item.visibility)}</span>
+    </header>
+    <div class="admin-person-meta"><span>${icon('builds',14)} ${item.builds} example builds</span><span class="admin-person-demo">Demo showcase</span></div>
+    <div class="actions">
+      <button type="button" class="button" disabled>Open showcase</button>
+      <button type="button" class="button" disabled>${item.visibility==='Hidden'?'Show publicly':'Hide public showcase'}</button>
+    </div>
+  </article>`;
+}
+
+function bindDemoShowcaseSearch(root) {
+  const form=root.querySelector('[data-demo-showcase-filter]');
+  const target=root.querySelector('[data-demo-showcase-results]');
+  const render=()=>{
+    const query=form.elements.query.value.trim().toLowerCase(), visibility=form.elements.visibility.value;
+    target.innerHTML=demoShowcases.filter(item=>(!visibility||item.visibility===visibility)&&
+      (!query||[item.name,item.tag,item.region].some(value=>value.toLowerCase().includes(query)))).map(demoShowcaseCard).join('') || empty('No examples match your search.');
+  };
+  form.addEventListener('input',render);
+  form.onsubmit=event=>{event.preventDefault();render();};
+  render();
+}
+
 export function showAdminPreview(root, route) {
   const requested = String(route ?? '').split('?')[0];
   const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
@@ -446,6 +479,11 @@ export function showAdminPreview(root, route) {
     ? `<form class="filters admin-search admin-user-filter" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
         ${userRoleFilter('role',displayRoleHierarchy)}${userStatusFilter()}
       </form><div class="admin-user-grid" data-demo-admin-results aria-live="polite"></div>`
+    : section === 'data'
+      ? `<form class="filters admin-search admin-user-filter" data-demo-showcase-filter>
+        <label>Search <input name="query" type="search" placeholder="Search showcase name or demo UID"></label>
+        ${picker('visibility','Visibility',[['','All showcases'],'Visible','Hidden'])}
+      </form><div class="admin-user-grid" data-demo-showcase-results aria-live="polite"></div>`
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
     : section === 'dashboard'
@@ -463,6 +501,7 @@ export function showAdminPreview(root, route) {
         <div class="admin-results">${content}</div>
       </section>
     </div>`;
+  if(section==='data'){bindDemoShowcaseSearch(root);return;}
   if(section!=='users')return;
   const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
   const renderUsers=()=>{
@@ -508,7 +547,7 @@ export async function showAdmin(root,route,api,active) {
       Supporter has no additional permissions and is not assignable yet.
       Members have no administrative access.
     </div>`:''}
-    <div class="admin-filter"></div><div class="admin-results${['users','roles'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
+    <div class="admin-filter"></div><div class="admin-results${['users','roles','data'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
@@ -518,7 +557,7 @@ export async function showAdmin(root,route,api,active) {
   const expandedUsers=new Set();
   let filter={query:new URLSearchParams(search??'').get('query')??''};
   if(!['dashboard','system'].includes(section)){
-    main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search${section==='users'?' admin-user-filter':''}"><label>Search <input name="query" type="search" maxlength="80" value="${e(filter.query)}"></label>
+    main.querySelector('.admin-filter').innerHTML=`<form class="filters admin-search${section==='users'?' admin-user-filter':''}"><label>Search <input name="query" type="search" maxlength="80"${section==='data'?' placeholder="Showcase name or profile ID"':''} value="${e(filter.query)}"></label>
       ${section==='users'?userRoleFilter('filter',filters.users.filter(role=>role!=='Suspended'))+userStatusFilter():filters[section]?picker('filter','Filter',[['','All'],...filters[section]]):''}
       ${section==='audit'?'<label>Action<input name="filter"></label><label>Administrator<input name="admin"></label><label>From<input type="date" name="dateFrom"></label><label>To<input type="date" name="dateTo"></label>':''}
       <button class="button">Search</button></form>`;
