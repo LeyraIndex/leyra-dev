@@ -65,3 +65,14 @@
 .admin-person-meta .admin-person-demo { margin-inline-start:auto; }
 .admin-person-details { border-top:1px solid var(--line); padding-top:.45rem; }
 @media (max-width:380px) { .admin-person-heading { gap:.4rem; } .admin-person-avatar { inline-size:2.1rem; block-size:2.1rem; } }
+
+/* Subsections belong to their workspace, not a second top-level toolbar. */
+#content .admin-section-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem 1rem; }
+.admin-section-intro { display:flex; gap:.65rem; align-items:center; min-width:0; }
+.admin-section-heading .console-sub { margin:0; flex:0 1 auto; }
+.admin-workspace-shell .admin-search > label:first-child { flex:1 1 16rem; }
+.admin-workspace-shell .admin-search > label:first-child input { width:100%; min-width:0; }
+@media (max-width:620px) {
+  .admin-section-heading .console-sub { flex-basis:100%; }
+  .admin-workspace-shell .admin-search > label:first-child { flex-basis:100%; }
+}

@@ -235,13 +235,27 @@ const adminGroups = [
   ['Content',['data','announcements','game']],['System',['audit','system']],
 ];
 const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
-function adminSwitcher(section,{preview=false,owner=false}={}) {
+function adminNavigation(section,preview,owner) {
   const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>id!=='system'||owner||preview)]);
   const group = groups.find(([,ids])=>ids.includes(section)) ?? groups[0];
-  const mainTabs=groups.map(([label,ids])=>({key:label,title:label,to:adminHref(ids[0],preview)}));
-  const subTabs=group[1].map(id=>({key:id,title:sections[id],to:adminHref(id,preview)}));
-  return sectionSwitch('Console',mainTabs,group[0],false,false,'console')+
-    (subTabs.length>1 ? sectionSwitch(group[0],subTabs,section,false,false,`console-sub console-sub-${subTabs.length}`) : '');
+  return {groups,group};
+}
+
+function adminSwitcher(section,{preview=false,owner=false}={}) {
+  const {groups,group}=adminNavigation(section,preview,owner);
+  const tabs=groups.map(([label,ids])=>({key:label,title:label,to:adminHref(ids[0],preview)}));
+  return sectionSwitch('Console',tabs,group[0],false,false,'console');
+}
+
+function adminSectionHeader(section,{preview=false,owner=false}={}) {
+  const [glyph,description]=sectionAppearance[section];
+  const {group}=adminNavigation(section,preview,owner);
+  const tabs=group[1].map(id=>({key:id,title:sections[id],to:adminHref(id,preview)}));
+  return `<header class="settings-section-heading admin-section-heading">
+    <div class="admin-section-intro"><span class="settings-section-icon">${icon(glyph,22)}</span>
+      <div><h2 id="admin-heading">${sections[section]}</h2><p>${description}</p></div></div>
+    ${tabs.length>1 ? sectionSwitch(group[0],tabs,section,false,false,`console-sub console-sub-${tabs.length}`) : ''}
+  </header>`;
 }
 
 function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
@@ -363,12 +377,10 @@ export function showAdminPreview(root, route) {
         panel('Example activity','<p>Account · Example member created</p><p>Moderation · Example report opened</p><p>Support · Example import ticket received</p>')+
         panel('Cloud Wish history','<p>Cloud storage is not enabled. The admin controls are shown in User Management.</p>'))
       : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
-  const [glyph,description]=sectionAppearance[section];
   root.innerHTML=`${adminHeading(section,{preview:true})}
     <div class="settings-redesign admin-redesign admin-workspace-shell">
       <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-        <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span>
-          <div><h2 id="admin-heading">${sections[section]}</h2><p>${description}</p></div></header>
+        ${adminSectionHeader(section,{preview:true})}
         <div class="admin-results">${content}</div>
       </section>
     </div>`;
@@ -394,12 +406,10 @@ export async function showAdmin(root,route,api,active) {
   const section=requested==='linked' ? 'users' : Object.hasOwn(sections,requested)?requested:'dashboard';
   const account=await api('admin',{operation:'read',section:'access'});
   if(!active())return;
-  const [glyph,description] = sectionAppearance[section];
   root.innerHTML=`${adminHeading(section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar})}
     <div class="settings-redesign admin-redesign admin-workspace-shell">
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-    <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span><div><h2 id="admin-heading">${sections[section]}</h2>
-    <p>${description}</p></div></header>${section==='roles'?
+    ${adminSectionHeader(section,{owner:account.role==='Owner'})}${section==='roles'?
       `<div class="admin-role-note">
       <strong>Role order:</strong> ${displayRoleHierarchy.join(' › ')}<br>
       Owner manages roles and global settings. Developers moderate Member accounts and handle reports and support.
