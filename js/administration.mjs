@@ -195,35 +195,83 @@ function messageList(ticket) {
       <time>${date(m.created_at)}</time><p class="admin-message">${e(m.message)}</p></li>`).join('')}</ol>`;
 }
 
+const adminGroups = [
+  ['Overview',['dashboard']],['Accounts',['users','roles']],['Moderation',['reports','support']],
+  ['Content',['data','announcements','game']],['System',['audit','system']],
+];
+const adminHref = (id,preview) => '#admin/'+id+(preview?'?view=preview':'');
+function adminSwitcher(section,{preview=false,owner=false}={}) {
+  const groups = adminGroups.map(([label,ids])=>[label,ids.filter(id=>id!=='system'||owner||preview)]);
+  const group = groups.find(([,ids])=>ids.includes(section)) ?? groups[0];
+  return `<nav class="admin-switcher" aria-label="Admin areas">${groups.map(([label,ids])=>
+    `<a href="${adminHref(ids[0],preview)}"${group[0]===label?' aria-current="true"':''}>${icon(sectionAppearance[ids[0]][0],17)}<span>${label}</span></a>`).join('')}</nav>
+    ${group[1].length > 1 ? `<nav class="admin-section-switcher" aria-label="${group[0]} sections">${group[1].map(id=>
+      `<a href="${adminHref(id,preview)}"${id===section?' aria-current="page"':''}>${sections[id]}</a>`).join('')}</nav>` : ''}`;
+}
+function adminHeading(section,{preview=false,owner=false,name,role,accountAvatar}={}) {
+  return `${adminSwitcher(section,{preview,owner})}<header class="admin-workspace-hero">
+    <div><p class="admin-kicker">LEYRA ADMIN</p><h1>Admin Panel</h1>
+      <p>${preview?'Dev preview only. All records are fictional and actions are disabled.':'Manage accounts, content and site settings in one workspace.'}</p></div>
+    <div class="admin-workspace-identity">${avatar(accountAvatar)||`<span class="settings-section-icon">${icon('shield',20)}</span>`}
+      <div><strong>${e(preview?'Dev preview':name??'Administrator')}</strong><span>${e(preview?'Read only':role)}</span></div></div>
+    </header>`;
+}
+function quickAdminLinks(preview=false,owner=false) {
+  const links=['users','reports','support','data','announcements','audit',...(owner||preview?['system']:[])];
+  return `<div class="admin-quick-grid" aria-label="Quick actions">${links.map(id=>
+    `<a class="admin-quick-card" href="${adminHref(id,preview)}">${icon(sectionAppearance[id][0],18)}<strong>${sections[id]}</strong><span>${sectionAppearance[id][1]}</span></a>`).join('')}</div>`;
+}
+const demoAdminUsers = [
+  {name:'Example member',tag:'demo-member',role:'Member',accounts:2},
+  {name:'Example supporter',tag:'demo-supporter',role:'Supporter',accounts:1},
+  {name:'Example developer',tag:'demo-dev',role:'Developer',accounts:0},
+  {name:'Example owner',tag:'demo-owner',role:'Owner',accounts:1},
+];
+const demoPanels = {
+  data:['Example showcase','Public showcase and saved-build management preview.','Delete UID profile'],
+  reports:['Example report','Open · Profile picture · Fictional case','Review report'],
+  support:['Example ticket','Awaiting response · Import issue · Fictional case','Reply'],
+  announcements:['Example announcement','Draft · Site update · Fictional content','Publish announcement'],
+  game:['Game catalogue','Preview of character, weapon and artifact data management.','Synchronize catalogue'],
+  audit:['Example audit entry','Demo owner · Reviewed a report · No actual event',''],
+  system:['Maintenance mode','Preview of site-wide settings. Nothing can be changed here.','Toggle maintenance'],
+};
+
 export function showAdminPreview(root, route) {
-  const available = {dashboard:'Dashboard',users:'User Management',roles:'Roles & Permissions'};
   const requested = String(route ?? '').split('?')[0];
-  const section = Object.hasOwn(available,requested) ? requested : 'users';
+  const section = Object.hasOwn(sections,requested) ? requested : 'dashboard';
   const actions = '<div class="actions"><button type="button" class="button destructive" disabled>Delete cloud wishes</button></div>';
   const content = section === 'users'
-    ? panel('Example user',`<p>Fictional account · Member</p><p>No real accounts or histories are loaded.</p>
-      <details class="admin-user-links" open><summary>Cloud Wish history</summary>
-      <div><p>Example UID · Read-only layout preview</p>${actions}</div></details>`)
+    ? `<form class="filters admin-search" data-demo-admin-filter><label>Search <input name="query" type="search" placeholder="Search examples"></label>
+        ${picker('role','Role',[['','All roles'],...displayRoleHierarchy])}
+      </form><div class="admin-user-grid" data-demo-admin-results aria-live="polite"></div>`
     : section === 'roles'
       ? panel('Role order',`<p>${displayRoleHierarchy.join(' › ')}</p><p>Roles cannot be changed in the preview.</p>`)
-      : panel('Admin preview','<p>Open User Management to preview the cloud Wish controls.</p>');
-  root.innerHTML=`<div class="page-heading settings-page-heading"><h1>Admin Panel</h1></div>
-    <div class="settings-layout settings-redesign admin-redesign">
-      <aside class="panel admin-sidebar">
-        <div class="admin-signed-in"><span class="settings-card-icon">${icon('nav-portrait',18)}</span>
-          <div><strong>Dev preview</strong><span class="settings-state">Read only</span></div></div>
-        <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">Administration menu</button>
-        <nav id="admin-navigation" class="settings-sidebar" aria-label="Administration preview">${Object.entries(available).map(([id,label])=>
-          `<a href="#admin/${id}?view=preview"${section===id?' aria-current="page"':''}>${icon(sectionAppearance[id][0],18)}<span>${label}</span></a>`).join('')}</nav>
-      </aside>
+    : section === 'dashboard'
+      ? `<div class="admin-metrics">${[['Example users','4'],['Example reports','1'],['Example tickets','1']].map(([label,count])=>panel(label,`<strong>${count}</strong>`)).join('')}</div>${quickAdminLinks(true)}`
+      : panel(demoPanels[section][0],`<p>${demoPanels[section][1]}</p>${demoPanels[section][2]?`<button type="button" class="button" disabled>${demoPanels[section][2]}</button>`:''}`);
+  const [glyph,description]=sectionAppearance[section];
+  root.innerHTML=`${adminHeading(section,{preview:true})}
+    <div class="settings-redesign admin-redesign admin-workspace-shell">
       <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
-        <header class="settings-section-heading"><span class="settings-section-icon">${icon(sectionAppearance[section][0],22)}</span>
-          <div><h2 id="admin-heading">${available[section]}</h2><p>Dev preview only. All records are fictional and actions are disabled.</p></div></header>
+        <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span>
+          <div><h2 id="admin-heading">${sections[section]}</h2><p>${description}</p></div></header>
         <div class="admin-results">${content}</div>
       </section>
     </div>`;
-  const toggle = root.querySelector('.admin-mobile-toggle');
-  toggle.onclick = () => toggle.setAttribute('aria-expanded', String(toggle.getAttribute('aria-expanded') !== 'true'));
+  if(section!=='users')return;
+  const form=root.querySelector('[data-demo-admin-filter]'),target=root.querySelector('[data-demo-admin-results]');
+  const renderUsers=()=>{
+    const query=form.elements.query.value.trim().toLowerCase(),role=form.elements.role.value;
+    target.innerHTML=demoAdminUsers.filter(item=>(!role||item.role===role)&&
+      (!query||[item.name,item.tag].some(field=>field.toLowerCase().includes(query)))).map(item=>
+      panel(item.name,`<p>Fictional account · ${item.role}</p><p>${item.accounts} example linked accounts</p>
+        <details class="admin-user-links"><summary>Cloud Wish history</summary>
+          <div><p>No real Wish histories are loaded in this preview.</p>${actions}</div></details>`)).join('') || empty('No examples match your search.');
+  };
+  form.addEventListener('input',renderUsers);
+  form.onsubmit=event=>{event.preventDefault();renderUsers();};
+  renderUsers();
 }
 
 export async function showAdmin(root,route,api,active) {
@@ -232,13 +280,8 @@ export async function showAdmin(root,route,api,active) {
   const account=await api('admin',{operation:'read',section:'access'});
   if(!active())return;
   const [glyph,description] = sectionAppearance[section];
-  root.innerHTML=`<div class="page-heading settings-page-heading"><h1>Admin Panel</h1></div><div class="settings-layout settings-redesign admin-redesign">
-    <aside class="panel admin-sidebar"><div class="admin-signed-in">${avatar(account.avatar)||`<span class="settings-card-icon">${icon('nav-portrait',18)}</span>`}
-      <div><strong>${e(account.name??account.username??'Administrator')}</strong><span class="settings-state">${e(account.role)}</span></div></div>
-    <button class="button admin-mobile-toggle" type="button" aria-expanded="false" aria-controls="admin-navigation">${icon('nav-tiers',18)} Administration menu</button>
-    <nav id="admin-navigation" class="settings-sidebar" aria-label="Administration">${Object.entries(sections)
-      .filter(([id])=>id!=='system'||account.role==='Owner').map(([id,label])=>
-        `<a href="#admin/${id}"${id===section?' aria-current="page"':''}>${icon(sectionAppearance[id][0],18)}<span>${label}</span></a>`).join('')}</nav></aside>
+  root.innerHTML=`${adminHeading(section,{owner:account.role==='Owner',name:account.name??account.username,role:account.role,accountAvatar:account.avatar})}
+    <div class="settings-redesign admin-redesign admin-workspace-shell">
     <section class="settings-workspace admin-main" aria-labelledby="admin-heading">
     <header class="settings-section-heading"><span class="settings-section-icon">${icon(glyph,22)}</span><div><h2 id="admin-heading">${sections[section]}</h2>
     <p>${description}</p></div></header>${section==='roles'?
@@ -248,9 +291,7 @@ export async function showAdmin(root,route,api,active) {
       Supporter has no additional permissions and is not assignable yet.
       Members have no administrative access.
     </div>`:''}
-    <div class="admin-filter"></div><div class="admin-results" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
-  const sidebarToggle=root.querySelector('.admin-mobile-toggle');
-  sidebarToggle.addEventListener('click',()=>sidebarToggle.setAttribute('aria-expanded',String(sidebarToggle.getAttribute('aria-expanded')!=='true')));
+    <div class="admin-filter"></div><div class="admin-results${['users','roles'].includes(section)?' admin-user-grid':''}" aria-live="polite"></div><div class="admin-pagination actions"></div></section></div>`;
   const main=root.querySelector('.admin-main');
   const results=main.querySelector('.admin-results');
   if(section==='announcements') { connectAnnouncementsAdmin(results,api,active);return; }
@@ -280,7 +321,7 @@ export async function showAdmin(root,route,api,active) {
       const current=await api('admin',{operation:'read',section:readSection,...filter,offset});
       if(!active()||version!==requestId)return;
       data=current;
-      results.innerHTML=section==='dashboard'?dashboard(data):section==='system'?system(data):
+      results.innerHTML=section==='dashboard'?quickAdminLinks(false,account.role==='Owner')+dashboard(data):section==='system'?system(data):
         (data.rows.slice(0,20).map(item=>row(section,item,account.role,expandedUsers.has(item.id))).join('')||empty('No results.'));
       pager.innerHTML=(offset?'<button type="button" class="button" data-page="-1">Previous</button>':'')+
         (data.rows?.length>20?'<button type="button" class="button" data-page="1">Next</button>':'');
