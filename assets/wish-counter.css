@@ -599,5 +599,45 @@
 .wish-import-banner-counts dd { margin: 0; font-size: .82rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 
 .wish-help-link-marker { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem; border: 1px solid var(--line); border-radius: .5rem; padding: .45rem .65rem; }
-.wish-help-link-marker small, .wish-help-copy-status { color: var(--muted); }
-.wish-help-copy-status:empty { display: none; }
+.wish-help-link-marker small { color: var(--muted); }
+
+/* Keep the toast in the modal's top layer without shifting its content. */
+.wish-help-copy-toast {
+  position: fixed;
+  inset-inline: 0;
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  inline-size: max-content;
+  max-inline-size: calc(100vw - 2rem);
+  margin-inline: auto;
+  padding: .6rem .9rem .6rem .65rem;
+  border: 1px solid color-mix(in srgb, var(--accent) 48%, transparent);
+  border-radius: .85rem;
+  color: #f7efff;
+  background: #211a2d;
+  box-shadow: 0 .45rem 1.4rem #0008;
+  font-size: .86rem;
+  font-weight: 650;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(.4rem);
+  transition: opacity .16s ease, transform .2s ease;
+}
+.wish-help-copy-toast[data-state] { opacity: 1; transform: none; }
+.wish-help-toast-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  color: #e6d3ff;
+  background: #7d54b84a;
+}
+.wish-help-copy-toast[data-state="error"] { border-color: #e49b7b99; }
+.wish-help-copy-toast[data-state="error"] .wish-help-toast-icon { color: #ffd2be; background: #c66f4938; }
+@media (prefers-reduced-motion: reduce) {
+  .wish-help-copy-toast { transform: none; transition: none; }
+}

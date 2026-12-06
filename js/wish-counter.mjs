@@ -684,7 +684,10 @@ export function showWishCounter(root, active) {
         <span><small>Link placeholder</small><br><code data-wish-help-marker>link-wish-api</code></span>
         <button class="button" type="button" data-copy-wish-help-marker>Copy</button>
       </div>
-      <p class="wish-help-copy-status" role="status" data-wish-help-copy-status></p>
+      <div class="wish-help-copy-toast" data-wish-help-copy-toast>
+        <span class="wish-help-toast-icon" data-wish-help-toast-icon aria-hidden="true">✓</span>
+        <span role="status" aria-atomic="true" data-wish-help-copy-status></span>
+      </div>
       <p>Your export is saved as <strong>Leyra-Wish-History.json</strong> in <strong>Documents → Leyra</strong>.</p>
       <ol>
         <li>Click <strong>Import</strong> and select the JSON file.</li>
@@ -702,13 +705,27 @@ export function showWishCounter(root, active) {
     dialog.oncancel = null;
     const linkMarker = dialog.querySelector('[data-wish-help-marker]');
     const copyMarker = dialog.querySelector('[data-copy-wish-help-marker]');
+    const toast = dialog.querySelector('[data-wish-help-copy-toast]');
+    const toastIcon = dialog.querySelector('[data-wish-help-toast-icon]');
     const copyStatus = dialog.querySelector('[data-wish-help-copy-status]');
+    let toastTimer;
+    const showCopyToast = (state, message) => {
+      if (!dialog.open || !toast.isConnected) return;
+      clearTimeout(toastTimer);
+      toastIcon.textContent = state === 'success' ? '✓' : '!';
+      toast.dataset.state = state;
+      copyStatus.textContent = message;
+      toastTimer = setTimeout(() => {
+        delete toast.dataset.state;
+        copyStatus.textContent = '';
+      }, state === 'success' ? 2400 : 4800);
+    };
     copyMarker.onclick = async () => {
       try {
         await navigator.clipboard.writeText(linkMarker.textContent);
-        copyStatus.textContent = 'Copied.';
+        showCopyToast('success', 'Copied to clipboard');
       } catch {
-        copyStatus.textContent = 'Could not copy automatically. Select and copy the text instead.';
+        showCopyToast('error', 'Could not copy. Select and copy the text instead.');
       }
     };
     dialog.showModal();
